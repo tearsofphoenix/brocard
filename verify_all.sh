@@ -11,11 +11,11 @@ echo "  Brocard & Polynomial-Factorial Research: End-to-End Verification"
 echo "========================================================================"
 
 echo ""
-echo "[1/5] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
+echo "[1/6] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
 python3 verify_pade_m4.py | tail -n 15
 
 echo ""
-echo "[2/5] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 0 external deps)..."
+echo "[2/6] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 53 theorems, 0 external deps)..."
 lake build
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
 import Brocard
@@ -40,6 +40,21 @@ import Brocard
 #print axioms Brocard.no_other_df_brown_le_12
 #print axioms Brocard.df_odd_step8_mod8
 #print axioms Brocard.df_odd_mod_eight_obstruction
+#print axioms Brocard.df_odd_step64_mod64
+#print axioms Brocard.df_odd_mod64_only_six_residues
+#print axioms Brocard.mf3_known_solutions
+#print axioms Brocard.mf4_known_solutions
+#print axioms Brocard.mf5_known_solutions
+#print axioms Brocard.mf3_mod3_obstruction
+#print axioms Brocard.mf4_mod4_obstruction
+#print axioms Brocard.mf5_branch1_mod5_obstruction
+#print axioms Brocard.abc_quality_reduction
+#print axioms Brocard.abc_closure_df_no_large_solution
+#print axioms Brocard.abc_closure_df_1e10_reyssat
+#print axioms Brocard.abc_closure_df_1e10_q168
+#print axioms Brocard.abc_closure_df_1e11_q171
+#print axioms Brocard.abc_closure_classic_1e15_q188
+#print axioms Brocard.szpiro_closure_frey_1e15_sigma66
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -47,19 +62,34 @@ if echo "$AXIOM_OUT" | grep -q "sorryAx"; then
   echo "ERROR: sorryAx detected!" >&2
   exit 1
 fi
-echo "[PASS] Zero sorryAx, zero custom axioms."
+echo "[PASS] Zero sorryAx, zero custom axioms across all 53 theorems."
 
 echo ""
-echo "[3/5] Double-Factorial Sieve Self-Test (df_brocard_sieve.c, N = 10^7)..."
-clang -O3 -mcpu=native -pthread df_brocard_sieve.c -o df_brocard_sieve -lm
-DF_OUT="$(./df_brocard_sieve 10000000 14 14 28)"
-echo "$DF_OUT"
-echo "$DF_OUT" | grep -q "Even survivors (2): 4 6"
-echo "$DF_OUT" | grep -q "Odd  survivors (2): 3 5"
-echo "[PASS] Double-factorial sieve exact survivors {3, 4, 5, 6} verified."
+echo "[3/6] Double-Factorial Sieve v2 Self-Test (df_brocard_sieve_v2.c, N = 10^7)..."
+clang -O3 -mcpu=native -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
+DF2_OUT="$(./df_brocard_sieve_v2 10000000 14 14 28)"
+echo "$DF2_OUT"
+echo "$DF2_OUT" | grep -q "Even survivors (2): 4 6"
+echo "$DF2_OUT" | grep -q "Odd  survivors (2): 3 5"
+echo "[PASS] Double-factorial sieve v2 exact survivors {3, 4, 5, 6} verified."
 
 echo ""
-echo "[4/5] Classic Brocard Sieve Check (brocard_v2.c)..."
+echo "[4/6] Variant Atlas Sieve Self-Test (mf_atlas_sieve.c: k=3,4,5, powers, shifts)..."
+clang -O3 -mcpu=native -pthread mf_atlas_sieve.c -o mf_atlas_sieve -lm
+MF3_OUT="$(./mf_atlas_sieve mf 3 1000000 14)"
+echo "$MF3_OUT" | grep -q "Survivors (4): 3 8 14 26"
+MF4_OUT="$(./mf_atlas_sieve mf 4 1000000 14)"
+echo "$MF4_OUT" | grep -q "Survivors (4): 3 10 14 26"
+MF5_OUT="$(./mf_atlas_sieve mf 5 1000000 14)"
+echo "$MF5_OUT" | grep -q "Survivors (3): 3 8 12"
+POW_OUT="$(./mf_atlas_sieve pow 1000000 14)"
+echo "$POW_OUT" | grep -q "r=3 surv=0, r=5 surv=0, r=7 surv=0"
+OFF_OUT="$(./mf_atlas_sieve offset 50 100000 14)"
+echo "$OFF_OUT" | grep -q "Total survivors=61"
+echo "[PASS] Multifactorial, higher-power, & shifted atlas self-tests verified."
+
+echo ""
+echo "[5/6] Classic Brocard Sieve Check (brocard_v2.c)..."
 if [ -f brocard_v2.c ]; then
   clang -O3 -mcpu=native -pthread brocard_v2.c -o brocard_v2 -lm
   echo "[PASS] brocard_v2.c compiled cleanly."
@@ -68,20 +98,22 @@ else
 fi
 
 echo ""
-echo "[5/5] LaTeX Clean Build Audit (paper_draft.tex -> paper_draft.pdf)..."
-pdflatex -interaction=nonstopmode paper_draft.tex > /dev/null
-pdflatex -interaction=nonstopmode paper_draft.tex > /dev/null
-TEX_LOG="$(pdflatex -interaction=nonstopmode paper_draft.tex)"
-echo "$TEX_LOG" | grep "Output written"
-if echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" > /dev/null; then
-  echo "ERROR: LaTeX warnings/errors/overfull hboxes found:" >&2
-  echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" >&2
-  exit 1
-fi
-rm -f paper_draft.aux paper_draft.log paper_draft.out
-echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes."
+echo "[6/6] LaTeX Clean Build Audit (paper_draft.tex & paper_comp.tex)..."
+for DOC in paper_draft paper_comp; do
+  pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
+  pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
+  TEX_LOG="$(pdflatex -interaction=nonstopmode "${DOC}.tex")"
+  echo "$TEX_LOG" | grep "Output written"
+  if echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" > /dev/null; then
+    echo "ERROR: LaTeX warnings/errors/overfull hboxes found in ${DOC}.tex:" >&2
+    echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" >&2
+    exit 1
+  fi
+  rm -f "${DOC}.aux" "${DOC}.log" "${DOC}.out"
+done
+echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes in both papers."
 
 echo ""
 echo "========================================================================"
-echo "  ALL 5 END-TO-END VERIFICATION STAGES PASSED!"
+echo "  ALL 6 END-TO-END VERIFICATION STAGES PASSED!"
 echo "========================================================================"

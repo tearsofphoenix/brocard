@@ -1,0 +1,30 @@
+========================================================================
+  EXHAUSTIVE VERIFICATION LOG: n!! + 1 = m^2 for 1 <= n <= 10^11
+  Binary: df_brocard_sieve_v2 (42 primes > 10^11: 137438953481 .. 137438954447)
+  Total wall time: 1128.53 s (18.81 min, 88.61 M n/s on 14-core ARM64)
+  Complete exact solution set: {(3,2), (4,3), (5,4), (6,7)}
+========================================================================
+
+--- [Stage 1/3] ODD branch: 1 <= n < 10^11 (t in (0, 50000000000]) ---
+=== Double-Factorial Brocard Sieve v2 (2-adic mod-16384 + 8-way Euler + Work-Stealing): n!! + 1 = m^2 ===
+Range: 1 <= n <= 100000000000 | Branch: odd | Threads: 14 | Primes: 42 (14 + 28), p_0 = 137438953481 .. p_41 = 137438954447
+  [ODD  branch t=(0, 50000000000]: 50000000000 terms] Pass1=73.15s, Pass2=138.16s, Stage2=180.95s (total=392.26s) | S1=318637 -> Final=2
+=== COMPLETE in 392.27 s (127.46 M terms/s) ===
+Total survivors across all 42 primes > 100000000000: 2
+Odd  survivors (2): 3 5
+
+--- [Stage 2/3] EVEN-1 branch: 2 <= n <= 5*10^10 (t in (0, 25000000000]) ---
+=== Double-Factorial Brocard Sieve v2 (2-adic mod-16384 + 8-way Euler + Work-Stealing): n!! + 1 = m^2 ===
+Range: 1 <= n <= 100000000000 | Branch: even | Threads: 14 | Primes: 42 (14 + 28), p_0 = 137438953481 .. p_41 = 137438954447
+  [EVEN branch t=(0, 25000000000]: 25000000000 terms] Pass1=66.55s, Pass2=260.31s, Stage2=72.78s (total=399.63s) | S1=1525147 -> Final=2
+=== COMPLETE in 399.64 s (62.56 M terms/s) ===
+Total survivors across all 42 primes > 100000000000: 2
+Even survivors (2): 4 6
+
+--- [Stage 3/3] EVEN-2 branch: 5*10^10 < n <= 10^11 (t in (25000000000, 50000000000]) ---
+=== Double-Factorial Brocard Sieve v2 (2-adic mod-16384 + 8-way Euler + Work-Stealing): n!! + 1 = m^2 ===
+Range: 1 <= n <= 100000000000 | Branch: even | Threads: 14 | Primes: 42 (14 + 28), p_0 = 137438953481 .. p_41 = 137438954447
+  [EVEN branch t=(25000000000, 50000000000]: 25000000000 terms] Pass1=36.02s, Pass2=220.94s, Stage2=79.65s (total=336.61s) | S1=1527857 -> Final=0
+=== COMPLETE in 336.62 s (74.27 M terms/s) ===
+Total survivors across all 42 primes > 100000000000: 0
+Even survivors (0):

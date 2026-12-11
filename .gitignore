@@ -3,9 +3,14 @@
 
 # Compiled C binaries
 df_brocard_sieve
+df_brocard_sieve_v2
+mf_atlas_sieve
 brocard_v2
 brocard_sieve
 mitm_delta
+
+# Sieve checkpoints
+*.ckpt
 
 # LaTeX intermediate files
 *.aux
@@ -18,9 +23,13 @@ mitm_delta
 
 # Keep explicit verification logs
 !df_brocard_1e10.log
+!df_brocard_1e11.log
+!mf_atlas_results.log
 
-# Release archive & local reference copies
+# Release archives & local reference copies
 arxiv_submission.tar.gz
+arxiv_theory.tar.gz
+arxiv_comp.tar.gz
 refs/
 
 # Python / OS clutter

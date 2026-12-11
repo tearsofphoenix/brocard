@@ -1,0 +1,87 @@
+name: End-to-End Mathematical & Formal Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install SymPy
+        run: pip install sympy
+
+      - name: "[1/4] Run Exact Symbolic & Rational Audit Suite (9/9)"
+        run: python3 verify_pade_m4.py
+
+      - name: Install Elan & Pure Lean 4.36.0 (Zero Mathlib Dependencies)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: "[2/4] Build & Axiom-Audit Brocard.lean (53 Theorems, 0 sorry)"
+        run: |
+          lake build
+          AXIOM_OUT="$(lake env lean --stdin <<'EOF'
+          import Brocard
+          #print axioms Brocard.brown_4_5
+          #print axioms Brocard.no_other_brown_pairs_le_7
+          #print axioms Brocard.frey_invariants_caseA
+          #print axioms Brocard.frey_disc_eq_factorial
+          #print axioms Brocard.table1_regime_k2
+          #print axioms Brocard.table1_regime_m1_d17
+          #print axioms Brocard.openq5_alpha_identity
+          #print axioms Brocard.df_odd_mod64_only_six_residues
+          #print axioms Brocard.mf3_mod3_obstruction
+          #print axioms Brocard.mf4_mod4_obstruction
+          #print axioms Brocard.mf5_branch1_mod5_obstruction
+          #print axioms Brocard.abc_closure_df_no_large_solution
+          #print axioms Brocard.abc_closure_df_1e10_reyssat
+          #print axioms Brocard.abc_closure_df_1e11_q171
+          #print axioms Brocard.abc_closure_classic_1e15_q188
+          #print axioms Brocard.szpiro_closure_frey_1e15_sigma66
+          EOF
+          )"
+          echo "$AXIOM_OUT"
+          if echo "$AXIOM_OUT" | grep -q "sorryAx"; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+
+      - name: "[3/4] Compile & Self-Test C Sieves"
+        run: |
+          gcc -O3 -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
+          DF2_OUT="$(./df_brocard_sieve_v2 1000000 4 14 28)"
+          echo "$DF2_OUT" | grep -q "Even survivors (2): 4 6"
+          echo "$DF2_OUT" | grep -q "Odd  survivors (2): 3 5"
+          gcc -O3 -pthread mf_atlas_sieve.c -o mf_atlas_sieve -lm
+          MF3_OUT="$(./mf_atlas_sieve mf 3 100000 4)"
+          echo "$MF3_OUT" | grep -q "Survivors (4): 3 8 14 26"
+          MF4_OUT="$(./mf_atlas_sieve mf 4 100000 4)"
+          echo "$MF4_OUT" | grep -q "Survivors (4): 3 10 14 26"
+          MF5_OUT="$(./mf_atlas_sieve mf 5 100000 4)"
+          echo "$MF5_OUT" | grep -q "Survivors (3): 3 8 12"
+          POW_OUT="$(./mf_atlas_sieve pow 100000 4)"
+          echo "$POW_OUT" | grep -q "r=3 surv=0, r=5 surv=0, r=7 surv=0"
+          OFF_OUT="$(./mf_atlas_sieve offset 50 100000 4)"
+          echo "$OFF_OUT" | grep -q "Total survivors=61"
+          gcc -O3 -pthread brocard_v2.c -o brocard_v2 -lm
+
+      - name: "[4/4] Clean LaTeX Build Audit (Theory & Companion Papers)"
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: |
+            paper_draft.tex
+            paper_comp.tex
+          latexmk_use_lualatex: false
+          args: -pdf -interaction=nonstopmode

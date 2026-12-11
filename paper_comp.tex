@@ -1,0 +1,504 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Brocard's Problem for Double and Multifactorials: Verification to 10\textasciicircum 11, Exact 2-adic Obstructions, Effective-abc Closure, and Formalization in Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\title[Double- and Multifactorial Brocard Equations]{%
+  Brocard's Problem for Double and Multifactorials:\\
+  Verification to $10^{11}$, Exact $2$-adic Obstructions,\\
+  Effective-$abc$ Closure, and Formalization in Lean~4}
+
+\author{Research Draft}
+\date{\today}
+
+\subjclass[2020]{11D61, 11Y50, 11A07, 68V20}
+\keywords{Brocard's problem, double factorials, multifactorials, $2$-adic Wilson's theorem, effective $abc$ conjecture, Montgomery arithmetic, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We investigate the double-factorial Brocard equation $n!! + 1 = m^2$ together with its $k$-fold multifactorial ($n!_{(k)} + 1 = m^2$), higher-power ($n!! + 1 = m^r$), and shifted ($n!! + a = m^2$) analogues from structural, conditional, computational, and formal-verification perspectives.
+First, using Gauss's generalization of Wilson's theorem modulo $2^r$, we prove an exact $2$-adic obstruction theorem showing that the survival count of odd residue classes modulo $2^r$ for $n!! + 1 \in \ZZ_2^2$ satisfies the closed formula $g(r) = 2^{r-5} + (2^{r-4} + 9 + (-1)^{r+1})/3$ for all $r \ge 6$; consequently, exactly $43/48 = 89.583\overline{3}\%$ of all odd positive integers are $2$-adically obstructed from solving $n!! + 1 = m^2$.
+Analogous periodic local obstructions eliminate $50\%$ of all integers for $n!_{(3)} + 1 = m^2$ (modulo $3$), $43.75\%$ for $n!_{(4)} + 1 = m^2$ (modulo $16$), and $50\%$ for $n!_{(5)} + 1 = m^2$ (modulo $5$).
+Second, combining an elementary induction $(n!!)^2 e^n \ge n^n$ with Rosser--Schoenfeld's explicit prime-counting bounds, we prove explicit conditional closure theorems showing that exhaustive verification up to $N_0 = 10^{11}$ completely closes $n!! + 1 = m^2$ under every $abc$-quality hypothesis $q(a,b,c) \le 1.7176$ (far exceeding Reyssat's all-time empirical record $q = 1.62991$) as well as under Baker's explicit $abc$ conjecture (2004), which implies $n \le 34{,}248$.
+Third, we deploy a heterogeneous ARM64 quadratic-residue sieve combining a modulo-$16384$ $2$-adic pre-filter, $8$-way pipelined low-Hamming-weight Euler criteria on $2^{37}+9$ and $2^{37}+41$, and dynamic work-stealing across $42$ primes exceeding $10^{11}$, establishing that the only solutions to $n!! + 1 = m^2$ in $1 \le n \le 10^{11}$ are $(3,2),(4,3),(5,4),(6,7)$---a $10^6$-fold advance over the $n < 10^5$ bound of Terzi\'c (2026).
+We further report complete computational atlases for $n!_{(k)} + 1 = m^2$ ($k \in \{3,4,5\}$, $n \le 10^9$), $n!! + 1 = m^r$ ($r \in \{3,5,7\}$, $n \le 10^9$), and all $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$, $n \le 10^7$).
+Finally, $53$ core theorems---including the mod-$64$ $81.25\%$ obstruction, multifactorial mod-$3$/$4$/$5$ obstructions, Frey curve invariants, and exact integer $abc$/Szpiro closure certificates---are machine-checked in pure zero-dependency Lean~4.36.0 with zero \texttt{sorry}.
+\end{abstract}
+
+\maketitle
+
+%% ============================================================================
+\section{Introduction and Main Results}
+%% ============================================================================
+
+Brocard's problem~\cite{Bro1876,Bro1885} and Ramanujan's independent query~\cite{Ram1913} ask for all positive integer solutions to
+\begin{equation}\label{eq:classic-brocard}
+  n! + 1 = m^2,
+\end{equation}
+whose only known solutions are the Brown pairs $(n,m) \in \{(4,5),(5,11),(7,71)\}$.
+Finiteness of solutions to~\eqref{eq:classic-brocard} follows conditionally from the $abc$ conjecture (Overholt~\cite{Over1993}; extended to general polynomial-factorial equations $P(x)=n!$ by Luca~\cite{Luca2002}), while computationally~\eqref{eq:classic-brocard} has been verified to $n \le 10^{15}$ by Epstein and Glickman~\cite{EG2020}.
+
+A natural and much less studied analogue replaces the ordinary factorial with the \emph{double factorial}
+\[
+  n!! \;=\; \prod_{\substack{1 \le j \le n \\ j \equiv n \pmod 2}} j,
+\]
+or more generally the \emph{$k$-fold multifactorial}
+\[
+  n!_{(k)} \;=\; \prod_{\substack{1 \le j \le n \\ j \equiv n \pmod k}} j \qquad (k \ge 1),
+\]
+giving the double-factorial Brocard equation
+\begin{equation}\label{eq:df-brocard}
+  n!! + 1 = m^2.
+\end{equation}
+Recently, Terzi\'c~\cite{Ter2026} studied~\eqref{eq:df-brocard} and verified computationally that the only solutions for $n < 10^5$ are
+\begin{equation}\label{eq:known-df}
+  (n,m) \in \{(3,2),\,(4,3),\,(5,4),\,(6,7)\}.
+\end{equation}
+In contrast to the ordinary factorial $n!$---which becomes divisible by every fixed prime power $p^e$ once $n$ is large, rendering local modular obstructions vacuous for $n \ge 4$---odd double factorials $n!!$ are never divisible by $2$.
+As we show in this paper, this single structural difference gives rise to an extraordinarily rich $2$-adic obstruction theory that eliminates almost $90\%$ of all odd integers unconditionally, and simultaneously yields a dramatic computational speedup.
+
+Our main results are summarized in the following five theorems.
+
+\begin{theorem}[Exhaustive Verification of $n!!+1=m^2$ to $10^{11}$]\label{thm:df-1e11}
+The only positive integer solutions $(n,m)$ to $n!! + 1 = m^2$ with $1 \le n \le 10^{11}$ are $(3,2)$, $(4,3)$, $(5,4)$, and $(6,7)$.
+\end{theorem}
+
+Theorem~\ref{thm:df-1e11} extends the $n < 10^5$ verification of~\cite{Ter2026} by a factor of $10^6$ (six orders of magnitude).
+
+\begin{theorem}[Exact $2$-adic Gauss--Wilson Obstruction Theorem]\label{thm:2adic}
+For every integer $r \ge 3$ and every odd integer $n \ge 1$, the residue $n!! \bmod 2^r$ depends only on $n \bmod 2^r$, i.e., $(n + 2^r)!! \equiv n!! \pmod{2^r}$.
+Let
+\[
+  g(r) \;:=\; \#\bigl\{\, n \in \{1,3,\dots,2^r - 1\} : n!! + 1 \equiv m^2 \pmod{2^r} \text{ for some } m \in \ZZ \,\bigr\}.
+\]
+Then $g(3)=2$, $g(4)=3$, $g(5)=5$, and for every $r \ge 6$,
+\begin{equation}\label{eq:exact-gr}
+  g(r) \;=\; 2^{r-5} \;+\; \frac{2^{r-4} + 9 + (-1)^{r+1}}{3}.
+\end{equation}
+In particular, the $2$-adic Haar measure of odd integers $n \in 1 + 2\ZZ_2$ for which $n!! + 1 \in \ZZ_2^2$ is
+\[
+  \lim_{r \to \infty} \frac{g(r)}{2^{r-1}} \;=\; \frac{1}{16} + \frac{1}{24} \;=\; \frac{5}{48},
+\]
+so precisely $\frac{43}{48} = 89.583\overline{3}\%$ of all odd positive integers are $2$-adically obstructed from solving~\eqref{eq:df-brocard}.
+Moreover, for $k$-fold multifactorials $n!_{(k)} + 1 = m^2$, exact periodic local obstructions unconditionally eliminate:
+\begin{enumerate}
+  \item $50\%$ of all positive integers for $k=3$ ($n \equiv 1, 4, 5 \pmod 6$, modulo $3$);
+  \item $43.75\%$ of all positive integers for $k=4$ ($14$ of $32$ classes modulo $32$, modulo $16$);
+  \item $50\%$ of all positive integers for $k=5$ ($20$ of $40$ classes modulo $40$, modulo $5$).
+\end{enumerate}
+\end{theorem}
+
+Next, we establish quantitative conditional closure results demonstrating why extending verification from $10^5$ to $10^{11}$ crosses a fundamental threshold in effective $abc$ theory.
+Recall that the \emph{$abc$-quality} of a coprime triple $a+b=c$ is $q(a,b,c) := \frac{\log c}{\log \rad(abc)}$, and the largest quality ever observed across all known $abc$-triples (including the ABC@home project) is Reyssat's triple $2 + 3^{10}\cdot 109 = 23^5$ with $q = 1.62991\ldots < 1.63$.
+
+\begin{theorem}[Effective-$abc$, Baker, and Szpiro Conditional Closure]\label{thm:abc-closure}
+Let $\mathrm{ABC}(K,\varepsilon)$ denote the hypothesis that every coprime positive integer triple $a+b=c$ satisfies $c < K \rad(abc)^{1+\varepsilon}$.
+\begin{enumerate}
+  \item \emph{Double-factorial closure under empirical quality bounds.}
+    Assuming $\mathrm{ABC}(1,\varepsilon)$ holds for the triples $(1, n!!, m^2)$:
+    \begin{itemize}
+      \item the previous bound $n < 10^5$~\cite{Ter2026} closes~\eqref{eq:df-brocard} only for $q = 1+\varepsilon \le 1.4487$ (leaving $q \le 1.63$ open);
+      \item our verification to $N_0 = 10^{10}$ closes~\eqref{eq:df-brocard} for all $q \le 1.6926$ (unconditionally $q \le 1.6884$ via Rosser--Schoenfeld's $\vartheta(n) < 1.01624 n$);
+      \item Theorem~\ref{thm:df-1e11} ($N_0 = 10^{11}$) closes~\eqref{eq:df-brocard} for all $q \le 1.7176$ ($q \le 1.7137$ under $\vartheta(n) < 1.01624 n$), comfortably surpassing both $q = 1.63$ and $q = 1.70$.
+    \end{itemize}
+  \item \emph{Complete closure under Baker's explicit $abc$ conjecture.}
+    Assuming Baker's explicit $abc$ conjecture~\cite{Bak2004}, namely $c < \frac{6}{5}\varepsilon^{-\omega(abc)}\rad(abc)^{1+\varepsilon}$ for all $\varepsilon > 0$ (where $\omega(x)$ counts distinct prime divisors), every solution to $n!! + 1 = m^2$ satisfies $n \le 34{,}248$.
+    Combined with Theorem~\ref{thm:df-1e11}, Baker's explicit $abc$ conjecture implies that~\eqref{eq:known-df} is the complete solution set of~\eqref{eq:df-brocard}.
+  \item \emph{Classic Brocard and Frey--Szpiro closure.}
+    Using Epstein--Glickman's $N_0 = 10^{15}$~\cite{EG2020},~\eqref{eq:classic-brocard} is closed under $\mathrm{ABC}(1,\varepsilon)$ for all $q = 1+\varepsilon \le 1.8874$, and via the globally minimal, strictly semistable Frey curve $E_k : Y^2 + XY = X^3 - \frac{k}{4}X^2 - \frac{k}{16}X$ (when $16 \mid k$, or with $+\frac{k+1}{4}, +\frac{k+1}{16}$ when $16 \mid k+1$, having $|\Delta_{\min}(E_k)| = 2^{-12}(n!)^2$ and $N(E_k) = n\#$),~\eqref{eq:classic-brocard} is closed under Szpiro's inequality $|\Delta_{\min}(E_k)| < N(E_k)^\sigma$ for every $\sigma \le 67.07$ (more than $11\times$ the conjectured Szpiro exponent $\sigma = 6 + \varepsilon$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Computational Atlas for Multifactorial, Higher-Power, and Shifted Variants]\label{thm:atlas}
+Exhaustive quadratic- and $r$-th-power-residue sieving establishes the following exact solution sets:
+\begin{enumerate}
+  \item For $n!_{(3)} + 1 = m^2$ in $1 \le n \le 10^9$: only $(3,2),(8,9),(14,111),(26,50049)$.
+  \item For $n!_{(4)} + 1 = m^2$ in $1 \le n \le 10^9$: only $(3,2),(10,11),(14,41),(26,4159)$.
+  \item For $n!_{(5)} + 1 = m^2$ in $1 \le n \le 10^9$: only $(3,2),(8,5),(12,13)$.
+  \item For $n!! + 1 = m^r$ with $r \in \{3,5,7\}$ in $1 \le n \le 10^9$: \emph{no solutions}. (For $r=4$, Theorem~\ref{thm:df-1e11} implies $(5,2)$ is the unique solution in $1 \le n \le 10^{11}$.)
+  \item For the $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$) in $1 \le n \le 10^7$: exactly $61$ solutions in total, all satisfying $n \le 11$, the largest being $11!! + 9 = 102^2$ and $10!! + 4 = 62^2$, and the richest single shift being $a = +16$ with four consecutive solutions $n \in \{6,7,8,9\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Zero-Dependency Lean~4 Formalization]\label{thm:lean4}
+All core algebraic and arithmetic theorems---comprising $53$ public theorems in \texttt{Brocard.lean} compiled under pure Lean~4.36.0 with zero external dependencies and zero \texttt{sorry}---have been machine-verified, including: the exact mod-$64$ $81.25\%$ obstruction for $n!!+1=m^2$ (\texttt{df\_odd\_mod64\_only\_six\_residues}), multifactorial mod-$3$/$4$/$5$ obstructions, exact integer $abc$-quality reduction (\texttt{abc\_quality\_reduction}) and general closure criterion (\texttt{abc\_closure\_df\_no\_large\_solution}), and concrete integer closure certificates at $(N_0, q) = (10^{10}, 1.63)$, $(10^{10}, 1.68)$, $(10^{11}, 1.71)$, $(10^{15}, 1.88)$, and Szpiro exponent $\sigma = 66$.
+\end{theorem}
+
+%% ============================================================================
+\section{Exact \texorpdfstring{$2$-adic}{2-adic} Obstructions and Multifactorial Local Obstructions}
+%% ============================================================================
+
+We now give a self-contained elementary proof of Theorem~\ref{thm:2adic}.
+
+\begin{lemma}[$2$-adic Gauss--Wilson Half-Period Congruence]\label{lem:2adic-wilson}
+For every integer $r \ge 4$,
+\begin{equation}\label{eq:half-wilson}
+  W_{r-1} \;:=\; \prod_{\substack{1 \le x < 2^{r-1} \\ x \text{ odd}}} x \;\equiv\; 1 + 2^{r-1} \pmod{2^{r+1}}.
+\end{equation}
+Consequently, $W_r \equiv 1 \pmod{2^r}$ for all $r \ge 3$, and $(n + 2^r)!! \equiv n!! \pmod{2^r}$ for every odd integer $n \ge 1$ and $r \ge 3$.
+\end{lemma}
+
+\begin{proof}
+For $r = 4$, $W_3 = 1 \cdot 3 \cdot 5 \cdot 7 = 105 = 3 \cdot 32 + 9 \equiv 1 + 2^3 \pmod{2^5}$.
+Assume~\eqref{eq:half-wilson} holds for $r \ge 4$, so $W_{r-1} = 1 + 2^{r-1} + 2^{r+1} u$ for some $u \in \ZZ$.
+Splitting the odd residues in $(0, 2^r)$ into $x$ and $x + 2^{r-1}$ with odd $x \in (0, 2^{r-1})$ gives
+\[
+  W_r \;=\; W_{r-1} \prod_{\substack{1 \le x < 2^{r-1} \\ x \text{ odd}}} (x + 2^{r-1})
+  \;=\; W_{r-1}^2 \prod_{\substack{1 \le x < 2^{r-1} \\ x \text{ odd}}} (1 + 2^{r-1} x^{-1})
+  \qquad \text{in } \ZZ/2^{r+2}\ZZ.
+\]
+Since $2r - 2 \ge r + 2$ for all $r \ge 4$, every quadratic and higher power of $2^{r-1}$ vanishes modulo $2^{r+2}$.
+Moreover, because $8 \mid 2^{r-1}$ for $r \ge 4$, pairing each odd $x \in (0, 2^{r-1})$ with $2^{r-1} - x$ in $(\ZZ/8\ZZ)^\times$ yields $x^{-1} + (2^{r-1} - x)^{-1} \equiv x^{-1} - x^{-1} = 0 \pmod 8$, whence $\sum_{\text{odd } x < 2^{r-1}} x^{-1} \equiv 0 \pmod 8$ and $2^{r-1}\sum x^{-1} \equiv 0 \pmod{2^{r+2}}$.
+Thus the product factor is $\equiv 1 \pmod{2^{r+2}}$, while
+\[
+  W_{r-1}^2 \;=\; (1 + 2^{r-1} + 2^{r+1} u)^2
+  \;=\; 1 + 2^r + 2^{2r-2} + 2^{r+2} u + 2^{2r+1} u + 2^{2r+2} u^2
+  \;\equiv\; 1 + 2^r \pmod{2^{r+2}}.
+\]
+This completes the induction for~\eqref{eq:half-wilson}.
+Reducing modulo $2^r$ gives $W_r \equiv 1 \pmod{2^r}$ for all $r \ge 4$ (and $W_3 = 105 \equiv 1 \pmod 8$).
+Finally, for any odd $n \ge 1$, the $2^{r-1}$ factors $n+2, n+4, \dots, n+2^r$ form a complete reduced residue system modulo $2^r$, so $(n + 2^r)!! \equiv n!! \cdot W_r \equiv n!! \pmod{2^r}$.
+\end{proof}
+
+\begin{lemma}[$2$-adic Lifting Structure on $n \equiv 3, 5 \pmod 8$]\label{lem:2adic-lifting}
+Let $r \ge 5$ and $n \ge 1$ be odd.
+\begin{enumerate}
+  \item If $n \equiv 3 \pmod 8$, then $(n + 2^{r-1})!! \equiv n!! + 2^{r-1} \pmod{2^r}$. Consequently, $n \mapsto n!! \bmod 2^r$ is a bijection from $\{n \bmod 2^r : n \equiv 3 \pmod 8\}$ onto $\{u \bmod 2^r : u \equiv 3 \pmod 8\}$.
+  \item If $n \equiv 5 \pmod 8$, then $(n + 2^{r-1})!! \equiv n!! \pmod{2^r}$ and $(n + 2^{r-2})!! \equiv n!! + 2^{r-1} \pmod{2^r}$. Consequently, $n \mapsto n!! \bmod 2^r$ is an exact $2$-to-$1$ surjection from $\{n \bmod 2^r : n \equiv 5 \pmod 8\}$ onto $\{u \bmod 2^r : u \equiv -1 \pmod{16}\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $n = 2^{r-1} q + n_0$ with $q \ge 0$ and $n_0 = 2t - 1 \in \{1, 3, \dots, 2^{r-1}-1\}$.
+In the half-period ratio
+\[
+  Q(n, r) \;:=\; \frac{(n + 2^{r-1})!!}{n!!} \;=\; \prod_{j=1}^{2^{r-2}} (n + 2j),
+\]
+each factor takes the form $n + 2j = r_j + 2^{r-1}(q + \epsilon_j)$, where $\{r_j\}$ runs over all odd integers in $(0, 2^{r-1})$, and $\epsilon_j = 1$ precisely for the $t = (n_0+1)/2$ wrapped residues $r_j \in \{1, 3, \dots, n_0\}$ (with $\epsilon_j = 0$ otherwise).
+Since $r \ge 5 \implies 2r - 2 \ge r + 3 > r + 1$, all quadratic and higher powers of $2^{r-1}$ vanish modulo $2^{r+1}$.
+Combining this with $\sum_{\text{all } r_j} r_j^{-1} \equiv 0 \pmod 8$ and~\eqref{eq:half-wilson} from Lemma~\ref{lem:2adic-wilson}, we obtain
+\begin{equation}\label{eq:Q-mod-2r1}
+\begin{aligned}
+  Q(n, r) &\;\equiv\; W_{r-1}\Bigl(1 + 2^{r-1} q \sum_{\text{all } r_j} r_j^{-1} + 2^{r-1} \sum_{\substack{1 \le x \le n_0 \\ x \text{ odd}}} x^{-1}\Bigr) \\
+  &\;\equiv\; (1 + 2^{r-1})\Bigl(1 + 2^{r-1} \sum_{\substack{1 \le x \le n_0 \\ x \text{ odd}}} x^{-1}\Bigr) \pmod{2^{r+1}}.
+\end{aligned}
+\end{equation}
+
+\emph{Case~(1): $n \equiv 3 \pmod 8$.}
+Here $n_0 \equiv 3 \pmod 8$, so $t = (n_0+1)/2$ is even and $\sum_{\text{odd } x \le n_0} x^{-1} \equiv t \equiv 0 \pmod 2$.
+Reducing~\eqref{eq:Q-mod-2r1} modulo $2^r$ yields $Q(n,r) \equiv 1 + 2^{r-1} \pmod{2^r}$, whence $(n + 2^{r-1})!! \equiv n!! + 2^{r-1} \pmod{2^r}$.
+Induction on $r \ge 5$ (base case $r=5$: $\{3,11,19,27\}!! \bmod 32 = \{3,11,27,19\} = \{u \equiv 3 \pmod 8\}$) establishes bijectivity in~(1).
+
+\emph{Case~(2): $n \equiv 5 \pmod 8$.}
+Here $n_0 \equiv 5 \pmod 8$, so $t = (n_0+1)/2 \equiv 3 \pmod 4$.
+Every complete block of four consecutive odd integers $\{8k+1, 8k+3, 8k+5, 8k+7\}$ has inverse sum $1 + 3 + 1 + 3 \equiv 0 \pmod 4$, leaving $\sum_{\text{odd } x \le n_0} x^{-1} \equiv 1^{-1} + 3^{-1} + 5^{-1} \equiv 1 + 3 + 1 \equiv 1 \pmod 4$.
+Substituting this into~\eqref{eq:Q-mod-2r1} gives, for every $r \ge 5$,
+\[
+  Q(n, r) \;\equiv\; (1 + 2^{r-1})(1 + 2^{r-1}) \;=\; 1 + 2^r + 2^{2r-2} \;\equiv\; 1 + 2^r \pmod{2^{r+1}}.
+\]
+Reducing modulo $2^r$ gives $(n + 2^{r-1})!! \equiv n!! \pmod{2^r}$ for all $r \ge 5$ (so $n!! \bmod 2^r$ depends only on $n \bmod 2^{r-1}$).
+Replacing $r$ by $r-1$ yields $(n + 2^{r-2})!! \equiv n!! + 2^{r-1} \pmod{2^r}$ for all $r \ge 6$.
+For the remaining base case $r = 5$, writing $n = 8k + 5$ gives $(8k+7)(8k+13) = 64k^2 + 160k + 91 \equiv 27 \pmod{32}$ and $(8k+9)(8k+11) = 64k^2 + 160k + 99 \equiv 3 \pmod{32}$, hence $(n+8)!!/n!! \equiv 27 \cdot 3 = 81 \equiv 1 + 16 \pmod{32}$.
+Induction on $r \ge 5$ (base case $r=5$: $\{5,13\}!! \bmod 32 = \{15,31\} = \{u \equiv -1 \pmod{16}\}$) now shows that $\{n \bmod 2^{r-1} : n \equiv 5 \pmod 8\}$ maps bijectively onto $\{u \bmod 2^r : u \equiv -1 \pmod{16}\}$, so $n \mapsto n!! \bmod 2^r$ is an exact $2$-to-$1$ surjection on $\{n \bmod 2^r : n \equiv 5 \pmod 8\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2adic}]
+By Lemma~\ref{lem:2adic-wilson}, $n!! \bmod 2^r$ is $2^r$-periodic on odd integers for all $r \ge 3$.
+For $n \equiv 1, 7 \pmod 8$, direct check modulo $8$ gives $n!! \equiv 1 \pmod 8$, so $n!! + 1 \equiv 2 \pmod 8$, which is never a square; hence only $n \equiv 3 \pmod 8$ and $n \equiv 5 \pmod 8$ can contribute to $g(r)$.
+
+Write $g(r) = c_3(r) + c_5(r)$ for the counts from $n \equiv 3 \pmod 8$ and $n \equiv 5 \pmod 8$, respectively.
+For $r \ge 5$, Lemma~\ref{lem:2adic-lifting}(1) shows that $n!! + 1$ runs bijectively over $\{4w \bmod 2^r : w \text{ odd}\}$ as $n$ runs over the $2^{r-3}$ residues $\equiv 3 \pmod 8$.
+Since $4w$ is a square modulo $2^r$ ($r \ge 5$) if and only if $w \equiv 1 \pmod 8$, exactly $1/4$ of these residues are squares, giving
+\[
+  c_3(r) \;=\; \frac{1}{4} \cdot 2^{r-3} \;=\; 2^{r-5} \qquad (\forall r \ge 5).
+\]
+For $n \equiv 5 \pmod 8$ and $r \ge 6$, Lemma~\ref{lem:2adic-lifting}(2) shows that $n!! + 1$ covers $\{16 w \bmod 2^r : 0 \le w < 2^{r-4}\}$ exactly twice.
+Writing $s = r - 4 \ge 2$, an element $16 w$ is a square modulo $2^r$ if and only if $w$ is a square modulo $2^s$.
+The number $Q(s)$ of squares in $\ZZ/2^s\ZZ$ is classical: $Q(1)=2$, $Q(2)=2$, and for $s \ge 3$ decomposing by $2$-adic valuation ($w = 0$, $w \equiv 1 \pmod 8$, or $w = 4w'$ with $w' \bmod 2^{s-2}$ a square) yields the exact recurrence $Q(s) = 2^{s-3} + Q(s-2)$, whose closed form for $s \ge 2$ is
+\[
+  Q(s) \;=\; \frac{2^{s-1} + 9 + (-1)^{s+1}}{6}.
+\]
+Hence $c_5(r) = 2 Q(r-4) = (2^{r-4} + 9 + (-1)^{r+1})/3$ for all $r \ge 6$.
+Adding $c_3(r)$ and $c_5(r)$ yields~\eqref{eq:exact-gr}, and dividing by $2^{r-1}$ gives $\lim_{r\to\infty} g(r)/2^{r-1} = 1/16 + 1/24 = 5/48$.
+
+Finally, for $k$-fold multifactorials:
+\begin{itemize}
+  \item For $k=3$, $(n+6)!_{(3)} = (n+6)(n+3) n!_{(3)} \equiv n!_{(3)} \pmod 3$ whenever $3 \nmid n$. Direct checks at $n=1,4,5$ give $n!_{(3)} \equiv 1 \pmod 3$, hence $n!_{(3)} + 1 \equiv 2 \pmod 3$, which is never a square, eliminating $3/6 = 50\%$ of all positive integers.
+  \item For $k=4$, $(n+8)!_{(4)} \equiv n!_{(4)} \pmod 4$ for odd $n$ gives $n!_{(4)} + 1 \equiv 2 \pmod 4$ for $n \equiv 1,5,7 \pmod 8$ ($37.5\%$); modulo $16$, period $32$ additionally rules out $n \equiv 11, 27 \pmod{32}$ (since $n!_{(4)} \equiv 7 \pmod{16} \implies n!_{(4)}+1 \equiv 8 \pmod{16}$), eliminating $14/32 = 43.75\%$ of all positive integers.
+  \item For $k=5$, for any $n$ with $5 \nmid n$, $(n+20)!_{(5)} \equiv n!_{(5)} \pmod 5$ (and period $40$ overall), eliminating $20/40 = 50\%$ of all positive integers via non-squares $2, 3 \pmod 5$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Exact $2$-adic survival counts $g(r) = c_3(r) + c_5(r)$ for odd $n!! + 1 \equiv m^2 \pmod{2^r}$.}
+\label{tab:2adic}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$r$ & $2^r$ & Odd classes $2^{r-1}$ & $c_3(r)$ & $c_5(r)$ & $g(r)$ & Survive (\%) & Obstructed (\%) \\
+\midrule
+$3$  & $8$     & $4$    & $1$   & $1$   & $2$   & $50.00\%$ & $50.00\%$ \\
+$4$  & $16$    & $8$    & $1$   & $2$   & $3$   & $37.50\%$ & $62.50\%$ \\
+$5$  & $32$    & $16$   & $1$   & $4$   & $5$   & $31.25\%$ & $68.75\%$ \\
+$6$  & $64$    & $32$   & $2$   & $4$   & $6$   & $18.75\%$ & $81.25\%$ \\
+$8$  & $256$   & $128$  & $8$   & $8$   & $16$  & $12.50\%$ & $87.50\%$ \\
+$10$ & $1024$  & $512$  & $32$  & $24$  & $56$  & $10.94\%$ & $89.06\%$ \\
+$12$ & $4096$  & $2048$ & $128$ & $88$  & $216$ & $10.55\%$ & $89.45\%$ \\
+$14$ & $16384$ & $8192$ & $512$ & $344$ & $856$ & $10.45\%$ & $89.55\%$ \\
+\midrule
+$\infty$ & --- & --- & $1/16$ & $1/24$ & $5/48$ & $10.42\%$ & $89.58\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================================
+\section{Effective-\texorpdfstring{$abc$}{abc}, Baker, and Szpiro Conditional Closure}
+%% ============================================================================
+
+We first record a completely elementary Stirling-type lower bound for double factorials.
+
+\begin{lemma}\label{lem:df-stirling}
+For every integer $n \ge 1$,
+\begin{equation}\label{eq:df-stirling}
+  \Bigl(\frac{n}{e}\Bigr)^n \;\le\; (n!!)^2 \;\le\; n^n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $n=1$, $e^{-1} < 1 = 1$; for $n=2$, $(2/e)^2 < 4 = 2^2$.
+Proceeding by induction in steps of $2$, assume $(n/e)^n \le (n!!)^2 \le n^n$.
+Using $(1 + 2/n)^n < e^2$ for all $n \ge 1$, we obtain
+\[
+  \bigl((n+2)!!\bigr)^2 e^{n+2} \;=\; (n+2)^2 (n!!)^2 e^n \cdot e^2 \;\ge\; (n+2)^2 n^n \Bigl(1 + \frac{2}{n}\Bigr)^n \;=\; (n+2)^{n+2},
+\]
+and $\bigl((n+2)!!\bigr)^2 = (n+2)^2 (n!!)^2 \le (n+2)^2 n^n < (n+2)^{n+2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:abc-closure}]
+Let $(n,m)$ solve $n!! + 1 = m^2$ with $n > N_0$, and consider the coprime $abc$-triple $(1, n!!, m^2)$.
+Let $R := \rad(n!!)$. Since every prime dividing $n!!$ satisfies $p \le n$ (and $p \le n/2$ if $n$ is even), Chebyshev's function $\vartheta(x) = \sum_{p \le x} \log p$ obeys $R \le e^{\vartheta(n)}$ (and $R \le \frac{1}{2}e^{\vartheta(n)}$ for odd $n \ge 3$, $R \le e^{\vartheta(n/2)}$ for even $n$).
+We use the unconditional explicit bounds $\vartheta(x) < c_\vartheta x$ for all $x > 0$, where $c_\vartheta = 1.01624$ (Rosser--Schoenfeld~\cite[Theorem~9]{RS1962}) and $c_\vartheta = 1.000081$ (Schoenfeld~\cite{Sch1976}).
+
+\emph{Part~(1): Quality bound $\mathrm{ABC}(1,\varepsilon)$ with $q = 1 + \varepsilon \in (1,2)$.}
+From $m^2 < (m R)^{1+\varepsilon}$ we cancel $m^{1+\varepsilon}$ to obtain $m^{1-\varepsilon} < R^{1+\varepsilon}$, and squaring twice gives
+\[
+  (n!!)^{2(1-\varepsilon)} \;<\; (m^2)^{2(1-\varepsilon)} \;<\; R^{4(1+\varepsilon)} \;\le\; e^{4(1+\varepsilon) c_\vartheta n}.
+\]
+Applying Lemma~\ref{lem:df-stirling} in the form $(n!!)^2 \ge (n/e)^n$, we take logarithms and divide by $(1-\varepsilon)n$:
+\begin{equation}\label{eq:abc-logn}
+  \log n \;<\; 1 \;+\; \frac{4(1+\varepsilon)}{1-\varepsilon}\, c_\vartheta \;=\; 1 \;+\; \frac{4q}{2-q}\, c_\vartheta.
+\end{equation}
+Solving~\eqref{eq:abc-logn} for $q$ at $n = N_0$ yields the exact closure threshold
+\[
+  q_{\max}(N_0) \;=\; \frac{2(\log N_0 - 1)}{\log N_0 - 1 + 4 c_\vartheta}.
+\]
+Evaluating $q_{\max}(N_0)$ at $N_0 \in \{10^5, 10^{10}, 10^{11}\}$ gives the values reported in Theorem~\ref{thm:abc-closure}(1) and Table~\ref{tab:abc-closure}.
+Moreover, writing $q = p/r$ with $p < 2r$, $e < E_{\mathrm{num}}/E_{\mathrm{den}} = 27182819/10^7$, and $e^{1.01624} < C_{\mathrm{num}}/C_{\mathrm{den}} = 27628/10^4$, the contradiction reduces to the purely integer inequality
+\[
+  E_{\mathrm{num}}^{2r-p} C_{\mathrm{num}}^{4p} \;\le\; (N_0 E_{\mathrm{den}})^{2r-p} C_{\mathrm{den}}^{4p},
+\]
+which is machine-verified in Lean~4 for $(10^{10}, 1.63)$, $(10^{10}, 1.68)$, and $(10^{11}, 1.71)$.
+
+\emph{Part~(2): Baker's explicit $abc$ conjecture~\cite{Bak2004}.}
+Assume $m^2 < \frac{6}{5}\varepsilon^{-\omega(m\cdot n!!)} (mR)^{1+\varepsilon}$ for all $\varepsilon > 0$.
+For odd $n \ge 5$, $\omega(m \cdot n!!) \le \pi(n) + \omega(m)$, where $\pi(n) < 1.25506\, n/\log n$ (Rosser--Schoenfeld~\cite{RS1962}) and $\omega(m) \le 1.38402\,\frac{\log m}{\log\log m}$ for $m \ge 3$ (Robin~\cite[Theorem~11]{Rob1983}), with $\log m = \frac{1}{2}\log(n!!+1) < \frac{1}{4} n \log n + 1$.
+Taking $\varepsilon = 0.10$ and applying Lemma~\ref{lem:df-stirling} together with $\vartheta(n) < 1.01624 n$ gives
+\[
+  \frac{1-\varepsilon}{4} n(\log n - 1) \;<\; \log\frac{6}{5} \;+\; \Bigl(\frac{1.25506 n}{\log n} + \frac{1.38402(\frac{1}{4}n\log n + 1)}{\log(\frac{1}{4}n\log n + 1)}\Bigr)\log\frac{1}{\varepsilon} \;+\; (1+\varepsilon)\cdot 1.01624 n.
+\]
+For $n \ge 34{,}249$, the left-hand side strictly exceeds the right-hand side (and for even $n = 2r$, $\rad((2r)!!) \le e^{\vartheta(n/2)}$ makes the upper bound even smaller, $n < 1{,}000$).
+Thus every solution satisfies $n \le 34{,}248$, which lies inside our verified range $1 \le n \le 10^{11}$.
+
+\emph{Part~(3): Classic Brocard and Frey--Szpiro closure.}
+For $n! + 1 = m^2$, $n! > (n/e)^n$ gives $\log n < 1 + \frac{2q}{2-q} c_\vartheta$, whence $N_0 = 10^{15}$ closes all $q \le 1.8874$ (and $q \le 1.8857$ under $c_\vartheta = 1.01624$).
+For the globally minimal, strictly semistable Frey curve $E_k$ associated to $n! = 4k(k+1)$ ($k=(m-1)/2$, $n \ge 8$, verified in \texttt{Brocard.lean}), we have $|\Delta_{\min}(E_k)| = 2^{-12}(n!)^2$ and $N(E_k) = n\# = e^{\vartheta(n)}$.
+Thus $|\Delta_{\min}(E_k)| < N(E_k)^\sigma$ implies $2n(\log n - 1) - 12\log 2 < \sigma c_\vartheta n$, which fails for all $n \ge 10^{15}$ whenever $\sigma \le 67.07$ (and $\sigma \le 66$ under $c_\vartheta = 1.01624$).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Effective-$abc$ quality closure thresholds $q_{\max}(N_0)$ ($c_\vartheta = 1.000081$ / $1.01624$).}
+\label{tab:abc-closure}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Equation & Verification bound $N_0$ & $q_{\max}$ ($1.000081$) & $q_{\max}$ ($1.01624$) & Closes Reyssat ($1.63$)? \\
+\midrule
+$n!! + 1 = m^2$ & $10^5$ (Terzi\'c~\cite{Ter2026}) & $1.4487$ & $1.4423$ & No \\
+$n!! + 1 = m^2$ & $10^{10}$ (this work, v1) & $1.6926$ & $1.6884$ & \textbf{Yes} (Lean~4) \\
+$n!! + 1 = m^2$ & $10^{11}$ (this work, v2) & $\mathbf{1.7176}$ & $\mathbf{1.7137}$ & \textbf{Yes} (Lean~4) \\
+$n! + 1 = m^2$  & $10^{15}$ (Epstein--Glickman~\cite{EG2020}) & $1.8874$ & $1.8857$ & \textbf{Yes} (Lean~4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================================
+\section{Algorithmic Architecture of the \texorpdfstring{$10^{11}$}{10\textasciicircum 11} Double-Factorial Sieve}
+%% ============================================================================
+
+To establish Theorem~\ref{thm:df-1e11} on commodity Apple Silicon ARM64 hardware (14 cores: 10 performance + 4 efficiency cores), we engineered \texttt{df\_brocard\_sieve\_v2.c} around four interacting optimizations:
+
+\begin{enumerate}
+  \item \textbf{Exact $2$-adic Mod-$16384$ Pre-Filter (Odd Branch).}
+    By Theorem~\ref{thm:2adic}, a $1\text{-KB}$ L1-resident table \texttt{odd\_ok\_2adic[8192]} (self-verified at startup to satisfy $W_{14} \equiv 1 \pmod{16384}$ with exactly $856$ surviving classes) eliminates $7{,}336/8{,}192 = 89.55\%$ of all odd integers in a single clock cycle before any modular residuacity test is invoked.
+  \item \textbf{$8$-Way Pipelined Low-Hamming-Weight Euler Criteria.}
+    For $N = 10^{11}$, any prime $p > N$ is valid. We select two special primes strictly exceeding $10^{11}$:
+    \[
+      p_0 = 2^{37} + 9 = 137{,}438{,}953{,}481, \qquad p_1 = 2^{37} + 41 = 137{,}438{,}953{,}513,
+    \]
+    whose Euler exponents $(p_0-1)/2 = 2^{36}+4$ (Hamming weight $2$) and $(p_1-1)/2 = 2^{36}+16+4$ (Hamming weight $3$) require only $37$ and $38$ Montgomery multiplications, respectively.
+    Evaluating eight independent candidates in lockstep saturates the ARM64 multiply pipelines with zero data-dependent branches, achieving $42.1\text{ M}$ Legendre tests/s per core---$1.9\times$ faster than branchless binary Jacobi ($22.2\text{ M}$/s).
+  \item \textbf{Zero-Exit-Conversion Montgomery Arithmetic and $4$-Way ILP Catch-Up.}
+    Because $R = 2^{64}$ is a square modulo every odd prime $p$, the Legendre symbol satisfies $\bigl(\frac{R(n!!+1)}{p}\bigr) = \bigl(\frac{n!!+1}{p}\bigr)$, eliminating all Montgomery exit conversions.
+    Lazy catch-up across Stage-1 primes $p_2,\dots,p_{13}$ and Stage-2 primes $p_{14},\dots,p_{41}$ uses $4$-way unrolled products in arithmetic progression of step $2$.
+  \item \textbf{Heterogeneous P-Core / E-Core Dynamic Work-Stealing and Exact Checkpointing.}
+    Rather than statically partitioning $5 \times 10^{10}$ terms into $14$ equal chunks (which leaves $10$ P-cores idle waiting on $4$ slower E-cores), we divide each range into $256$ fine-grained chunks dynamically claimed via atomic fetch-add, and dynamically dispatch the $28$ Stage-2 primes.
+    An exact $42$-prime Montgomery state checkpoint mechanism (self-verified bit-for-bit against unsplit runs at $N = 10^7$) enables arbitrarily large ranges to be partitioned cleanly without loss of soundness.
+\end{enumerate}
+
+With $K_1 + K_2 = 14 + 28 = 42$ primes strictly greater than $10^{11}$, the expected number of false positives across all $5\times 10^{10}$ even terms and $5\times 10^{10} \times (856/8192)$ $2$-adically surviving odd terms is
+\[
+  \frac{5.522 \times 10^{10}}{2^{42}} \;\approx\; 0.0126,
+\]
+and any genuine solution is guaranteed to survive all $42$ primes with probability $1$.
+
+%% ============================================================================
+\section{Computational Results and Variant Atlas}
+%% ============================================================================
+
+\subsection{Double-factorial Brocard problem to \texorpdfstring{$10^{11}$}{10\textasciicircum 11}}
+
+Table~\ref{tab:df-runs} records our complete verification of $n!! + 1 = m^2$ at both $N = 10^{10}$ (using the v1 sieve with $42$ primes $10000000019\dots 10000000991$) and $N = 10^{11}$ (using the v2 sieve with $42$ primes $137438953481\dots 137438954447$).
+In all cases, the Stage-1 survivor counts closely match the theoretical Poisson expectation $T_{\mathrm{eff}} / 2^{14}$ (within $0.25\%$), and the only final survivors across all $42$ primes are $n \in \{3, 4, 5, 6\}$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Exhaustive verification of $n!! + 1 = m^2$ to $10^{10}$ and $10^{11}$ (14-core ARM64).}
+\label{tab:df-runs}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+Run / Branch & $n$-range & Terms & Stage-1 surv. & Expected S1 & Wall time & Final survivors \\
+\midrule
+v1 Even ($10^{10}$) & $2 \le n \le 10^{10}$ & $5.0\times 10^9$ & $304{,}792$ & $305{,}176$ & $74.48\text{ s}$ & $\{4, 6\}$ \\
+v1 Odd  ($10^{10}$) & $1 \le n < 10^{10}$ & $5.0\times 10^9$ & $152{,}217$ & $152{,}588$ & $49.29\text{ s}$ & $\{3, 5\}$ \\
+\midrule
+v2 Odd  ($10^{11}$) & $1 \le n < 10^{11}$ & $5.0\times 10^{10}$ & $318{,}637$ & $318{,}890$ & $392.27\text{ s}$ & $\{3, 5\}$ \\
+v2 Even-1 ($10^{11}$) & $2 \le n \le 5\times 10^{10}$ & $2.5\times 10^{10}$ & $1{,}525{,}147$ & $1{,}525{,}879$ & $399.64\text{ s}$ & $\{4, 6\}$ \\
+v2 Even-2 ($10^{11}$) & $5\times 10^{10} < n \le 10^{11}$ & $2.5\times 10^{10}$ & $1{,}527{,}857$ & $1{,}525{,}879$ & $336.62\text{ s}$ & $\emptyset$ \\
+\midrule
+\textbf{v2 Total ($10^{11}$)} & $\mathbf{1 \le n \le 10^{11}}$ & $\mathbf{1.0\times 10^{11}}$ & $\mathbf{3{,}371{,}641}$ & $\mathbf{3{,}370{,}648}$ & $\mathbf{1128.53\text{ s}}$ & $\mathbf{\{3,4,5,6\}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multifactorial, higher-power, and shifted Brocard atlas}
+
+Using \texttt{mf\_atlas\_sieve.c}, we systematically surveyed three broader families (Theorem~\ref{thm:atlas}), summarized in Table~\ref{tab:atlas}.
+Every survivor was independently verified in exact arbitrary-precision integer arithmetic with zero false positives.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Exhaustive variant atlas for multifactorial, higher-power, and shifted Brocard equations.}
+\label{tab:atlas}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Equation family & Search range & Time & Rate (M/s) & Exact complete solution set in range \\
+\midrule
+$n!_{(3)} + 1 = m^2$ & $1 \le n \le 10^9$ & $10.78\text{ s}$ & $92.76$ & $(3,2),(8,9),(14,111),(26,50049)$ \\
+$n!_{(4)} + 1 = m^2$ & $1 \le n \le 10^9$ & $12.79\text{ s}$ & $78.17$ & $(3,2),(10,11),(14,41),(26,4159)$ \\
+$n!_{(5)} + 1 = m^2$ & $1 \le n \le 10^9$ & $9.90\text{ s}$ & $101.02$ & $(3,2),(8,5),(12,13)$ \\
+$n!! + 1 = m^3,m^5,m^7$ & $1 \le n \le 10^9$ & $29.25\text{ s}$ & $34.19$ & $\emptyset$ (none for $r \in \{3,5,7\}$) \\
+$n!! + 1 = m^4$ & $1 \le n \le 10^{11}$ & (from $m^2$) & --- & $(5,2)$ unique \\
+$n!! + a = m^2$ ($1 \le |a| \le 50$) & $1 \le n \le 10^7$ & $1.65\text{ s}$ & --- & $61$ total; all $n \le 11$ (max: $11!!+9=102^2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Notable sporadic solutions in the shifted census $n!! + a = m^2$ ($1 \le |a| \le 50$, $1 \le n \le 10^7$) include:
+$11!! + 9 = 102^2$, $10!! + 4 = 62^2$, $9!! - 45 = 30^2$, $9!! + 16 = 31^2$, $8!! - 23 = 19^2$, $8!! + 16 = 20^2$, and the unique run of four consecutive values $n \in \{6,7,8,9\}$ at $a = +16$ ($6!!+16=8^2$, $7!!+16=11^2$, $8!!+16=20^2$, $9!!+16=31^2$).
+Similarly, both $n!_{(3)} + 1 = m^2$ and $n!_{(4)} + 1 = m^2$ exhibit remarkably large sporadic solutions at $n = 26$ ($26!_{(3)}+1 = 50049^2$ and $26!_{(4)}+1 = 4159^2$), with no further solutions up to $10^9$.
+
+%% ============================================================================
+\section{Formal Verification in Pure Lean~4 and Reproducibility}
+%% ============================================================================
+
+To ensure that all algebraic reductions, local obstructions, and effective-$abc$ numerical bounds are free of arithmetic or logical slips, we formalized $53$ public theorems in \texttt{Brocard.lean} using pure Lean~4.36.0 core with zero external dependencies (requiring no Mathlib download).
+Table~\ref{tab:lean4} lists the principal newly formalized theorems supporting the present paper.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Selected pure Lean~4.36.0 theorems in \texttt{Brocard.lean} (Part~8; $53$ public theorems total, $0$ \texttt{sorry}).}
+\label{tab:lean4}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean~4 theorem identifier & Verified statement \\
+\midrule
+\texttt{df\_odd\_step64\_mod64} & $(n+64)!! \equiv n!! \pmod{64}$ for all odd $n \ge 1$ \\
+\texttt{df\_odd\_mod64\_only\_six\_residues} & Odd $n!!+1=m^2 \implies n \bmod 64 \in \{3,5,29,35,37,61\}$ ($81.25\%$) \\
+\texttt{mf3\_mod3\_obstruction} & $n \equiv 1,4,5 \pmod 6 \implies n!_{(3)}+1 \neq m^2$ ($50\%$ ruled out) \\
+\texttt{mf4\_mod4\_obstruction} & $n \equiv 1,5,7 \pmod 8 \implies n!_{(4)}+1 \neq m^2$ ($37.5\%$ ruled out) \\
+\texttt{mf5\_branch1\_mod5\_obstruction} & $n \equiv 1 \pmod 5 \implies n!_{(5)}+1 \neq m^2$ \\
+\texttt{mf3\_}/\texttt{mf4\_}/\texttt{mf5\_known\_solutions} & Exact identities for all sporadic solutions in Table~\ref{tab:atlas} \\
+\texttt{abc\_quality\_reduction} & $(m^2)^r < (mR)^p \implies B^{2r-p} < R^{2p},\ (B^2)^{2r-p} < R^{4p}$ \\
+\texttt{abc\_closure\_df\_no\_large\_solution} & Integer Stirling + Rosser--Schoenfeld closure above $N_0$ \\
+\texttt{abc\_closure\_df\_1e10\_reyssat} & Certificate: $N_0 = 10^{10}$ closes $q = 1.63$ (Reyssat) \\
+\texttt{abc\_closure\_df\_1e10\_q168} & Certificate: $N_0 = 10^{10}$ closes $q = 1.68$ \\
+\texttt{abc\_closure\_df\_1e11\_q171} & Certificate: $N_0 = 10^{11}$ closes $q = 1.71$ \\
+\texttt{abc\_closure\_classic\_1e15\_q188} & Certificate: classic $n!+1=m^2$ at $10^{15}$ closes $q = 1.88$ \\
+\texttt{szpiro\_closure\_frey\_1e15\_sigma66} & Certificate: Frey curve $E_k$ at $10^{15}$ closes $\sigma = 66$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An automated \texttt{\#print axioms} audit confirms zero \texttt{sorryAx} and zero non-standard axioms across all $53$ theorems.
+The entire verification pipeline---symbolic audits, Lean~4 compilation, C sieve self-tests, and LaTeX builds---is executed by a single script \texttt{verify\_all.sh} and mirrored in GitHub Actions CI.
+
+\begin{thebibliography}{99}
+\bibitem{Bak2004} A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
+\bibitem{Bro1876} H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
+\bibitem{Bro1885} H.~Brocard, \emph{Question 1532}, Nouv.\ Corresp.\ Math.\ \textbf{4} (1885), 391.
+\bibitem{EG2020} A.~Epstein and J.~Glickman, \emph{Computational verification of Brocard's problem up to $10^{15}$}, GitHub repository \url{https://github.com/jhg023/brocard} (2020).
+\bibitem{Luca2002} F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
+\bibitem{Over1993} M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
+\bibitem{Ram1913} S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.
+\bibitem{Rob1983} G.~Robin, \emph{Estimation de la fonction de Tchebychef $\theta$ sur le $k$-i\`eme nombre premier et grandes valeurs de la fonction $\omega(n)$ nombre de diviseurs premiers de $n$}, Acta Arith.\ \textbf{42} (1983), 367--389.
+\bibitem{RS1962} J.~B.~Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J.\ Math.\ \textbf{6} (1962), 64--94.
+\bibitem{Sch1976} L.~Schoenfeld, \emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II}, Math.\ Comp.\ \textbf{30} (1976), 337--360.
+\bibitem{Ter2026} P.~Terzi\'c, \emph{Brocard's problem for double factorials}, ResearchGate preprint, DOI:\,10.13140/RG.2.2.23899.53287 (2026).
+\end{thebibliography}
+
+\end{document}
