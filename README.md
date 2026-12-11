@@ -1,6 +1,7 @@
 # Brocard's Problem & Polynomial-Factorial Diophantine Equations
 
 [![End-to-End Verification](https://github.com/tearsofphoenix/brocard/actions/workflows/verify.yml/badge.svg)](https://github.com/tearsofphoenix/brocard/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25089816.svg)](https://doi.org/10.5281/zenodo.25089816)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Research manuscripts, exact symbolic verification suites, zero-dependency Lean 4 formalization (**84 theorems, 0 `sorry`** — including arbitrary-$r$ $2$-adic closed forms for $k=2,4$, the universal odd-prime Teichmüller–Fermat-quotient lifting theorem, and complete pure-$\mathbb{N}$ Baker (2004) explicit $abc$ closure across all 8 Diophantine families), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
@@ -50,4 +51,4 @@ The identical pipeline is configured in `.github/workflows/verify.yml` for GitHu
 - `df_brocard_sieve.c` & `df_brocard_1e10.log` — v1 double-factorial sieve verifying $1 \le n \le 10^{10}$ in 123.77 s.
 - `brocard_v2.c`, `brocard_sieve.c`, `mitm_delta.c`, `analyze_brocard.py` — Companion tools for classical Brocard $n! + 1 = x^2$.
 - `.github/workflows/verify.yml` & `verify_all.sh` — Reproducible CI and local one-click verification.
-- `SUBMISSION_GUIDE.md`, `REPORT.md`, `LICENSE`, `CITATION.cff` — Referee-audited arXiv/journal submission guide (epistemic boundary, target venues, bibliography audit), detailed technical research report, MIT license, and CFF 1.2.0 citation metadata (v2.0.1).
+- `SUBMISSION_GUIDE.md`, `REPORT.md`, `LICENSE`, `CITATION.cff`, `.zenodo.json` — Referee-audited arXiv/journal submission guide (epistemic boundary, target venues, bibliography audit), detailed technical research report, MIT license, CFF 1.2.0 citation metadata, and Zenodo archive metadata (Concept DOI: `10.5281/zenodo.25089816`).

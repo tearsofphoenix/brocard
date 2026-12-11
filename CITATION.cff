@@ -3,6 +3,14 @@ title: "Brocard's Problem & Polynomial-Factorial Diophantine Equations: N^{5/6} 
 message: "If you use these manuscripts, Lean 4 formalization, symbolic verification scripts, or C sieves in your research, please cite this repository and/or the accompanying manuscripts."
 type: software
 version: 2.0.2
+doi: 10.5281/zenodo.25089816
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25089816
+    description: "Zenodo Concept DOI (resolves to latest version)"
+  - type: doi
+    value: 10.5281/zenodo.25089817
+    description: "Zenodo Version DOI for release v2.0.2"
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/tearsofphoenix/brocard"
