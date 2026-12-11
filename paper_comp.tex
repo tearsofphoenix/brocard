@@ -32,7 +32,9 @@
   Verification to $10^{11}$, Exact $2$-adic Obstructions,\\
   Effective-$abc$ Closure, and Formalization in Lean~4}
 
-\author{Research Draft}
+\author{Isaac Liu}
+\email{tearsofphoenix@icloud.com}
+\urladdr{https://github.com/tearsofphoenix/brocard}
 \date{\today}
 
 \subjclass[2020]{11D61, 11Y50, 11A07, 68V20}
@@ -41,13 +43,13 @@
 \begin{document}
 
 \begin{abstract}
-We investigate the double-factorial Brocard equation $n!! + 1 = m^2$ together with its $k$-fold multifactorial ($n!_{(k)} + 1 = m^2$), higher-power ($n!! + 1 = m^r$), and shifted ($n!! + a = m^2$) analogues from structural, conditional, computational, and formal-verification perspectives.
+We investigate the double-factorial Brocard equation $n!! + 1 = m^2$ together with its $k$-fold multifactorial ($n!_{(k)} + 1 = m^2$), higher-power ($n!! + 1 = m^r$), and shifted ($n!! + a = m^2$) analogues from structural, conditional, computational, and formal-verification perspectives (complementing our unconditional Pad\'e theory~\cite{Liu2026Theory}).
 First, using Gauss's generalization of Wilson's theorem modulo $2^r$, we prove an exact $2$-adic obstruction theorem showing that the survival count of odd residue classes modulo $2^r$ for $n!! + 1 \in \ZZ_2^2$ satisfies the closed formula $g(r) = 2^{r-5} + (2^{r-4} + 9 + (-1)^{r+1})/3$ for all $r \ge 6$; consequently, exactly $43/48 = 89.583\overline{3}\%$ of all odd positive integers are $2$-adically obstructed from solving $n!! + 1 = m^2$.
 Analogous periodic local obstructions eliminate $50\%$ of all integers for $n!_{(3)} + 1 = m^2$ (modulo $3$), $43.75\%$ for $n!_{(4)} + 1 = m^2$ (modulo $16$), and $50\%$ for $n!_{(5)} + 1 = m^2$ (modulo $5$).
 Second, combining an elementary induction $(n!!)^2 e^n \ge n^n$ with Rosser--Schoenfeld's explicit prime-counting bounds, we prove explicit conditional closure theorems showing that exhaustive verification up to $N_0 = 10^{11}$ completely closes $n!! + 1 = m^2$ under every $abc$-quality hypothesis $q(a,b,c) \le 1.7176$ (far exceeding Reyssat's all-time empirical record $q = 1.62991$) as well as under Baker's explicit $abc$ conjecture (2004), which implies $n \le 34{,}248$.
 Third, we deploy a heterogeneous ARM64 quadratic-residue sieve combining a modulo-$16384$ $2$-adic pre-filter, $8$-way pipelined low-Hamming-weight Euler criteria on $2^{37}+9$ and $2^{37}+41$, and dynamic work-stealing across $42$ primes exceeding $10^{11}$, establishing that the only solutions to $n!! + 1 = m^2$ in $1 \le n \le 10^{11}$ are $(3,2),(4,3),(5,4),(6,7)$---a $10^6$-fold advance over the $n < 10^5$ bound of Terzi\'c (2026).
 We further report complete computational atlases for $n!_{(k)} + 1 = m^2$ ($k \in \{3,4,5\}$, $n \le 10^9$), $n!! + 1 = m^r$ ($r \in \{3,5,7\}$, $n \le 10^9$), and all $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$, $n \le 10^7$).
-Finally, $53$ core theorems---including the mod-$64$ $81.25\%$ obstruction, multifactorial mod-$3$/$4$/$5$ obstructions, Frey curve invariants, and exact integer $abc$/Szpiro closure certificates---are machine-checked in pure zero-dependency Lean~4.36.0 with zero \texttt{sorry}.
+Finally, $67$ core theorems---including the complete arbitrary-$r$ proof of the $43/48$ $2$-adic Gauss--Wilson obstruction theorem, multifactorial mod-$3$/$4$/$5$ obstructions, Frey curve invariants, and exact integer $abc$/Szpiro closure certificates---are machine-checked in pure zero-dependency Lean~4.36.0 with zero \texttt{sorry}.
 \end{abstract}
 
 \maketitle
@@ -61,7 +63,7 @@ Brocard's problem~\cite{Bro1876,Bro1885} and Ramanujan's independent query~\cite
   n! + 1 = m^2,
 \end{equation}
 whose only known solutions are the Brown pairs $(n,m) \in \{(4,5),(5,11),(7,71)\}$.
-Finiteness of solutions to~\eqref{eq:classic-brocard} follows conditionally from the $abc$ conjecture (Overholt~\cite{Over1993}; extended to general polynomial-factorial equations $P(x)=n!$ by Luca~\cite{Luca2002}), while computationally~\eqref{eq:classic-brocard} has been verified to $n \le 10^{15}$ by Epstein and Glickman~\cite{EG2020}.
+Finiteness of solutions to~\eqref{eq:classic-brocard} follows conditionally from the $abc$ conjecture (Overholt~\cite{Over1993}; extended to general polynomial-factorial equations $P(x)=n!$ by Luca~\cite{Luca2002}), unconditional power-saving upper bounds are developed in the companion paper~\cite{Liu2026Theory}, and computationally~\eqref{eq:classic-brocard} has been verified to $n \le 10^{15}$ by Epstein and Glickman~\cite{EG2020}.
 
 A natural and much less studied analogue replaces the ordinary factorial with the \emph{double factorial}
 \[
@@ -146,7 +148,8 @@ Exhaustive quadratic- and $r$-th-power-residue sieving establishes the following
 \end{theorem}
 
 \begin{theorem}[Zero-Dependency Lean~4 Formalization]\label{thm:lean4}
-All core algebraic and arithmetic theorems---comprising $53$ public theorems in \texttt{Brocard.lean} compiled under pure Lean~4.36.0 with zero external dependencies and zero \texttt{sorry}---have been machine-verified, including: the exact mod-$64$ $81.25\%$ obstruction for $n!!+1=m^2$ (\texttt{df\_odd\_mod64\_only\_six\_residues}), multifactorial mod-$3$/$4$/$5$ obstructions, exact integer $abc$-quality reduction (\texttt{abc\_quality\_reduction}) and general closure criterion (\texttt{abc\_closure\_df\_no\_large\_solution}), and concrete integer closure certificates at $(N_0, q) = (10^{10}, 1.63)$, $(10^{10}, 1.68)$, $(10^{11}, 1.71)$, $(10^{15}, 1.88)$, and Szpiro exponent $\sigma = 66$.
+All core algebraic and arithmetic theorems---comprising $67$ public theorems in \texttt{Brocard.lean} compiled under pure Lean~4.36.0 with zero external dependencies and zero \texttt{sorry}---have been machine-verified (see Table~\ref{tab:lean4}).
+These include the complete arbitrary-$r$ proof of Theorem~\ref{thm:2adic} (Gauss--Wilson half-period congruence, $2^r$-periodicity, bijectivity, Hensel lifting, exact square counts, and \texttt{df\_2adic\_exact\_closed\_form}, establishing $48\,g(r) = 5\cdot 2^{r-1} + \{128,160\}$ for all $r \ge 6$), multifactorial mod-$3$/$4$/$5$ obstructions, exact integer $abc$-quality reduction (\texttt{abc\_quality\_reduction}) and closure criterion (\texttt{abc\_closure\_df\_no\_large\_solution}), and concrete integer closure certificates at $(N_0, q) = (10^{10}, 1.63)$, $(10^{10}, 1.68)$, $(10^{11}, 1.71)$, $(10^{15}, 1.88)$, and Szpiro exponent $\sigma = 66$.
 \end{theorem}
 
 %% ============================================================================
@@ -454,14 +457,14 @@ Similarly, both $n!_{(3)} + 1 = m^2$ and $n!_{(4)} + 1 = m^2$ exhibit remarkably
 \section{Formal Verification in Pure Lean~4 and Reproducibility}
 %% ============================================================================
 
-To ensure that all algebraic reductions, local obstructions, and effective-$abc$ numerical bounds are free of arithmetic or logical slips, we formalized $53$ public theorems in \texttt{Brocard.lean} using pure Lean~4.36.0 core with zero external dependencies (requiring no Mathlib download).
-Table~\ref{tab:lean4} lists the principal newly formalized theorems supporting the present paper.
+To ensure that all algebraic reductions, arbitrary-$r$ $2$-adic proofs, local obstructions, and effective-$abc$ numerical bounds are free of arithmetic or logical slips, we formalized $67$ public theorems in \texttt{Brocard.lean} using pure Lean~4.36.0 core with zero external dependencies (requiring no Mathlib download).
+Table~\ref{tab:lean4} lists the principal newly formalized theorems supporting the present paper (Parts~8 and~9).
 
 \begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Selected pure Lean~4.36.0 theorems in \texttt{Brocard.lean} (Part~8; $53$ public theorems total, $0$ \texttt{sorry}).}
+\caption{Selected pure Lean~4.36.0 theorems in \texttt{Brocard.lean} (Parts~8--9; $67$ public theorems total, $0$ \texttt{sorry}).}
 \label{tab:lean4}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -469,6 +472,14 @@ Lean~4 theorem identifier & Verified statement \\
 \midrule
 \texttt{df\_odd\_step64\_mod64} & $(n+64)!! \equiv n!! \pmod{64}$ for all odd $n \ge 1$ \\
 \texttt{df\_odd\_mod64\_only\_six\_residues} & Odd $n!!+1=m^2 \implies n \bmod 64 \in \{3,5,29,35,37,61\}$ ($81.25\%$) \\
+\texttt{wilsonOdd\_half\_period\_congr} & $W_{r-1} \equiv 1 + 2^{r-1} \pmod{2^{r+1}}$ for all $r \ge 4$ \\
+\texttt{df\_odd\_periodic\_two\_pow} & $(n + 2^r)!! \equiv n!! \pmod{2^r}$ for all $r \ge 3$ and odd $n$ \\
+\texttt{df\_mod3\_bijective\_two\_pow} & $n \mapsto n!! \bmod 2^r$ bijects $\{n \equiv 3 \pmod 4\}$ onto $\{u \equiv 3 \pmod 4\}$ \\
+\texttt{df\_mod5\_bijective\_half\_two\_pow} & $n \mapsto n!! \bmod 2^{r-1}$ bijects $\{n \equiv 5 \pmod 8\}$ onto $\{u \equiv 7 \pmod 8\}$ \\
+\texttt{hensel\_odd\_sq\_mod\_two\_pow} & Hensel lifting: odd $x$ is a square mod $2^s \iff x \equiv 1 \pmod 8$ ($s \ge 3$) \\
+\texttt{squaresMod\_two\_pow\_closed\_form} & $3\,S(2^s) = 2^{s-1} + (4 \text{ if } 2 \mid s \text{ else } 5)$ for all $s \ge 2$ \\
+\texttt{df\_2adic\_exact\_closed\_form} & $48\,g(r) = 5\cdot 2^{r-1} + (128 \text{ if } 2 \mid r \text{ else } 160)$ for all $r \ge 6$ \\
+\texttt{df\_2adic\_haar\_asymptotic\_bounds} & $5\cdot 2^{r-1} < 48\,g(r) \le 5\cdot 2^{r-1} + 160$ ($\lim g(r)/2^{r-1} = 5/48$) \\
 \texttt{mf3\_mod3\_obstruction} & $n \equiv 1,4,5 \pmod 6 \implies n!_{(3)}+1 \neq m^2$ ($50\%$ ruled out) \\
 \texttt{mf4\_mod4\_obstruction} & $n \equiv 1,5,7 \pmod 8 \implies n!_{(4)}+1 \neq m^2$ ($37.5\%$ ruled out) \\
 \texttt{mf5\_branch1\_mod5\_obstruction} & $n \equiv 1 \pmod 5 \implies n!_{(5)}+1 \neq m^2$ \\
@@ -484,14 +495,15 @@ Lean~4 theorem identifier & Verified statement \\
 \end{tabular}
 \end{table}
 
-An automated \texttt{\#print axioms} audit confirms zero \texttt{sorryAx} and zero non-standard axioms across all $53$ theorems.
-The entire verification pipeline---symbolic audits, Lean~4 compilation, C sieve self-tests, and LaTeX builds---is executed by a single script \texttt{verify\_all.sh} and mirrored in GitHub Actions CI.
+An automated \texttt{\#print axioms} audit confirms zero \texttt{sorryAx} and zero non-standard axioms across all $67$ theorems.
+All source files, Lean~4 proofs, C~sieves, verification logs, and the single-command audit pipeline (\texttt{verify\_all.sh}, mirrored in GitHub Actions CI) are publicly archived at \url{https://github.com/tearsofphoenix/brocard}.
 
 \begin{thebibliography}{99}
 \bibitem{Bak2004} A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
 \bibitem{Bro1876} H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
 \bibitem{Bro1885} H.~Brocard, \emph{Question 1532}, Nouv.\ Corresp.\ Math.\ \textbf{4} (1885), 391.
 \bibitem{EG2020} A.~Epstein and J.~Glickman, \emph{Computational verification of Brocard's problem up to $10^{15}$}, GitHub repository \url{https://github.com/jhg023/brocard} (2020).
+\bibitem{Liu2026Theory} I.~Liu, \emph{Improved power savings for polynomial-factorial equations, multifactorials, and explicit semistable $abc$-reductions for Brocard's problem}, companion manuscript (\texttt{paper\_draft.tex}), \url{https://github.com/tearsofphoenix/brocard} (2026).
 \bibitem{Luca2002} F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
 \bibitem{Over1993} M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
 \bibitem{Ram1913} S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.

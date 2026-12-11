@@ -29,9 +29,14 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: "[2/4] Build & Axiom-Audit Brocard.lean (53 Theorems, 0 sorry)"
+      - name: "[2/4] Build & Axiom-Audit Brocard.lean (67 Theorems, 0 sorry)"
         run: |
           lake build
+          THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
+          if [ "$THM_COUNT" -ne 67 ]; then
+            echo "ERROR: Expected 67 public theorems in Brocard.lean, found ${THM_COUNT}!"
+            exit 1
+          fi
           AXIOM_OUT="$(lake env lean --stdin <<'EOF'
           import Brocard
           #print axioms Brocard.brown_4_5
@@ -50,6 +55,20 @@ jobs:
           #print axioms Brocard.abc_closure_df_1e11_q171
           #print axioms Brocard.abc_closure_classic_1e15_q188
           #print axioms Brocard.szpiro_closure_frey_1e15_sigma66
+          #print axioms Brocard.wilsonOdd_half_period_congr
+          #print axioms Brocard.halfPeriodRatio_mod_two_pow_succ
+          #print axioms Brocard.df_odd_periodic_two_pow
+          #print axioms Brocard.df_odd_lifting_mod3
+          #print axioms Brocard.df_odd_lifting_mod5_half
+          #print axioms Brocard.df_odd_lifting_mod5_quarter
+          #print axioms Brocard.df_mod3_bijective_two_pow
+          #print axioms Brocard.df_mod5_bijective_half_two_pow
+          #print axioms Brocard.hensel_odd_sq_mod_two_pow
+          #print axioms Brocard.squaresMod_two_pow_step
+          #print axioms Brocard.squaresMod_two_pow_closed_form
+          #print axioms Brocard.df_2adic_survival_decomp
+          #print axioms Brocard.df_2adic_exact_closed_form
+          #print axioms Brocard.df_2adic_haar_asymptotic_bounds
           EOF
           )"
           echo "$AXIOM_OUT"

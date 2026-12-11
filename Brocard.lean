@@ -1157,7 +1157,1583 @@ theorem szpiro_closure_frey_1e15_sigma66 :
 
 end
 
+/-!
+## Part 9: Complete Arbitrary-`r` 2-adic Gauss–Wilson Obstruction Theorem (`∀ r ≥ 6`)
+
+We prove, in pure zero-dependency Lean 4 core for EVERY integer `r`, the full
+2-adic Gauss–Wilson theory for odd double factorials `n!!`:
+  1. `wilsonOdd_half_period_congr`: `W_{r-1} ≡ 1 + 2^(r-1) (mod 2^(r+1))` for all `r ≥ 4`.
+  2. `halfPeriodRatio_mod_two_pow_succ`: exact value of `(n + 2^(r-1))!! / n!! (mod 2^(r+1))`.
+  3. `df_odd_periodic_two_pow`: `(n + 2^r)!! ≡ n!! (mod 2^r)` for all `r ≥ 3` and odd `n`.
+  4. `df_odd_lifting_mod3`, `df_odd_lifting_mod5_half`, `df_odd_lifting_mod5_quarter`.
+  5. `df_mod3_bijective_two_pow` and `df_mod5_two_to_one_two_pow` (`∀ r ≥ 5`).
+  6. Hensel lifting for squares modulo `2^s` and the exact closed-form survival count
+     `48 * dfOddSurvivors r = 5 * 2^(r-1) + (if r % 2 = 0 then 128 else 160)` for all `r ≥ 6`
+     (establishing the exact `43/48 = 89.583...%` 2-adic Haar obstruction density).
+-/
+
+/-- Product of `len` consecutive odd-stepped integers `a * (a + 2) * ⋯ * (a + 2*(len - 1))`. -/
+def oddRangeProd (a : Nat) : Nat → Nat
+  | 0 => 1
+  | len + 1 => oddRangeProd a len * (a + 2 * len)
+
+/-- Gauss–Wilson odd product `W_r = ∏_{1 ≤ x < 2^r, x odd} x` (for `r ≥ 1`). -/
+def wilsonOdd (r : Nat) : Nat :=
+  oddRangeProd 1 (2 ^ (r - 1))
+
+/-- Half-period ratio `Q(n, r) = (n + 2^(r-1))!! / n!! = ∏_{j=1}^{2^(r-2)} (n + 2j)`. -/
+def halfPeriodRatio (n r : Nat) : Nat :=
+  oddRangeProd (n + 2) (2 ^ (r - 2))
+
+private theorem oddRangeProd_add (a k₁ k₂ : Nat) :
+    oddRangeProd a (k₁ + k₂) = oddRangeProd a k₁ * oddRangeProd (a + 2 * k₁) k₂ := by
+  induction k₂ with
+  | zero => simp [oddRangeProd]
+  | succ k₂ ih =>
+    have h1 : k₁ + (k₂ + 1) = (k₁ + k₂) + 1 := by omega
+    rw [h1, oddRangeProd, ih, oddRangeProd, Nat.mul_assoc]
+    congr 2; omega
+
+private theorem oddRangeProd_succ_left (a k : Nat) :
+    oddRangeProd a (k + 1) = a * oddRangeProd (a + 2) k := by
+  have h1 : k + 1 = 1 + k := by omega
+  rw [h1, oddRangeProd_add]
+  simp [oddRangeProd]
+
+private theorem oddRangeProd_peel_both (a k : Nat) :
+    oddRangeProd a (k + 2) = a * (a + 2 * (k + 1)) * oddRangeProd (a + 2) k := by
+  rw [oddRangeProd, oddRangeProd_succ_left]
+  ac_rfl
+
+private theorem oddRangeProd_step_telescope (a k : Nat) :
+    a * oddRangeProd (a + 2) k = oddRangeProd a k * (a + 2 * k) := by
+  rw [← oddRangeProd_succ_left, oddRangeProd]
+
+private theorem doubleFactorial_add_two_mul_oddRange (n : Nat) :
+    ∀ k : Nat, doubleFactorial (n + 2 * k) = doubleFactorial n * oddRangeProd (n + 2) k := by
+  intro k
+  induction k with
+  | zero => simp [oddRangeProd]
+  | succ k ih =>
+    have heq : n + 2 * (k + 1) = (n + 2 * k) + 2 := by omega
+    rw [heq, doubleFactorial, ih, oddRangeProd]
+    have hfac : n + 2 * k + 2 = n + 2 + 2 * k := by omega
+    rw [hfac]
+    ac_rfl
+
+private theorem doubleFactorial_odd_is_odd (n : Nat) (hodd : n % 2 = 1) :
+    doubleFactorial n % 2 = 1 := by
+  have haux : ∀ k : Nat, doubleFactorial (2 * k + 1) % 2 = 1 := by
+    intro k
+    induction k with
+    | zero => decide
+    | succ k ih =>
+      have heq : 2 * (k + 1) + 1 = (2 * k + 1) + 2 := by omega
+      rw [heq, doubleFactorial, Nat.mul_mod, ih]
+      omega
+  have heq : n = 2 * (n / 2) + 1 := by omega
+  rw [heq]
+  exact haux (n / 2)
+
+private theorem two_pow_dvd_two_pow {a b : Nat} (h : a ≤ b) : 2 ^ a ∣ 2 ^ b := by
+  refine ⟨2 ^ (b - a), ?_⟩
+  rw [← Nat.pow_add]
+  congr 1; omega
+
+private theorem mod_eq_of_dvd_sub {x y m : Nat} (hxy : y ≤ x) (hdvd : m ∣ (x - y)) :
+    x % m = y % m := by
+  rcases hdvd with ⟨q, hq⟩
+  have hx : x = y + m * q := by omega
+  rw [hx, Nat.add_mul_mod_self_left]
+
+private theorem mul_mod_two_pow_cancel {a x y : Nat} (ha : a % 2 = 1) :
+    ∀ k : Nat, (a * x) % (2 ^ k) = (a * y) % (2 ^ k) → x % (2 ^ k) = y % (2 ^ k) := by
+  intro k
+  induction k with
+  | zero => intro _; simp [Nat.mod_one]
+  | succ k ih =>
+    intro h
+    have hprev : (a * x) % (2 ^ k) = (a * y) % (2 ^ k) := by
+      have hdiv : 2 ^ k ∣ 2 ^ (k + 1) := two_pow_dvd_two_pow (by omega)
+      calc (a * x) % (2 ^ k)
+          = ((a * x) % (2 ^ (k + 1))) % (2 ^ k) := (Nat.mod_mod_of_dvd (a * x) hdiv).symm
+        _ = ((a * y) % (2 ^ (k + 1))) % (2 ^ k) := by rw [h]
+        _ = (a * y) % (2 ^ k) := Nat.mod_mod_of_dvd (a * y) hdiv
+    have hxy_k : x % (2 ^ k) = y % (2 ^ k) := ih hprev
+    have hstep : ∀ u v : Nat, v ≤ u → u % (2 ^ k) = v % (2 ^ k) →
+        (a * u) % (2 ^ (k + 1)) = (a * v) % (2 ^ (k + 1)) →
+        u % (2 ^ (k + 1)) = v % (2 ^ (k + 1)) := by
+      intro u v hvu hmodk hmul
+      have hdiff_k : 2 ^ k ∣ (u - v) := by
+        refine ⟨u / 2 ^ k - v / 2 ^ k, ?_⟩
+        have hu := Nat.div_add_mod u (2 ^ k)
+        have hv := Nat.div_add_mod v (2 ^ k)
+        have hqle : v / 2 ^ k ≤ u / 2 ^ k := Nat.div_le_div_right hvu
+        rw [Nat.mul_sub_left_distrib]
+        omega
+      rcases hdiff_k with ⟨d, hd⟩
+      have hu_eq : u = v + 2 ^ k * d := by omega
+      have ha_diff : 2 ^ (k + 1) ∣ a * (2 ^ k * d) := by
+        have h1 : (a * v + a * (2 ^ k * d)) % (2 ^ (k + 1)) = (a * v) % (2 ^ (k + 1)) := by
+          have : a * u = a * v + a * (2 ^ k * d) := by rw [hu_eq, Nat.mul_add]
+          rw [← this]; exact hmul
+        have h2 : (a * (2 ^ k * d)) % (2 ^ (k + 1)) = 0 := by
+          have hpos : 0 < 2 ^ (k + 1) := Nat.pow_pos (by decide)
+          have hadd := Nat.add_mod (a * v) (a * (2 ^ k * d)) (2 ^ (k + 1))
+          rw [h1] at hadd
+          have hlt1 : (a * v) % (2 ^ (k + 1)) < 2 ^ (k + 1) := Nat.mod_lt _ hpos
+          have hlt2 : (a * (2 ^ k * d)) % (2 ^ (k + 1)) < 2 ^ (k + 1) := Nat.mod_lt _ hpos
+          by_cases hsum_lt : (a * v) % (2 ^ (k + 1)) + (a * (2 ^ k * d)) % (2 ^ (k + 1)) < 2 ^ (k + 1)
+          · rw [Nat.mod_eq_of_lt hsum_lt] at hadd; omega
+          · have hsub : ((a * v) % (2 ^ (k + 1)) + (a * (2 ^ k * d)) % (2 ^ (k + 1))) % (2 ^ (k + 1)) =
+                (a * v) % (2 ^ (k + 1)) + (a * (2 ^ k * d)) % (2 ^ (k + 1)) - 2 ^ (k + 1) := by
+              rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+            rw [hsub] at hadd; omega
+        exact Nat.dvd_of_mod_eq_zero h2
+      rcases ha_diff with ⟨q, hq⟩
+      have hpow : 2 ^ (k + 1) = 2 ^ k * 2 := by rw [Nat.pow_succ]
+      have hmul2 : 2 ^ k * (a * d) = 2 ^ k * (2 * q) := by
+        have : a * (2 ^ k * d) = 2 ^ k * (a * d) := by ac_rfl
+        rw [← this, hq, hpow, Nat.mul_assoc]
+      have h2k_pos : 0 < 2 ^ k := Nat.pow_pos (by decide)
+      have had : a * d = 2 * q := Nat.eq_of_mul_eq_mul_left h2k_pos hmul2
+      have hd_even : d % 2 = 0 := by
+        have hmod2 : (a * d) % 2 = 0 := by rw [had]; omega
+        rw [Nat.mul_mod, ha] at hmod2
+        omega
+      refine mod_eq_of_dvd_sub hvu ?_
+      refine ⟨d / 2, ?_⟩
+      rw [hd, hpow, Nat.mul_assoc]
+      congr 1; omega
+    rcases Nat.le_total y x with hyx | hxy
+    · exact hstep x y hyx hxy_k h
+    · exact (hstep y x hxy hxy_k.symm h.symm).symm
+
+private theorem oddRangeProd_shift_symmetric (M mod : Nat) (hM2 : mod ∣ 2 * (M * M)) :
+    ∀ (m a : Nat), a + (a + 2 * (2 * m - 1)) = M →
+      oddRangeProd (a + M) (2 * m) % mod = oddRangeProd a (2 * m) % mod := by
+  intro m
+  induction m with
+  | zero => intro a _; simp [oddRangeProd]
+  | succ m ih =>
+    intro a hsum
+    have h2m : 2 * (m + 1) = 2 * m + 2 := by omega
+    rw [h2m, oddRangeProd_peel_both (a + M) (2 * m), oddRangeProd_peel_both a (2 * m)]
+    have hpair : ((a + M) * (a + M + 2 * (2 * m + 1))) % mod =
+        (a * (a + 2 * (2 * m + 1))) % mod := by
+      let b := a + 2 * (2 * m + 1)
+      have hab : a + b = M := by omega
+      have hexp : (a + M) * (b + M) = a * b + 2 * (M * M) := by
+        calc (a + M) * (b + M)
+            = a * (b + M) + M * (b + M) := Nat.add_mul a M (b + M)
+          _ = (a * b + a * M) + (M * b + M * M) := by rw [Nat.mul_add a b M, Nat.mul_add M b M]
+          _ = a * b + M * (a + b) + M * M := by rw [Nat.mul_add M a b, Nat.mul_comm a M]; omega
+          _ = a * b + M * M + M * M := by rw [hab]
+          _ = a * b + 2 * (M * M) := by omega
+      have harg : a + M + 2 * (2 * m + 1) = b + M := by omega
+      rw [harg, hexp]
+      rcases hM2 with ⟨q, hq⟩
+      rw [hq, Nat.add_mul_mod_self_left]
+    rw [Nat.mul_mod, hpair, Nat.mul_mod (a * (a + 2 * (2 * m + 1)))]
+    cases m with
+    | zero =>
+      simp [oddRangeProd]
+    | succ m' =>
+      have hsum' : (a + 2) + ((a + 2) + 2 * (2 * (m' + 1) - 1)) = M := by omega
+      have harg2 : a + M + 2 = (a + 2) + M := by omega
+      rw [harg2, ih (a + 2) hsum']
+
+/-- **Theorem (Arbitrary-`r` 2-adic Gauss–Wilson Half-Period Congruence)**:
+    For every `r ≥ 4`, `W_{r-1} ≡ 1 + 2^(r-1) (mod 2^(r+1))`. -/
+theorem wilsonOdd_half_period_congr (r : Nat) (hr : 4 ≤ r) :
+    wilsonOdd (r - 1) % (2 ^ (r + 1)) = (1 + 2 ^ (r - 1)) % (2 ^ (r + 1)) := by
+  have haux : ∀ k : Nat, wilsonOdd (k + 3) % (2 ^ (k + 5)) = (1 + 2 ^ (k + 3)) % (2 ^ (k + 5)) := by
+    intro k
+    induction k with
+    | zero => decide
+    | succ k ih =>
+      unfold wilsonOdd
+      have hsub1 : (k + 1 + 3) - 1 = k + 3 := by omega
+      have hpow_split : 2 ^ (k + 3) = 2 ^ (k + 2) + 2 ^ (k + 2) := by
+        rw [Nat.pow_succ 2 (k + 2)]; omega
+      rw [hsub1, hpow_split, oddRangeProd_add]
+      let M := 2 ^ (k + 3)
+      have hshift_arg : 1 + 2 * 2 ^ (k + 2) = 1 + M := by
+        show 1 + 2 * 2 ^ (k + 2) = 1 + 2 ^ (k + 3)
+        rw [Nat.pow_succ 2 (k + 2)]; omega
+      have hlen_even : 2 ^ (k + 2) = 2 * 2 ^ (k + 1) := by
+        rw [Nat.pow_succ 2 (k + 1)]; omega
+      have hM2_dvd : 2 ^ (k + 6) ∣ 2 * (M * M) := by
+        have hpow : 2 * (M * M) = 2 ^ (2 * k + 7) := by
+          show 2 * (2 ^ (k + 3) * 2 ^ (k + 3)) = 2 ^ (2 * k + 7)
+          rw [← Nat.pow_add, Nat.mul_comm 2, ← Nat.pow_succ]
+          congr 1; omega
+        rw [hpow]
+        exact two_pow_dvd_two_pow (by omega)
+      have hsym : oddRangeProd (1 + M) (2 ^ (k + 2)) % (2 ^ (k + 6)) =
+          oddRangeProd 1 (2 ^ (k + 2)) % (2 ^ (k + 6)) := by
+        rw [hlen_even]
+        apply oddRangeProd_shift_symmetric M (2 ^ (k + 6)) hM2_dvd (2 ^ (k + 1)) 1
+        have hge : 1 ≤ 2 * 2 ^ (k + 1) := by
+          have : 0 < 2 ^ (k + 1) := Nat.pow_pos (by decide)
+          omega
+        show 1 + (1 + 2 * (2 * 2 ^ (k + 1) - 1)) = 2 ^ (k + 3)
+        rw [← hlen_even, Nat.pow_succ 2 (k + 2)]
+        omega
+      rw [hshift_arg, Nat.mul_mod, hsym, ← Nat.mul_mod]
+      have hW_prev : oddRangeProd 1 (2 ^ (k + 2)) = wilsonOdd (k + 3) := by
+        unfold wilsonOdd; congr 1
+      rw [hW_prev]
+      have hih_mod : wilsonOdd (k + 3) % (2 ^ (k + 5)) = 1 + 2 ^ (k + 3) := by
+        have hlt : 1 + 2 ^ (k + 3) < 2 ^ (k + 5) := by
+          have h1 : 2 ^ (k + 5) = 4 * 2 ^ (k + 3) := by
+            rw [Nat.pow_succ 2 (k + 4), Nat.pow_succ 2 (k + 3)]; omega
+          have h2 : 1 ≤ 2 ^ (k + 3) := Nat.pow_pos (by decide)
+          omega
+        rw [ih, Nat.mod_eq_of_lt hlt]
+      let W := wilsonOdd (k + 3)
+      have hW_eq : W = 1 + M + 2 ^ (k + 5) * (W / 2 ^ (k + 5)) := by
+        have hdm := Nat.div_add_mod W (2 ^ (k + 5))
+        rw [hih_mod] at hdm
+        omega
+      let u := W / 2 ^ (k + 5)
+      have hsq : W * W = 1 + 2 * M + (M * M + 2 ^ (k + 6) * (u + M * u) + (2 ^ (k + 5) * u) * (2 ^ (k + 5) * u)) := by
+        have h1 : W = (1 + M) + 2 ^ (k + 5) * u := hW_eq
+        have h2 : 2 * 2 ^ (k + 5) = 2 ^ (k + 6) := by rw [Nat.pow_succ 2 (k + 5)]; omega
+        let A := 1 + M
+        let B := 2 ^ (k + 5) * u
+        have hAB : (A + B) * (A + B) = A * A + 2 * B * A + B * B := by
+          calc (A + B) * (A + B)
+              = A * (A + B) + B * (A + B) := Nat.add_mul A B (A + B)
+            _ = (A * A + A * B) + (B * A + B * B) := by rw [Nat.mul_add A A B, Nat.mul_add B A B]
+            _ = A * A + 2 * B * A + B * B := by
+                rw [Nat.mul_comm A B, Nat.mul_assoc 2 B A]; omega
+        have hA : A * A = 1 + 2 * M + M * M := by
+          calc (1 + M) * (1 + M)
+              = 1 * (1 + M) + M * (1 + M) := Nat.add_mul 1 M (1 + M)
+            _ = (1 + M) + (M + M * M) := by rw [Nat.one_mul, Nat.mul_add M 1 M, Nat.mul_one]
+            _ = 1 + 2 * M + M * M := by omega
+        have hB : 2 * B * A = 2 ^ (k + 6) * (u + M * u) := by
+          calc 2 * (2 ^ (k + 5) * u) * (1 + M)
+              = (2 * 2 ^ (k + 5)) * (u * (1 + M)) := by ac_rfl
+            _ = 2 ^ (k + 6) * (u + M * u) := by rw [h2, Nat.mul_add u 1 M, Nat.mul_one, Nat.mul_comm u M]
+        calc W * W
+            = (A + B) * (A + B) := by rw [h1]
+          _ = A * A + 2 * B * A + B * B := hAB
+          _ = (1 + 2 * M + M * M) + 2 ^ (k + 6) * (u + M * u) + B * B := by rw [hA, hB]
+          _ = 1 + 2 * M + (M * M + 2 ^ (k + 6) * (u + M * u) + B * B) := by omega
+      have hdvd_rem : 2 ^ (k + 6) ∣
+          (M * M + 2 ^ (k + 6) * (u + M * u) + (2 ^ (k + 5) * u) * (2 ^ (k + 5) * u)) := by
+        have hd1 : 2 ^ (k + 6) ∣ M * M := by
+          have hpow : M * M = 2 ^ (2 * k + 6) := by
+            show 2 ^ (k + 3) * 2 ^ (k + 3) = 2 ^ (2 * k + 6)
+            rw [← Nat.pow_add]; congr 1; omega
+          rw [hpow]; exact two_pow_dvd_two_pow (by omega)
+        have hd2 : 2 ^ (k + 6) ∣ 2 ^ (k + 6) * (u + M * u) := Nat.dvd_mul_right _ _
+        have hd3 : 2 ^ (k + 6) ∣ (2 ^ (k + 5) * u) * (2 ^ (k + 5) * u) := by
+          have h1 : (2 ^ (k + 5) * u) * (2 ^ (k + 5) * u) = (2 ^ (k + 5) * 2 ^ (k + 5)) * (u * u) := by ac_rfl
+          rw [h1, ← Nat.pow_add]
+          exact Nat.dvd_trans (two_pow_dvd_two_pow (by omega)) (Nat.dvd_mul_right _ _)
+        exact Nat.dvd_add (Nat.dvd_add hd1 hd2) hd3
+      rcases hdvd_rem with ⟨q, hq⟩
+      have h2M : 2 * M = 2 ^ (k + 1 + 3) := by
+        show 2 * 2 ^ (k + 3) = 2 ^ (k + 1 + 3)
+        have hk4 : k + 1 + 3 = (k + 3) + 1 := by omega
+        rw [hk4, Nat.pow_succ 2 (k + 3)]; omega
+      have hgoal : (W * W) % 2 ^ (k + 1 + 5) = (1 + 2 ^ (k + 1 + 3)) % 2 ^ (k + 1 + 5) := by
+        have hk6 : k + 1 + 5 = k + 6 := by omega
+        rw [hk6, hsq, hq, h2M, Nat.add_mul_mod_self_left]
+      exact hgoal
+  have h1 : r - 1 = (r - 4) + 3 := by omega
+  have h2 : r + 1 = (r - 4) + 5 := by omega
+  rw [h1, h2]
+  exact haux (r - 4)
+
+private theorem halfPeriodRatio_step4 (r n : Nat) (hr : 4 ≤ r) (hn : n % 2 = 1) :
+    halfPeriodRatio (n + 4) r % (2 ^ (r + 1)) = halfPeriodRatio n r % (2 ^ (r + 1)) := by
+  unfold halfPeriodRatio
+  let k := 2 ^ (r - 2)
+  let M := 2 ^ (r - 1)
+  have h2k : 2 * k = M := by
+    show 2 * 2 ^ (r - 2) = 2 ^ (r - 1)
+    have hsub : r - 1 = (r - 2) + 1 := by omega
+    rw [hsub, Nat.pow_succ 2 (r - 2)]; omega
+  -- Two-step telescoping: (n+2)(n+4) * Q(n+4) = Q(n) * (n+2+M)(n+4+M)
+  have htele1 : (n + 2) * oddRangeProd (n + 4) k = oddRangeProd (n + 2) k * (n + 2 + M) := by
+    have := oddRangeProd_step_telescope (n + 2) k
+    rw [h2k] at this
+    exact this
+  have htele2 : (n + 4) * oddRangeProd (n + 6) k = oddRangeProd (n + 4) k * (n + 4 + M) := by
+    have := oddRangeProd_step_telescope (n + 4) k
+    rw [h2k] at this
+    exact this
+  have htele : ((n + 2) * (n + 4)) * oddRangeProd (n + 6) k =
+      ((n + 2 + M) * (n + 4 + M)) * oddRangeProd (n + 2) k := by
+    calc ((n + 2) * (n + 4)) * oddRangeProd (n + 6) k
+        = (n + 2) * ((n + 4) * oddRangeProd (n + 6) k) := by ac_rfl
+      _ = (n + 2) * (oddRangeProd (n + 4) k * (n + 4 + M)) := by rw [htele2]
+      _ = ((n + 2) * oddRangeProd (n + 4) k) * (n + 4 + M) := by ac_rfl
+      _ = (oddRangeProd (n + 2) k * (n + 2 + M)) * (n + 4 + M) := by rw [htele1]
+      _ = ((n + 2 + M) * (n + 4 + M)) * oddRangeProd (n + 2) k := by ac_rfl
+  -- (n+2+M)(n+4+M) ≡ (n+2)(n+4) (mod 2^(r+1)) because 4 ∣ (2n+6) and 2^(r+1) ∣ M^2
+  have hfac : ((n + 2 + M) * (n + 4 + M)) % (2 ^ (r + 1)) =
+      ((n + 2) * (n + 4)) % (2 ^ (r + 1)) := by
+    have hexp : (n + 2 + M) * (n + 4 + M) =
+        (n + 2) * (n + 4) + (M * (2 * n + 6) + M * M) := by
+      calc (n + 2 + M) * (n + 4 + M)
+          = (n + 2) * (n + 4 + M) + M * (n + 4 + M) := Nat.add_mul (n + 2) M (n + 4 + M)
+        _ = ((n + 2) * (n + 4) + (n + 2) * M) + (M * (n + 4) + M * M) := by
+            rw [Nat.mul_add (n + 2) (n + 4) M, Nat.mul_add M (n + 4) M]
+        _ = (n + 2) * (n + 4) + (M * ((n + 2) + (n + 4)) + M * M) := by
+            rw [Nat.mul_add M (n + 2) (n + 4), Nat.mul_comm (n + 2) M]; omega
+        _ = (n + 2) * (n + 4) + (M * (2 * n + 6) + M * M) := by
+            have : (n + 2) + (n + 4) = 2 * n + 6 := by omega
+            rw [this]
+    have hd1 : 2 ^ (r + 1) ∣ M * (2 * n + 6) := by
+      refine ⟨(n + 3) / 2, ?_⟩
+      have h4 : 2 ^ (r + 1) = M * 4 := by
+        show 2 ^ (r + 1) = 2 ^ (r - 1) * 4
+        have : r + 1 = (r - 1) + 2 := by omega
+        rw [this, Nat.pow_add]
+      rw [h4, Nat.mul_assoc]; congr 1; omega
+    have hd2 : 2 ^ (r + 1) ∣ M * M := by
+      have hpow : M * M = 2 ^ (2 * r - 2) := by
+        show 2 ^ (r - 1) * 2 ^ (r - 1) = 2 ^ (2 * r - 2)
+        rw [← Nat.pow_add]; congr 1; omega
+      rw [hpow]; exact two_pow_dvd_two_pow (by omega)
+    rcases Nat.dvd_add hd1 hd2 with ⟨q, hq⟩
+    rw [hexp, hq, Nat.add_mul_mod_self_left]
+  have hmul : (((n + 2) * (n + 4)) * oddRangeProd (n + 6) k) % (2 ^ (r + 1)) =
+      (((n + 2) * (n + 4)) * oddRangeProd (n + 2) k) % (2 ^ (r + 1)) := by
+    rw [htele, Nat.mul_mod, hfac, ← Nat.mul_mod]
+  have hodd : ((n + 2) * (n + 4)) % 2 = 1 := by
+    have h1 : (n + 2) % 2 = 1 := by omega
+    have h2 : (n + 4) % 2 = 1 := by omega
+    rw [Nat.mul_mod, h1, h2]
+  have harg : n + 4 + 2 = n + 6 := by omega
+  rw [harg]
+  exact mul_mod_two_pow_cancel hodd (r + 1) hmul
+
+/-- **Theorem (Exact Half-Period Ratio Formula mod `2^(r+1)`)**:
+    For every `r ≥ 4` and every odd `n`,
+    `Q(n, r) ≡ 1 + 2^r (mod 2^(r+1))` if `n ≡ 1 (mod 4)`, and
+    `Q(n, r) ≡ 1 + 2^(r-1) (mod 2^(r+1))` if `n ≡ 3 (mod 4)`. -/
+theorem halfPeriodRatio_mod_two_pow_succ (r n : Nat) (hr : 4 ≤ r) (hn : n % 2 = 1) :
+    halfPeriodRatio n r % (2 ^ (r + 1)) =
+      if n % 4 = 1 then (1 + 2 ^ r) % (2 ^ (r + 1))
+      else (1 + 2 ^ (r - 1)) % (2 ^ (r + 1)) := by
+  let M := 2 ^ (r - 1)
+  have h2M : 2 * M = 2 ^ r := by
+    show 2 * 2 ^ (r - 1) = 2 ^ r
+    have : r = (r - 1) + 1 := by omega
+    conv => rhs; rw [this, Nat.pow_succ]
+    omega
+  have hM2_dvd : 2 ^ (r + 1) ∣ M * M := by
+    have hpow : M * M = 2 ^ (2 * r - 2) := by
+      show 2 ^ (r - 1) * 2 ^ (r - 1) = 2 ^ (2 * r - 2)
+      rw [← Nat.pow_add]; congr 1; omega
+    rw [hpow]; exact two_pow_dvd_two_pow (by omega)
+  have h4M : 4 * M = 2 ^ (r + 1) := by
+    show 4 * 2 ^ (r - 1) = 2 ^ (r + 1)
+    have : r + 1 = (r - 1) + 2 := by omega
+    rw [this, Nat.pow_add]; omega
+  -- Base n = 1: Q(1, r) = (1 + M) * W_{r-1} ≡ (1+M)^2 ≡ 1 + 2M = 1 + 2^r (mod 2^(r+1))
+  have hbase1 : halfPeriodRatio 1 r % (2 ^ (r + 1)) = (1 + 2 ^ r) % (2 ^ (r + 1)) := by
+    unfold halfPeriodRatio
+    have htele := oddRangeProd_step_telescope 1 (2 ^ (r - 2))
+    have h2k : 2 * 2 ^ (r - 2) = M := by
+      show 2 * 2 ^ (r - 2) = 2 ^ (r - 1)
+      have : r - 1 = (r - 2) + 1 := by omega
+      rw [this, Nat.pow_succ]; omega
+    have hW : oddRangeProd 1 (2 ^ (r - 2)) = wilsonOdd (r - 1) := by
+      unfold wilsonOdd; congr 1
+    rw [Nat.one_mul, h2k, hW] at htele
+    rw [htele, Nat.mul_mod, wilsonOdd_half_period_congr r hr, ← Nat.mul_mod]
+    have hexp : (1 + M) * (1 + M) = (1 + 2 ^ r) + M * M := by
+      calc (1 + M) * (1 + M)
+          = 1 * (1 + M) + M * (1 + M) := Nat.add_mul 1 M (1 + M)
+        _ = (1 + M) + (M + M * M) := by rw [Nat.one_mul, Nat.mul_add M 1 M, Nat.mul_one]
+        _ = (1 + 2 * M) + M * M := by omega
+        _ = (1 + 2 ^ r) + M * M := by rw [h2M]
+    rcases hM2_dvd with ⟨q, hq⟩
+    rw [hexp, hq, Nat.add_mul_mod_self_left]
+  -- Base n = 3: 3 * Q(3, r) = (3 + M) * Q(1, r) ≡ 3 * (1 + M) (mod 2^(r+1))
+  have hbase3 : halfPeriodRatio 3 r % (2 ^ (r + 1)) = (1 + M) % (2 ^ (r + 1)) := by
+    unfold halfPeriodRatio
+    have htele := oddRangeProd_step_telescope 3 (2 ^ (r - 2))
+    have h2k : 2 * 2 ^ (r - 2) = M := by
+      show 2 * 2 ^ (r - 2) = 2 ^ (r - 1)
+      have : r - 1 = (r - 2) + 1 := by omega
+      rw [this, Nat.pow_succ]; omega
+    rw [h2k] at htele
+    have hQ1 : oddRangeProd 3 (2 ^ (r - 2)) = halfPeriodRatio 1 r := rfl
+    have hmul : (3 * oddRangeProd 5 (2 ^ (r - 2))) % (2 ^ (r + 1)) =
+        (3 * (1 + M)) % (2 ^ (r + 1)) := by
+      rw [htele, hQ1, Nat.mul_mod, hbase1, ← Nat.mul_mod]
+      have hexp : (1 + 2 ^ r) * (3 + M) = 3 * (1 + M) + (2 ^ (r + 1) + 2 * (M * M)) := by
+        rw [← h2M, ← h4M]
+        calc (1 + 2 * M) * (3 + M)
+            = 1 * (3 + M) + (2 * M) * (3 + M) := Nat.add_mul 1 (2 * M) (3 + M)
+          _ = (3 + M) + ((2 * M) * 3 + (2 * M) * M) := by rw [Nat.one_mul, Nat.mul_add (2 * M) 3 M]
+          _ = 3 * (1 + M) + (4 * M + 2 * (M * M)) := by
+              rw [Nat.mul_assoc 2 M M, Nat.mul_add 3 1 M]; omega
+      have hdvd : 2 ^ (r + 1) ∣ (2 ^ (r + 1) + 2 * (M * M)) := by
+        refine Nat.dvd_add (Nat.dvd_refl _) ?_
+        rcases hM2_dvd with ⟨t, ht⟩
+        exact ⟨2 * t, by rw [ht]; ac_rfl⟩
+      rcases hdvd with ⟨q, hq⟩
+      rw [hexp, hq, Nat.add_mul_mod_self_left]
+    exact mul_mod_two_pow_cancel (by decide) (r + 1) hmul
+  -- Induction on q = n / 4
+  have hper : ∀ base : Nat, base % 2 = 1 → ∀ q : Nat,
+      halfPeriodRatio (base + 4 * q) r % (2 ^ (r + 1)) = halfPeriodRatio base r % (2 ^ (r + 1)) := by
+    intro base hb q
+    induction q with
+    | zero => simp
+    | succ q ih =>
+      have heq : base + 4 * (q + 1) = (base + 4 * q) + 4 := by omega
+      rw [heq, halfPeriodRatio_step4 r (base + 4 * q) hr (by omega), ih]
+  by_cases h1 : n % 4 = 1
+  · simp only [h1, ↓reduceIte]
+    have heq : n = 1 + 4 * (n / 4) := by omega
+    rw [heq, hper 1 (by decide) (n / 4), hbase1]
+  · simp only [h1, ↓reduceIte]
+    have h3 : n % 4 = 3 := by omega
+    have heq : n = 3 + 4 * (n / 4) := by omega
+    rw [heq, hper 3 (by decide) (n / 4), hbase3]
+
+/-- **Theorem (Arbitrary-`r` 2-adic Periodicity of Odd Double Factorials)**:
+    For every `r ≥ 3` and every odd `n`, `(n + 2^r)!! ≡ n!! (mod 2^r)`. -/
+theorem df_odd_periodic_two_pow (r n : Nat) (hr : 3 ≤ r) (hn : n % 2 = 1) :
+    doubleFactorial (n + 2 ^ r) % (2 ^ r) = doubleFactorial n % (2 ^ r) := by
+  by_cases hr3 : r = 3
+  · subst hr3; exact df_odd_step8_mod8 n hn
+  · have hr4 : 4 ≤ r := by omega
+    have hsplit : n + 2 ^ r = (n + 2 ^ (r - 1)) + 2 ^ (r - 1) := by
+      have : r = (r - 1) + 1 := by omega
+      conv => lhs; rw [this, Nat.pow_succ]
+      omega
+    have h2k : 2 ^ (r - 1) = 2 * 2 ^ (r - 2) := by
+      have : r - 1 = (r - 2) + 1 := by omega
+      rw [this, Nat.pow_succ]; omega
+    have hhalf_step : ∀ x : Nat, x % 2 = 1 →
+        doubleFactorial (x + 2 ^ (r - 1)) = doubleFactorial x * halfPeriodRatio x r := by
+      intro x _
+      rw [h2k, doubleFactorial_add_two_mul_oddRange]; rfl
+    have hodd_mid : (n + 2 ^ (r - 1)) % 2 = 1 := by
+      have hdvd2 : 2 ∣ 2 ^ (r - 1) := by
+        have : r - 1 = (r - 2) + 1 := by omega
+        rw [this, Nat.pow_succ]; exact Nat.dvd_mul_left _ _
+      rcases hdvd2 with ⟨t, ht⟩; omega
+    have hmod4_mid : (n + 2 ^ (r - 1)) % 4 = n % 4 := by
+      have hdvd4 : 4 ∣ 2 ^ (r - 1) := by
+        have : r - 1 = (r - 3) + 2 := by omega
+        rw [this, Nat.pow_add]; exact Nat.dvd_mul_left _ _
+      rcases hdvd4 with ⟨t, ht⟩; omega
+    rw [hsplit, hhalf_step (n + 2 ^ (r - 1)) hodd_mid, hhalf_step n hn, Nat.mul_assoc]
+    have hdiv : 2 ^ r ∣ 2 ^ (r + 1) := two_pow_dvd_two_pow (by omega)
+    have hQ : ∀ x : Nat, x % 2 = 1 →
+        halfPeriodRatio x r % (2 ^ r) =
+          if x % 4 = 1 then 1 % (2 ^ r) else (1 + 2 ^ (r - 1)) % (2 ^ r) := by
+      intro x hx
+      calc halfPeriodRatio x r % (2 ^ r)
+          = (halfPeriodRatio x r % (2 ^ (r + 1))) % (2 ^ r) := (Nat.mod_mod_of_dvd _ hdiv).symm
+        _ = (if x % 4 = 1 then (1 + 2 ^ r) % (2 ^ (r + 1)) else (1 + 2 ^ (r - 1)) % (2 ^ (r + 1))) % (2 ^ r) := by
+            rw [halfPeriodRatio_mod_two_pow_succ r x hr4 hx]
+        _ = if x % 4 = 1 then 1 % (2 ^ r) else (1 + 2 ^ (r - 1)) % (2 ^ r) := by
+            split
+            · rw [Nat.mod_mod_of_dvd _ hdiv, Nat.add_mod_right]
+            · rw [Nat.mod_mod_of_dvd _ hdiv]
+    rw [Nat.mul_mod (doubleFactorial n), Nat.mul_mod (halfPeriodRatio n r),
+      hQ n hn, hQ (n + 2 ^ (r - 1)) hodd_mid, hmod4_mid]
+    by_cases h4 : n % 4 = 1
+    · simp only [h4, ↓reduceIte]
+      have h11 : (1 % 2 ^ r * (1 % 2 ^ r)) % 2 ^ r = 1 % 2 ^ r := by
+        rw [← Nat.mul_mod, Nat.one_mul]
+      rw [h11, ← Nat.mul_mod, Nat.mul_one]
+    · simp only [h4, ↓reduceIte]
+      have hsq : ((1 + 2 ^ (r - 1)) * (1 + 2 ^ (r - 1))) % (2 ^ r) = 1 % (2 ^ r) := by
+        have h2M : 2 * 2 ^ (r - 1) = 2 ^ r := by
+          have : r = (r - 1) + 1 := by omega
+          conv => rhs; rw [this, Nat.pow_succ]
+          omega
+        have hexp : (1 + 2 ^ (r - 1)) * (1 + 2 ^ (r - 1)) =
+            1 + (2 ^ r + 2 ^ (r - 1) * 2 ^ (r - 1)) := by
+          rw [Nat.add_mul, Nat.mul_add, Nat.mul_add, ← h2M]; omega
+        have hdvd : 2 ^ r ∣ (2 ^ r + 2 ^ (r - 1) * 2 ^ (r - 1)) := by
+          refine Nat.dvd_add (Nat.dvd_refl _) ?_
+          rw [← Nat.pow_add]
+          exact two_pow_dvd_two_pow (by omega)
+        rcases hdvd with ⟨q, hq⟩
+        rw [hexp, hq, Nat.add_mul_mod_self_left]
+      have hsq2 : ((1 + 2 ^ (r - 1)) % 2 ^ r * ((1 + 2 ^ (r - 1)) % 2 ^ r)) % 2 ^ r = 1 % 2 ^ r := by
+        rw [← Nat.mul_mod]; exact hsq
+      rw [hsq2, ← Nat.mul_mod, Nat.mul_one]
+
+/-- **2-adic Lifting Theorem (Case `n ≡ 3 mod 8`)**:
+    For every `r ≥ 4` and `n ≡ 3 (mod 8)`, `(n + 2^(r-1))!! ≡ n!! + 2^(r-1) (mod 2^r)`. -/
+theorem df_odd_lifting_mod3 (r n : Nat) (hr : 4 ≤ r) (hn : n % 8 = 3) :
+    doubleFactorial (n + 2 ^ (r - 1)) % (2 ^ r) =
+      (doubleFactorial n + 2 ^ (r - 1)) % (2 ^ r) := by
+  have h2k : 2 ^ (r - 1) = 2 * 2 ^ (r - 2) := by
+    have : r - 1 = (r - 2) + 1 := by omega
+    rw [this, Nat.pow_succ]; omega
+  rw [h2k, doubleFactorial_add_two_mul_oddRange]
+  have hQ : oddRangeProd (n + 2) (2 ^ (r - 2)) % (2 ^ r) = (1 + 2 ^ (r - 1)) % (2 ^ r) := by
+    have hdiv : 2 ^ r ∣ 2 ^ (r + 1) := two_pow_dvd_two_pow (by omega)
+    have h1 := halfPeriodRatio_mod_two_pow_succ r n hr (by omega)
+    have h4 : n % 4 ≠ 1 := by omega
+    simp only [h4, ↓reduceIte] at h1
+    calc halfPeriodRatio n r % (2 ^ r)
+        = (halfPeriodRatio n r % (2 ^ (r + 1))) % (2 ^ r) := (Nat.mod_mod_of_dvd _ hdiv).symm
+      _ = ((1 + 2 ^ (r - 1)) % (2 ^ (r + 1))) % (2 ^ r) := by rw [h1]
+      _ = (1 + 2 ^ (r - 1)) % (2 ^ r) := Nat.mod_mod_of_dvd _ hdiv
+  rw [Nat.mul_mod, hQ, ← Nat.mul_mod, Nat.mul_add, Nat.mul_one]
+  have hodd : doubleFactorial n % 2 = 1 := doubleFactorial_odd_is_odd n (by omega)
+  have heq : doubleFactorial n * 2 ^ (r - 1) = 2 ^ (r - 1) + 2 ^ r * (doubleFactorial n / 2) := by
+    have h2 : 2 ^ r = 2 ^ (r - 1) * 2 := by
+      have : r = (r - 1) + 1 := by omega
+      conv => lhs; rw [this, Nat.pow_succ]
+    have hdf : doubleFactorial n = 1 + 2 * (doubleFactorial n / 2) := by omega
+    calc doubleFactorial n * 2 ^ (r - 1)
+        = (1 + 2 * (doubleFactorial n / 2)) * 2 ^ (r - 1) := by rw [← hdf]
+      _ = 2 ^ (r - 1) + (2 ^ (r - 1) * 2) * (doubleFactorial n / 2) := by
+          rw [Nat.add_mul, Nat.one_mul]; ac_rfl
+      _ = 2 ^ (r - 1) + 2 ^ r * (doubleFactorial n / 2) := by rw [← h2]
+  rw [heq, ← Nat.add_assoc, Nat.add_mul_mod_self_left, ← h2k]
+
+/-- **2-adic Lifting Theorem (Case `n ≡ 5 mod 8`, half-period invariance)**:
+    For every `r ≥ 4` and `n ≡ 5 (mod 8)`, `(n + 2^(r-1))!! ≡ n!! (mod 2^r)`. -/
+theorem df_odd_lifting_mod5_half (r n : Nat) (hr : 4 ≤ r) (hn : n % 8 = 5) :
+    doubleFactorial (n + 2 ^ (r - 1)) % (2 ^ r) = doubleFactorial n % (2 ^ r) := by
+  have h2k : 2 ^ (r - 1) = 2 * 2 ^ (r - 2) := by
+    have : r - 1 = (r - 2) + 1 := by omega
+    rw [this, Nat.pow_succ]; omega
+  rw [h2k, doubleFactorial_add_two_mul_oddRange]
+  have hQ : oddRangeProd (n + 2) (2 ^ (r - 2)) % (2 ^ r) = 1 % (2 ^ r) := by
+    have hdiv : 2 ^ r ∣ 2 ^ (r + 1) := two_pow_dvd_two_pow (by omega)
+    have h1 := halfPeriodRatio_mod_two_pow_succ r n hr (by omega)
+    have h4 : n % 4 = 1 := by omega
+    simp only [h4, ↓reduceIte] at h1
+    calc halfPeriodRatio n r % (2 ^ r)
+        = (halfPeriodRatio n r % (2 ^ (r + 1))) % (2 ^ r) := (Nat.mod_mod_of_dvd _ hdiv).symm
+      _ = ((1 + 2 ^ r) % (2 ^ (r + 1))) % (2 ^ r) := by rw [h1]
+      _ = (1 + 2 ^ r) % (2 ^ r) := Nat.mod_mod_of_dvd _ hdiv
+      _ = 1 % (2 ^ r) := Nat.add_mod_right 1 (2 ^ r)
+  rw [Nat.mul_mod, hQ, ← Nat.mul_mod, Nat.mul_one]
+
+/-- **2-adic Lifting Theorem (Case `n ≡ 5 mod 8`, quarter-period flip)**:
+    For every `r ≥ 5` and `n ≡ 5 (mod 8)`, `(n + 2^(r-2))!! ≡ n!! + 2^(r-1) (mod 2^r)`. -/
+theorem df_odd_lifting_mod5_quarter (r n : Nat) (hr : 5 ≤ r) (hn : n % 8 = 5) :
+    doubleFactorial (n + 2 ^ (r - 2)) % (2 ^ r) =
+      (doubleFactorial n + 2 ^ (r - 1)) % (2 ^ r) := by
+  have h2k : 2 ^ (r - 2) = 2 * 2 ^ (r - 3) := by
+    have : r - 2 = (r - 3) + 1 := by omega
+    rw [this, Nat.pow_succ]; omega
+  rw [h2k, doubleFactorial_add_two_mul_oddRange]
+  have hQ : oddRangeProd (n + 2) (2 ^ (r - 3)) % (2 ^ r) = (1 + 2 ^ (r - 1)) % (2 ^ r) := by
+    have h1 := halfPeriodRatio_mod_two_pow_succ (r - 1) n (by omega) (by omega)
+    have h4 : n % 4 = 1 := by omega
+    simp only [h4, ↓reduceIte] at h1
+    have hs1 : (r - 1) + 1 = r := by omega
+    have hs2 : (r - 1) - 2 = r - 3 := by omega
+    rw [hs1] at h1
+    unfold halfPeriodRatio at h1
+    rw [hs2] at h1
+    exact h1
+  rw [Nat.mul_mod, hQ, ← Nat.mul_mod, Nat.mul_add, Nat.mul_one]
+  have hodd : doubleFactorial n % 2 = 1 := doubleFactorial_odd_is_odd n (by omega)
+  have heq : doubleFactorial n * 2 ^ (r - 1) = 2 ^ (r - 1) + 2 ^ r * (doubleFactorial n / 2) := by
+    have h2 : 2 ^ r = 2 ^ (r - 1) * 2 := by
+      have : r = (r - 1) + 1 := by omega
+      conv => lhs; rw [this, Nat.pow_succ]
+    have hdf : doubleFactorial n = 1 + 2 * (doubleFactorial n / 2) := by omega
+    calc doubleFactorial n * 2 ^ (r - 1)
+        = (1 + 2 * (doubleFactorial n / 2)) * 2 ^ (r - 1) := by rw [← hdf]
+      _ = 2 ^ (r - 1) + (2 ^ (r - 1) * 2) * (doubleFactorial n / 2) := by
+          rw [Nat.add_mul, Nat.one_mul]; ac_rfl
+      _ = 2 ^ (r - 1) + 2 ^ r * (doubleFactorial n / 2) := by rw [← h2]
+  rw [heq, ← Nat.add_assoc, Nat.add_mul_mod_self_left]
+
+private theorem mod_two_mul_cases {x u M : Nat} (hM : 0 < M)
+    (hu : u < 2 * M) (hmod : x % M = u % M) :
+    x % (2 * M) = u ∨ (x + M) % (2 * M) = u := by
+  have hdivM : M ∣ (2 * M) := Nat.dvd_mul_left M 2
+  have hlt1 : x % (2 * M) < 2 * M := Nat.mod_lt x (by omega)
+  have h1 : (x % (2 * M)) % M = u % M := by
+    rw [Nat.mod_mod_of_dvd _ hdivM]; exact hmod
+  -- Both x % (2*M) and u lie in [0, 2M) and agree mod M
+  have hsplit : ∀ a : Nat, a < 2 * M → a = a % M ∨ a = a % M + M := by
+    intro a ha
+    by_cases h : a < M
+    · left; exact (Nat.mod_eq_of_lt h).symm
+    · right
+      have hsub : a % M = a - M := by
+        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      omega
+  have hflip_eq : (x + M) % (2 * M) = if x % (2 * M) < M then x % (2 * M) + M else x % (2 * M) - M := by
+    rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : M < 2 * M)]
+    split
+    · exact Nat.mod_eq_of_lt (by omega)
+    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+  rcases hsplit (x % (2 * M)) hlt1 with hx | hx <;> rcases hsplit u hu with hu' | hu'
+  · left; omega
+  · right; rw [hflip_eq]; split <;> omega
+  · right; rw [hflip_eq]; split <;> omega
+  · left; omega
+
+private theorem add_mod_two_mul_ne {x M : Nat} (hM : 0 < M) :
+    (x + M) % (2 * M) ≠ x % (2 * M) := by
+  have hlt : x % (2 * M) < 2 * M := Nat.mod_lt x (by omega)
+  rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : M < 2 * M)]
+  by_cases h : x % (2 * M) < M
+  · rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+
+/-- **Bijectivity on `n ≡ 3 (mod 8)` (`∀ r ≥ 5`)**:
+    For every `r ≥ 5` and every `u < 2^r` with `u ≡ 3 (mod 8)`, there exists a UNIQUE
+    `n < 2^r` with `n ≡ 3 (mod 8)` such that `n!! ≡ u (mod 2^r)`. -/
+theorem df_mod3_bijective_two_pow (r : Nat) (hr : 5 ≤ r) :
+    ∀ u : Nat, u < 2 ^ r → u % 8 = 3 →
+      ∃ n : Nat, n < 2 ^ r ∧ n % 8 = 3 ∧ doubleFactorial n % (2 ^ r) = u ∧
+        ∀ n' : Nat, n' < 2 ^ r → n' % 8 = 3 → doubleFactorial n' % (2 ^ r) = u → n' = n := by
+  have haux : ∀ k : Nat, ∀ u : Nat, u < 2 ^ (k + 5) → u % 8 = 3 →
+      ∃ n : Nat, n < 2 ^ (k + 5) ∧ n % 8 = 3 ∧ doubleFactorial n % (2 ^ (k + 5)) = u ∧
+        ∀ n' : Nat, n' < 2 ^ (k + 5) → n' % 8 = 3 → doubleFactorial n' % (2 ^ (k + 5)) = u → n' = n := by
+    intro k
+    induction k with
+    | zero =>
+      have h5 : ∀ u : Fin 32, u.val % 8 = 3 →
+          ∃ n : Fin 32, n.val % 8 = 3 ∧ doubleFactorial n.val % 32 = u.val ∧
+            ∀ n' : Fin 32, n'.val % 8 = 3 → doubleFactorial n'.val % 32 = u.val → n' = n := by decide
+      intro u hu h8
+      rcases h5 ⟨u, hu⟩ h8 with ⟨⟨n, hn⟩, hn8, hndf, huniq⟩
+      refine ⟨n, hn, hn8, hndf, ?_⟩
+      intro n' hn' hn'8 hn'df
+      have := huniq ⟨n', hn'⟩ hn'8 hn'df
+      exact congrArg Fin.val this
+    | succ k ih =>
+      intro u hu h8
+      let M := 2 ^ (k + 5)
+      have h2M : 2 ^ (k + 1 + 5) = 2 * M := by
+        show 2 ^ (k + 6) = 2 * 2 ^ (k + 5); rw [Nat.pow_succ]; omega
+      have hM_dvd8 : 8 ∣ M := show 2 ^ 3 ∣ 2 ^ (k + 5) from two_pow_dvd_two_pow (by omega)
+      have hM_pos : 0 < M := Nat.pow_pos (by decide)
+      have hu_mod8 : (u % M) % 8 = 3 := by
+        rw [Nat.mod_mod_of_dvd u hM_dvd8]; exact h8
+      rcases ih (u % M) (Nat.mod_lt u hM_pos) hu_mod8 with ⟨n₀, hn₀_lt, hn₀_8, hn₀_df, hn₀_uniq⟩
+      have hlift : doubleFactorial (n₀ + M) % (2 * M) = (doubleFactorial n₀ + M) % (2 * M) := by
+        have := df_odd_lifting_mod3 (k + 1 + 5) n₀ (by omega) hn₀_8
+        simpa [h2M, M] using this
+      have hdivM : M ∣ (2 * M) := Nat.dvd_mul_left M 2
+      have hcases : doubleFactorial n₀ % (2 * M) = u ∨
+          (doubleFactorial n₀ + M) % (2 * M) = u :=
+        mod_two_mul_cases hM_pos (by rw [← h2M]; exact hu) hn₀_df
+      have hmust : ∀ n' : Nat, n' < 2 * M → n' % 8 = 3 → doubleFactorial n' % (2 * M) = u →
+          n' = n₀ ∨ n' = n₀ + M := by
+        intro n' hn' hn'8 hn'df
+        have hred : doubleFactorial (n' % M) % M = u % M := by
+          have hper : doubleFactorial n' % M = doubleFactorial (n' % M) % M := by
+            by_cases hlt : n' < M
+            · rw [Nat.mod_eq_of_lt hlt]
+            · have hsub : n' % M = n' - M := by
+                rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+              have heq : n' = n' % M + M := by omega
+              conv => lhs; rw [heq]
+              exact df_odd_periodic_two_pow (k + 5) (n' % M) (by omega) (by
+                have : (n' % M) % 8 = 3 := by rw [Nat.mod_mod_of_dvd _ hM_dvd8]; exact hn'8
+                omega)
+          calc doubleFactorial (n' % M) % M
+              = doubleFactorial n' % M := hper.symm
+            _ = (doubleFactorial n' % (2 * M)) % M := (Nat.mod_mod_of_dvd _ hdivM).symm
+            _ = u % M := by rw [hn'df]
+        have hn'_mod8 : (n' % M) % 8 = 3 := by rw [Nat.mod_mod_of_dvd _ hM_dvd8]; exact hn'8
+        have heq_mod : n' % M = n₀ := hn₀_uniq (n' % M) (Nat.mod_lt _ hM_pos) hn'_mod8 hred
+        by_cases hlt : n' < M
+        · left; rw [Nat.mod_eq_of_lt hlt] at heq_mod; exact heq_mod
+        · right
+          have hsub : n' % M = n' - M := by
+            rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+          omega
+      rcases hcases with hmatch | hflip
+      · refine ⟨n₀, by rw [h2M]; omega, hn₀_8, by rw [h2M]; exact hmatch, ?_⟩
+        intro n' hn' hn'8 hn'df
+        rw [h2M] at hn' hn'df
+        rcases hmust n' hn' hn'8 hn'df with rfl | rfl
+        · rfl
+        · rw [hlift] at hn'df
+          exact absurd (hn'df.trans hmatch.symm) (add_mod_two_mul_ne hM_pos)
+      · have hn1_8 : (n₀ + M) % 8 = 3 := by
+          rcases hM_dvd8 with ⟨t, ht⟩; omega
+        refine ⟨n₀ + M, by rw [h2M]; omega, hn1_8, by rw [h2M, hlift]; exact hflip, ?_⟩
+        intro n' hn' hn'8 hn'df
+        rw [h2M] at hn' hn'df
+        rcases hmust n' hn' hn'8 hn'df with rfl | rfl
+        · exact absurd (hflip.trans hn'df.symm) (add_mod_two_mul_ne hM_pos)
+        · rfl
+  have hr_eq : r = (r - 5) + 5 := by omega
+  rw [hr_eq]
+  exact haux (r - 5)
+
+/-- **Exact 2-to-1 Surjectivity on `n ≡ 5 (mod 8)` (`∀ r ≥ 5`)**:
+    For every `r ≥ 5` and every `u < 2^r` with `u ≡ 15 (mod 16)`, there exists a UNIQUE
+    `n₀ < 2^(r-1)` with `n₀ ≡ 5 (mod 8)` such that `n₀!! ≡ u (mod 2^r)` (and hence the
+    fibers of `n ↦ n!! mod 2^r` on `{n < 2^r | n ≡ 5 mod 8}` are exact pairs `{n₀, n₀ + 2^(r-1)}`). -/
+theorem df_mod5_bijective_half_two_pow (r : Nat) (hr : 5 ≤ r) :
+    ∀ u : Nat, u < 2 ^ r → u % 16 = 15 →
+      ∃ n₀ : Nat, n₀ < 2 ^ (r - 1) ∧ n₀ % 8 = 5 ∧ doubleFactorial n₀ % (2 ^ r) = u ∧
+        ∀ n' : Nat, n' < 2 ^ (r - 1) → n' % 8 = 5 → doubleFactorial n' % (2 ^ r) = u → n' = n₀ := by
+  have haux : ∀ k : Nat, ∀ u : Nat, u < 2 ^ (k + 5) → u % 16 = 15 →
+      ∃ n₀ : Nat, n₀ < 2 ^ (k + 4) ∧ n₀ % 8 = 5 ∧ doubleFactorial n₀ % (2 ^ (k + 5)) = u ∧
+        ∀ n' : Nat, n' < 2 ^ (k + 4) → n' % 8 = 5 → doubleFactorial n' % (2 ^ (k + 5)) = u → n' = n₀ := by
+    intro k
+    induction k with
+    | zero =>
+      have h5 : ∀ u : Fin 32, u.val % 16 = 15 →
+          ∃ n : Fin 16, n.val % 8 = 5 ∧ doubleFactorial n.val % 32 = u.val ∧
+            ∀ n' : Fin 16, n'.val % 8 = 5 → doubleFactorial n'.val % 32 = u.val → n' = n := by decide
+      intro u hu h16
+      rcases h5 ⟨u, hu⟩ h16 with ⟨⟨n, hn⟩, hn8, hndf, huniq⟩
+      refine ⟨n, hn, hn8, hndf, ?_⟩
+      intro n' hn' hn'8 hn'df
+      exact congrArg Fin.val (huniq ⟨n', hn'⟩ hn'8 hn'df)
+    | succ k ih =>
+      intro u hu h16
+      let H := 2 ^ (k + 4)
+      let M := 2 ^ (k + 5)
+      have hM_eq : M = 2 * H := by
+        show 2 ^ (k + 5) = 2 * 2 ^ (k + 4); rw [Nat.pow_succ]; omega
+      have h2M : 2 ^ (k + 1 + 5) = 2 * M := by
+        show 2 ^ (k + 6) = 2 * 2 ^ (k + 5); rw [Nat.pow_succ]; omega
+      have hH_dvd8 : 8 ∣ H := show 2 ^ 3 ∣ 2 ^ (k + 4) from two_pow_dvd_two_pow (by omega)
+      have hM_dvd16 : 16 ∣ M := show 2 ^ 4 ∣ 2 ^ (k + 5) from two_pow_dvd_two_pow (by omega)
+      have hM_pos : 0 < M := Nat.pow_pos (by decide)
+      have hH_pos : 0 < H := Nat.pow_pos (by decide)
+      have hu_mod16 : (u % M) % 16 = 15 := by rw [Nat.mod_mod_of_dvd u hM_dvd16]; exact h16
+      rcases ih (u % M) (Nat.mod_lt u hM_pos) hu_mod16 with ⟨n₀, hn₀_lt, hn₀_8, hn₀_df, hn₀_uniq⟩
+      have hlift : doubleFactorial (n₀ + H) % (2 * M) = (doubleFactorial n₀ + M) % (2 * M) := by
+        have := df_odd_lifting_mod5_quarter (k + 1 + 5) n₀ (by omega) hn₀_8
+        simpa [h2M, M, H] using this
+      have hdivM : M ∣ (2 * M) := Nat.dvd_mul_left M 2
+      have hcases : doubleFactorial n₀ % (2 * M) = u ∨
+          (doubleFactorial n₀ + M) % (2 * M) = u :=
+        mod_two_mul_cases hM_pos (by rw [← h2M]; exact hu) hn₀_df
+      have hmust : ∀ n' : Nat, n' < M → n' % 8 = 5 → doubleFactorial n' % (2 * M) = u →
+          n' = n₀ ∨ n' = n₀ + H := by
+        intro n' hn' hn'8 hn'df
+        have hn'_mod8 : (n' % H) % 8 = 5 := by rw [Nat.mod_mod_of_dvd _ hH_dvd8]; exact hn'8
+        have hred : doubleFactorial (n' % H) % M = u % M := by
+          have hhalf : doubleFactorial n' % M = doubleFactorial (n' % H) % M := by
+            by_cases hlt : n' < H
+            · rw [Nat.mod_eq_of_lt hlt]
+            · have hsub : n' % H = n' - H := by
+                rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+              have heq : n' = n' % H + H := by omega
+              conv => lhs; rw [heq]
+              have := df_odd_lifting_mod5_half (k + 5) (n' % H) (by omega) hn'_mod8
+              simpa [M, H] using this
+          calc doubleFactorial (n' % H) % M
+              = doubleFactorial n' % M := hhalf.symm
+            _ = (doubleFactorial n' % (2 * M)) % M := (Nat.mod_mod_of_dvd _ hdivM).symm
+            _ = u % M := by rw [hn'df]
+        have heq_mod : n' % H = n₀ := hn₀_uniq (n' % H) (Nat.mod_lt _ hH_pos) hn'_mod8 hred
+        by_cases hlt : n' < H
+        · left; rw [Nat.mod_eq_of_lt hlt] at heq_mod; exact heq_mod
+        · right
+          have hsub : n' % H = n' - H := by
+            rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+          omega
+      rcases hcases with hmatch | hflip
+      · refine ⟨n₀, by show n₀ < M; omega, hn₀_8, by rw [h2M]; exact hmatch, ?_⟩
+        intro n' hn' hn'8 hn'df
+        rw [h2M] at hn'df
+        rcases hmust n' hn' hn'8 hn'df with rfl | rfl
+        · rfl
+        · rw [hlift] at hn'df
+          exact absurd (hn'df.trans hmatch.symm) (add_mod_two_mul_ne hM_pos)
+      · have hn1_8 : (n₀ + H) % 8 = 5 := by rcases hH_dvd8 with ⟨t, ht⟩; omega
+        refine ⟨n₀ + H, by show n₀ + H < M; omega, hn1_8, by rw [h2M, hlift]; exact hflip, ?_⟩
+        intro n' hn' hn'8 hn'df
+        rw [h2M] at hn'df
+        rcases hmust n' hn' hn'8 hn'df with rfl | rfl
+        · exact absurd (hflip.trans hn'df.symm) (add_mod_two_mul_ne hM_pos)
+        · rfl
+  have hr_eq : r = (r - 5) + 5 := by omega
+  have hr1_eq : r - 1 = (r - 5) + 4 := by omega
+  rw [hr1_eq, hr_eq]
+  exact haux (r - 5)
+
+/-! ## Part 9B: Hensel Lifting, Squares mod `2^s`, and Exact `43/48` 2-adic Haar Survival Formula (`∀ r ≥ 6`) -/
+
+/-- Decidable predicate: `a` is a quadratic residue modulo `m`. -/
+def isSqMod (a m : Nat) : Bool :=
+  (List.range m).any (fun x => (x * x) % m == a % m)
+
+/-- Exact count of quadratic residues in `{0, 1, ..., m - 1}` modulo `m`. -/
+def squaresMod (m : Nat) : Nat :=
+  ((List.range m).filter (fun a => isSqMod a m)).length
+
+/-- Exact count of odd residues `n ∈ {0, ..., 2^r - 1}` surviving the `2`-adic square test
+    `n!! + 1 ≡ □ (mod 2^r)`. -/
+def dfOddSurvivors (r : Nat) : Nat :=
+  ((List.range (2 ^ r)).filter (fun n => n % 2 == 1 && isSqMod (doubleFactorial n + 1) (2 ^ r))).length
+
+private theorem isSqMod_iff {a m : Nat} (hm : 0 < m) :
+    isSqMod a m = true ↔ ∃ x : Nat, (x * x) % m = a % m := by
+  unfold isSqMod
+  rw [List.any_eq_true]
+  constructor
+  · rintro ⟨x, _, hbeq⟩
+    exact ⟨x, beq_iff_eq.mp hbeq⟩
+  · rintro ⟨x, hx⟩
+    refine ⟨x % m, List.mem_range.mpr (Nat.mod_lt x hm), beq_iff_eq.mpr ?_⟩
+    rw [← Nat.mul_mod, hx]
+
+private theorem isSqMod_congr {a b m : Nat} (hm : 0 < m) (h : a % m = b % m) :
+    isSqMod a m = isSqMod b m := by
+  apply Bool.eq_iff_iff.mpr
+  rw [isSqMod_iff hm, isSqMod_iff hm, h]
+
+private theorem not_isSqMod_of_mod8_eq2 {a r : Nat} (hr : 3 ≤ r) (h8 : a % 8 = 2) :
+    isSqMod a (2 ^ r) = false := by
+  cases h : isSqMod a (2 ^ r) with
+  | false => rfl
+  | true =>
+    exfalso
+    have hpos : 0 < 2 ^ r := Nat.pow_pos (by decide)
+    rcases (isSqMod_iff hpos).mp h with ⟨x, hx⟩
+    have hdiv : 8 ∣ 2 ^ r := show 2 ^ 3 ∣ 2 ^ r from two_pow_dvd_two_pow hr
+    have hmod8 : (x * x) % 8 = 2 := by
+      calc (x * x) % 8
+          = ((x * x) % (2 ^ r)) % 8 := (Nat.mod_mod_of_dvd _ hdiv).symm
+        _ = (a % (2 ^ r)) % 8 := by rw [hx]
+        _ = a % 8 := Nat.mod_mod_of_dvd _ hdiv
+        _ = 2 := h8
+    have hsq8 : ∀ y < 8, (y * y) % 8 ≠ 2 := by decide
+    have hred : ((x % 8) * (x % 8)) % 8 = 2 := by rw [← Nat.mul_mod]; exact hmod8
+    exact hsq8 (x % 8) (Nat.mod_lt x (by decide)) hred
+
+/-- **Hensel Lifting for Odd Squares modulo `2^s` (`∀ s ≥ 3`)**:
+    An odd integer `u` is a quadratic residue modulo `2^s` (`s ≥ 3`) if and only if
+    `u ≡ 1 (mod 8)`. -/
+theorem hensel_odd_sq_mod_two_pow (s u : Nat) (hs : 3 ≤ s) (hu : u % 2 = 1) :
+    (∃ x : Nat, (x * x) % (2 ^ s) = u % (2 ^ s)) ↔ u % 8 = 1 := by
+  constructor
+  · rintro ⟨x, hx⟩
+    have hdiv : 8 ∣ 2 ^ s := show 2 ^ 3 ∣ 2 ^ s from two_pow_dvd_two_pow hs
+    have hmod8 : (x * x) % 8 = u % 8 := by
+      calc (x * x) % 8
+          = ((x * x) % (2 ^ s)) % 8 := (Nat.mod_mod_of_dvd _ hdiv).symm
+        _ = (u % (2 ^ s)) % 8 := by rw [hx]
+        _ = u % 8 := Nat.mod_mod_of_dvd _ hdiv
+    have hcheck : ∀ y < 8, ((y * y) % 8) % 2 = 1 → (y * y) % 8 = 1 := by decide
+    have hred : ((x % 8) * (x % 8)) % 8 = u % 8 := by rw [← Nat.mul_mod]; exact hmod8
+    rw [← hred]
+    exact hcheck (x % 8) (Nat.mod_lt x (by decide)) (by rw [hred]; omega)
+  · intro h8
+    have haux : ∀ k : Nat, ∃ x : Nat, (x * x) % (2 ^ (k + 3)) = u % (2 ^ (k + 3)) := by
+      intro k
+      induction k with
+      | zero =>
+        refine ⟨1, ?_⟩
+        show 1 % 8 = u % 8
+        omega
+      | succ k ih =>
+        rcases ih with ⟨x, hx⟩
+        let M := 2 ^ (k + 3)
+        have h2M : 2 ^ (k + 1 + 3) = 2 * M := by
+          show 2 ^ (k + 4) = 2 * 2 ^ (k + 3)
+          rw [Nat.pow_succ 2 (k + 3)]; omega
+        have hM_pos : 0 < M := Nat.pow_pos (by decide)
+        have hu_modM : (u % (2 * M)) % M = u % M :=
+          Nat.mod_mod_of_dvd u (Nat.dvd_mul_left M 2)
+        have hcases : (x * x) % (2 * M) = u % (2 * M) ∨
+            (x * x + M) % (2 * M) = u % (2 * M) :=
+          mod_two_mul_cases hM_pos (Nat.mod_lt u (by omega)) (hx.trans hu_modM.symm)
+        rcases hcases with hmatch | hflip
+        · exact ⟨x, by rw [h2M]; exact hmatch⟩
+        · have hx_odd : x % 2 = 1 := by
+            have hdiv2 : 2 ∣ M := show 2 ^ 1 ∣ 2 ^ (k + 3) from two_pow_dvd_two_pow (by omega)
+            have hx2 : (x * x) % 2 = 1 := by
+              calc (x * x) % 2
+                  = ((x * x) % M) % 2 := (Nat.mod_mod_of_dvd _ hdiv2).symm
+                _ = (u % M) % 2 := by rw [hx]
+                _ = u % 2 := Nat.mod_mod_of_dvd _ hdiv2
+                _ = 1 := hu
+            rw [Nat.mul_mod] at hx2
+            cases hmod : x % 2 with
+            | zero => simp [hmod] at hx2
+            | succ m => omega
+          let h := 2 ^ (k + 2)
+          have h2h : 2 * h = M := by
+            show 2 * 2 ^ (k + 2) = 2 ^ (k + 3)
+            rw [Nat.pow_succ 2 (k + 2)]; omega
+          refine ⟨x + h, ?_⟩
+          rw [h2M]
+          have hexp : (x + h) * (x + h) = (x * x + M) + (2 * M * (x / 2) + h * h) := by
+            have hx_eq : x = 1 + 2 * (x / 2) := by omega
+            calc (x + h) * (x + h)
+                = x * (x + h) + h * (x + h) := Nat.add_mul x h (x + h)
+              _ = (x * x + x * h) + (h * x + h * h) := by rw [Nat.mul_add x x h, Nat.mul_add h x h]
+              _ = x * x + (2 * h) * x + h * h := by
+                  rw [Nat.mul_comm x h, Nat.mul_assoc 2 h x]; omega
+              _ = x * x + M * (1 + 2 * (x / 2)) + h * h := by rw [h2h, ← hx_eq]
+              _ = x * x + (M + M * (2 * (x / 2))) + h * h := by rw [Nat.mul_add M 1, Nat.mul_one]
+              _ = (x * x + M) + (2 * M * (x / 2) + h * h) := by
+                  have : M * (2 * (x / 2)) = 2 * M * (x / 2) := by ac_rfl
+                  rw [this]; omega
+          have hdvd_h2 : 2 * M ∣ h * h := by
+            rw [← h2M]
+            have hpow : h * h = 2 ^ (2 * k + 4) := by
+              show 2 ^ (k + 2) * 2 ^ (k + 2) = 2 ^ (2 * k + 4)
+              rw [← Nat.pow_add]; congr 1; omega
+            rw [hpow]
+            exact two_pow_dvd_two_pow (by omega)
+          have hdvd_rem : 2 * M ∣ (2 * M * (x / 2) + h * h) :=
+            Nat.dvd_add (Nat.dvd_mul_right _ _) hdvd_h2
+          rcases hdvd_rem with ⟨q, hq⟩
+          rw [hexp, hq, Nat.add_mul_mod_self_left, hflip]
+    have hs_eq : s = (s - 3) + 3 := by omega
+    rw [hs_eq]
+    exact haux (s - 3)
+
+private theorem isSqMod_four_mul (s a : Nat) (_hs : 1 ≤ s) :
+    isSqMod (4 * a) (2 ^ (s + 2)) = isSqMod a (2 ^ s) := by
+  have hpos1 : 0 < 2 ^ (s + 2) := Nat.pow_pos (by decide)
+  have hpos2 : 0 < 2 ^ s := Nat.pow_pos (by decide)
+  have h4pow : 2 ^ (s + 2) = 4 * 2 ^ s := by
+    rw [Nat.pow_add, Nat.mul_comm]
+  apply Bool.eq_iff_iff.mpr
+  rw [isSqMod_iff hpos1, isSqMod_iff hpos2, h4pow]
+  constructor
+  · rintro ⟨x, hx⟩
+    have hx_even : x % 2 = 0 := by
+      have hdiv4 : 4 ∣ 4 * 2 ^ s := Nat.dvd_mul_right 4 _
+      have hmod4 : (x * x) % 4 = 0 := by
+        calc (x * x) % 4
+            = ((x * x) % (4 * 2 ^ s)) % 4 := (Nat.mod_mod_of_dvd _ hdiv4).symm
+          _ = ((4 * a) % (4 * 2 ^ s)) % 4 := by rw [hx]
+          _ = (4 * a) % 4 := Nat.mod_mod_of_dvd _ hdiv4
+          _ = 0 := Nat.mul_mod_right 4 a
+      rw [Nat.mul_mod] at hmod4
+      have hcheck : ∀ y < 4, (y * y) % 4 = 0 → y % 2 = 0 := by decide
+      have : (x % 4) % 2 = 0 := hcheck (x % 4) (Nat.mod_lt x (by decide)) hmod4
+      omega
+    refine ⟨x / 2, ?_⟩
+    have hx2 : x * x = 4 * ((x / 2) * (x / 2)) := by
+      have hx_eq : x = 2 * (x / 2) := by omega
+      calc x * x
+          = (2 * (x / 2)) * (2 * (x / 2)) := by rw [← hx_eq]
+        _ = 2 * (2 * ((x / 2) * (x / 2))) := by ac_rfl
+        _ = 4 * ((x / 2) * (x / 2)) := by omega
+    rw [hx2, Nat.mul_mod_mul_left, Nat.mul_mod_mul_left] at hx
+    exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 4) hx
+  · rintro ⟨y, hy⟩
+    refine ⟨2 * y, ?_⟩
+    have hxy : (2 * y) * (2 * y) = 4 * (y * y) := by
+      calc (2 * y) * (2 * y) = 2 * (2 * (y * y)) := by ac_rfl
+        _ = 4 * (y * y) := by omega
+    rw [hxy, Nat.mul_mod_mul_left, Nat.mul_mod_mul_left, hy]
+
+private theorem isSqMod_sixteen_mul (r a : Nat) (hr : 5 ≤ r) :
+    isSqMod (16 * a) (2 ^ r) = isSqMod a (2 ^ (r - 4)) := by
+  have h1 : r = ((r - 4) + 2) + 2 := by omega
+  have h16 : 16 * a = 4 * (4 * a) := by omega
+  rw [h16]
+  conv => lhs; rw [h1]
+  rw [isSqMod_four_mul ((r - 4) + 2) (4 * a) (by omega),
+      isSqMod_four_mul (r - 4) a (by omega)]
+
+/-! ### Pure Lean 4 List-Bijection Counting Engine (Zero Mathlib) -/
+
+private theorem length_le_of_nodup_subset :
+    ∀ (l₁ l₂ : List Nat), l₁.Nodup → (∀ x, x ∈ l₁ → x ∈ l₂) → l₁.length ≤ l₂.length := by
+  intro l₁
+  induction l₁ with
+  | nil => intro _ _ _; exact Nat.zero_le _
+  | cons a tl ih =>
+    intro l₂ hnd hsub
+    have ha_mem : a ∈ l₂ := hsub a (List.mem_cons_self ..)
+    have hpair := List.pairwise_cons.mp hnd
+    have htl_nd : tl.Nodup := hpair.2
+    have ha_not_tl : a ∉ tl := fun h => hpair.1 a h rfl
+    let l₂' := l₂.erase a
+    have htl_sub : ∀ x, x ∈ tl → x ∈ l₂' := by
+      intro x hx
+      have hne : x ≠ a := fun h => ha_not_tl (h ▸ hx)
+      exact (List.mem_erase_of_ne hne).mpr (hsub x (List.mem_cons_of_mem a hx))
+    have hle := ih l₂' htl_nd htl_sub
+    have herase : l₂'.length + 1 = l₂.length := by
+      rw [List.length_erase_of_mem ha_mem]
+      have hpos : 0 < l₂.length := List.length_pos_of_mem ha_mem
+      omega
+    simp only [List.length_cons]
+    omega
+
+private theorem nodup_map_of_inj {f : Nat → Nat} :
+    ∀ (l : List Nat), l.Nodup →
+      (∀ x, x ∈ l → ∀ y, y ∈ l → f x = f y → x = y) →
+      (l.map f).Nodup := by
+  intro l
+  induction l with
+  | nil => intro _ _; simp
+  | cons a tl ih =>
+    intro hnd hinj
+    have hpair := List.pairwise_cons.mp hnd
+    have htl_nd : (tl.map f).Nodup := ih hpair.2 (fun x hx y hy hxy =>
+      hinj x (List.mem_cons_of_mem a hx) y (List.mem_cons_of_mem a hy) hxy)
+    rw [List.map_cons, List.nodup_cons]
+    refine ⟨?_, htl_nd⟩
+    intro hmem
+    rcases List.mem_map.mp hmem with ⟨b, hb_mem, hfb⟩
+    have hba : b = a := hinj b (List.mem_cons_of_mem a hb_mem) a (List.mem_cons_self ..) hfb
+    exact hpair.1 b hb_mem hba.symm
+
+private theorem length_eq_of_bij {l₁ l₂ : List Nat} (f : Nat → Nat)
+    (hnd₁ : l₁.Nodup) (hnd₂ : l₂.Nodup)
+    (hmap : ∀ x, x ∈ l₁ → f x ∈ l₂)
+    (hinj : ∀ x, x ∈ l₁ → ∀ y, y ∈ l₁ → f x = f y → x = y)
+    (hsurj : ∀ y, y ∈ l₂ → ∃ x, x ∈ l₁ ∧ f x = y) :
+    l₁.length = l₂.length := by
+  have hmap_nd : (l₁.map f).Nodup := nodup_map_of_inj l₁ hnd₁ hinj
+  have hle1 : (l₁.map f).length ≤ l₂.length := by
+    refine length_le_of_nodup_subset (l₁.map f) l₂ hmap_nd ?_
+    intro y hy
+    rcases List.mem_map.mp hy with ⟨x, hx, rfl⟩
+    exact hmap x hx
+  have hle2 : l₂.length ≤ (l₁.map f).length := by
+    refine length_le_of_nodup_subset l₂ (l₁.map f) hnd₂ ?_
+    intro y hy
+    rcases hsurj y hy with ⟨x, hx, rfl⟩
+    exact List.mem_map.mpr ⟨x, hx, rfl⟩
+  rw [List.length_map] at hle1 hle2
+  omega
+
+private theorem filter_length_partition (l : List Nat) (p q : Nat → Bool) :
+    (l.filter p).length =
+      (l.filter (fun x => p x && q x)).length +
+      (l.filter (fun x => p x && !q x)).length := by
+  induction l with
+  | nil => simp
+  | cons a tl ih =>
+    cases hp : p a <;> cases hq : q a <;> simp [hp, hq, ih] <;> omega
+
+private theorem filter_length_congr (l : List Nat) (p q : Nat → Bool)
+    (h : ∀ x, x ∈ l → p x = q x) :
+    (l.filter p).length = (l.filter q).length := by
+  induction l with
+  | nil => simp
+  | cons a tl ih =>
+    have ha : p a = q a := h a (List.mem_cons_self ..)
+    have htl := ih (fun x hx => h x (List.mem_cons_of_mem a hx))
+    simp only [List.filter_cons, ha]
+    cases q a <;> simp [htl]
+
+/-- **Recurrence for Squares modulo `2^s` (`∀ s ≥ 1`)**:
+    `squaresMod (2^(s+2)) = 2^(s-1) + squaresMod (2^s)`. -/
+theorem squaresMod_two_pow_step (s : Nat) (hs : 1 ≤ s) :
+    squaresMod (2 ^ (s + 2)) = 2 ^ (s - 1) + squaresMod (2 ^ s) := by
+  unfold squaresMod
+  rw [filter_length_partition (List.range (2 ^ (s + 2)))
+      (fun a => isSqMod a (2 ^ (s + 2))) (fun a => a % 2 == 1)]
+  have hpos : 0 < 2 ^ (s + 2) := Nat.pow_pos (by decide)
+  -- Odd squares mod 2^(s+2): exact bijection with List.range (2^(s-1)) via t ↦ 8*t + 1
+  have hodd :
+      ((List.range (2 ^ (s + 2))).filter (fun a => isSqMod a (2 ^ (s + 2)) && (a % 2 == 1))).length =
+      2 ^ (s - 1) := by
+    have hlen : (List.range (2 ^ (s - 1))).length = 2 ^ (s - 1) := List.length_range
+    rw [← hlen]
+    symm
+    refine length_eq_of_bij (fun t => 8 * t + 1) List.nodup_range
+      (List.nodup_range.filter _) ?_ ?_ ?_
+    · intro t ht
+      rw [List.mem_range] at ht
+      have h8pow : 8 * 2 ^ (s - 1) = 2 ^ (s + 2) := by
+        have : s + 2 = (s - 1) + 3 := by omega
+        rw [this, Nat.pow_add, Nat.mul_comm]
+      rw [List.mem_filter, List.mem_range]
+      refine ⟨by omega, ?_⟩
+      have hsq : isSqMod (8 * t + 1) (2 ^ (s + 2)) = true := by
+        rw [isSqMod_iff hpos]
+        exact (hensel_odd_sq_mod_two_pow (s + 2) (8 * t + 1) (by omega) (by omega)).mpr (by omega)
+      simp [hsq, (by omega : (8 * t + 1) % 2 = 1)]
+    · intro x _ y _ hxy; omega
+    · intro a ha
+      rw [List.mem_filter, List.mem_range, Bool.and_eq_true, beq_iff_eq] at ha
+      rcases ha with ⟨ha_lt, hsq, ha_odd⟩
+      have h8 : a % 8 = 1 :=
+        (hensel_odd_sq_mod_two_pow (s + 2) a (by omega) ha_odd).mp ((isSqMod_iff hpos).mp hsq)
+      have h8pow : 8 * 2 ^ (s - 1) = 2 ^ (s + 2) := by
+        have : s + 2 = (s - 1) + 3 := by omega
+        rw [this, Nat.pow_add, Nat.mul_comm]
+      refine ⟨a / 8, List.mem_range.mpr (by omega), by omega⟩
+  -- Even squares mod 2^(s+2): exact bijection with squares mod 2^s via t ↦ 4*t
+  have heven :
+      ((List.range (2 ^ (s + 2))).filter (fun a => isSqMod a (2 ^ (s + 2)) && !(a % 2 == 1))).length =
+      ((List.range (2 ^ s)).filter (fun t => isSqMod t (2 ^ s))).length := by
+    symm
+    have h4pow : 4 * 2 ^ s = 2 ^ (s + 2) := by
+      rw [Nat.pow_add, Nat.mul_comm]
+    refine length_eq_of_bij (fun t => 4 * t) (List.nodup_range.filter _)
+      (List.nodup_range.filter _) ?_ ?_ ?_
+    · intro t ht
+      rw [List.mem_filter, List.mem_range] at ht ⊢
+      refine ⟨by omega, ?_⟩
+      rw [Bool.and_eq_true, isSqMod_four_mul s t hs]
+      refine ⟨ht.2, ?_⟩
+      have : (4 * t) % 2 = 0 := by omega
+      simp [this]
+    · intro x _ y _ hxy; omega
+    · intro a ha
+      rw [List.mem_filter, List.mem_range, Bool.and_eq_true] at ha
+      rcases ha with ⟨ha_lt, hsq, hnotodd⟩
+      have ha_even : a % 2 = 0 := by
+        cases h2 : a % 2 == 1 with
+        | true => simp [h2] at hnotodd
+        | false =>
+          have : a % 2 ≠ 1 := by intro heq; simp [heq] at h2
+          omega
+      have ha_mod4 : a % 4 = 0 := by
+        rcases (isSqMod_iff hpos).mp hsq with ⟨x, hx⟩
+        have hdiv4 : 4 ∣ 2 ^ (s + 2) := show 2 ^ 2 ∣ 2 ^ (s + 2) from two_pow_dvd_two_pow (by omega)
+        have hmod4 : (x * x) % 4 = a % 4 := by
+          calc (x * x) % 4
+              = ((x * x) % (2 ^ (s + 2))) % 4 := (Nat.mod_mod_of_dvd _ hdiv4).symm
+            _ = (a % (2 ^ (s + 2))) % 4 := by rw [hx]
+            _ = a % 4 := Nat.mod_mod_of_dvd _ hdiv4
+        have hx4 : ((x % 4) * (x % 4)) % 4 = a % 4 := by rw [← Nat.mul_mod]; exact hmod4
+        have hcheck : ∀ y < 4, ((y * y) % 4) % 2 = 0 → (y * y) % 4 = 0 := by decide
+        rw [← hx4]
+        exact hcheck (x % 4) (Nat.mod_lt x (by decide)) (by rw [hx4]; omega)
+      refine ⟨a / 4, ?_, by omega⟩
+      rw [List.mem_filter, List.mem_range]
+      refine ⟨by omega, ?_⟩
+      have ha_eq : a = 4 * (a / 4) := by omega
+      rw [← isSqMod_four_mul s (a / 4) hs, ← ha_eq]
+      exact hsq
+  rw [hodd, heven]
+
+/-- **Closed Form for Squares modulo `2^s` (`∀ s ≥ 2`)**:
+    `3 * squaresMod (2^s) = 2^(s-1) + (if s % 2 = 0 then 4 else 5)`. -/
+theorem squaresMod_two_pow_closed_form (s : Nat) (hs : 2 ≤ s) :
+    3 * squaresMod (2 ^ s) = 2 ^ (s - 1) + if s % 2 = 0 then 4 else 5 := by
+  have haux : ∀ k : Nat,
+      (3 * squaresMod (2 ^ (2 * k + 2)) = 2 ^ (2 * k + 1) + 4) ∧
+      (3 * squaresMod (2 ^ (2 * k + 3)) = 2 ^ (2 * k + 2) + 5) := by
+    intro k
+    induction k with
+    | zero => decide
+    | succ k ih =>
+      constructor
+      · have heq : 2 * (k + 1) + 2 = (2 * k + 2) + 2 := by omega
+        rw [heq, squaresMod_two_pow_step (2 * k + 2) (by omega)]
+        have hsub : 2 * k + 2 - 1 = 2 * k + 1 := by omega
+        have hpow : 2 ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by
+          have : 2 * (k + 1) + 1 = (2 * k + 1) + 2 := by omega
+          rw [this, Nat.pow_add, Nat.mul_comm]
+        rw [hsub, Nat.mul_add, ih.1, hpow]; omega
+      · have heq : 2 * (k + 1) + 3 = (2 * k + 3) + 2 := by omega
+        rw [heq, squaresMod_two_pow_step (2 * k + 3) (by omega)]
+        have hsub : 2 * k + 3 - 1 = 2 * k + 2 := by omega
+        have hpow : 2 ^ (2 * (k + 1) + 2) = 4 * 2 ^ (2 * k + 2) := by
+          have : 2 * (k + 1) + 2 = (2 * k + 2) + 2 := by omega
+          rw [this, Nat.pow_add, Nat.mul_comm]
+        rw [hsub, Nat.mul_add, ih.2, hpow]; omega
+  by_cases hev : s % 2 = 0
+  · simp only [hev, ↓reduceIte]
+    have hs1 : s = 2 * ((s - 2) / 2) + 2 := by omega
+    have hs2 : s - 1 = 2 * ((s - 2) / 2) + 1 := by omega
+    rw [hs2]
+    conv => lhs; rw [hs1]
+    exact (haux ((s - 2) / 2)).1
+  · simp only [hev, ↓reduceIte]
+    have hs1 : s = 2 * ((s - 3) / 2) + 3 := by omega
+    have hs2 : s - 1 = 2 * ((s - 3) / 2) + 2 := by omega
+    rw [hs2]
+    conv => lhs; rw [hs1]
+    exact (haux ((s - 3) / 2)).2
+
+private theorem df_mod8_of_mod8 (n : Nat) (hodd : n % 2 = 1) :
+    doubleFactorial n % 8 =
+      if n % 8 = 3 then 3 else if n % 8 = 5 then 7 else 1 := by
+  have hper : ∀ base : Nat, base % 2 = 1 → ∀ q : Nat,
+      doubleFactorial (base + 8 * q) % 8 = doubleFactorial base % 8 := by
+    intro base hb q
+    induction q with
+    | zero => simp
+    | succ q ih =>
+      have heq : base + 8 * (q + 1) = (base + 8 * q) + 8 := by omega
+      rw [heq, df_odd_step8_mod8 (base + 8 * q) (by omega), ih]
+  have hcases : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 := by omega
+  rcases hcases with h1 | h3 | h5 | h7
+  · have heq : n = 1 + 8 * (n / 8) := by omega
+    rw [heq, hper 1 (by decide) (n / 8)]; simp; decide
+  · have heq : n = 3 + 8 * (n / 8) := by omega
+    rw [heq, hper 3 (by decide) (n / 8)]; simp; decide
+  · have heq : n = 5 + 8 * (n / 8) := by omega
+    rw [heq, hper 5 (by decide) (n / 8)]; simp; decide
+  · have heq : n = 7 + 8 * (n / 8) := by omega
+    rw [heq, hper 7 (by decide) (n / 8)]; simp; decide
+
+private theorem df_mod16_of_mod8_eq5 (n : Nat) (h5 : n % 8 = 5) :
+    doubleFactorial n % 16 = 15 := by
+  have hstep : ∀ q : Nat, doubleFactorial (5 + 8 * q) % 16 = 15 := by
+    intro q
+    induction q with
+    | zero => decide
+    | succ q ih =>
+      have heq : 5 + 8 * (q + 1) = (5 + 8 * q) + 2 ^ (4 - 1) := by omega
+      rw [heq]
+      have hlift := df_odd_lifting_mod5_half 4 (5 + 8 * q) (by omega) (by omega)
+      simpa using hlift.trans ih
+  have heq : n = 5 + 8 * (n / 8) := by omega
+  rw [heq]
+  exact hstep (n / 8)
+
+/-- **Exact 2-adic Survival Decomposition (`∀ r ≥ 6`)**:
+    For every `r ≥ 6`, the exact number of odd residues `n < 2^r` satisfying
+    `n!! + 1 ≡ □ (mod 2^r)` decomposes into `2^(r-5)` survivors with `n ≡ 3 (mod 8)` plus
+    `2 * squaresMod (2^(r-4))` survivors with `n ≡ 5 (mod 8)`. -/
+theorem df_2adic_survival_decomp (r : Nat) (hr : 6 ≤ r) :
+    dfOddSurvivors r = 2 ^ (r - 5) + 2 * squaresMod (2 ^ (r - 4)) := by
+  unfold dfOddSurvivors
+  have hpos : 0 < 2 ^ r := Nat.pow_pos (by decide)
+  rw [filter_length_partition (List.range (2 ^ r))
+      (fun n => n % 2 == 1 && isSqMod (doubleFactorial n + 1) (2 ^ r))
+      (fun n => n % 8 == 3)]
+  -- Part 1: n ≡ 3 (mod 8) contributes exactly 2^(r-5) survivors
+  have hpart3 :
+      ((List.range (2 ^ r)).filter (fun n =>
+        (n % 2 == 1 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && (n % 8 == 3))).length =
+      2 ^ (r - 5) := by
+    have hlen : (List.range (2 ^ (r - 5))).length = 2 ^ (r - 5) := List.length_range
+    rw [← hlen]
+    have h32pow : 32 * 2 ^ (r - 5) = 2 ^ r := by
+      have : r = (r - 5) + 5 := by omega
+      conv => rhs; rw [this, Nat.pow_add]
+      ac_rfl
+    have h4pow : 4 * 2 ^ (r - 2) = 2 ^ r := by
+      have : r = (r - 2) + 2 := by omega
+      conv => rhs; rw [this, Nat.pow_add]
+      ac_rfl
+    have hr2_eq : r = (r - 2) + 2 := by omega
+    refine length_eq_of_bij (fun n => (doubleFactorial n % (2 ^ r)) / 32)
+      (List.nodup_range.filter _) List.nodup_range ?_ ?_ ?_
+    · intro n hn
+      rw [List.mem_filter, List.mem_range] at hn
+      rw [List.mem_range]
+      have hlt : doubleFactorial n % (2 ^ r) < 2 ^ r := Nat.mod_lt _ hpos
+      omega
+    · intro n₁ hn₁ n₂ hn₂ hfeq
+      rw [List.mem_filter, List.mem_range] at hn₁ hn₂
+      have hn₁_lt : n₁ < 2 ^ r := hn₁.1
+      have hn₂_lt : n₂ < 2 ^ r := hn₂.1
+      have hn₁_8 : n₁ % 8 = 3 := by
+        have := (Bool.and_eq_true _ _).mp hn₁.2
+        exact beq_iff_eq.mp this.2
+      have hn₂_8 : n₂ % 8 = 3 := by
+        have := (Bool.and_eq_true _ _).mp hn₂.2
+        exact beq_iff_eq.mp this.2
+      have hsq₁ : isSqMod (doubleFactorial n₁ + 1) (2 ^ r) = true :=
+        ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn₁.2).1).2
+      have hsq₂ : isSqMod (doubleFactorial n₂ + 1) (2 ^ r) = true :=
+        ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn₂.2).1).2
+      have hmod32 : ∀ n : Nat, n % 8 = 3 → isSqMod (doubleFactorial n + 1) (2 ^ r) = true →
+          (doubleFactorial n % (2 ^ r)) % 32 = 3 := by
+        intro n hn8 hsq
+        let u := doubleFactorial n % (2 ^ r)
+        have hu8 : u % 8 = 3 := by
+          have hdiv8 : 8 ∣ 2 ^ r := show 2 ^ 3 ∣ 2 ^ r from two_pow_dvd_two_pow (by omega)
+          rw [Nat.mod_mod_of_dvd _ hdiv8, df_mod8_of_mod8 n (by omega)]
+          simp [hn8]
+        have hsq_u : isSqMod (u + 1) (2 ^ r) = true := by
+          rw [← isSqMod_congr hpos (a := doubleFactorial n + 1) (b := u + 1)]
+          · exact hsq
+          · rw [Nat.add_mod, Nat.add_mod u 1, Nat.mod_mod]
+        have hu1_eq : u + 1 = 4 * ((u + 1) / 4) := by omega
+        have hsq_k : isSqMod ((u + 1) / 4) (2 ^ (r - 2)) = true := by
+          rw [← isSqMod_four_mul (r - 2) ((u + 1) / 4) (by omega), ← hr2_eq, ← hu1_eq]
+          exact hsq_u
+        have hk8 : ((u + 1) / 4) % 8 = 1 :=
+          (hensel_odd_sq_mod_two_pow (r - 2) ((u + 1) / 4) (by omega) (by omega)).mp
+            ((isSqMod_iff (Nat.pow_pos (by decide))).mp hsq_k)
+        omega
+      have hm1 := hmod32 n₁ hn₁_8 hsq₁
+      have hm2 := hmod32 n₂ hn₂_8 hsq₂
+      have hu_eq : doubleFactorial n₁ % (2 ^ r) = doubleFactorial n₂ % (2 ^ r) := by omega
+      have hdiv8 : 8 ∣ 2 ^ r := show 2 ^ 3 ∣ 2 ^ r from two_pow_dvd_two_pow (by omega)
+      have hu1_8 : (doubleFactorial n₁ % (2 ^ r)) % 8 = 3 := by
+        rw [Nat.mod_mod_of_dvd _ hdiv8, df_mod8_of_mod8 n₁ (by omega)]; simp [hn₁_8]
+      rcases df_mod3_bijective_two_pow r (by omega) (doubleFactorial n₁ % (2 ^ r))
+          (Nat.mod_lt _ hpos) hu1_8 with ⟨n₀, _, _, _, huniq⟩
+      have h1 : n₁ = n₀ := huniq n₁ hn₁_lt hn₁_8 rfl
+      have h2 : n₂ = n₀ := huniq n₂ hn₂_lt hn₂_8 hu_eq.symm
+      exact h1.trans h2.symm
+    · intro t ht
+      rw [List.mem_range] at ht
+      let u := 32 * t + 3
+      have hu_lt : u < 2 ^ r := by omega
+      have hu_8 : u % 8 = 3 := by omega
+      rcases df_mod3_bijective_two_pow r (by omega) u hu_lt hu_8 with ⟨n, hn_lt, hn_8, hndf, _⟩
+      have hsq_u : isSqMod (u + 1) (2 ^ r) = true := by
+        have hu1 : u + 1 = 4 * (8 * t + 1) := by omega
+        rw [hu1]
+        conv => lhs; rw [hr2_eq]
+        rw [isSqMod_four_mul (r - 2) (8 * t + 1) (by omega),
+            isSqMod_iff (Nat.pow_pos (by decide))]
+        exact (hensel_odd_sq_mod_two_pow (r - 2) (8 * t + 1) (by omega) (by omega)).mpr (by omega)
+      have hsq_n : isSqMod (doubleFactorial n + 1) (2 ^ r) = true := by
+        rw [isSqMod_congr hpos (a := doubleFactorial n + 1) (b := u + 1)]
+        · exact hsq_u
+        · rw [Nat.add_mod, hndf, Nat.add_mod u 1, Nat.mod_eq_of_lt hu_lt]
+      refine ⟨n, ?_, ?_⟩
+      · rw [List.mem_filter, List.mem_range]
+        refine ⟨hn_lt, ?_⟩
+        simp [hn_8, hsq_n, (by omega : n % 2 = 1)]
+      · rw [hndf]; omega
+  -- Part 2: all other odd survivors must satisfy n ≡ 5 (mod 8)
+  have hpart5_eq :
+      ((List.range (2 ^ r)).filter (fun n =>
+        (n % 2 == 1 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && !(n % 8 == 3))).length =
+      ((List.range (2 ^ r)).filter (fun n =>
+        n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r))).length := by
+    apply filter_length_congr
+    intro n _
+    cases hodd : (n % 2 == 1) with
+    | false =>
+      have hn_ne5 : (n % 8 == 5) = false := by
+        have : n % 2 ≠ 1 := by intro h; simp [h] at hodd
+        have : n % 8 ≠ 5 := by omega
+        exact beq_false_of_ne this
+      simp [hn_ne5]
+    | true =>
+      have hn_odd : n % 2 = 1 := beq_iff_eq.mp hodd
+      have hcases : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 := by omega
+      rcases hcases with h1 | h3 | h5 | h7
+      · have hmod8 : (doubleFactorial n + 1) % 8 = 2 := by
+          have hd := df_mod8_of_mod8 n hn_odd
+          simp [h1] at hd; omega
+        have hfalse := not_isSqMod_of_mod8_eq2 (r := r) (by omega) hmod8
+        simp [h1, hfalse]
+      · simp [h3]
+      · simp [h5]
+      · have hmod8 : (doubleFactorial n + 1) % 8 = 2 := by
+          have hd := df_mod8_of_mod8 n hn_odd
+          simp [h7] at hd; omega
+        have hfalse := not_isSqMod_of_mod8_eq2 (r := r) (by omega) hmod8
+        simp [h7, hfalse]
+  -- Split n ≡ 5 (mod 8) into lower half [0, 2^(r-1)) and upper half [2^(r-1), 2^r)
+  let H := 2 ^ (r - 1)
+  have h2H : 2 ^ r = 2 * H := by
+    show 2 ^ r = 2 * 2 ^ (r - 1)
+    have : r = (r - 1) + 1 := by omega
+    conv => lhs; rw [this, Nat.pow_succ]
+    omega
+  have hH_dvd8 : 8 ∣ H := show 2 ^ 3 ∣ 2 ^ (r - 1) from two_pow_dvd_two_pow (by omega)
+  have hpart5_split :
+      ((List.range (2 ^ r)).filter (fun n =>
+        n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r))).length =
+      2 * ((List.range (2 ^ r)).filter (fun n =>
+        (n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && decide (n < H))).length := by
+    rw [filter_length_partition (List.range (2 ^ r))
+        (fun n => n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r))
+        (fun n => decide (n < H))]
+    have hhi_eq_lo :
+        ((List.range (2 ^ r)).filter (fun n =>
+          (n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && decide (n < H))).length =
+        ((List.range (2 ^ r)).filter (fun n =>
+          (n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && !decide (n < H))).length := by
+      refine length_eq_of_bij (fun n => n + H)
+        (List.nodup_range.filter _) (List.nodup_range.filter _) ?_ ?_ ?_
+      · intro n hn
+        rw [List.mem_filter, List.mem_range] at hn ⊢
+        have hlt_H : n < H := of_decide_eq_true ((Bool.and_eq_true _ _).mp hn.2).2
+        have h5 : n % 8 = 5 := beq_iff_eq.mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn.2).1).1
+        have hsq : isSqMod (doubleFactorial n + 1) (2 ^ r) = true :=
+          ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn.2).1).2
+        have h5' : (n + H) % 8 = 5 := by rcases hH_dvd8 with ⟨t, ht⟩; omega
+        have hlift : doubleFactorial (n + H) % (2 ^ r) = doubleFactorial n % (2 ^ r) :=
+          df_odd_lifting_mod5_half r n (by omega) h5
+        have hsq' : isSqMod (doubleFactorial (n + H) + 1) (2 ^ r) = true := by
+          rw [isSqMod_congr hpos (a := doubleFactorial (n + H) + 1) (b := doubleFactorial n + 1)]
+          · exact hsq
+          · rw [Nat.add_mod, hlift, ← Nat.add_mod]
+        refine ⟨by omega, ?_⟩
+        have hnotlt : ¬ (n + H < H) := by omega
+        simp [h5', hsq', hnotlt]
+      · intro x _ y _ hxy; omega
+      · intro m hm
+        rw [List.mem_filter, List.mem_range] at hm
+        have hge_H : H ≤ m := by
+          have hdec := ((Bool.and_eq_true _ _).mp hm.2).2
+          have hfalse : decide (m < H) = false := by cases h : decide (m < H) <;> simp [h] at hdec ⊢
+          have : ¬ (m < H) := of_decide_eq_false hfalse
+          omega
+        have h5 : m % 8 = 5 := beq_iff_eq.mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hm.2).1).1
+        have hsq : isSqMod (doubleFactorial m + 1) (2 ^ r) = true :=
+          ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hm.2).1).2
+        let n := m - H
+        have hn_lt : n < H := by omega
+        have hn_5 : n % 8 = 5 := by rcases hH_dvd8 with ⟨t, ht⟩; omega
+        have hm_eq : m = n + H := by omega
+        have hlift : doubleFactorial (n + H) % (2 ^ r) = doubleFactorial n % (2 ^ r) :=
+          df_odd_lifting_mod5_half r n (by omega) hn_5
+        have hsq_n : isSqMod (doubleFactorial n + 1) (2 ^ r) = true := by
+          rw [isSqMod_congr hpos (a := doubleFactorial n + 1) (b := doubleFactorial m + 1)]
+          · exact hsq
+          · rw [hm_eq, Nat.add_mod, ← hlift, ← Nat.add_mod]
+        refine ⟨n, ?_, by omega⟩
+        rw [List.mem_filter, List.mem_range]
+        refine ⟨by omega, ?_⟩
+        simp [hn_5, hsq_n, hn_lt]
+    rw [← hhi_eq_lo]; omega
+  -- Lower half of n ≡ 5 (mod 8) bijects onto squaresMod (2^(r-4))
+  have hpart5_lo :
+      ((List.range (2 ^ r)).filter (fun n =>
+        (n % 8 == 5 && isSqMod (doubleFactorial n + 1) (2 ^ r)) && decide (n < H))).length =
+      squaresMod (2 ^ (r - 4)) := by
+    unfold squaresMod
+    have h16pow : 16 * 2 ^ (r - 4) = 2 ^ r := by
+      have : r = (r - 4) + 4 := by omega
+      conv => rhs; rw [this, Nat.pow_add]
+      ac_rfl
+    have hpos4 : 0 < 2 ^ (r - 4) := Nat.pow_pos (by decide)
+    refine length_eq_of_bij (fun n => ((doubleFactorial n % (2 ^ r) + 1) / 16) % (2 ^ (r - 4)))
+      (List.nodup_range.filter _) (List.nodup_range.filter _) ?_ ?_ ?_
+    · intro n hn
+      rw [List.mem_filter, List.mem_range] at hn ⊢
+      have h5 : n % 8 = 5 := beq_iff_eq.mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn.2).1).1
+      have hsq : isSqMod (doubleFactorial n + 1) (2 ^ r) = true :=
+        ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn.2).1).2
+      let u := doubleFactorial n % (2 ^ r)
+      have hu16 : u % 16 = 15 := by
+        have hdiv16 : 16 ∣ 2 ^ r := show 2 ^ 4 ∣ 2 ^ r from two_pow_dvd_two_pow (by omega)
+        rw [Nat.mod_mod_of_dvd _ hdiv16]
+        exact df_mod16_of_mod8_eq5 n h5
+      have hu1_eq : u + 1 = 16 * ((u + 1) / 16) := by omega
+      have hsq_u : isSqMod (16 * ((u + 1) / 16)) (2 ^ r) = true := by
+        rw [← hu1_eq, ← isSqMod_congr hpos (a := doubleFactorial n + 1) (b := u + 1)]
+        · exact hsq
+        · rw [Nat.add_mod, Nat.add_mod u 1, Nat.mod_mod]
+      have hsq_t : isSqMod ((u + 1) / 16) (2 ^ (r - 4)) = true := by
+        rw [← isSqMod_sixteen_mul r ((u + 1) / 16) (by omega)]
+        exact hsq_u
+      refine ⟨Nat.mod_lt _ hpos4, ?_⟩
+      rw [isSqMod_congr hpos4 (a := ((u + 1) / 16) % (2 ^ (r - 4))) (b := (u + 1) / 16) (Nat.mod_mod _ _)]
+      exact hsq_t
+    · intro n₁ hn₁ n₂ hn₂ hfeq
+      rw [List.mem_filter, List.mem_range] at hn₁ hn₂
+      have hn₁_H : n₁ < H := of_decide_eq_true ((Bool.and_eq_true _ _).mp hn₁.2).2
+      have hn₂_H : n₂ < H := of_decide_eq_true ((Bool.and_eq_true _ _).mp hn₂.2).2
+      have hn₁_5 : n₁ % 8 = 5 := beq_iff_eq.mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn₁.2).1).1
+      have hn₂_5 : n₂ % 8 = 5 := beq_iff_eq.mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hn₂.2).1).1
+      let u₁ := doubleFactorial n₁ % (2 ^ r)
+      let u₂ := doubleFactorial n₂ % (2 ^ r)
+      have hdiv16 : 16 ∣ 2 ^ r := show 2 ^ 4 ∣ 2 ^ r from two_pow_dvd_two_pow (by omega)
+      have hu₁_16 : u₁ % 16 = 15 := by rw [Nat.mod_mod_of_dvd _ hdiv16]; exact df_mod16_of_mod8_eq5 n₁ hn₁_5
+      have hu₂_16 : u₂ % 16 = 15 := by rw [Nat.mod_mod_of_dvd _ hdiv16]; exact df_mod16_of_mod8_eq5 n₂ hn₂_5
+      have hu₁_lt : u₁ < 2 ^ r := Nat.mod_lt _ hpos
+      have hu₂_lt : u₂ < 2 ^ r := Nat.mod_lt _ hpos
+      -- Since 1 ≤ (u+1)/16 ≤ 2^(r-4), the value mod 2^(r-4) uniquely determines (u+1)/16
+      have hq_eq : (u₁ + 1) / 16 = (u₂ + 1) / 16 := by
+        have h1_lo : 1 ≤ (u₁ + 1) / 16 := by omega
+        have h1_hi : (u₁ + 1) / 16 ≤ 2 ^ (r - 4) := by omega
+        have h2_lo : 1 ≤ (u₂ + 1) / 16 := by omega
+        have h2_hi : (u₂ + 1) / 16 ≤ 2 ^ (r - 4) := by omega
+        have hfeq' : ((u₁ + 1) / 16) % (2 ^ (r - 4)) = ((u₂ + 1) / 16) % (2 ^ (r - 4)) := hfeq
+        by_cases hm1 : (u₁ + 1) / 16 = 2 ^ (r - 4) <;> by_cases hm2 : (u₂ + 1) / 16 = 2 ^ (r - 4)
+        · omega
+        · have hf1 : ((u₁ + 1) / 16) % (2 ^ (r - 4)) = 0 := by rw [hm1, Nat.mod_self]
+          have hf2 : ((u₂ + 1) / 16) % (2 ^ (r - 4)) = (u₂ + 1) / 16 := Nat.mod_eq_of_lt (by omega)
+          omega
+        · have hf1 : ((u₁ + 1) / 16) % (2 ^ (r - 4)) = (u₁ + 1) / 16 := Nat.mod_eq_of_lt (by omega)
+          have hf2 : ((u₂ + 1) / 16) % (2 ^ (r - 4)) = 0 := by rw [hm2, Nat.mod_self]
+          omega
+        · have hf1 : ((u₁ + 1) / 16) % (2 ^ (r - 4)) = (u₁ + 1) / 16 := Nat.mod_eq_of_lt (by omega)
+          have hf2 : ((u₂ + 1) / 16) % (2 ^ (r - 4)) = (u₂ + 1) / 16 := Nat.mod_eq_of_lt (by omega)
+          omega
+      have hu_eq : u₁ = u₂ := by omega
+      rcases df_mod5_bijective_half_two_pow r (by omega) u₁ hu₁_lt hu₁_16 with ⟨n₀, _, _, _, huniq⟩
+      have h1 : n₁ = n₀ := huniq n₁ hn₁_H hn₁_5 rfl
+      have h2 : n₂ = n₀ := huniq n₂ hn₂_H hn₂_5 hu_eq.symm
+      exact h1.trans h2.symm
+    · intro t ht
+      rw [List.mem_filter, List.mem_range] at ht
+      rcases ht with ⟨ht_lt, hsq_t⟩
+      let u := if t = 0 then 2 ^ r - 1 else 16 * t - 1
+      have hu_lt : u < 2 ^ r := by
+        by_cases h0 : t = 0
+        · simp [u, h0]; omega
+        · simp [u, h0]; omega
+      have hu_16 : u % 16 = 15 := by
+        by_cases h0 : t = 0
+        · simp [u, h0]; omega
+        · simp [u, h0]; omega
+      have hu_f : ((u + 1) / 16) % (2 ^ (r - 4)) = t := by
+        by_cases h0 : t = 0
+        · simp [u, h0]
+          have : (2 ^ r - 1 + 1) / 16 = 2 ^ (r - 4) := by omega
+          rw [this, Nat.mod_self]
+        · simp [u, h0]
+          have : (16 * t - 1 + 1) / 16 = t := by omega
+          rw [this, Nat.mod_eq_of_lt ht_lt]
+      have hsq_u : isSqMod (u + 1) (2 ^ r) = true := by
+        by_cases h0 : t = 0
+        · simp only [u, h0, ↓reduceIte]
+          have : 2 ^ r - 1 + 1 = 2 ^ r := by omega
+          rw [this, isSqMod_iff hpos]
+          exact ⟨0, by simp⟩
+        · simp only [u, h0, ↓reduceIte]
+          have : 16 * t - 1 + 1 = 16 * t := by omega
+          rw [this, isSqMod_sixteen_mul r t (by omega)]
+          exact hsq_t
+      rcases df_mod5_bijective_half_two_pow r (by omega) u hu_lt hu_16 with ⟨n₀, hn₀_H, hn₀_5, hndf, _⟩
+      have hsq_n : isSqMod (doubleFactorial n₀ + 1) (2 ^ r) = true := by
+        rw [isSqMod_congr hpos (a := doubleFactorial n₀ + 1) (b := u + 1)]
+        · exact hsq_u
+        · rw [Nat.add_mod, hndf, Nat.add_mod u 1, Nat.mod_eq_of_lt hu_lt]
+      refine ⟨n₀, ?_, ?_⟩
+      · rw [List.mem_filter, List.mem_range]
+        refine ⟨by omega, ?_⟩
+        have hn₀_H' : n₀ < H := hn₀_H
+        simp [hn₀_5, hsq_n, hn₀_H']
+      · rw [hndf]; exact hu_f
+  rw [hpart3, hpart5_eq, hpart5_split, hpart5_lo]
+
+/-- **Main Theorem (Exact Arbitrary-`r` 2-adic Survival Formula & `43/48` Haar Density)**:
+    For every `r ≥ 6`,
+    `48 * dfOddSurvivors r = 5 * 2^(r-1) + (if r % 2 = 0 then 128 else 160)`.
+    Dividing by `48 * 2^(r-1)` gives the exact `2`-adic survival proportion
+    `dfOddSurvivors r / 2^(r-1) = 5/48 + (8 or 10)/(3 * 2^(r-1)) → 5/48`,
+    confirming an exact `43/48 = 89.5833...%` asymptotic `2`-adic obstruction density. -/
+theorem df_2adic_exact_closed_form (r : Nat) (hr : 6 ≤ r) :
+    48 * dfOddSurvivors r = 5 * 2 ^ (r - 1) + if r % 2 = 0 then 128 else 160 := by
+  rw [df_2adic_survival_decomp r hr]
+  have hsq := squaresMod_two_pow_closed_form (r - 4) (by omega)
+  have hpar : (r - 4) % 2 = r % 2 := by omega
+  have hsub : r - 4 - 1 = r - 5 := by omega
+  have hpow : 16 * 2 ^ (r - 5) = 2 ^ (r - 1) := by
+    have : r - 1 = (r - 5) + 4 := by omega
+    conv => rhs; rw [this, Nat.pow_add]
+    ac_rfl
+  rw [hpar, hsub] at hsq
+  by_cases hev : r % 2 = 0
+  · simp only [hev, ↓reduceIte] at hsq ⊢
+    omega
+  · simp only [hev, ↓reduceIte] at hsq ⊢
+    omega
+
+/-- **Corollary (Non-Asymptotic `5/48` Sandwich Bound for All `r ≥ 6`)**:
+    For every `r ≥ 6`, `5 * 2^(r-1) < 48 * dfOddSurvivors r ≤ 5 * 2^(r-1) + 160`,
+    giving exact convergence `dfOddSurvivors r / 2^(r-1) → 5/48` (obstruction density `43/48`). -/
+theorem df_2adic_haar_asymptotic_bounds (r : Nat) (hr : 6 ≤ r) :
+    5 * 2 ^ (r - 1) < 48 * dfOddSurvivors r ∧
+    48 * dfOddSurvivors r ≤ 5 * 2 ^ (r - 1) + 160 := by
+  rw [df_2adic_exact_closed_form r hr]
+  split <;> omega
+
 end Brocard
+
 
 
 

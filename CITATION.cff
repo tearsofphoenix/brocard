@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "Brocard's Problem & Polynomial-Factorial Diophantine Equations: N^{5/6} Padé Bounds, 10^{11} Double-Factorial Verification, Exact 43/48 2-adic Obstructions, and 67-Theorem Pure Lean 4 Formalization"
+message: "If you use these manuscripts, Lean 4 formalization, symbolic verification scripts, or C sieves in your research, please cite this repository and/or the accompanying manuscripts."
+type: software
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/tearsofphoenix/brocard"
+url: "https://github.com/tearsofphoenix/brocard"
+authors:
+  - family-names: Liu
+    given-names: Isaac
+    email: tearsofphoenix@icloud.com
+keywords:
+  - brocard-problem
+  - polynomial-factorial-equations
+  - pade-approximation
+  - double-factorial
+  - multifactorial
+  - 2-adic-obstructions
+  - abc-conjecture
+  - frey-curve
+  - lean4
+  - formal-verification
+references:
+  - type: article
+    title: "Improved Power Savings for Polynomial-Factorial Equations, Multifactorials, and Explicit Semistable abc-Reductions for Brocard's Problem"
+    authors:
+      - family-names: Liu
+        given-names: Isaac
+    year: 2026
+    url: "https://github.com/tearsofphoenix/brocard/blob/main/paper_draft.pdf"
+  - type: article
+    title: "Brocard's Problem for Double and Multifactorials: Verification to 10^{11}, Exact 2-adic Obstructions, Effective-abc Closure, and Formalization in Lean 4"
+    authors:
+      - family-names: Liu
+        given-names: Isaac
+    year: 2026
+    url: "https://github.com/tearsofphoenix/brocard/blob/main/paper_comp.pdf"

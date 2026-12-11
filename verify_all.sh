@@ -15,8 +15,13 @@ echo "[1/6] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
 python3 verify_pade_m4.py | tail -n 15
 
 echo ""
-echo "[2/6] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 53 theorems, 0 external deps)..."
+echo "[2/6] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 67 theorems, 0 external deps)..."
 lake build
+THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
+if [ "$THM_COUNT" -ne 67 ]; then
+  echo "ERROR: Expected 67 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
+  exit 1
+fi
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
 import Brocard
 #print axioms Brocard.brown_4_5
@@ -55,6 +60,20 @@ import Brocard
 #print axioms Brocard.abc_closure_df_1e11_q171
 #print axioms Brocard.abc_closure_classic_1e15_q188
 #print axioms Brocard.szpiro_closure_frey_1e15_sigma66
+#print axioms Brocard.wilsonOdd_half_period_congr
+#print axioms Brocard.halfPeriodRatio_mod_two_pow_succ
+#print axioms Brocard.df_odd_periodic_two_pow
+#print axioms Brocard.df_odd_lifting_mod3
+#print axioms Brocard.df_odd_lifting_mod5_half
+#print axioms Brocard.df_odd_lifting_mod5_quarter
+#print axioms Brocard.df_mod3_bijective_two_pow
+#print axioms Brocard.df_mod5_bijective_half_two_pow
+#print axioms Brocard.hensel_odd_sq_mod_two_pow
+#print axioms Brocard.squaresMod_two_pow_step
+#print axioms Brocard.squaresMod_two_pow_closed_form
+#print axioms Brocard.df_2adic_survival_decomp
+#print axioms Brocard.df_2adic_exact_closed_form
+#print axioms Brocard.df_2adic_haar_asymptotic_bounds
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -62,7 +81,7 @@ if echo "$AXIOM_OUT" | grep -q "sorryAx"; then
   echo "ERROR: sorryAx detected!" >&2
   exit 1
 fi
-echo "[PASS] Zero sorryAx, zero custom axioms across all 53 theorems."
+echo "[PASS] Zero sorryAx, zero custom axioms across all ${THM_COUNT} theorems."
 
 echo ""
 echo "[3/6] Double-Factorial Sieve v2 Self-Test (df_brocard_sieve_v2.c, N = 10^7)..."
