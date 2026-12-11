@@ -1,0 +1,8 @@
+=== Double-Factorial Brocard Sieve: n!! + 1 = m^2 ===
+Range: 1 <= n <= 10000000000 | Threads: 14 | Primes: 42 (14 + 28), p_0 = 10000000019 .. p_41 = 10000000991
+  [EVEN branch: 5000000000 terms] Pass1=7.38s, Pass2=54.05s, Stage2=13.05s (total=74.48s) | S1=304792 -> Final=2
+  [ODD  branch: 5000000000 terms] Pass1=6.53s, Pass2=29.72s, Stage2=13.04s (total=49.29s) | S1=152217 -> Final=2
+=== COMPLETE in 123.77 s (80.79 M n/s) ===
+Total survivors across all 42 primes > 10000000000: 4
+Even survivors (2): 4 6
+Odd  survivors (2): 3 5

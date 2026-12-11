@@ -1,0 +1,6 @@
+name = "brocard"
+version = "0.1.0"
+defaultTargets = ["Brocard"]
+
+[[lean_lib]]
+name = "Brocard"

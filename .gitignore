@@ -1,0 +1,29 @@
+# Lean 4 build artifacts
+.lake/
+
+# Compiled C binaries
+df_brocard_sieve
+brocard_v2
+brocard_sieve
+mitm_delta
+
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+
+# Keep explicit verification logs
+!df_brocard_1e10.log
+
+# Release archive & local reference copies
+arxiv_submission.tar.gz
+refs/
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+.DS_Store

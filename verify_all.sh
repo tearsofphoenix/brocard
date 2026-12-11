@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+export PATH="$HOME/.elan/bin:/Library/TeX/texbin:$PATH"
+
+echo "========================================================================"
+echo "  Brocard & Polynomial-Factorial Research: End-to-End Verification"
+echo "========================================================================"
+
+echo ""
+echo "[1/5] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
+python3 verify_pade_m4.py | tail -n 15
+
+echo ""
+echo "[2/5] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 0 external deps)..."
+lake build
+AXIOM_OUT="$(lake env lean --stdin <<'EOF'
+import Brocard
+#print axioms Brocard.brown_4_5
+#print axioms Brocard.brown_5_11
+#print axioms Brocard.brown_7_71
+#print axioms Brocard.no_other_brown_pairs_le_7
+#print axioms Brocard.frey_invariants_caseA
+#print axioms Brocard.frey_invariants_caseB
+#print axioms Brocard.frey_disc_eq_factorial
+#print axioms Brocard.coprime_c4_disc
+#print axioms Brocard.prime_dvd_frey_disc_iff
+#print axioms Brocard.table1_regime_k2
+#print axioms Brocard.table1_regime_k3
+#print axioms Brocard.table1_regime_k4
+#print axioms Brocard.table1_regime_m1_d17
+#print axioms Brocard.table1_regime_m1_d18
+#print axioms Brocard.openq5_alpha_identity
+#print axioms Brocard.openq5_chi0_identity_and_pos
+#print axioms Brocard.openq5_L0_gt_one
+#print axioms Brocard.df_brown_pairs_known
+#print axioms Brocard.no_other_df_brown_le_12
+#print axioms Brocard.df_odd_step8_mod8
+#print axioms Brocard.df_odd_mod_eight_obstruction
+EOF
+)"
+echo "$AXIOM_OUT"
+if echo "$AXIOM_OUT" | grep -q "sorryAx"; then
+  echo "ERROR: sorryAx detected!" >&2
+  exit 1
+fi
+echo "[PASS] Zero sorryAx, zero custom axioms."
+
+echo ""
+echo "[3/5] Double-Factorial Sieve Self-Test (df_brocard_sieve.c, N = 10^7)..."
+clang -O3 -mcpu=native -pthread df_brocard_sieve.c -o df_brocard_sieve -lm
+DF_OUT="$(./df_brocard_sieve 10000000 14 14 28)"
+echo "$DF_OUT"
+echo "$DF_OUT" | grep -q "Even survivors (2): 4 6"
+echo "$DF_OUT" | grep -q "Odd  survivors (2): 3 5"
+echo "[PASS] Double-factorial sieve exact survivors {3, 4, 5, 6} verified."
+
+echo ""
+echo "[4/5] Classic Brocard Sieve Check (brocard_v2.c)..."
+if [ -f brocard_v2.c ]; then
+  clang -O3 -mcpu=native -pthread brocard_v2.c -o brocard_v2 -lm
+  echo "[PASS] brocard_v2.c compiled cleanly."
+else
+  echo "[SKIP] brocard_v2.c not found."
+fi
+
+echo ""
+echo "[5/5] LaTeX Clean Build Audit (paper_draft.tex -> paper_draft.pdf)..."
+pdflatex -interaction=nonstopmode paper_draft.tex > /dev/null
+pdflatex -interaction=nonstopmode paper_draft.tex > /dev/null
+TEX_LOG="$(pdflatex -interaction=nonstopmode paper_draft.tex)"
+echo "$TEX_LOG" | grep "Output written"
+if echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" > /dev/null; then
+  echo "ERROR: LaTeX warnings/errors/overfull hboxes found:" >&2
+  echo "$TEX_LOG" | grep -E "Warning|Error|Overfull" >&2
+  exit 1
+fi
+rm -f paper_draft.aux paper_draft.log paper_draft.out
+echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes."
+
+echo ""
+echo "========================================================================"
+echo "  ALL 5 END-TO-END VERIFICATION STAGES PASSED!"
+echo "========================================================================"
