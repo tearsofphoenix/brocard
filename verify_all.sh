@@ -19,11 +19,11 @@ echo "[2/7] Unified p-adic Haar & Baker Closure Audit (verify_padic_baker.py)...
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[3/7] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 84 theorems, 0 external deps)..."
+echo "[3/7] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 101 theorems, 0 external deps)..."
 lake build
 THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-if [ "$THM_COUNT" -ne 84 ]; then
-  echo "ERROR: Expected 84 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
+if [ "$THM_COUNT" -ne 101 ]; then
+  echo "ERROR: Expected 101 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
   exit 1
 fi
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -95,6 +95,23 @@ import Brocard
 #print axioms Brocard.abc_closure_mf3456_1e9_certs
 #print axioms Brocard.abc_closure_df_powers_1e9_certs
 #print axioms Brocard.baker_closure_mf1_to_6_and_powers_certs
+#print axioms Brocard.fin_pigeonhole
+#print axioms Brocard.box_pigeonhole
+#print axioms Brocard.weighted_box_siegel
+#print axioms Brocard.weighted_box_volume_gt
+#print axioms Brocard.weighted_box_image_le
+#print axioms Brocard.weighted_box_siegel_from_volume
+#print axioms Brocard.lemma_3_2_m4_exact
+#print axioms Brocard.lemma_3_2_m4_with_P0
+#print axioms Brocard.detInt_eq_zero_of_eq_rows
+#print axioms Brocard.exists_col_sum_ne_zero_of_detInt_ne_zero
+#print axioms Brocard.detRat_scale_int
+#print axioms Brocard.support_restricted_lower_bound_rat
+#print axioms Brocard.count_nonzero_le_m
+#print axioms Brocard.support_restricted_identity
+#print axioms Brocard.support_restricted_contradiction_ineq
+#print axioms Brocard.support_restricted_rho_lower_bound
+#print axioms Brocard.support_restricted_contradiction_ineq_rat
 EOF
 )"
 echo "$AXIOM_OUT"

@@ -19,6 +19,18 @@
                 exact identity α = (√2 - 1)(m + 1/2), L_0 > 1 for all m ≥ 5, and
                 χ_0(m) < (1 + √2)/(m - 2) for all m ≥ 4.
     - Part 6: Abstract explicit-ABC / computational closure interface.
+    - Part 7: First-principles machine verification of the two new analytic-combinatorial
+              engines of Theorem 1.1 (N^{33/34} -> N^{5/6}, paper_draft.tex):
+              - Lemma 3.2 (Weighted-Box Siegel's Lemma, L462-535): finite box pigeonhole,
+                weighted-box volume gain (2M)^{(m/2)D(D+1)}, exact m = 4, O = 3D
+                instantiation, P_0 construction, full Padé vanishing on 0 <= v <= 3D,
+                and coefficient & remainder bounds;
+              - Proposition 2.2 Core (Support-Restricted Contradiction Chain, L382-400):
+                first-principles Int/Rat determinant theory, row linear independence,
+                support-restricted rational lower bound 1/Z <= |sum_s P_{s,j} p_{S(s)}|
+                for arbitrary 1 <= q <= m + 1 (including q < m + 1 and 0 not in range S),
+                sharp nonzero support bound #{s | S(s) != 0} <= m, and ordered-field
+                contradiction inequality & lower bound on rho.
 
   Build with: `lake build` (pure Lean 4.36.0, zero external packages).
 -/
@@ -4765,8 +4777,2949 @@ theorem baker_closure_mf1_to_6_and_powers_certs :
 
 end
 
+
+/-!
+### Part 7: Weighted-Box Siegel's Lemma (Lemma 3.2) & Support-Restricted Contradiction Chain (Prop 2.2)
+
+First-principles Lean 4.36.0 machine verification (zero external dependencies, zero sorrys,
+zero custom axioms) of the two genuinely new analytic-combinatorial components of
+`paper_draft.tex` (Theorem 1.1: unconditional `N^{33/34} → N^{5/6}`):
+
+1. **Lemma 3.2 (Weighted-Box Siegel's Lemma, `paper_draft.tex` L462–535)**:
+   Finite box pigeonhole (`fin_pigeonhole`, `box_pigeonhole`), weighted-box Siegel's lemma
+   (`weighted_box_siegel`), exact volume gain `(2M)^{(m/2)D(D+1)}` (`weighted_box_volume_gt`),
+   image cardinality bound (`weighted_box_image_le`), volume-criterion Siegel
+   (`weighted_box_siegel_from_volume`), exact Theorem 1.1 instantiation for `m = 4, O = 3D`
+   (`lemma_3_2_m4_exact`), and full `P_0, ..., P_4` Padé construction with vanishing on all
+   `0 ≤ v ≤ 3D` and remainder bounds (`lemma_3_2_m4_with_P0`).
+2. **Proposition 2.2 Core (Support-Restricted Contradiction Chain, `paper_draft.tex` L382–400)**:
+   First-principles determinant theory over `Int` and `Rat` (`detInt_eq_zero_of_eq_rows`,
+   `exists_col_sum_ne_zero_of_detInt_ne_zero`, `detRat_scale_int`), support-restricted rational
+   lower bound for ANY `1 ≤ q ≤ m + 1` including `q < m + 1` and `0 ∉ range S`
+   (`support_restricted_lower_bound_rat`), sharp nonzero support count `#{s | S(s) ≠ 0} ≤ m`
+   (`count_nonzero_le_m`), exact identity (`support_restricted_identity`), ordered-field
+   contradiction inequality (`support_restricted_contradiction_ineq`, valid for both `ℚ` and `ℝ`),
+   lower bound on `ρ` (`support_restricted_rho_lower_bound`), and concrete `Rat` specialization
+   (`support_restricted_contradiction_ineq_rat`).
+-/
+
+/-! ### Section 7A: Finite Sums, Products, and Box Pigeonhole Principle -/
+
+/-- Sum of `f : Fin n → Nat`. -/
+def sumFinNat : ∀ {n : Nat}, (Fin n → Nat) → Nat
+  | 0, _ => 0
+  | _ + 1, f => sumFinNat (fun i => f i.castSucc) + f (Fin.last _)
+
+/-- Product of `f : Fin n → Nat`. -/
+def prodFinNat : ∀ {n : Nat}, (Fin n → Nat) → Nat
+  | 0, _ => 1
+  | _ + 1, f => prodFinNat (fun i => f i.castSucc) * f (Fin.last _)
+
+/-- Sum of `f : Fin n → Int`. -/
+def sumFinInt : ∀ {n : Nat}, (Fin n → Int) → Int
+  | 0, _ => 0
+  | _ + 1, f => sumFinInt (fun i => f i.castSucc) + f (Fin.last _)
+
+/-- Sum of `f : Fin n → Rat`. -/
+def sumFinRat : ∀ {n : Nat}, (Fin n → Rat) → Rat
+  | 0, _ => 0
+  | _ + 1, f => sumFinRat (fun i => f i.castSucc) + f (Fin.last _)
+
+private theorem sumFinNat_le_sum {n : Nat} {f g : Fin n → Nat} (h : ∀ i, f i ≤ g i) :
+    sumFinNat f ≤ sumFinNat g := by
+  induction n with
+  | zero => exact Nat.le_refl 0
+  | succ n ih =>
+    exact Nat.add_le_add (ih (fun i => h i.castSucc)) (h (Fin.last n))
+
+private theorem sumFinNat_const (n c : Nat) : sumFinNat (fun _ : Fin n => c) = n * c := by
+  induction n with
+  | zero => simp [sumFinNat]
+  | succ n ih =>
+    simp only [sumFinNat, ih]
+    rw [Nat.succ_mul]
+
+private theorem sumFinNat_mul_right {n : Nat} (f : Fin n → Nat) (c : Nat) :
+    sumFinNat (fun i => f i * c) = sumFinNat f * c := by
+  induction n with
+  | zero => simp [sumFinNat]
+  | succ n ih =>
+    simp only [sumFinNat, ih, Nat.add_mul]
+
+private theorem sumFinNat_add {n : Nat} (f g : Fin n → Nat) :
+    sumFinNat (fun i => f i + g i) = sumFinNat f + sumFinNat g := by
+  induction n with
+  | zero => simp [sumFinNat]
+  | succ n ih =>
+    simp only [sumFinNat, ih]
+    omega
+
+private theorem prodFinNat_pos {n : Nat} {f : Fin n → Nat} (h : ∀ i, 0 < f i) :
+    0 < prodFinNat f := by
+  induction n with
+  | zero => exact Nat.zero_lt_one
+  | succ n ih =>
+    exact Nat.mul_pos (ih (fun i => h i.castSucc)) (h (Fin.last n))
+
+private theorem prodFinNat_le_prod {n : Nat} {f g : Fin n → Nat} (h : ∀ i, f i ≤ g i) :
+    prodFinNat f ≤ prodFinNat g := by
+  induction n with
+  | zero => exact Nat.le_refl 1
+  | succ n ih =>
+    exact Nat.mul_le_mul (ih (fun i => h i.castSucc)) (h (Fin.last n))
+
+private theorem prodFinNat_lt_prod {n : Nat} (hn : 0 < n) {f g : Fin n → Nat}
+    (hpos : ∀ i, 0 < f i) (hlt : ∀ i, f i < g i) :
+    prodFinNat f < prodFinNat g := by
+  cases n with
+  | zero => omega
+  | succ n =>
+    simp only [prodFinNat]
+    have h1 : prodFinNat (fun i : Fin n => f i.castSucc) ≤ prodFinNat (fun i : Fin n => g i.castSucc) :=
+      prodFinNat_le_prod (fun i => Nat.le_of_lt (hlt i.castSucc))
+    have h2 : 0 < prodFinNat (fun i : Fin n => f i.castSucc) :=
+      prodFinNat_pos (fun i => hpos i.castSucc)
+    have h3 : f (Fin.last n) < g (Fin.last n) := hlt (Fin.last n)
+    calc prodFinNat (fun i : Fin n => f i.castSucc) * f (Fin.last n)
+        < prodFinNat (fun i : Fin n => f i.castSucc) * g (Fin.last n) :=
+          Nat.mul_lt_mul_of_pos_left h3 h2
+      _ ≤ prodFinNat (fun i : Fin n => g i.castSucc) * g (Fin.last n) :=
+          Nat.mul_le_mul_right _ h1
+
+private theorem prodFinNat_mul {n : Nat} (f g : Fin n → Nat) :
+    prodFinNat (fun i => f i * g i) = prodFinNat f * prodFinNat g := by
+  induction n with
+  | zero => simp [prodFinNat]
+  | succ n ih =>
+    simp only [prodFinNat, ih]
+    rw [Nat.mul_assoc, ← Nat.mul_assoc (prodFinNat (fun i => g i.castSucc)),
+        Nat.mul_comm (prodFinNat (fun i => g i.castSucc)) (f (Fin.last n)),
+        Nat.mul_assoc, ← Nat.mul_assoc]
+
+private theorem prodFinNat_const (n c : Nat) :
+    prodFinNat (fun _ : Fin n => c) = c ^ n := by
+  induction n with
+  | zero => simp [prodFinNat]
+  | succ n ih =>
+    simp only [prodFinNat, ih, Nat.pow_succ]
+
+private theorem prodFinNat_pow {n : Nat} (W : Nat) (e : Fin n → Nat) :
+    prodFinNat (fun i => W ^ e i) = W ^ sumFinNat e := by
+  induction n with
+  | zero => simp [prodFinNat, sumFinNat]
+  | succ n ih =>
+    simp only [prodFinNat, sumFinNat, ih, Nat.pow_add]
+
+private theorem sumFinInt_sub {n : Nat} (f g : Fin n → Int) :
+    sumFinInt (fun i => f i - g i) = sumFinInt f - sumFinInt g := by
+  induction n with
+  | zero => simp [sumFinInt]
+  | succ n ih =>
+    simp only [sumFinInt, ih]
+    omega
+
+private theorem sumFinInt_ofNat {n : Nat} (f : Fin n → Nat) :
+    sumFinInt (fun i => (f i : Int)) = (sumFinNat f : Int) := by
+  induction n with
+  | zero => simp [sumFinInt, sumFinNat]
+  | succ n ih =>
+    simp only [sumFinInt, sumFinNat, ih, Int.natCast_add]
+
+/-- Finite pigeonhole principle on `Fin M → Fin N`: if `N < M`, any map has a collision. -/
+theorem fin_pigeonhole : ∀ {M N : Nat}, N < M → ∀ f : Fin M → Fin N,
+    ∃ a b : Fin M, a ≠ b ∧ f a = f b
+  | 0, _, h, _ => by omega
+  | _ + 1, 0, _, f => Fin.elim0 (f ⟨0, Nat.zero_lt_succ _⟩)
+  | M + 1, N + 1, h, f => by
+    by_cases hlast : ∃ i : Fin M, f i.castSucc = f (Fin.last M)
+    · rcases hlast with ⟨i, hi⟩
+      refine ⟨i.castSucc, Fin.last M, ?_, hi⟩
+      intro heq
+      have hval := congrArg Fin.val heq
+      simp only [Fin.val_castSucc, Fin.val_last] at hval
+      omega
+    · have hne : ∀ i : Fin M, f i.castSucc ≠ f (Fin.last M) := by
+        intro i hi; exact hlast ⟨i, hi⟩
+      let y0 := f (Fin.last M)
+      let g : Fin M → Fin N := fun i =>
+        let y := f i.castSucc
+        if hlt : y.val < y0.val then
+          ⟨y.val, by omega⟩
+        else
+          ⟨y.val - 1, by
+            have : y.val ≠ y0.val := fun hval => hne i (Fin.ext hval)
+            omega⟩
+      have hNM : N < M := by omega
+      rcases fin_pigeonhole hNM g with ⟨a, b, hab, hgab⟩
+      refine ⟨a.castSucc, b.castSucc, ?_, ?_⟩
+      · intro heq
+        apply hab
+        apply Fin.ext
+        have := congrArg Fin.val heq
+        simpa using this
+      · have hval := congrArg Fin.val hgab
+        simp only [g] at hval
+        have ha : (f a.castSucc).val ≠ y0.val := fun hv => hne a (Fin.ext hv)
+        have hb : (f b.castSucc).val ≠ y0.val := fun hv => hne b (Fin.ext hv)
+        by_cases h1 : (f a.castSucc).val < y0.val <;>
+        by_cases h2 : (f b.castSucc).val < y0.val
+        · simp only [h1, h2, ↓reduceDIte] at hval
+          exact Fin.ext hval
+        · simp only [h1, h2, ↓reduceDIte] at hval
+          omega
+        · simp only [h1, h2, ↓reduceDIte] at hval
+          omega
+        · simp only [h1, h2, ↓reduceDIte] at hval
+          exact Fin.ext (by omega)
+
+/-- Mixed-radix encoding of an `n`-dimensional integer box `∀ i : Fin n, Fin (B i)`
+    into `Fin (prodFinNat B)`. -/
+def encodeBox : ∀ {n : Nat} (B : Fin n → Nat), (∀ i : Fin n, Fin (B i)) → Fin (prodFinNat B)
+  | 0, _, _ => ⟨0, Nat.zero_lt_one⟩
+  | n + 1, B, x =>
+    let rest := encodeBox (fun i : Fin n => B i.castSucc) (fun i => x i.castSucc)
+    let last := x (Fin.last n)
+    ⟨rest.val * B (Fin.last n) + last.val, by
+      have h1 : rest.val + 1 ≤ prodFinNat (fun i : Fin n => B i.castSucc) := rest.isLt
+      have h2 : last.val < B (Fin.last n) := last.isLt
+      have h3 : (rest.val + 1) * B (Fin.last n) ≤
+          prodFinNat (fun i : Fin n => B i.castSucc) * B (Fin.last n) :=
+        Nat.mul_le_mul_right _ h1
+      rw [Nat.add_mul, Nat.one_mul] at h3
+      simp only [prodFinNat]
+      omega⟩
+
+/-- Mixed-radix decoding (left-inverse of `encodeBox`). -/
+def decodeBox : ∀ {n : Nat} (B : Fin n → Nat), (∀ i, 0 < B i) →
+    Fin (prodFinNat B) → (∀ i : Fin n, Fin (B i))
+  | 0, _, _, _, i => Fin.elim0 i
+  | n + 1, B, hpos, idx, i =>
+    if hlast : i.val = n then
+      have heq : i = Fin.last n := Fin.ext hlast
+      heq ▸ ⟨idx.val % B (Fin.last n), Nat.mod_lt _ (hpos (Fin.last n))⟩
+    else
+      let i' : Fin n := ⟨i.val, by omega⟩
+      have heq : i = i'.castSucc := Fin.ext rfl
+      let q : Fin (prodFinNat (fun j : Fin n => B j.castSucc)) :=
+        ⟨idx.val / B (Fin.last n), by
+          rw [Nat.div_lt_iff_lt_mul (hpos (Fin.last n))]
+          exact idx.isLt⟩
+      heq ▸ decodeBox (fun j : Fin n => B j.castSucc) (fun j => hpos j.castSucc) q i'
+
+private theorem encodeBox_decodeBox : ∀ {n : Nat} (B : Fin n → Nat) (hpos : ∀ i, 0 < B i)
+    (idx : Fin (prodFinNat B)),
+    encodeBox B (decodeBox B hpos idx) = idx
+  | 0, _, _, idx => Fin.ext (by have := idx.isLt; simp [prodFinNat] at this; simp [encodeBox]; omega)
+  | n + 1, B, hpos, idx => by
+    apply Fin.ext
+    simp only [encodeBox]
+    have hlast_eq : (decodeBox B hpos idx (Fin.last n)).val = idx.val % B (Fin.last n) := by
+      simp [decodeBox]
+    have hcast_eq : (fun i : Fin n => decodeBox B hpos idx i.castSucc) =
+        decodeBox (fun j : Fin n => B j.castSucc) (fun j => hpos j.castSucc)
+          ⟨idx.val / B (Fin.last n), by
+            rw [Nat.div_lt_iff_lt_mul (hpos (Fin.last n))]
+            exact idx.isLt⟩ := by
+      funext i
+      have hne : ¬ (i.castSucc.val = n) := by simp; omega
+      simp only [decodeBox, dite_eq_right hne]
+      rfl
+    rw [hcast_eq, hlast_eq, encodeBox_decodeBox]
+    have hdiv := Nat.div_add_mod idx.val (B (Fin.last n))
+    rw [Nat.mul_comm] at hdiv
+    exact hdiv
+
+private theorem encodeBox_injective : ∀ {n : Nat} (B : Fin n → Nat)
+    {x y : ∀ i : Fin n, Fin (B i)}, encodeBox B x = encodeBox B y → x = y
+  | 0, _, _, _, _ => by funext i; exact Fin.elim0 i
+  | n + 1, B, x, y, h => by
+    have hval := congrArg Fin.val h
+    simp only [encodeBox] at hval
+    have hBx : (x (Fin.last n)).val < B (Fin.last n) := (x (Fin.last n)).isLt
+    have hBy : (y (Fin.last n)).val < B (Fin.last n) := (y (Fin.last n)).isLt
+    have hBpos : 0 < B (Fin.last n) := Nat.lt_of_le_of_lt (Nat.zero_le _) hBx
+    have hmod : (x (Fin.last n)).val = (y (Fin.last n)).val := by
+      have h1 := congrArg (· % B (Fin.last n)) hval
+      rw [Nat.mul_add_mod_self_right, Nat.mul_add_mod_self_right,
+          Nat.mod_eq_of_lt hBx, Nat.mod_eq_of_lt hBy] at h1
+      exact h1
+    have hdiv : (encodeBox (fun i : Fin n => B i.castSucc) (fun i => x i.castSucc)).val =
+        (encodeBox (fun i : Fin n => B i.castSucc) (fun i => y i.castSucc)).val := by
+      have h1 := congrArg (· / B (Fin.last n)) hval
+      rw [Nat.mul_comm _ (B (Fin.last n)), Nat.mul_comm _ (B (Fin.last n)),
+          Nat.mul_add_div hBpos, Nat.mul_add_div hBpos,
+          Nat.div_eq_of_lt hBx, Nat.div_eq_of_lt hBy, Nat.add_zero, Nat.add_zero] at h1
+      exact h1
+    have hrest : (fun i : Fin n => x i.castSucc) = (fun i : Fin n => y i.castSucc) :=
+      encodeBox_injective (fun i : Fin n => B i.castSucc) (Fin.ext hdiv)
+    funext i
+    by_cases hlast : i.val = n
+    · have hi : i = Fin.last n := Fin.ext hlast
+      subst hi
+      exact Fin.ext hmod
+    · let i' : Fin n := ⟨i.val, by omega⟩
+      have hi : i = i'.castSucc := Fin.ext rfl
+      rw [hi]
+      exact congrFun hrest i'
+
+/-- Product-Box Pigeonhole Principle: if `∏ C_v < ∏ B_i`, any map from the `B`-box
+    into the `C`-box has two distinct points with the same image. -/
+theorem box_pigeonhole {n K : Nat} (B : Fin n → Nat) (C : Fin K → Nat)
+    (hBpos : ∀ i, 0 < B i)
+    (hcard : prodFinNat C < prodFinNat B)
+    (F : (∀ i : Fin n, Fin (B i)) → (∀ v : Fin K, Fin (C v))) :
+    ∃ x y : (∀ i : Fin n, Fin (B i)), x ≠ y ∧ F x = F y := by
+  let f : Fin (prodFinNat B) → Fin (prodFinNat C) :=
+    fun idx => encodeBox C (F (decodeBox B hBpos idx))
+  rcases fin_pigeonhole hcard f with ⟨a, b, hab, hfab⟩
+  refine ⟨decodeBox B hBpos a, decodeBox B hBpos b, ?_, ?_⟩
+  · intro heq
+    apply hab
+    have := congrArg (encodeBox B) heq
+    rwa [encodeBox_decodeBox, encodeBox_decodeBox] at this
+  · exact encodeBox_injective C hfab
+
+/-! ### Section 7B: Lemma 3.2 — Weighted-Box Siegel's Lemma -/
+
+/-- Sum of `v` for `v = D + 1, ..., D + K`: `S_O = ∑_{j=0}^{K-1} (D + 1 + j)`. -/
+def sumInterval (D K : Nat) : Nat :=
+  sumFinNat (fun v : Fin K => v.val + D + 1)
+
+private theorem sumFinNat_id (n : Nat) : 2 * sumFinNat (fun k : Fin n => k.val) + n = n * n := by
+  induction n with
+  | zero => simp [sumFinNat]
+  | succ n ih =>
+    simp only [sumFinNat, Fin.val_castSucc, Fin.val_last]
+    have h : (n + 1) * (n + 1) = n * n + 2 * n + 1 := by
+      rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
+      omega
+    omega
+
+private theorem sumFinNat_id_eq (D : Nat) :
+    sumFinNat (fun k : Fin (D + 1) => k.val) = D * (D + 1) / 2 := by
+  have h := sumFinNat_id (D + 1)
+  have h2 : 2 * sumFinNat (fun k : Fin (D + 1) => k.val) = D * (D + 1) := by
+    have : (D + 1) * (D + 1) = D * (D + 1) + (D + 1) := by
+      rw [Nat.add_mul, Nat.one_mul]
+    omega
+  omega
+
+private theorem sumInterval_eq (D K : Nat) :
+    2 * sumInterval D K = K * (2 * D + K + 1) := by
+  unfold sumInterval
+  have h1 : sumFinNat (fun v : Fin K => v.val + D + 1) =
+      sumFinNat (fun v : Fin K => v.val) + sumFinNat (fun _ : Fin K => D + 1) := by
+    have heq : (fun v : Fin K => v.val + D + 1) = (fun v : Fin K => v.val + (D + 1)) := by
+      funext v; omega
+    rw [heq, sumFinNat_add]
+  rw [h1, sumFinNat_const]
+  have h2 := sumFinNat_id K
+  have h3 : K * (2 * D + K + 1) = K * K + 2 * (K * (D + 1)) - K := by
+    rw [Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_one]
+    have h4 : K * (2 * D) = 2 * (K * D) := by
+      rw [← Nat.mul_assoc, Nat.mul_comm K 2, Nat.mul_assoc]
+    rw [h4]
+    omega
+  omega
+
+/-- Flatten `(i, k) ∈ Fin m × Fin (D + 1)` into `Fin (m * (D + 1))`. -/
+private def pairIndex {m D : Nat} (i : Fin m) (k : Fin (D + 1)) : Fin (m * (D + 1)) :=
+  ⟨i.val * (D + 1) + k.val, by
+    have hi : i.val + 1 ≤ m := i.isLt
+    have hk : k.val < D + 1 := k.isLt
+    have h1 : (i.val + 1) * (D + 1) ≤ m * (D + 1) := Nat.mul_le_mul_right _ hi
+    rw [Nat.add_mul, Nat.one_mul] at h1
+    omega⟩
+
+private theorem prodFinNat_congr_len {a b : Nat} (h : a = b) (f : Fin a → Nat) :
+    prodFinNat f = prodFinNat (fun i : Fin b => f ⟨i.val, h ▸ i.isLt⟩) := by
+  subst h; rfl
+
+private theorem prodFinNat_pair_eq (m D : Nat) (f : Fin (D + 1) → Nat) :
+    prodFinNat (fun idx : Fin (m * (D + 1)) =>
+      f ⟨idx.val % (D + 1), Nat.mod_lt _ (Nat.succ_pos D)⟩) =
+    (prodFinNat f) ^ m := by
+  induction m with
+  | zero =>
+    rw [prodFinNat_congr_len (Nat.zero_mul (D + 1))]
+    simp [prodFinNat]
+  | succ m ih =>
+    have hsplit : ∀ (a b : Nat) (g : Fin (a + b) → Nat),
+        prodFinNat g =
+          prodFinNat (fun i : Fin a => g ⟨i.val, by omega⟩) *
+          prodFinNat (fun j : Fin b => g ⟨a + j.val, by omega⟩) := by
+      intro a b
+      induction b with
+      | zero =>
+        intro g
+        simp [prodFinNat]
+      | succ b ihb =>
+        intro g
+        change prodFinNat (fun t : Fin (a + b) => g t.castSucc) * g (Fin.last (a + b)) =
+          prodFinNat (fun i : Fin a => g ⟨i.val, by omega⟩) *
+          (prodFinNat (fun j : Fin b => g ⟨a + j.val, by omega⟩) * g ⟨a + b, by omega⟩)
+        rw [ihb (fun t => g t.castSucc), Nat.mul_assoc]
+        rfl
+    have hlen : (m + 1) * (D + 1) = m * (D + 1) + (D + 1) := by
+      rw [Nat.add_mul, Nat.one_mul]
+    rw [prodFinNat_congr_len hlen, hsplit (m * (D + 1)) (D + 1), ih, Nat.pow_succ]
+    congr 1
+    have hmod : (fun j : Fin (D + 1) =>
+        f ⟨(m * (D + 1) + j.val) % (D + 1), Nat.mod_lt _ (Nat.succ_pos D)⟩) = f := by
+      funext j
+      congr 1
+      apply Fin.ext
+      simp only [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt j.isLt]
+    exact congrArg prodFinNat hmod
+
+/-- **Lemma 3.2 (General Weighted-Box Siegel's Lemma)**:
+    Given `K` homogeneous linear equations in `m * (D + 1)` variables with nonnegative integer
+    coefficients `A v i k ≤ B v * W ^ (v + D + 1 - k)`, if the weighted-box cardinality strictly
+    exceeds the image-box cardinality, there exists a **nonzero** integer solution
+    `x : Fin m → Fin (D + 1) → Int` satisfying `|x i k| ≤ X₀ * W ^ k`. -/
+theorem weighted_box_siegel {m D K W X₀ : Nat}
+    (B : Fin K → Nat)
+    (A : Fin K → Fin m → Fin (D + 1) → Nat)
+    (hA : ∀ v i k, A v i k ≤ B v * W ^ (v.val + D + 1 - k.val))
+    (hcard : prodFinNat (fun v : Fin K => m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ + 1) <
+             (prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val + 1)) ^ m) :
+    ∃ x : Fin m → Fin (D + 1) → Int,
+      (∃ i k, x i k ≠ 0) ∧
+      (∀ v : Fin K, sumFinInt (fun i => sumFinInt (fun k => (A v i k : Int) * x i k)) = 0) ∧
+      (∀ i k, (x i k).natAbs ≤ X₀ * W ^ k.val) := by
+  let BoxDim : Fin (m * (D + 1)) → Nat :=
+    fun idx => X₀ * W ^ (idx.val % (D + 1)) + 1
+  let ImgDim : Fin K → Nat :=
+    fun v => m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ + 1
+  have hBoxPos : ∀ idx, 0 < BoxDim idx := fun _ => Nat.succ_pos _
+  have hBoxProd : prodFinNat BoxDim =
+      (prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val + 1)) ^ m :=
+    prodFinNat_pair_eq m D (fun k => X₀ * W ^ k.val + 1)
+  have hcard' : prodFinNat ImgDim < prodFinNat BoxDim := by
+    rw [hBoxProd]; exact hcard
+  have hBoxPair : ∀ (i : Fin m) (k : Fin (D + 1)), BoxDim (pairIndex i k) = X₀ * W ^ k.val + 1 := by
+    intro i k
+    simp only [BoxDim, pairIndex, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt k.isLt]
+  let F : (∀ idx, Fin (BoxDim idx)) → (∀ v : Fin K, Fin (ImgDim v)) := fun p v =>
+    ⟨sumFinNat (fun i : Fin m =>
+        sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val)), by
+      have hinner : ∀ i : Fin m,
+          sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val) ≤
+          (D + 1) * (B v * W ^ (v.val + D + 1) * X₀) := by
+        intro i
+        have hterm : ∀ k : Fin (D + 1),
+            A v i k * (p (pairIndex i k)).val ≤ B v * W ^ (v.val + D + 1) * X₀ := by
+          intro k
+          have hpk : (p (pairIndex i k)).val ≤ X₀ * W ^ k.val := by
+            have hlt : (p (pairIndex i k)).val < X₀ * W ^ k.val + 1 :=
+              Nat.lt_of_lt_of_eq (p (pairIndex i k)).isLt (hBoxPair i k)
+            omega
+          have hAk := hA v i k
+          have hmul := Nat.mul_le_mul hAk hpk
+          have hpow : (B v * W ^ (v.val + D + 1 - k.val)) * (X₀ * W ^ k.val) =
+              B v * W ^ (v.val + D + 1) * X₀ := by
+            have hk_le : k.val ≤ v.val + D + 1 := by omega
+            have hpa : W ^ (v.val + D + 1 - k.val) * W ^ k.val = W ^ (v.val + D + 1) := by
+              rw [← Nat.pow_add, Nat.sub_add_cancel hk_le]
+            calc (B v * W ^ (v.val + D + 1 - k.val)) * (X₀ * W ^ k.val)
+                = B v * (W ^ (v.val + D + 1 - k.val) * W ^ k.val) * X₀ := by
+                  rw [Nat.mul_assoc, Nat.mul_comm X₀ (W ^ k.val),
+                      ← Nat.mul_assoc (W ^ (v.val + D + 1 - k.val)),
+                      Nat.mul_assoc (B v), ← Nat.mul_assoc]
+              _ = B v * W ^ (v.val + D + 1) * X₀ := by rw [hpa]
+          rwa [hpow] at hmul
+        calc sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val)
+            ≤ sumFinNat (fun _ : Fin (D + 1) => B v * W ^ (v.val + D + 1) * X₀) :=
+              sumFinNat_le_sum hterm
+          _ = (D + 1) * (B v * W ^ (v.val + D + 1) * X₀) := sumFinNat_const _ _
+      have houter : sumFinNat (fun i : Fin m =>
+          sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val)) ≤
+          m * ((D + 1) * (B v * W ^ (v.val + D + 1) * X₀)) := by
+        calc sumFinNat (fun i : Fin m =>
+              sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val))
+            ≤ sumFinNat (fun _ : Fin m => (D + 1) * (B v * W ^ (v.val + D + 1) * X₀)) :=
+              sumFinNat_le_sum hinner
+          _ = m * ((D + 1) * (B v * W ^ (v.val + D + 1) * X₀)) := sumFinNat_const _ _
+      have hassoc : m * ((D + 1) * (B v * W ^ (v.val + D + 1) * X₀)) =
+          m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ := by
+        simp only [Nat.mul_assoc]
+      simp only [ImgDim]
+      omega⟩
+  rcases box_pigeonhole BoxDim ImgDim hBoxPos hcard' F with ⟨p1, p2, hne, hFeq⟩
+  refine ⟨fun i k => ((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int),
+    ?_, ?_, ?_⟩
+  · -- Nonzero: since p1 ≠ p2, some coordinate idx differs
+    exact Classical.byContradiction fun hall => by
+      apply hne
+      funext idx
+      have hdiv : idx.val / (D + 1) < m := by
+        rw [Nat.div_lt_iff_lt_mul (Nat.succ_pos D)]
+        exact idx.isLt
+      let i : Fin m := ⟨idx.val / (D + 1), hdiv⟩
+      let k : Fin (D + 1) := ⟨idx.val % (D + 1), Nat.mod_lt _ (Nat.succ_pos D)⟩
+      have hidx : pairIndex i k = idx := by
+        apply Fin.ext
+        simp only [pairIndex, i, k]
+        have := Nat.div_add_mod idx.val (D + 1)
+        rw [Nat.mul_comm] at this
+        exact this
+      have hzero : ((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int) = 0 :=
+        Classical.byContradiction fun hnz => hall ⟨i, k, hnz⟩
+      rw [hidx] at hzero
+      exact Fin.ext (by omega)
+  · -- Homogeneous equations satisfied
+    intro v
+    have hFv := congrArg Fin.val (congrFun hFeq v)
+    simp only [F] at hFv
+    have hcast : ∀ (p : ∀ idx, Fin (BoxDim idx)),
+        sumFinInt (fun i : Fin m =>
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p (pairIndex i k)).val : Int))) =
+        (sumFinNat (fun i : Fin m =>
+          sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val)) : Int) := by
+      intro p
+      have hi : ∀ i : Fin m,
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p (pairIndex i k)).val : Int)) =
+          (sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val) : Int) := by
+        intro i
+        have heq : (fun k : Fin (D + 1) => (A v i k : Int) * ((p (pairIndex i k)).val : Int)) =
+            (fun k : Fin (D + 1) => ((A v i k * (p (pairIndex i k)).val : Nat) : Int)) := by
+          funext k; simp
+        rw [heq, sumFinInt_ofNat]
+      rw [show (fun i : Fin m =>
+            sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p (pairIndex i k)).val : Int))) =
+          (fun i : Fin m =>
+            (sumFinNat (fun k : Fin (D + 1) => A v i k * (p (pairIndex i k)).val) : Int))
+          from funext hi]
+      exact sumFinInt_ofNat _
+    have hdiff : sumFinInt (fun i : Fin m =>
+          sumFinInt (fun k : Fin (D + 1) =>
+            (A v i k : Int) * (((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int)))) =
+        sumFinInt (fun i : Fin m =>
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p1 (pairIndex i k)).val : Int))) -
+        sumFinInt (fun i : Fin m =>
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p2 (pairIndex i k)).val : Int))) := by
+      have hi : ∀ i : Fin m,
+          sumFinInt (fun k : Fin (D + 1) =>
+            (A v i k : Int) * (((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int))) =
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p1 (pairIndex i k)).val : Int)) -
+          sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p2 (pairIndex i k)).val : Int)) := by
+        intro i
+        have hmul : (fun k : Fin (D + 1) =>
+            (A v i k : Int) * (((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int))) =
+          (fun k : Fin (D + 1) =>
+            (A v i k : Int) * ((p1 (pairIndex i k)).val : Int) -
+            (A v i k : Int) * ((p2 (pairIndex i k)).val : Int)) := by
+          funext k; exact Int.mul_sub _ _ _
+        rw [hmul, sumFinInt_sub]
+      rw [show (fun i : Fin m =>
+            sumFinInt (fun k : Fin (D + 1) =>
+              (A v i k : Int) * (((p1 (pairIndex i k)).val : Int) - ((p2 (pairIndex i k)).val : Int)))) =
+          (fun i : Fin m =>
+            sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p1 (pairIndex i k)).val : Int)) -
+            sumFinInt (fun k : Fin (D + 1) => (A v i k : Int) * ((p2 (pairIndex i k)).val : Int)))
+          from funext hi]
+      exact sumFinInt_sub _ _
+    dsimp only
+    rw [hdiff, hcast p1, hcast p2, hFv]
+    omega
+  · -- Weighted box bound: |p1 - p2| ≤ X₀ * W^k
+    intro i k
+    dsimp only
+    have h1 : (p1 (pairIndex i k)).val < X₀ * W ^ k.val + 1 :=
+      Nat.lt_of_lt_of_eq (p1 (pairIndex i k)).isLt (hBoxPair i k)
+    have h2 : (p2 (pairIndex i k)).val < X₀ * W ^ k.val + 1 :=
+      Nat.lt_of_lt_of_eq (p2 (pairIndex i k)).isLt (hBoxPair i k)
+    omega
+
+/-- **Box-Volume Lower Bound (Exact `(2M)^{(m/2)D(D+1)}` Gain)**:
+    `X₀^(m*(D+1)) * W^(m*(D*(D+1)/2)) < (∏_{k=0}^D (X₀ * W^k + 1))^m`. -/
+theorem weighted_box_volume_gt {m D W X₀ : Nat}
+    (hm : 0 < m) (hW : 0 < W) (hX : 0 < X₀) :
+    X₀ ^ (m * (D + 1)) * W ^ (m * (D * (D + 1) / 2)) <
+      (prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val + 1)) ^ m := by
+  have hbase : X₀ ^ (D + 1) * W ^ (D * (D + 1) / 2) <
+      prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val + 1) := by
+    have hprod : prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val) =
+        X₀ ^ (D + 1) * W ^ (D * (D + 1) / 2) := by
+      rw [prodFinNat_mul, prodFinNat_const, prodFinNat_pow, sumFinNat_id_eq]
+    rw [← hprod]
+    exact prodFinNat_lt_prod (Nat.succ_pos D)
+      (fun k => Nat.mul_pos hX (Nat.pow_pos hW))
+      (fun k => Nat.lt_succ_self _)
+  have hpow : (X₀ ^ (D + 1) * W ^ (D * (D + 1) / 2)) ^ m <
+      (prodFinNat (fun k : Fin (D + 1) => X₀ * W ^ k.val + 1)) ^ m :=
+    Nat.pow_lt_pow_left hbase (Nat.ne_of_gt hm)
+  rw [Nat.mul_pow, ← Nat.pow_mul, ← Nat.pow_mul,
+      Nat.mul_comm (D + 1) m, Nat.mul_comm (D * (D + 1) / 2) m] at hpow
+  exact hpow
+
+/-- **Image-Box Upper Bound (`paper_draft.tex` L502)**:
+    If every row bound `C_v ≥ 1`, then
+    `∏_{v<K} (C_v + 1) ≤ (2 * m * (D + 1))^K * (∏ B_v) * W^(S_O) * X₀^K`. -/
+theorem weighted_box_image_le {m D K W X₀ : Nat} (B : Fin K → Nat)
+    (hm : 0 < m) (hW : 0 < W) (hX : 0 < X₀) (hB : ∀ v, 0 < B v) :
+    prodFinNat (fun v : Fin K => m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ + 1) ≤
+      (2 * m * (D + 1)) ^ K * prodFinNat B * W ^ (sumInterval D K) * X₀ ^ K := by
+  have hstep1 : prodFinNat (fun v : Fin K => m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ + 1) ≤
+      prodFinNat (fun v : Fin K => 2 * m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀) := by
+    apply prodFinNat_le_prod
+    intro v
+    have hpos : 0 < m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hm (Nat.succ_pos D)) (hB v))
+        (Nat.pow_pos hW)) hX
+    have h2 : 2 * m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀ =
+        2 * (m * (D + 1) * B v * W ^ (v.val + D + 1) * X₀) := by
+      simp only [Nat.mul_assoc]
+    rw [h2]
+    omega
+  refine Nat.le_trans hstep1 (Nat.le_of_eq ?_)
+  rw [prodFinNat_mul, prodFinNat_mul, prodFinNat_mul,
+      prodFinNat_const, prodFinNat_const, prodFinNat_pow]
+  rfl
+
+/-- **Weighted-Box Siegel's Lemma from Analytic Volume Inequality (`paper_draft.tex` L510)**:
+    Combines `weighted_box_volume_gt`, `weighted_box_image_le`, and `weighted_box_siegel`. -/
+theorem weighted_box_siegel_from_volume {m D K W X₀ : Nat}
+    (B : Fin K → Nat)
+    (A : Fin K → Fin m → Fin (D + 1) → Nat)
+    (hm : 0 < m) (hW : 0 < W) (hX : 0 < X₀) (hB : ∀ v, 0 < B v)
+    (hA : ∀ v i k, A v i k ≤ B v * W ^ (v.val + D + 1 - k.val))
+    (hvol : (2 * m * (D + 1)) ^ K * prodFinNat B * W ^ (sumInterval D K) * X₀ ^ K ≤
+            X₀ ^ (m * (D + 1)) * W ^ (m * (D * (D + 1) / 2))) :
+    ∃ x : Fin m → Fin (D + 1) → Int,
+      (∃ i k, x i k ≠ 0) ∧
+      (∀ v : Fin K, sumFinInt (fun i => sumFinInt (fun k => (A v i k : Int) * x i k)) = 0) ∧
+      (∀ i k, (x i k).natAbs ≤ X₀ * W ^ k.val) :=
+  weighted_box_siegel B A hA
+    (Nat.lt_of_le_of_lt (weighted_box_image_le B hm hW hX hB)
+      (Nat.lt_of_le_of_lt hvol (weighted_box_volume_gt hm hW hX)))
+
+/-- **Theorem 1.1 Exact Instantiation of Lemma 3.2 (`m = 4, O = 3D, ε₀ = 2, γ = 3, α = 1`)**:
+    For EVERY `D ≥ 1, M ≥ 1, r ≥ 2`, with `W = 2M`, `B v = r^(2v) * 2^M`, and explicit
+    `X₀ = 8*(D+1) * 2^M * r^(4*D) * (2*M)^D`, proves unconditionally (no counting hypothesis!)
+    that the weighted-box system of `2D` equations in `4(D+1)` unknowns has a nonzero integer
+    solution `x` with `|x i k| ≤ X₀ * (2M)^k`. -/
+theorem lemma_3_2_m4_exact {D M r : Nat} (hD : 1 ≤ D) (hM : 1 ≤ M) (hr : 2 ≤ r)
+    (A : Fin (2 * D) → Fin 4 → Fin (D + 1) → Nat)
+    (hA : ∀ v i k, A v i k ≤ r ^ (2 * (v.val + D + 1)) * 2 ^ M * (2 * M) ^ (v.val + D + 1 - k.val)) :
+    let X₀ := 8 * (D + 1) * 2 ^ M * r ^ (4 * D) * (2 * M) ^ D
+    ∃ x : Fin 4 → Fin (D + 1) → Int,
+      (∃ i k, x i k ≠ 0) ∧
+      (∀ v : Fin (2 * D), sumFinInt (fun i => sumFinInt (fun k => (A v i k : Int) * x i k)) = 0) ∧
+      (∀ i k, (x i k).natAbs ≤ X₀ * (2 * M) ^ k.val) := by
+  intro X₀
+  let W := 2 * M
+  let B : Fin (2 * D) → Nat := fun v => r ^ (2 * (v.val + D + 1)) * 2 ^ M
+  have hW : 0 < W := by omega
+  have hrpos : 0 < r := by omega
+  have hBpos : ∀ v, 0 < B v := fun v =>
+    Nat.mul_pos (Nat.pow_pos hrpos) (Nat.pow_pos (by omega))
+  have hXpos : 0 < X₀ := by
+    refine Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (Nat.succ_pos D))
+      (Nat.pow_pos (by omega))) (Nat.pow_pos hrpos)) (Nat.pow_pos hW)
+  apply weighted_box_siegel_from_volume B A (by omega) hW hXpos hBpos hA
+  -- Exact S_O = 4*D^2 + D
+  have hS : sumInterval D (2 * D) = 4 * D * D + D := by
+    have h2 := sumInterval_eq D (2 * D)
+    have hrhs : (2 * D) * (2 * D + 2 * D + 1) = 2 * (4 * D * D + D) := by
+      have h1 : 2 * D + 2 * D + 1 = 4 * D + 1 := by omega
+      rw [h1, Nat.mul_add, Nat.mul_one]
+      have h2' : (2 * D) * (4 * D) = 2 * (4 * D * D) := by
+        rw [Nat.mul_assoc 2 D (4 * D), ← Nat.mul_assoc D 4 D, Nat.mul_comm D 4, Nat.mul_assoc]
+      rw [h2', ← Nat.mul_add]
+    omega
+  -- Exact prodFinNat B = r^(2*S_O) * (2^M)^(2*D)
+  have hprodB : prodFinNat B = r ^ (2 * sumInterval D (2 * D)) * (2 ^ M) ^ (2 * D) := by
+    simp only [B]
+    rw [prodFinNat_mul, prodFinNat_const]
+    congr 1
+    rw [prodFinNat_pow]
+    congr 1
+    have hmul2 : sumFinNat (fun v : Fin (2 * D) => 2 * (v.val + D + 1)) =
+        2 * sumInterval D (2 * D) := by
+      unfold sumInterval
+      have hcomm : (fun v : Fin (2 * D) => 2 * (v.val + D + 1)) =
+          (fun v : Fin (2 * D) => (v.val + D + 1) * 2) := by
+        funext v; exact Nat.mul_comm _ _
+      rw [hcomm, sumFinNat_mul_right, Nat.mul_comm]
+    exact hmul2
+  -- Exact 4 * (D*(D+1)/2) = 2 * D * D + 2 * D
+  have hboxExp : 4 * (D * (D + 1) / 2) = 2 * D * D + 2 * D := by
+    have heven : 2 ∣ D * (D + 1) := by
+      rcases Nat.mod_two_eq_zero_or_one D with hmod | hmod
+      · refine ⟨(D / 2) * (D + 1), ?_⟩
+        have hD2 : D = 2 * (D / 2) := by omega
+        rw [← Nat.mul_assoc, ← hD2]
+      · refine ⟨D * ((D + 1) / 2), ?_⟩
+        have hD1 : D + 1 = 2 * ((D + 1) / 2) := by omega
+        rw [Nat.mul_comm 2, Nat.mul_assoc, Nat.mul_comm ((D + 1) / 2) 2, ← hD1]
+    rcases heven with ⟨q, hq⟩
+    have hdiv : D * (D + 1) / 2 = q := by rw [hq]; omega
+    rw [hdiv]
+    have h4q : 4 * q = 2 * (2 * q) := by omega
+    rw [h4q, ← hq, Nat.mul_add, Nat.mul_one]
+    have hmul : 2 * (D * D + D) = 2 * D * D + 2 * D := by
+      rw [Nat.mul_add, Nat.mul_assoc]
+    exact hmul
+  -- V - K = 4*(D+1) - 2*D = 2*D + 4
+  have hVK : 4 * (D + 1) = 2 * D + (2 * D + 4) := by omega
+  rw [hprodB, hS, hboxExp, hVK, Nat.pow_add X₀ (2 * D) (2 * D + 4)]
+  -- Factor out common X₀^(2*D) and W^(2*D*D + 2*D)
+  have hWsplit : W ^ (4 * D * D + D) = W ^ (2 * D * D - D) * W ^ (2 * D * D + 2 * D) := by
+    rw [← Nat.pow_add]
+    congr 1
+    have hDD : D ≤ 2 * D * D := by
+      have : 1 * D ≤ (2 * D) * D := Nat.mul_le_mul_right D (by omega)
+      omega
+    have h4eq : 4 * D * D = 2 * D * D + 2 * D * D := by
+      rw [← Nat.add_mul]; congr 1; omega
+    omega
+  rw [hWsplit]
+  -- Now compare the remaining factor against X₀^(2*D + 4)
+  have hmain : (8 * (D + 1)) ^ (2 * D) * (r ^ (2 * (4 * D * D + D)) * (2 ^ M) ^ (2 * D)) *
+      W ^ (2 * D * D - D) ≤ X₀ ^ (2 * D + 4) := by
+    have hXpow : X₀ ^ (2 * D + 4) =
+        (8 * (D + 1)) ^ (2 * D + 4) * (2 ^ M) ^ (2 * D + 4) *
+        r ^ (4 * D * (2 * D + 4)) * W ^ (D * (2 * D + 4)) := by
+      simp only [X₀, W]
+      rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow, ← Nat.pow_mul r, ← Nat.pow_mul (2 * M)]
+    rw [hXpow]
+    have h1 : (8 * (D + 1)) ^ (2 * D) ≤ (8 * (D + 1)) ^ (2 * D + 4) :=
+      Nat.pow_le_pow_right (by omega) (by omega)
+    have h2 : (2 ^ M) ^ (2 * D) ≤ (2 ^ M) ^ (2 * D + 4) :=
+      Nat.pow_le_pow_right (Nat.pow_pos (by omega)) (by omega)
+    have h3 : r ^ (2 * (4 * D * D + D)) ≤ r ^ (4 * D * (2 * D + 4)) := by
+      apply Nat.pow_le_pow_right (by omega)
+      have hexp : 4 * D * (2 * D + 4) = 8 * D * D + 16 * D := by
+        rw [Nat.mul_add]
+        have ha : 4 * D * (2 * D) = 8 * D * D := by
+          calc 4 * D * (2 * D) = 4 * (D * 2) * D := by rw [Nat.mul_assoc, ← Nat.mul_assoc D 2 D, ← Nat.mul_assoc]
+            _ = 4 * (2 * D) * D := by rw [Nat.mul_comm D 2]
+            _ = (4 * 2) * D * D := by rw [← Nat.mul_assoc 4 2 D]
+            _ = 8 * D * D := rfl
+        have hb : 4 * D * 4 = 16 * D := by
+          rw [Nat.mul_comm (4 * D) 4, ← Nat.mul_assoc]
+        rw [ha, hb]
+      have hlhs : 2 * (4 * D * D + D) = 8 * D * D + 2 * D := by
+        rw [Nat.mul_add, ← Nat.mul_assoc, ← Nat.mul_assoc]
+      omega
+    have h4 : W ^ (2 * D * D - D) ≤ W ^ (D * (2 * D + 4)) := by
+      apply Nat.pow_le_pow_right (by omega)
+      have hexp : D * (2 * D + 4) = 2 * D * D + 4 * D := by
+        rw [Nat.mul_add, ← Nat.mul_assoc, Nat.mul_comm D 2, Nat.mul_comm D 4]
+      omega
+    have h1234 := Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3) h4
+    -- Rearrange LHS products
+    have hlhs_eq : (8 * (D + 1)) ^ (2 * D) * (r ^ (2 * (4 * D * D + D)) * (2 ^ M) ^ (2 * D)) *
+        W ^ (2 * D * D - D) =
+        (8 * (D + 1)) ^ (2 * D) * (2 ^ M) ^ (2 * D) * r ^ (2 * (4 * D * D + D)) *
+        W ^ (2 * D * D - D) := by
+      rw [Nat.mul_comm (r ^ (2 * (4 * D * D + D))) ((2 ^ M) ^ (2 * D)), ← Nat.mul_assoc]
+    rw [hlhs_eq]
+    exact h1234
+  have hfinal := Nat.mul_le_mul_right (W ^ (2 * D * D + 2 * D) * X₀ ^ (2 * D)) hmain
+  have hlhs2 : (2 * 4 * (D + 1)) ^ (2 * D) * (r ^ (2 * (4 * D * D + D)) * (2 ^ M) ^ (2 * D)) *
+      (W ^ (2 * D * D - D) * W ^ (2 * D * D + 2 * D)) * X₀ ^ (2 * D) =
+      (8 * (D + 1)) ^ (2 * D) * (r ^ (2 * (4 * D * D + D)) * (2 ^ M) ^ (2 * D)) *
+      W ^ (2 * D * D - D) * (W ^ (2 * D * D + 2 * D) * X₀ ^ (2 * D)) := by
+    have : 2 * 4 * (D + 1) = 8 * (D + 1) := by omega
+    rw [this]
+    simp only [Nat.mul_assoc]
+  have hrhs2 : X₀ ^ (2 * D) * X₀ ^ (2 * D + 4) * W ^ (2 * D * D + 2 * D) =
+      X₀ ^ (2 * D + 4) * (W ^ (2 * D * D + 2 * D) * X₀ ^ (2 * D)) := by
+    rw [Nat.mul_comm (X₀ ^ (2 * D)) (X₀ ^ (2 * D + 4)), Nat.mul_assoc,
+        Nat.mul_comm (X₀ ^ (2 * D)) (W ^ (2 * D * D + 2 * D))]
+  rw [hlhs2, hrhs2]
+  exact hfinal
+
+
+/-! ### Section 7C: First-Principles Determinants & Support-Restricted Lower Bound -/
+
+private theorem sumFinNat_zero : ∀ {n : Nat}, sumFinNat (fun _ : Fin n => 0) = 0
+  | 0 => rfl
+  | _ + 1 => by simp [sumFinNat, sumFinNat_zero]
+
+private theorem sumFinInt_zero : ∀ {n : Nat}, sumFinInt (fun _ : Fin n => 0) = 0
+  | 0 => rfl
+  | _ + 1 => by simp [sumFinInt, sumFinInt_zero]
+
+private theorem sumFinInt_add : ∀ {n : Nat} (f g : Fin n → Int),
+    sumFinInt (fun i => f i + g i) = sumFinInt f + sumFinInt g
+  | 0, _, _ => rfl
+  | _ + 1, f, g => by
+    simp only [sumFinInt]
+    rw [sumFinInt_add (fun i => f i.castSucc) (fun i => g i.castSucc)]
+    omega
+
+private theorem sumFinInt_neg : ∀ {n : Nat} (f : Fin n → Int),
+    sumFinInt (fun i => - f i) = - sumFinInt f
+  | 0, _ => rfl
+  | _ + 1, f => by
+    simp only [sumFinInt]
+    rw [sumFinInt_neg (fun i => f i.castSucc)]
+    omega
+
+private theorem sumFinInt_mul_left : ∀ {n : Nat} (c : Int) (f : Fin n → Int),
+    sumFinInt (fun i => c * f i) = c * sumFinInt f
+  | 0, _, _ => by simp [sumFinInt]
+  | _ + 1, c, f => by
+    simp only [sumFinInt]
+    rw [sumFinInt_mul_left c (fun i => f i.castSucc), Int.mul_add]
+
+private theorem sumFinInt_congr : ∀ {n : Nat} {f g : Fin n → Int},
+    (∀ i, f i = g i) → sumFinInt f = sumFinInt g := by
+  intro n f g h
+  exact congrArg sumFinInt (funext h)
+
+private theorem sumFinRat_add : ∀ {n : Nat} (f g : Fin n → Rat),
+    sumFinRat (fun i => f i + g i) = sumFinRat f + sumFinRat g
+  | 0, _, _ => by simp [sumFinRat]; exact (Rat.zero_add 0).symm
+  | _ + 1, f, g => by
+    simp only [sumFinRat]
+    rw [sumFinRat_add (fun i => f i.castSucc) (fun i => g i.castSucc)]
+    rw [Rat.add_assoc, ← Rat.add_assoc (sumFinRat (fun i => g i.castSucc)),
+        Rat.add_comm (sumFinRat (fun i => g i.castSucc)) (f (Fin.last _)),
+        Rat.add_assoc, ← Rat.add_assoc]
+
+private theorem sumFinRat_mul_left : ∀ {n : Nat} (c : Rat) (f : Fin n → Rat),
+    sumFinRat (fun i => c * f i) = c * sumFinRat f
+  | 0, _, _ => by simp [sumFinRat]
+  | _ + 1, c, f => by
+    simp only [sumFinRat]
+    rw [sumFinRat_mul_left c (fun i => f i.castSucc), Rat.mul_add]
+
+private theorem sumFinRat_intCast : ∀ {n : Nat} (f : Fin n → Int),
+    sumFinRat (fun i => (f i : Rat)) = (sumFinInt f : Rat)
+  | 0, _ => by simp [sumFinRat, sumFinInt]
+  | _ + 1, f => by
+    simp only [sumFinRat, sumFinInt, Rat.intCast_add]
+    rw [sumFinRat_intCast (fun i => f i.castSucc)]
+
+/-- Splitting out a single term `i0` from `sumFinInt`. -/
+private theorem sumFinInt_split_single : ∀ {n : Nat} (f : Fin n → Int) (i0 : Fin n),
+    sumFinInt f = f i0 + sumFinInt (fun i => if i = i0 then 0 else f i)
+  | 0, _, i0 => Fin.elim0 i0
+  | n + 1, f, i0 => by
+    simp only [sumFinInt]
+    by_cases hlast : i0 = Fin.last n
+    · subst hlast
+      simp only [↓reduceIte]
+      have hcongr : (fun i : Fin n => if i.castSucc = Fin.last n then (0 : Int) else f i.castSucc) =
+          (fun i : Fin n => f i.castSucc) := by
+        funext i
+        have hne : i.castSucc ≠ Fin.last n := by
+          intro heq
+          have hv := congrArg Fin.val heq
+          simp at hv
+          omega
+        simp [hne]
+      rw [hcongr]
+      omega
+    · have hlt : i0.val < n := by
+        have h1 := i0.isLt
+        have h2 : i0.val ≠ n := fun h => hlast (Fin.ext h)
+        omega
+      let i0' : Fin n := ⟨i0.val, hlt⟩
+      have hi0_eq : i0 = i0'.castSucc := Fin.ext rfl
+      have hne_last : Fin.last n ≠ i0 := fun h => hlast h.symm
+      simp only [hne_last, ↓reduceIte]
+      have hih := sumFinInt_split_single (fun i : Fin n => f i.castSucc) i0'
+      have hcongr : (fun i : Fin n => if i.castSucc = i0 then (0 : Int) else f i.castSucc) =
+          (fun i : Fin n => if i = i0' then 0 else f i.castSucc) := by
+        funext i
+        have hiff : i.castSucc = i0 ↔ i = i0' := by
+          constructor
+          · intro h
+            have hv : i.val = i0.val := congrArg Fin.val h
+            exact Fin.ext hv
+          · intro h; subst h; exact hi0_eq.symm
+        by_cases h : i = i0'
+        · have h1 : i.castSucc = i0 := hiff.mpr h
+          rw [ite_eq_left h1, ite_eq_left h]
+        · have h1 : i.castSucc ≠ i0 := fun hc => h (hiff.mp hc)
+          rw [ite_eq_right h1, ite_eq_right h]
+      rw [hcongr, hih, hi0_eq]
+      omega
+
+/-- Updating a single coordinate in `sumFinInt`. -/
+private theorem sumFinInt_update_single {n : Nat} (f : Fin n → Int) (i0 : Fin n) (v : Int) :
+    sumFinInt (fun i => if i = i0 then v else f i) = sumFinInt f - f i0 + v := by
+  have h1 := sumFinInt_split_single f i0
+  have h2 := sumFinInt_split_single (fun i => if i = i0 then v else f i) i0
+  simp only [↓reduceIte] at h2
+  have hcongr : (fun i : Fin n => if i = i0 then (0 : Int) else if i = i0 then v else f i) =
+      (fun i : Fin n => if i = i0 then 0 else f i) := by
+    funext i
+    by_cases h : i = i0 <;> simp [h]
+  rw [hcongr] at h2
+  omega
+
+/-- Reindexing `sumFinInt` along any bijection `(φ, ψ)` on `Fin n`. -/
+private theorem sumFinInt_bij : ∀ {n : Nat} (f : Fin n → Int)
+    (φ ψ : Fin n → Fin n),
+    (∀ i, ψ (φ i) = i) → (∀ i, φ (ψ i) = i) →
+    sumFinInt (fun i => f (φ i)) = sumFinInt f
+  | 0, _, _, _, _, _ => rfl
+  | n + 1, f, φ, ψ, hψφ, hφψ => by
+    simp only [sumFinInt]
+    let a := φ (Fin.last n)
+    let b := ψ (Fin.last n)
+    by_cases ha : a = Fin.last n
+    · -- φ fixes Fin.last n, so φ restricts to a bijection on Fin n
+      have hφ_lt : ∀ i : Fin n, (φ i.castSucc).val < n := by
+        intro i
+        have hlt := (φ i.castSucc).isLt
+        have hne : (φ i.castSucc).val ≠ n := by
+          intro h
+          have heq : φ i.castSucc = φ (Fin.last n) := by
+            change φ i.castSucc = a
+            rw [ha]; exact Fin.ext h
+          have hi : i.castSucc = Fin.last n := by
+            have := congrArg ψ heq
+            simpa [hψφ] using this
+          have hv := congrArg Fin.val hi
+          simp at hv; omega
+        omega
+      have hψ_lt : ∀ i : Fin n, (ψ i.castSucc).val < n := by
+        intro i
+        have hlt := (ψ i.castSucc).isLt
+        have hne : (ψ i.castSucc).val ≠ n := by
+          intro h
+          have heq : ψ i.castSucc = Fin.last n := Fin.ext h
+          have hi : i.castSucc = a := by
+            have := congrArg φ heq
+            simpa [hφψ, a] using this
+          rw [ha] at hi
+          have hv := congrArg Fin.val hi
+          simp at hv; omega
+        omega
+      let φ' : Fin n → Fin n := fun i => ⟨(φ i.castSucc).val, hφ_lt i⟩
+      let ψ' : Fin n → Fin n := fun i => ⟨(ψ i.castSucc).val, hψ_lt i⟩
+      have hψφ' : ∀ i, ψ' (φ' i) = i := by
+        intro i
+        apply Fin.ext
+        have hc : (φ' i).castSucc = φ i.castSucc := Fin.ext rfl
+        simp only [ψ', hc, hψφ]
+        rfl
+      have hφψ' : ∀ i, φ' (ψ' i) = i := by
+        intro i
+        apply Fin.ext
+        have hc : (ψ' i).castSucc = ψ i.castSucc := Fin.ext rfl
+        simp only [φ', hc, hφψ]
+        rfl
+      have hih := sumFinInt_bij (fun i : Fin n => f i.castSucc) φ' ψ' hψφ' hφψ'
+      have heq1 : (fun i : Fin n => f (φ i.castSucc)) = (fun i : Fin n => f (φ' i).castSucc) := by
+        funext i; congr 1
+      rw [heq1, hih]
+      have hlast : f (φ (Fin.last n)) = f (Fin.last n) := congrArg f ha
+      rw [hlast]
+    · -- a ≠ Fin.last n, so b ≠ Fin.last n; redirect b ↦ a on Fin n
+      have ha_lt : a.val < n := by
+        have := a.isLt
+        have hne : a.val ≠ n := fun h => ha (Fin.ext h)
+        omega
+      have hb_ne : b ≠ Fin.last n := by
+        intro hb
+        have : φ b = φ (Fin.last n) := congrArg φ hb
+        rw [hφψ] at this
+        exact ha this.symm
+      have hb_lt : b.val < n := by
+        have := b.isLt
+        have hne : b.val ≠ n := fun h => hb_ne (Fin.ext h)
+        omega
+      let a' : Fin n := ⟨a.val, ha_lt⟩
+      let b' : Fin n := ⟨b.val, hb_lt⟩
+      have ha'_eq : a'.castSucc = a := Fin.ext rfl
+      have hb'_eq : b'.castSucc = b := Fin.ext rfl
+      have hφ_lt_ne : ∀ (i : Fin n), i ≠ b' → (φ i.castSucc).val < n := by
+        intro i h
+        have hlt := (φ i.castSucc).isLt
+        have hne : (φ i.castSucc).val ≠ n := by
+          intro hv
+          have heq : φ i.castSucc = Fin.last n := Fin.ext hv
+          have hib : i.castSucc = b := by
+            have := congrArg ψ heq
+            simpa [hψφ, b] using this
+          exact h (Fin.ext (by
+            have := congrArg Fin.val hib
+            simpa [b'] using this))
+        omega
+      have hψ_lt_ne : ∀ (j : Fin n), j ≠ a' → (ψ j.castSucc).val < n := by
+        intro j h
+        have hlt := (ψ j.castSucc).isLt
+        have hne : (ψ j.castSucc).val ≠ n := by
+          intro hv
+          have heq : ψ j.castSucc = Fin.last n := Fin.ext hv
+          have hja : j.castSucc = a := by
+            have := congrArg φ heq
+            simpa [hφψ, a] using this
+          exact h (Fin.ext (by
+            have := congrArg Fin.val hja
+            simpa [a'] using this))
+        omega
+      let φ' : Fin n → Fin n := fun i =>
+        if h : i = b' then a' else ⟨(φ i.castSucc).val, hφ_lt_ne i h⟩
+      let ψ' : Fin n → Fin n := fun j =>
+        if h : j = a' then b' else ⟨(ψ j.castSucc).val, hψ_lt_ne j h⟩
+      have hψφ' : ∀ i : Fin n, ψ' (φ' i) = i := by
+        intro i
+        by_cases hi : i = b'
+        · subst hi; simp [φ', ψ']
+        · simp only [φ', dite_eq_right hi]
+          have hne_a : (⟨(φ i.castSucc).val, hφ_lt_ne i hi⟩ : Fin n) ≠ a' := by
+            intro heq
+            have h1 : φ i.castSucc = a := by
+              have hv := congrArg Fin.val heq
+              exact Fin.ext hv
+            have h2 : i.castSucc = Fin.last n := by
+              have := congrArg ψ h1
+              simpa [hψφ, a] using this
+            have hv := congrArg Fin.val h2
+            simp at hv; omega
+          simp only [ψ', dite_eq_right hne_a]
+          apply Fin.ext
+          dsimp only
+          have hc : (⟨(φ i.castSucc).val, hφ_lt_ne i hi⟩ : Fin n).castSucc = φ i.castSucc := Fin.ext rfl
+          rw [hc, hψφ]
+          rfl
+      have hφψ' : ∀ j : Fin n, φ' (ψ' j) = j := by
+        intro j
+        by_cases hj : j = a'
+        · subst hj; simp [ψ', φ']
+        · simp only [ψ', dite_eq_right hj]
+          have hne_b : (⟨(ψ j.castSucc).val, hψ_lt_ne j hj⟩ : Fin n) ≠ b' := by
+            intro heq
+            have h1 : ψ j.castSucc = b := by
+              have hv := congrArg Fin.val heq
+              exact Fin.ext hv
+            have h2 : j.castSucc = Fin.last n := by
+              have := congrArg φ h1
+              simpa [hφψ, b] using this
+            have hv := congrArg Fin.val h2
+            simp at hv; omega
+          simp only [φ', dite_eq_right hne_b]
+          apply Fin.ext
+          dsimp only
+          have hc : (⟨(ψ j.castSucc).val, hψ_lt_ne j hj⟩ : Fin n).castSucc = ψ j.castSucc := Fin.ext rfl
+          rw [hc, hφψ]
+          rfl
+      have hih := sumFinInt_bij (fun i : Fin n => f i.castSucc) φ' ψ' hψφ' hφψ'
+      have hupdate : (fun i : Fin n => f (φ' i).castSucc) =
+          (fun i : Fin n => if i = b' then f a else f (φ i.castSucc)) := by
+        funext i
+        by_cases hi : i = b'
+        · simp [φ', hi, ha'_eq]
+        · simp only [φ', dite_eq_right hi, ite_eq_right hi]
+          rfl
+      rw [hupdate, sumFinInt_update_single] at hih
+      have hfb : f (φ b'.castSucc) = f (Fin.last n) := by
+        rw [hb'_eq]; exact congrArg f (hφψ (Fin.last n))
+      rw [hfb] at hih
+      change sumFinInt (fun i : Fin n => f (φ i.castSucc)) + f a =
+        sumFinInt (fun i : Fin n => f i.castSucc) + f (Fin.last n)
+      omega
+
+/-- Flattening a double `sumFinInt` into a single `sumFinInt` over `m * n`. -/
+private theorem sumFinInt_flatten : ∀ {m n : Nat} (f : Fin m → Fin n → Int),
+    sumFinInt (fun i : Fin m => sumFinInt (fun j : Fin n => f i j)) =
+    sumFinInt (fun idx : Fin (m * n) =>
+      f ⟨idx.val / n, by
+          have hn : 0 < n := by
+            cases n with
+            | zero => simp at idx; exact Fin.elim0 idx
+            | succ k => exact Nat.succ_pos k
+          rw [Nat.div_lt_iff_lt_mul hn]
+          exact idx.isLt⟩
+        ⟨idx.val % n, Nat.mod_lt _ (by
+          cases n with
+          | zero => simp at idx; exact Fin.elim0 idx
+          | succ k => exact Nat.succ_pos k)⟩)
+  | 0, n, _ => by
+    have h0 : 0 * n = 0 := Nat.zero_mul n
+    have hcast : ∀ (len : Nat) (h : len = 0) (g : Fin len → Int), sumFinInt g = 0 := by
+      intro len h; subst h; intro _; rfl
+    rw [hcast (0 * n) h0]
+    rfl
+  | m + 1, n, f => by
+    cases n with
+    | zero =>
+      simp only [sumFinInt]
+      have h1 : sumFinInt (fun _ : Fin (m + 1) => (0 : Int)) = 0 := sumFinInt_zero
+      simpa [sumFinInt] using h1
+    | succ n' =>
+      let N := n' + 1
+      have hN : 0 < N := Nat.succ_pos n'
+      -- Prove sumFinInt over Fin (a + b) splits cleanly
+      have hsplit : ∀ (a b : Nat) (g : Fin (a + b) → Int),
+          sumFinInt g =
+            sumFinInt (fun i : Fin a => g ⟨i.val, by omega⟩) +
+            sumFinInt (fun j : Fin b => g ⟨a + j.val, by omega⟩) := by
+        intro a b
+        induction b with
+        | zero =>
+          intro g
+          simp only [sumFinInt, Int.add_zero]
+          rfl
+        | succ b ih =>
+          intro g
+          have hstep := ih (fun k : Fin (a + b) => g k.castSucc)
+          change sumFinInt (fun k : Fin (a + b) => g k.castSucc) + g (Fin.last (a + b)) =
+            sumFinInt (fun i : Fin a => g ⟨i.val, by omega⟩) +
+            (sumFinInt (fun j : Fin b => g ⟨a + j.val, by omega⟩) + g ⟨a + b, by omega⟩)
+          rw [hstep]
+          exact Int.add_assoc _ _ _
+      have hmul : (m + 1) * N = m * N + N := Nat.succ_mul m N
+      have hcast : ∀ (len1 len2 : Nat) (hlen : len1 = len2) (g1 : Fin len1 → Int) (g2 : Fin len2 → Int),
+          (∀ (k : Nat) (h1 : k < len1) (h2 : k < len2), g1 ⟨k, h1⟩ = g2 ⟨k, h2⟩) →
+          sumFinInt g1 = sumFinInt g2 := by
+        intro len1 len2 hlen
+        subst hlen
+        intro g1 g2 h
+        exact sumFinInt_congr (fun i => h i.val i.isLt i.isLt)
+      let rhsFn : Fin ((m + 1) * N) → Int := fun idx =>
+        f ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+          ⟨idx.val % N, Nat.mod_lt _ hN⟩
+      let rhsFn' : Fin (m * N + N) → Int := fun idx =>
+        f ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; have := idx.isLt; omega⟩
+          ⟨idx.val % N, Nat.mod_lt _ hN⟩
+      have htr : sumFinInt rhsFn = sumFinInt rhsFn' :=
+        hcast _ _ hmul rhsFn rhsFn' (fun _ _ _ => rfl)
+      have hih := sumFinInt_flatten (fun i : Fin m => fun j : Fin N => f i.castSucc j)
+      have hpart1 : sumFinInt (fun i : Fin (m * N) => rhsFn' ⟨i.val, by omega⟩) =
+          sumFinInt (fun i : Fin m => sumFinInt (fun j : Fin N => f i.castSucc j)) := by
+        rw [hih]
+        apply sumFinInt_congr
+        intro idx
+        rfl
+      have hpart2 : sumFinInt (fun j : Fin N => rhsFn' ⟨m * N + j.val, by omega⟩) =
+          sumFinInt (fun j : Fin N => f (Fin.last m) j) := by
+        apply sumFinInt_congr
+        intro j
+        simp only [rhsFn']
+        congr 1
+        · apply Fin.ext
+          simp only [Fin.last]
+          have h1 : (m * N + j.val) / N = m + j.val / N := by
+            rw [Nat.mul_comm, Nat.mul_add_div hN]
+          have h2 : j.val / N = 0 := Nat.div_eq_of_lt j.isLt
+          omega
+        · apply Fin.ext
+          dsimp only
+          rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt j.isLt]
+      change sumFinInt (fun i : Fin m => sumFinInt (fun j : Fin N => f i.castSucc j)) +
+          sumFinInt (fun j : Fin N => f (Fin.last m) j) = sumFinInt rhsFn
+      rw [htr, hsplit (m * N) N rhsFn', hpart1, hpart2]
+
+/-! ### Part 2A: First-Principles Determinants over `Int` and `Rat` -/
+
+/-- Sign `(-1)^j` as `Int`. -/
+def signPow (j : Nat) : Int := if j % 2 = 0 then 1 else -1
+
+/-- Sign `(-1)^j` as `Rat`. -/
+def signPowRat (j : Nat) : Rat := if j % 2 = 0 then 1 else -1
+
+/-- Order-preserving injection `Fin q → Fin (q + 1)` skipping index `j`. -/
+def skipIdx {q : Nat} (j : Fin (q + 1)) (k : Fin q) : Fin (q + 1) :=
+  if h : k.val < j.val then ⟨k.val, by omega⟩ else ⟨k.val + 1, by omega⟩
+
+/-- Determinant of a `q × q` integer matrix, defined by Laplace expansion along row 0. -/
+def detInt : ∀ {q : Nat}, (Fin q → Fin q → Int) → Int
+  | 0, _ => 1
+  | q + 1, M =>
+    sumFinInt (fun j : Fin (q + 1) =>
+      signPow j.val * M 0 j * detInt (fun r c => M r.succ (skipIdx j c)))
+
+/-- Determinant of a `q × q` rational matrix, defined by Laplace expansion along row 0. -/
+def detRat : ∀ {q : Nat}, (Fin q → Fin q → Rat) → Rat
+  | 0, _ => 1
+  | q + 1, M =>
+    sumFinRat (fun j : Fin (q + 1) =>
+      signPowRat j.val * M 0 j * detRat (fun r c => M r.succ (skipIdx j c)))
+
+/-- Replace row `r0` of `M` by `row`. -/
+def updateRow {q : Nat} (M : Fin q → Fin q → Int) (r0 : Fin q) (row : Fin q → Int) :
+    Fin q → Fin q → Int :=
+  fun r c => if r = r0 then row c else M r c
+
+/-- Swap rows `r1` and `r2` of `M`. -/
+def swapRows {q : Nat} (M : Fin q → Fin q → Int) (r1 r2 : Fin q) : Fin q → Fin q → Int :=
+  fun r c => if r = r1 then M r2 c else if r = r2 then M r1 c else M r c
+
+private theorem detInt_congr : ∀ {q : Nat} {M N : Fin q → Fin q → Int},
+    (∀ r c, M r c = N r c) → detInt M = detInt N := by
+  intro q M N h
+  have hMN : M = N := by funext r c; exact h r c
+  rw [hMN]
+
+private theorem detInt_updateRow_add : ∀ {q : Nat} (M : Fin q → Fin q → Int)
+    (r0 : Fin q) (u v : Fin q → Int),
+    detInt (updateRow M r0 (fun c => u c + v c)) =
+    detInt (updateRow M r0 u) + detInt (updateRow M r0 v)
+  | 0, _, r0, _, _ => Fin.elim0 r0
+  | q + 1, M, r0, u, v => by
+    simp only [detInt]
+    by_cases hr0 : r0 = 0
+    · subst hr0
+      rw [← sumFinInt_add]
+      apply sumFinInt_congr
+      intro j
+      have hminor : ∀ (w : Fin (q + 1) → Int),
+          (fun r : Fin q => fun c : Fin q => updateRow M 0 w r.succ (skipIdx j c)) =
+          (fun r : Fin q => fun c : Fin q => M r.succ (skipIdx j c)) := by
+        intro w
+        funext r c
+        have hne : r.succ ≠ (0 : Fin (q + 1)) := by
+          intro h; have hv := congrArg Fin.val h; simp at hv
+        simp [updateRow, hne]
+      rw [hminor (fun c => u c + v c), hminor u, hminor v]
+      simp only [updateRow, ↓reduceIte]
+      rw [Int.mul_add, Int.add_mul]
+    · have hrpos : 0 < r0.val := by
+        have hne : r0.val ≠ 0 := fun h => hr0 (Fin.ext h)
+        omega
+      let r0' : Fin q := ⟨r0.val - 1, by omega⟩
+      have hr0_eq : r0 = r0'.succ := by
+        apply Fin.ext; simp [r0']; omega
+      rw [← sumFinInt_add]
+      apply sumFinInt_congr
+      intro j
+      have hrow0 : ∀ (w : Fin (q + 1) → Int), updateRow M r0 w 0 j = M 0 j := by
+        intro w
+        have hne : (0 : Fin (q + 1)) ≠ r0 := fun h => hr0 h.symm
+        simp [updateRow, hne]
+      rw [hrow0, hrow0, hrow0]
+      have hminor : ∀ (w : Fin (q + 1) → Int),
+          (fun r : Fin q => fun c : Fin q => updateRow M r0 w r.succ (skipIdx j c)) =
+          updateRow (fun r c => M r.succ (skipIdx j c)) r0' (fun c => w (skipIdx j c)) := by
+        intro w
+        funext r c
+        have hiff : r.succ = r0 ↔ r = r0' := by
+          rw [hr0_eq]
+          constructor
+          · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
+          · intro h; subst h; rfl
+        by_cases h : r = r0'
+        · have hs : r.succ = r0 := by rw [h, hr0_eq]
+          simp only [updateRow, ite_eq_left h, ite_eq_left hs]
+        · have h1 : r.succ ≠ r0 := fun hc => h (hiff.mp hc)
+          simp only [updateRow, ite_eq_right h, ite_eq_right h1]
+      rw [hminor (fun c => u c + v c), hminor u, hminor v]
+      rw [detInt_updateRow_add (fun r c => M r.succ (skipIdx j c)) r0'
+            (fun c => u (skipIdx j c)) (fun c => v (skipIdx j c))]
+      rw [Int.mul_add]
+
+private theorem detInt_updateRow_smul : ∀ {q : Nat} (M : Fin q → Fin q → Int)
+    (r0 : Fin q) (a : Int) (u : Fin q → Int),
+    detInt (updateRow M r0 (fun c => a * u c)) = a * detInt (updateRow M r0 u)
+  | 0, _, r0, _, _ => Fin.elim0 r0
+  | q + 1, M, r0, a, u => by
+    simp only [detInt]
+    by_cases hr0 : r0 = 0
+    · subst hr0
+      rw [← sumFinInt_mul_left]
+      apply sumFinInt_congr
+      intro j
+      have hminor : ∀ (w : Fin (q + 1) → Int),
+          (fun r : Fin q => fun c : Fin q => updateRow M 0 w r.succ (skipIdx j c)) =
+          (fun r : Fin q => fun c : Fin q => M r.succ (skipIdx j c)) := by
+        intro w
+        funext r c
+        have hne : r.succ ≠ (0 : Fin (q + 1)) := by
+          intro h; have hv := congrArg Fin.val h; simp at hv
+        simp [updateRow, hne]
+      rw [hminor (fun c => a * u c), hminor u]
+      simp only [updateRow, ↓reduceIte]
+      rw [← Int.mul_assoc (signPow j.val) a (u j), Int.mul_comm (signPow j.val) a,
+          Int.mul_assoc a (signPow j.val) (u j), Int.mul_assoc a]
+    · have hrpos : 0 < r0.val := by
+        have hne : r0.val ≠ 0 := fun h => hr0 (Fin.ext h)
+        omega
+      let r0' : Fin q := ⟨r0.val - 1, by omega⟩
+      have hr0_eq : r0 = r0'.succ := by
+        apply Fin.ext; simp [r0']; omega
+      rw [← sumFinInt_mul_left]
+      apply sumFinInt_congr
+      intro j
+      have hrow0 : ∀ (w : Fin (q + 1) → Int), updateRow M r0 w 0 j = M 0 j := by
+        intro w
+        have hne : (0 : Fin (q + 1)) ≠ r0 := fun h => hr0 h.symm
+        simp [updateRow, hne]
+      rw [hrow0, hrow0]
+      have hminor : ∀ (w : Fin (q + 1) → Int),
+          (fun r : Fin q => fun c : Fin q => updateRow M r0 w r.succ (skipIdx j c)) =
+          updateRow (fun r c => M r.succ (skipIdx j c)) r0' (fun c => w (skipIdx j c)) := by
+        intro w
+        funext r c
+        have hiff : r.succ = r0 ↔ r = r0' := by
+          rw [hr0_eq]
+          constructor
+          · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
+          · intro h; subst h; rfl
+        by_cases h : r = r0'
+        · have hs : r.succ = r0 := by rw [h, hr0_eq]
+          simp only [updateRow, ite_eq_left h, ite_eq_left hs]
+        · have h1 : r.succ ≠ r0 := fun hc => h (hiff.mp hc)
+          simp only [updateRow, ite_eq_right h, ite_eq_right h1]
+      rw [hminor (fun c => a * u c), hminor u]
+      rw [detInt_updateRow_smul (fun r c => M r.succ (skipIdx j c)) r0' a (fun c => u (skipIdx j c))]
+      rw [← Int.mul_assoc, Int.mul_comm (signPow j.val * M 0 j) a, Int.mul_assoc]
+
+private theorem detInt_updateRow_zero {q : Nat} (M : Fin q → Fin q → Int) (r0 : Fin q) :
+    detInt (updateRow M r0 (fun _ => 0)) = 0 := by
+  have h := detInt_updateRow_smul M r0 0 (fun _ => 0)
+  have h0 : (fun _ : Fin q => (0 : Int) * 0) = (fun _ : Fin q => (0 : Int)) := by funext _; simp
+  rw [h0, Int.zero_mul] at h
+  exact h
+
+private theorem detInt_updateRow_neg {q : Nat} (M : Fin q → Fin q → Int)
+    (r0 : Fin q) (u : Fin q → Int) :
+    detInt (updateRow M r0 (fun c => - u c)) = - detInt (updateRow M r0 u) := by
+  have h := detInt_updateRow_smul M r0 (-1) u
+  have h1 : (fun c : Fin q => (-1 : Int) * u c) = (fun c => - u c) := by
+    funext c; omega
+  rw [h1] at h
+  omega
+
+private theorem detInt_updateRow_sum : ∀ {q n : Nat} (M : Fin q → Fin q → Int)
+    (r0 : Fin q) (F : Fin n → Fin q → Int),
+    detInt (updateRow M r0 (fun c => sumFinInt (fun t => F t c))) =
+    sumFinInt (fun t => detInt (updateRow M r0 (F t)))
+  | _, 0, M, r0, _ => by
+    simp only [sumFinInt]
+    exact detInt_updateRow_zero M r0
+  | _, _ + 1, M, r0, F => by
+    simp only [sumFinInt]
+    rw [detInt_updateRow_add M r0 (fun c => sumFinInt (fun t => F t.castSucc c)) (F (Fin.last _))]
+    rw [detInt_updateRow_sum M r0 (fun t => F t.castSucc)]
+
+/-- Involution on `(j : Fin (q+2), k : Fin (q+1))` pairing `(j, skipIdx j k)` with `(skipIdx j k, j)`. -/
+private def swapPair {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) : Fin (q + 2) × Fin (q + 1) :=
+  if h : k.val < j.val then
+    (⟨k.val, by omega⟩, ⟨j.val - 1, by omega⟩)
+  else
+    (⟨k.val + 1, by omega⟩, ⟨j.val, by omega⟩)
+
+private theorem swapPair_fst {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) :
+    (swapPair j k).1 = skipIdx j k := by
+  unfold swapPair skipIdx
+  split <;> rfl
+
+private theorem skipIdx_swapPair {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) :
+    skipIdx (swapPair j k).1 (swapPair j k).2 = j := by
+  unfold swapPair skipIdx
+  split
+  · next h =>
+    have hge : ¬ (j.val - 1 < k.val) := by omega
+    simp only [hge, ↓reduceDIte]
+    exact Fin.ext (by simp; omega)
+  · next h =>
+    have hlt : j.val < k.val + 1 := by omega
+    simp only [hlt, ↓reduceDIte]
+
+private theorem swapPair_invol {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) :
+    swapPair (swapPair j k).1 (swapPair j k).2 = (j, k) := by
+  unfold swapPair
+  split
+  · next h =>
+    have hge : ¬ (j.val - 1 < k.val) := by omega
+    simp only [hge, ↓reduceDIte]
+    exact Prod.ext (Fin.ext (by simp; omega)) (Fin.ext rfl)
+  · next h =>
+    have hlt : j.val < k.val + 1 := by omega
+    simp only [hlt, ↓reduceDIte]
+    exact Prod.ext (Fin.ext rfl) (Fin.ext (by simp))
+
+private theorem skipIdx_skipIdx_swapPair {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) (c : Fin q) :
+    skipIdx (swapPair j k).1 (skipIdx (swapPair j k).2 c) = skipIdx j (skipIdx k c) := by
+  have hval : ∀ {m : Nat} (a : Fin (m + 1)) (b : Fin m),
+      (skipIdx a b).val = if b.val < a.val then b.val else b.val + 1 := by
+    intro m a b
+    unfold skipIdx
+    by_cases h : b.val < a.val <;> simp [h]
+  apply Fin.ext
+  rw [hval, hval, hval, hval]
+  unfold swapPair
+  by_cases hkj : k.val < j.val
+  · simp only [hkj, ↓reduceDIte]
+    by_cases h1 : c.val < j.val - 1 <;> by_cases h2 : c.val < k.val <;>
+      simp only [h1, h2, ↓reduceIte] <;> (try split) <;> (try split) <;> omega
+  · simp only [hkj, ↓reduceDIte]
+    by_cases h1 : c.val < j.val <;> by_cases h2 : c.val < k.val <;>
+      simp only [h1, h2, ↓reduceIte] <;> (try split) <;> (try split) <;> omega
+
+private theorem signPow_swapPair {q : Nat} (j : Fin (q + 2)) (k : Fin (q + 1)) :
+    signPow (swapPair j k).1.val * signPow (swapPair j k).2.val =
+    - (signPow j.val * signPow k.val) := by
+  unfold swapPair signPow
+  by_cases hkj : k.val < j.val
+  · simp only [hkj, ↓reduceDIte]
+    by_cases hj : j.val % 2 = 0 <;> by_cases hk : k.val % 2 = 0
+    · have hj1 : ¬ ((j.val - 1) % 2 = 0) := by omega
+      simp [hj, hk, hj1]
+    · have hj1 : ¬ ((j.val - 1) % 2 = 0) := by omega
+      simp [hj, hk, hj1]
+    · have hj1 : (j.val - 1) % 2 = 0 := by omega
+      simp [hj, hk, hj1]
+    · have hj1 : (j.val - 1) % 2 = 0 := by omega
+      simp [hj, hk, hj1]
+  · simp only [hkj, ↓reduceDIte]
+    by_cases hj : j.val % 2 = 0 <;> by_cases hk : k.val % 2 = 0
+    · have hk1 : ¬ ((k.val + 1) % 2 = 0) := by omega
+      simp [hj, hk, hk1]
+    · have hk1 : (k.val + 1) % 2 = 0 := by omega
+      simp [hj, hk, hk1]
+    · have hk1 : ¬ ((k.val + 1) % 2 = 0) := by omega
+      simp [hj, hk, hk1]
+    · have hk1 : (k.val + 1) % 2 = 0 := by omega
+      simp [hj, hk, hk1]
+
+/-- Swapping row 0 and row 1 negates `detInt`. -/
+private theorem detInt_swap_zero_one {q : Nat} (M : Fin (q + 2) → Fin (q + 2) → Int) :
+    detInt (swapRows M 0 1) = - detInt M := by
+  have hexpand : ∀ (N : Fin (q + 2) → Fin (q + 2) → Int),
+      detInt N =
+      sumFinInt (fun j : Fin (q + 2) =>
+        sumFinInt (fun k : Fin (q + 1) =>
+          signPow j.val * signPow k.val * N 0 j * N 1 (skipIdx j k) *
+            detInt (fun r c => N r.succ.succ (skipIdx j (skipIdx k c))))) := by
+    intro N
+    simp only [detInt]
+    apply sumFinInt_congr
+    intro j
+    rw [← sumFinInt_mul_left]
+    apply sumFinInt_congr
+    intro k
+    have h1 : (0 : Fin (q + 1)).succ = (1 : Fin (q + 2)) := rfl
+    rw [h1]
+    have hcomm : signPow j.val * N 0 j *
+          (signPow k.val * N 1 (skipIdx j k) *
+            detInt (fun r c => N r.succ.succ (skipIdx j (skipIdx k c)))) =
+        signPow j.val * signPow k.val * N 0 j * N 1 (skipIdx j k) *
+          detInt (fun r c => N r.succ.succ (skipIdx j (skipIdx k c))) := by
+      rw [← Int.mul_assoc, ← Int.mul_assoc]
+      congr 1
+      rw [Int.mul_assoc (signPow j.val) (N 0 j) (signPow k.val),
+          Int.mul_comm (N 0 j) (signPow k.val),
+          ← Int.mul_assoc]
+    exact hcomm
+  rw [hexpand (swapRows M 0 1), hexpand M]
+  have hrow0 : ∀ j : Fin (q + 2), swapRows M 0 1 0 j = M 1 j := by
+    intro j; simp [swapRows]
+  have hrow1 : ∀ j : Fin (q + 2), swapRows M 0 1 1 j = M 0 j := by
+    intro j
+    have h10 : (1 : Fin (q + 2)) ≠ (0 : Fin (q + 2)) := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    simp [swapRows, h10]
+  have hrowge2 : ∀ (r : Fin q) (c : Fin (q + 2)),
+      swapRows M 0 1 r.succ.succ c = M r.succ.succ c := by
+    intro r c
+    have hne0 : r.succ.succ ≠ (0 : Fin (q + 2)) := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    have hne1 : r.succ.succ ≠ (1 : Fin (q + 2)) := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    simp [swapRows, hne0, hne1]
+  let G : Fin (q + 2) → Fin (q + 1) → Int := fun j k =>
+    signPow j.val * signPow k.val * M 0 j * M 1 (skipIdx j k) *
+      detInt (fun r c => M r.succ.succ (skipIdx j (skipIdx k c)))
+  have hlhs_eq :
+      sumFinInt (fun j : Fin (q + 2) =>
+        sumFinInt (fun k : Fin (q + 1) =>
+          signPow j.val * signPow k.val * swapRows M 0 1 0 j * swapRows M 0 1 1 (skipIdx j k) *
+            detInt (fun r c => swapRows M 0 1 r.succ.succ (skipIdx j (skipIdx k c))))) =
+      sumFinInt (fun j : Fin (q + 2) =>
+        sumFinInt (fun k : Fin (q + 1) => - G (swapPair j k).1 (swapPair j k).2)) := by
+    apply sumFinInt_congr; intro j
+    apply sumFinInt_congr; intro k
+    simp only [G, hrow0, hrow1]
+    have hdet : detInt (fun r c => swapRows M 0 1 r.succ.succ (skipIdx j (skipIdx k c))) =
+        detInt (fun r c => M r.succ.succ (skipIdx (swapPair j k).1 (skipIdx (swapPair j k).2 c))) := by
+      apply detInt_congr
+      intro r c
+      rw [hrowge2, skipIdx_skipIdx_swapPair]
+    rw [hdet, skipIdx_swapPair, signPow_swapPair, swapPair_fst]
+    rw [Int.neg_mul, Int.neg_mul, Int.neg_mul, Int.neg_neg]
+    congr 1
+    rw [Int.mul_assoc (signPow j.val * signPow k.val),
+        Int.mul_comm (M 1 j) (M 0 (skipIdx j k)),
+        ← Int.mul_assoc]
+  rw [hlhs_eq]
+  have hneg :
+      sumFinInt (fun j : Fin (q + 2) =>
+        sumFinInt (fun k : Fin (q + 1) => - G (swapPair j k).1 (swapPair j k).2)) =
+      - sumFinInt (fun j : Fin (q + 2) =>
+        sumFinInt (fun k : Fin (q + 1) => G (swapPair j k).1 (swapPair j k).2)) := by
+    rw [← sumFinInt_neg]
+    apply sumFinInt_congr; intro j
+    exact sumFinInt_neg _
+  rw [hneg]
+  congr 1
+  change sumFinInt (fun j : Fin (q + 2) => sumFinInt (fun k : Fin (q + 1) =>
+      G (swapPair j k).1 (swapPair j k).2)) =
+    sumFinInt (fun j : Fin (q + 2) => sumFinInt (fun k : Fin (q + 1) => G j k))
+  rw [sumFinInt_flatten, sumFinInt_flatten]
+  let N := q + 1
+  have hN : 0 < N := Nat.succ_pos q
+  let Fflat : Fin ((q + 2) * N) → Int := fun idx =>
+    G ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+      ⟨idx.val % N, Nat.mod_lt _ hN⟩
+  let σ : Fin ((q + 2) * N) → Fin ((q + 2) * N) := fun idx =>
+    let j : Fin (q + 2) := ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+    let k : Fin N := ⟨idx.val % N, Nat.mod_lt _ hN⟩
+    let p := swapPair j k
+    ⟨p.1.val * N + p.2.val, by
+      have h1 := p.1.isLt
+      have h2 := p.2.isLt
+      have hmul : (p.1.val + 1) * N ≤ (q + 2) * N := Nat.mul_le_mul_right N h1
+      rw [Nat.add_mul, Nat.one_mul] at hmul
+      omega⟩
+  have hσ_invol : ∀ idx, σ (σ idx) = idx := by
+    intro idx
+    apply Fin.ext
+    dsimp only [σ]
+    let j : Fin (q + 2) := ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+    let k : Fin N := ⟨idx.val % N, Nat.mod_lt _ hN⟩
+    have hdiv : ((swapPair j k).1.val * N + (swapPair j k).2.val) / N = (swapPair j k).1.val := by
+      rw [Nat.mul_comm, Nat.mul_add_div hN, Nat.div_eq_of_lt (swapPair j k).2.isLt, Nat.add_zero]
+    have hmod : ((swapPair j k).1.val * N + (swapPair j k).2.val) % N = (swapPair j k).2.val := by
+      rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (swapPair j k).2.isLt]
+    have hp1 : (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) / N,
+        by rw [Nat.div_lt_iff_lt_mul hN]; exact (σ idx).isLt⟩ : Fin (q + 2)) =
+        (swapPair j k).1 := Fin.ext hdiv
+    have hp2 : (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) % N,
+        Nat.mod_lt _ hN⟩ : Fin N) =
+        (swapPair j k).2 := Fin.ext hmod
+    have hpair : swapPair
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) / N,
+          by rw [Nat.div_lt_iff_lt_mul hN]; exact (σ idx).isLt⟩ : Fin (q + 2))
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) % N,
+          Nat.mod_lt _ hN⟩ : Fin N) = (j, k) := by
+      rw [hp1, hp2, swapPair_invol]
+    change (swapPair
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) / N,
+          by rw [Nat.div_lt_iff_lt_mul hN]; exact (σ idx).isLt⟩ : Fin (q + 2))
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) % N,
+          Nat.mod_lt _ hN⟩ : Fin N)).1.val * N +
+      (swapPair
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) / N,
+          by rw [Nat.div_lt_iff_lt_mul hN]; exact (σ idx).isLt⟩ : Fin (q + 2))
+        (⟨((swapPair j k).1.val * N + (swapPair j k).2.val) % N,
+          Nat.mod_lt _ hN⟩ : Fin N)).2.val = idx.val
+    rw [hpair]
+    dsimp only [j, k]
+    have hdm := Nat.div_add_mod idx.val N
+    rw [Nat.mul_comm] at hdm
+    exact hdm
+  have hlhs_flat : ∀ idx : Fin ((q + 2) * N),
+      G (swapPair ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+          ⟨idx.val % N, Nat.mod_lt _ hN⟩).1
+        (swapPair ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+          ⟨idx.val % N, Nat.mod_lt _ hN⟩).2 =
+      Fflat (σ idx) := by
+    intro idx
+    dsimp only [Fflat, σ]
+    let j : Fin (q + 2) := ⟨idx.val / N, by rw [Nat.div_lt_iff_lt_mul hN]; exact idx.isLt⟩
+    let k : Fin N := ⟨idx.val % N, Nat.mod_lt _ hN⟩
+    have hdiv : ((swapPair j k).1.val * N + (swapPair j k).2.val) / N = (swapPair j k).1.val := by
+      rw [Nat.mul_comm, Nat.mul_add_div hN, Nat.div_eq_of_lt (swapPair j k).2.isLt, Nat.add_zero]
+    have hmod : ((swapPair j k).1.val * N + (swapPair j k).2.val) % N = (swapPair j k).2.val := by
+      rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (swapPair j k).2.isLt]
+    congr 1
+    · exact (Fin.ext hdiv).symm
+    · exact (Fin.ext hmod).symm
+  exact (sumFinInt_congr hlhs_flat).trans
+    (sumFinInt_bij Fflat σ σ hσ_invol hσ_invol)
+
+/-- Swapping adjacent rows `r` and `r + 1` negates `detInt`. -/
+private theorem detInt_swapAdj : ∀ {q : Nat} (M : Fin q → Fin q → Int) (r : Nat) (hr : r + 1 < q),
+    detInt (swapRows M ⟨r, by omega⟩ ⟨r + 1, hr⟩) = - detInt M
+  | 0, _, _, hr => by omega
+  | 1, _, _, hr => by omega
+  | q + 2, M, 0, _ => detInt_swap_zero_one M
+  | q + 2, M, r + 1, hr => by
+    change sumFinInt (fun j : Fin (q + 2) =>
+        signPow j.val * swapRows M ⟨r + 1, by omega⟩ ⟨r + 2, hr⟩ 0 j *
+          detInt (fun i c => swapRows M ⟨r + 1, by omega⟩ ⟨r + 2, hr⟩ i.succ (skipIdx j c))) =
+      - sumFinInt (fun j : Fin (q + 2) =>
+        signPow j.val * M 0 j * detInt (fun i c => M i.succ (skipIdx j c)))
+    rw [← sumFinInt_neg]
+    apply sumFinInt_congr
+    intro j
+    have hrow0 : swapRows M ⟨r + 1, by omega⟩ ⟨r + 2, hr⟩ 0 j = M 0 j := by
+      have hne1 : (0 : Fin (q + 2)) ≠ ⟨r + 1, by omega⟩ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv
+      have hne2 : (0 : Fin (q + 2)) ≠ ⟨r + 2, hr⟩ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv
+      simp [swapRows, hne1, hne2]
+    rw [hrow0]
+    have hminor :
+        (fun i : Fin (q + 1) => fun c : Fin (q + 1) =>
+          swapRows M ⟨r + 1, by omega⟩ ⟨r + 2, hr⟩ i.succ (skipIdx j c)) =
+        swapRows (fun i c => M i.succ (skipIdx j c)) ⟨r, by omega⟩ ⟨r + 1, by omega⟩ := by
+      funext i c
+      have h1 : i.succ = ⟨r + 1, by omega⟩ ↔ i = ⟨r, by omega⟩ := by
+        constructor
+        · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this ⊢; omega)
+        · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this ⊢; omega)
+      have h2 : i.succ = ⟨r + 2, hr⟩ ↔ i = ⟨r + 1, by omega⟩ := by
+        constructor
+        · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this ⊢; omega)
+        · intro h; exact Fin.ext (by have := congrArg Fin.val h; simp at this ⊢; omega)
+      by_cases hi1 : i = ⟨r, by omega⟩
+      · have hs1 := h1.mpr hi1
+        simp only [swapRows, ite_eq_left hi1, ite_eq_left hs1]
+        rfl
+      · have hs1 : i.succ ≠ ⟨r + 1, by omega⟩ := fun hc => hi1 (h1.mp hc)
+        by_cases hi2 : i = ⟨r + 1, by omega⟩
+        · have hs2 := h2.mpr hi2
+          simp only [swapRows, ite_eq_right hi1, ite_eq_right hs1, ite_eq_left hi2, ite_eq_left hs2]
+          rfl
+        · have hs2 : i.succ ≠ ⟨r + 2, hr⟩ := fun hc => hi2 (h2.mp hc)
+          simp only [swapRows, ite_eq_right hi1, ite_eq_right hs1, ite_eq_right hi2, ite_eq_right hs2]
+    rw [hminor, detInt_swapAdj (fun i c => M i.succ (skipIdx j c)) r (by omega), Int.mul_neg]
+
+/-- If two rows `r1 < r2` are equal (with distance `d = r2 - r1 ≥ 1`), then `detInt M = 0`. -/
+private theorem detInt_eq_zero_of_lt_eq_rows : ∀ (d : Nat) {q : Nat} (M : Fin q → Fin q → Int)
+    (r1 r2 : Fin q), r1.val + d + 1 = r2.val → (∀ c, M r1 c = M r2 c) → detInt M = 0
+  | 0, q, M, r1, r2, hdist, heq => by
+    have hr : r1.val + 1 < q := by omega
+    have hsw : swapRows M ⟨r1.val, r1.isLt⟩ ⟨r1.val + 1, hr⟩ = M := by
+      funext r c
+      have hr2_eq : r2 = ⟨r1.val + 1, hr⟩ := Fin.ext (by simp; omega)
+      by_cases h1 : r = ⟨r1.val, r1.isLt⟩
+      · subst h1
+        simp only [swapRows, ↓reduceIte]
+        rw [← hr2_eq]
+        exact (heq c).symm
+      · by_cases h2 : r = ⟨r1.val + 1, hr⟩
+        · subst h2
+          simp only [swapRows, h1, ↓reduceIte]
+          rw [← hr2_eq]
+          exact heq c
+        · simp [swapRows, h1, h2]
+    have hneg := detInt_swapAdj M r1.val hr
+    rw [hsw] at hneg
+    omega
+  | d + 1, q, M, r1, r2, hdist, heq => by
+    have hr : (r2.val - 1) + 1 < q := by omega
+    let M' := swapRows M ⟨r2.val - 1, by omega⟩ ⟨(r2.val - 1) + 1, hr⟩
+    have hneg : detInt M' = - detInt M := detInt_swapAdj M (r2.val - 1) hr
+    have hM'_eq : ∀ c, M' r1 c = M' ⟨r2.val - 1, by omega⟩ c := by
+      intro c
+      have hr1_ne1 : r1 ≠ ⟨r2.val - 1, by omega⟩ := by
+        intro h; have := congrArg Fin.val h; simp at this; omega
+      have hr1_ne2 : r1 ≠ r2 := by
+        intro h; have := congrArg Fin.val h; omega
+      have hr2_eq : (⟨(r2.val - 1) + 1, hr⟩ : Fin q) = r2 := Fin.ext (by simp; omega)
+      simp only [M', swapRows, hr2_eq, ite_eq_right hr1_ne1, ite_eq_right hr1_ne2, ↓reduceIte]
+      exact heq c
+    have hzero := detInt_eq_zero_of_lt_eq_rows d M' r1 ⟨r2.val - 1, by omega⟩ (by simp; omega) hM'_eq
+    omega
+
+/-- Any integer matrix with two distinct equal rows has determinant `0`. -/
+theorem detInt_eq_zero_of_eq_rows {q : Nat} (M : Fin q → Fin q → Int)
+    {r1 r2 : Fin q} (hne : r1 ≠ r2) (heq : ∀ c, M r1 c = M r2 c) :
+    detInt M = 0 := by
+  have hval : r1.val ≠ r2.val := fun h => hne (Fin.ext h)
+  by_cases hlt : r1.val < r2.val
+  · exact detInt_eq_zero_of_lt_eq_rows (r2.val - r1.val - 1) M r1 r2 (by omega) heq
+  · exact detInt_eq_zero_of_lt_eq_rows (r1.val - r2.val - 1) M r2 r1 (by omega)
+      (fun c => (heq c).symm)
+
+/-- **First-Principles Row Linear Independence**:
+    If `detInt Q ≠ 0` and `v : Fin q → Int` has at least one nonzero entry,
+    then there exists a column `j : Fin q` with `∑_s Q s j * v s ≠ 0`. -/
+theorem exists_col_sum_ne_zero_of_detInt_ne_zero {q : Nat}
+    (Q : Fin q → Fin q → Int) (hdet : detInt Q ≠ 0)
+    (v : Fin q → Int) (hv : ∃ s0 : Fin q, v s0 ≠ 0) :
+    ∃ j : Fin q, sumFinInt (fun s => Q s j * v s) ≠ 0 := by
+  rcases hv with ⟨s0, hs0⟩
+  exact Classical.byContradiction fun hno => by
+    have hall : ∀ j : Fin q, sumFinInt (fun s => Q s j * v s) = 0 := fun j =>
+      Classical.byContradiction fun hne => hno ⟨j, hne⟩
+    -- Express row s0 scaled by v s0 as negative sum of other rows
+    have hrow_eq : (fun j : Fin q => v s0 * Q s0 j) =
+        (fun j : Fin q => - sumFinInt (fun s : Fin q => if s = s0 then 0 else v s * Q s j)) := by
+      funext j
+      have hj := hall j
+      have hcomm : (fun s : Fin q => Q s j * v s) = (fun s : Fin q => v s * Q s j) := by
+        funext s; exact Int.mul_comm _ _
+      rw [hcomm, sumFinInt_split_single _ s0] at hj
+      omega
+    have hupd_self : updateRow Q s0 (Q s0) = Q := by
+      funext r c
+      by_cases h : r = s0
+      · subst h; simp [updateRow]
+      · simp [updateRow, h]
+    have hprod_zero : v s0 * detInt Q = 0 := by
+      calc v s0 * detInt Q
+          = v s0 * detInt (updateRow Q s0 (Q s0)) := by rw [hupd_self]
+        _ = detInt (updateRow Q s0 (fun j => v s0 * Q s0 j)) :=
+            (detInt_updateRow_smul Q s0 (v s0) (Q s0)).symm
+        _ = detInt (updateRow Q s0 (fun j =>
+              - sumFinInt (fun s : Fin q => if s = s0 then 0 else v s * Q s j))) := by
+            rw [hrow_eq]
+        _ = - detInt (updateRow Q s0 (fun j =>
+              sumFinInt (fun s : Fin q => if s = s0 then 0 else v s * Q s j))) :=
+            detInt_updateRow_neg Q s0 _
+        _ = - sumFinInt (fun s : Fin q =>
+              detInt (updateRow Q s0 (fun j => if s = s0 then 0 else v s * Q s j))) := by
+            rw [detInt_updateRow_sum]
+        _ = - sumFinInt (fun _ : Fin q => 0) := by
+            congr 1
+            apply sumFinInt_congr
+            intro s
+            by_cases hs : s = s0
+            · subst hs
+              simp only [↓reduceIte]
+              exact detInt_updateRow_zero Q s
+            · simp only [hs, ↓reduceIte]
+              rw [detInt_updateRow_smul Q s0 (v s) (Q s)]
+              have hzero : detInt (updateRow Q s0 (Q s)) = 0 := by
+                apply detInt_eq_zero_of_eq_rows _ (fun h => hs h.symm)
+                intro c
+                have hne : s ≠ s0 := hs
+                simp [updateRow, hne]
+              rw [hzero, Int.mul_zero]
+        _ = 0 := by rw [sumFinInt_zero]; rfl
+    rcases Int.mul_eq_zero.mp hprod_zero with h1 | h2
+    · exact hs0 h1
+    · exact hdet h2
+
+/-- Scaling a rational matrix `P` by an integer denominator `Z` scales `detRat` by `Z^q`. -/
+theorem detRat_scale_int : ∀ {q : Nat} (Z : Nat) (P : Fin q → Fin q → Rat)
+    (Q : Fin q → Fin q → Int),
+    (∀ s j, (Z : Rat) * P s j = (Q s j : Rat)) →
+    ((Z : Rat) ^ q) * detRat P = (detInt Q : Rat)
+  | 0, Z, _, _, _ => by simp [detRat, detInt]
+  | q + 1, Z, P, Q, hZQ => by
+    simp only [detRat, detInt]
+    rw [← sumFinRat_intCast, ← sumFinRat_mul_left]
+    apply congrArg sumFinRat
+    funext j
+    have hih := detRat_scale_int Z
+      (fun r c => P r.succ (skipIdx j c))
+      (fun r c => Q r.succ (skipIdx j c))
+      (fun r c => hZQ r.succ (skipIdx j c))
+    have hpow : (Z : Rat) ^ (q + 1) = (Z : Rat) * (Z : Rat) ^ q := by
+      rw [Rat.pow_succ, Rat.mul_comm]
+    have hsign : ((signPow j.val : Int) : Rat) = signPowRat j.val := by
+      unfold signPow signPowRat
+      split <;> rfl
+    rw [Rat.intCast_mul, Rat.intCast_mul, hsign, ← hZQ 0 j, ← hih, hpow]
+    -- Rearrange (Z * Z^q) * (sign * P0j * detMinor) = sign * (Z * P0j) * (Z^q * detMinor)
+    rw [Rat.mul_assoc (Z : Rat) ((Z : Rat) ^ q),
+        ← Rat.mul_assoc ((Z : Rat) ^ q) (signPowRat j.val * P 0 j),
+        Rat.mul_comm ((Z : Rat) ^ q) (signPowRat j.val * P 0 j),
+        Rat.mul_assoc (signPowRat j.val * P 0 j),
+        ← Rat.mul_assoc (Z : Rat) (signPowRat j.val * P 0 j),
+        ← Rat.mul_assoc (Z : Rat) (signPowRat j.val) (P 0 j),
+        Rat.mul_comm (Z : Rat) (signPowRat j.val),
+        Rat.mul_assoc (signPowRat j.val) (Z : Rat) (P 0 j)]
+
+/-! ### Part 2B: Support-Restricted Lower Bound over `Rat` and Sharp Support Count -/
+
+private theorem rat_natCast_pos {n : Nat} (hn : 0 < n) : (0 : Rat) < (n : Rat) := by
+  have hne : (n : Rat) ≠ 0 := by
+    intro h
+    have : (n : Int) = 0 := by exact_mod_cast h
+    omega
+  have hle : (0 : Rat) ≤ (n : Rat) := @Rat.natCast_nonneg n
+  exact Rat.lt_of_le_of_ne hle hne.symm
+
+private theorem rat_abs_eq_ite (a : Rat) : a.abs = if 0 ≤ a then a else -a := by
+  unfold Rat.abs
+  by_cases h : a < 0
+  · simp [Rat.not_le.mpr h]
+  · simp [Rat.not_lt.mp h]
+
+private theorem rat_abs_mul_pos {c a : Rat} (hc : 0 ≤ c) : (c * a).abs = c * a.abs := by
+  rw [rat_abs_eq_ite, rat_abs_eq_ite]
+  by_cases ha : 0 ≤ a
+  · have hca : 0 ≤ c * a := by
+      simpa using Rat.mul_le_mul_of_nonneg_left ha hc
+    simp [ha, hca]
+  · have ha_le : a ≤ 0 := by
+      rcases @Rat.le_total 0 a with h1 | h2
+      · exact absurd h1 ha
+      · exact h2
+    have hca_le : c * a ≤ 0 := by
+      simpa using Rat.mul_le_mul_of_nonneg_left ha_le hc
+    by_cases hca0 : 0 ≤ c * a
+    · have hzero : c * a = 0 := Rat.le_antisymm hca_le hca0
+      have hcz : c * (-a) = 0 := by rw [Rat.mul_neg, hzero]; rfl
+      simp [ha, hzero, hcz]
+    · simp [ha, hca0, Rat.mul_neg]
+
+private theorem rat_abs_intCast_ge_one {I : Int} (hI : I ≠ 0) : (1 : Rat) ≤ (I : Rat).abs := by
+  rw [rat_abs_eq_ite]
+  by_cases h : 0 ≤ I
+  · have hge : (1 : Int) ≤ I := by omega
+    have h0r : (0 : Rat) ≤ (I : Rat) := by exact_mod_cast h
+    simp only [h0r, ↓reduceIte]
+    exact_mod_cast hge
+  · have hle : I ≤ (-1 : Int) := by omega
+    have hge : (1 : Int) ≤ -I := by omega
+    have h0r : ¬ ((0 : Rat) ≤ (I : Rat)) := by
+      intro hc
+      have : (0 : Int) ≤ I := by exact_mod_cast hc
+      omega
+    simp only [h0r, ↓reduceIte]
+    have : ((-I : Int) : Rat) = -(I : Rat) := by simp
+    rw [← this]
+    exact_mod_cast hge
+
+/-- **Support-Restricted Rational Lower Bound (Prop 2.2, L382–385)**:
+    For ANY `1 ≤ q` (regardless of whether `q < m + 1` or `0 ∉ range S`), if `P` is a
+    nonsingular `q × q` rational matrix with common denominator `Z > 0` (`Z · P` integral)
+    and `p_i ≥ 1` for all `i`, then there exists a column `j : Fin q` such that
+    `1 / Z ≤ |∑_s P_{s,j} · p_{S(s)}|`. -/
+theorem support_restricted_lower_bound_rat {m q : Nat} (hq : 0 < q)
+    (S : Fin q → Fin (m + 1))
+    (p : Fin (m + 1) → Nat) (hp : ∀ i, 1 ≤ p i)
+    (P : Fin q → Fin q → Rat) (hdet : detRat P ≠ 0)
+    (Z : Nat) (hZ : 0 < Z)
+    (Q : Fin q → Fin q → Int) (hZQ : ∀ s j, (Z : Rat) * P s j = (Q s j : Rat)) :
+    ∃ j : Fin q,
+      (1 : Rat) / (Z : Rat) ≤ (sumFinRat (fun s => P s j * (p (S s) : Rat))).abs := by
+  -- Step 1: detInt Q ≠ 0
+  have hZne : (Z : Rat) ≠ 0 := by
+    intro h
+    have : (Z : Int) = 0 := by exact_mod_cast h
+    omega
+  have hZpow_ne : ∀ k : Nat, (Z : Rat) ^ k ≠ 0 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Rat.pow_succ]
+      intro h
+      rcases Rat.mul_eq_zero.mp h with h1 | h2
+      · exact ih h1
+      · exact hZne h2
+  have hdetQ : detInt Q ≠ 0 := by
+    intro h0
+    have hsc := detRat_scale_int Z P Q hZQ
+    rw [h0] at hsc
+    simp only [Rat.intCast_zero] at hsc
+    rcases Rat.mul_eq_zero.mp hsc with h1 | h2
+    · exact hZpow_ne q h1
+    · exact hdet h2
+  -- Step 2: restricted vector v_s = p_{S s} is nonzero (since q ≥ 1 and every p_i ≥ 1)
+  let v : Fin q → Int := fun s => (p (S s) : Int)
+  have hv : ∃ s0 : Fin q, v s0 ≠ 0 := by
+    refine ⟨⟨0, hq⟩, ?_⟩
+    have h1 := hp (S ⟨0, hq⟩)
+    simp only [v]
+    omega
+  -- Step 3: row linear independence yields column j with I = ∑_s Q_{s,j} p_{S s} ≠ 0
+  rcases exists_col_sum_ne_zero_of_detInt_ne_zero Q hdetQ v hv with ⟨j, hIj⟩
+  refine ⟨j, ?_⟩
+  let I : Int := sumFinInt (fun s => Q s j * v s)
+  have hIabs : (1 : Rat) ≤ (I : Rat).abs := rat_abs_intCast_ge_one hIj
+  -- Step 4: Z * (∑_s P_{s,j} p_{S s}) = I
+  have hscale : (Z : Rat) * sumFinRat (fun s => P s j * (p (S s) : Rat)) = (I : Rat) := by
+    rw [← sumFinRat_mul_left]
+    have hcongr : (fun s : Fin q => (Z : Rat) * (P s j * (p (S s) : Rat))) =
+        (fun s : Fin q => ((Q s j * v s : Int) : Rat)) := by
+      funext s
+      rw [← Rat.mul_assoc, hZQ s j, Rat.intCast_mul]
+      simp only [v, Rat.intCast_natCast]
+    rw [congrArg sumFinRat hcongr, sumFinRat_intCast]
+  -- Step 5: divide 1 ≤ |Z * Σ| = Z * |Σ| by Z > 0
+  have hZpos : (0 : Rat) < (Z : Rat) := rat_natCast_pos hZ
+  have hZnonneg : (0 : Rat) ≤ (Z : Rat) := Rat.le_of_lt hZpos
+  have h1le : (1 : Rat) ≤ (Z : Rat) * (sumFinRat (fun s => P s j * (p (S s) : Rat))).abs := by
+    rw [← rat_abs_mul_pos hZnonneg, hscale]
+    exact hIabs
+  have hZinv_nonneg : (0 : Rat) ≤ (Z : Rat)⁻¹ := by
+    rcases @Rat.le_total 0 (Z : Rat)⁻¹ with h1 | h2
+    · exact h1
+    · exfalso
+      have hmul := Rat.mul_le_mul_of_nonneg_left h2 hZnonneg
+      rw [Rat.mul_zero, Rat.mul_inv_cancel _ hZne] at hmul
+      exact absurd hmul (by decide)
+  have hmul := Rat.mul_le_mul_of_nonneg_left h1le hZinv_nonneg
+  rw [Rat.mul_one, ← Rat.mul_assoc, Rat.mul_comm (Z : Rat)⁻¹ (Z : Rat),
+      Rat.mul_inv_cancel _ hZne, Rat.one_mul] at hmul
+  rw [Rat.div_def, Rat.one_mul]
+  exact hmul
+
+/-- Helper: an indicator supported on at most one index has sum `≤ 1`. -/
+private theorem sumFinNat_indicator_le_one : ∀ {q : Nat} (P : Fin q → Bool),
+    (∀ s1 s2, P s1 = true → P s2 = true → s1 = s2) →
+    sumFinNat (fun s => if P s then 1 else 0) ≤ 1
+  | 0, _, _ => by simp [sumFinNat]
+  | q + 1, P, huniq => by
+    simp only [sumFinNat]
+    by_cases hlast : P (Fin.last q) = true
+    · have hrest : ∀ i : Fin q, (if P i.castSucc then 1 else 0) = 0 := by
+        intro i
+        cases hi : P i.castSucc with
+        | false => rfl
+        | true =>
+          have heq := huniq i.castSucc (Fin.last q) hi hlast
+          have hv := congrArg Fin.val heq
+          simp at hv; omega
+      rw [congrArg sumFinNat (funext hrest), sumFinNat_zero, hlast]
+      simp
+    · have hih := sumFinNat_indicator_le_one (fun i : Fin q => P i.castSucc)
+        (fun s1 s2 h1 h2 => by
+          have heq := huniq s1.castSucc s2.castSucc h1 h2
+          have hv : s1.castSucc.val = s2.castSucc.val := congrArg Fin.val heq
+          exact Fin.ext hv)
+      have hfalse : P (Fin.last q) = false := by cases h : P (Fin.last q) <;> simp_all
+      rw [hfalse]
+      simp [hih]
+
+/-- Helper: counting nonzero entries of an injection into `{0, 1, ..., B}`. -/
+private theorem count_nonzero_le_bound : ∀ (B : Nat) {q : Nat} (f : Fin q → Nat),
+    (∀ s, f s ≤ B) →
+    (∀ s1 s2, f s1 ≠ 0 → f s1 = f s2 → s1 = s2) →
+    sumFinNat (fun s => if f s = 0 then 0 else 1) ≤ B
+  | 0, q, f, hle, _ => by
+    have hz : (fun s : Fin q => if f s = 0 then 0 else 1) = (fun _ => 0) := by
+      funext s
+      have := hle s
+      have h0 : f s = 0 := by omega
+      simp [h0]
+    rw [hz, sumFinNat_zero]
+    omega
+  | B + 1, q, f, hle, hinj => by
+    let f' : Fin q → Nat := fun s => if f s = B + 1 then 0 else f s
+    have hle' : ∀ s, f' s ≤ B := by
+      intro s
+      have := hle s
+      simp only [f']
+      split <;> omega
+    have hinj' : ∀ s1 s2, f' s1 ≠ 0 → f' s1 = f' s2 → s1 = s2 := by
+      intro s1 s2 hnz heq
+      simp only [f'] at hnz heq
+      by_cases h1 : f s1 = B + 1
+      · simp [h1] at hnz
+      · by_cases h2 : f s2 = B + 1
+        · simp [h1, h2] at heq
+          simp only [ite_eq_right h1] at hnz
+          exact absurd heq hnz
+        · simp only [h1, h2, ↓reduceIte] at heq
+          exact hinj s1 s2 (by simpa [h1] using hnz) heq
+    have hih := count_nonzero_le_bound B f' hle' hinj'
+    have htop : sumFinNat (fun s => if decide (f s = B + 1) then 1 else 0) ≤ 1 := by
+      apply sumFinNat_indicator_le_one
+      intro s1 s2 h1 h2
+      have hf1 : f s1 = B + 1 := of_decide_eq_true h1
+      have hf2 : f s2 = B + 1 := of_decide_eq_true h2
+      exact hinj s1 s2 (by omega) (by omega)
+    have hdecomp : (fun s : Fin q => if f s = 0 then 0 else 1) =
+        (fun s : Fin q => (if f' s = 0 then 0 else 1) +
+          (if decide (f s = B + 1) then 1 else 0)) := by
+      funext s
+      simp only [f']
+      by_cases h : f s = B + 1
+      · simp [h]
+      · simp [h]
+    rw [hdecomp, sumFinNat_add]
+    omega
+
+/-- **Sharp Nonzero Support Count (Prop 2.2, L390)**:
+    For ANY injective `S : Fin q → Fin (m + 1)` (whether `q = m + 1`, `q ≤ m`,
+    `0 ∈ range S`, or `0 ∉ range S`), the number of indices `s : Fin q` with `S s ≠ 0`
+    is at most `m`. -/
+theorem count_nonzero_le_m {m q : Nat} (S : Fin q → Fin (m + 1))
+    (hS_inj : ∀ s1 s2, S s1 = S s2 → s1 = s2) :
+    sumFinNat (fun s : Fin q => if (S s).val = 0 then 0 else 1) ≤ m :=
+  count_nonzero_le_bound m (fun s => (S s).val)
+    (fun s => by have := (S s).isLt; omega)
+    (fun s1 s2 _ heq => hS_inj s1 s2 (Fin.ext heq))
+
+/-! ### Part 2C: Ordered Field Abstraction & Support-Restricted Contradiction Chain (L388–400) -/
+
+/-- Minimal axiom-free algebraic interface for an ordered field `K` equipped with
+    an order-preserving embedding `ofRat : Rat → K` (satisfied by both `ℚ` and `ℝ`). -/
+class OrderedField (K : Type) where
+  zero : K
+  one : K
+  add : K → K → K
+  neg : K → K
+  mul : K → K → K
+  inv : K → K
+  le : K → K → Prop
+  ofRat : Rat → K
+  add_comm : ∀ a b, add a b = add b a
+  add_assoc : ∀ a b c, add (add a b) c = add a (add b c)
+  zero_add : ∀ a, add zero a = a
+  add_neg_cancel : ∀ a, add a (neg a) = zero
+  mul_comm : ∀ a b, mul a b = mul b a
+  mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
+  one_mul : ∀ a, mul one a = a
+  mul_add : ∀ a b c, mul a (add b c) = add (mul a b) (mul a c)
+  mul_inv_cancel : ∀ a, a ≠ zero → mul a (inv a) = one
+  le_total : ∀ a b, le a b ∨ le b a
+  le_trans : ∀ {a b c}, le a b → le b c → le a c
+  le_antisymm : ∀ {a b}, le a b → le b a → a = b
+  add_le_add_left : ∀ {a b} c, le a b → le (add c a) (add c b)
+  mul_le_mul_of_nonneg_left : ∀ {a b c}, le a b → le zero c → le (mul c a) (mul c b)
+  ofRat_zero : ofRat 0 = zero
+  ofRat_one : ofRat 1 = one
+  ofRat_add : ∀ x y, ofRat (x + y) = add (ofRat x) (ofRat y)
+  ofRat_neg : ∀ x, ofRat (-x) = neg (ofRat x)
+  ofRat_mul : ∀ x y, ofRat (x * y) = mul (ofRat x) (ofRat y)
+  ofRat_le : ∀ {x y}, x ≤ y → le (ofRat x) (ofRat y)
+  ofRat_ne_zero : ∀ {x}, x ≠ 0 → ofRat x ≠ zero
+
+namespace OrderedField
+
+variable {K : Type} [OrderedField K]
+
+def sub (a b : K) : K := add a (neg b)
+def div (a b : K) : K := mul a (inv b)
+def ofNat (n : Nat) : K := ofRat (n : Rat)
+
+noncomputable def kabs (a : K) : K :=
+  @ite K (le zero a) (Classical.propDecidable _) a (neg a)
+
+def sumFinK : ∀ {n : Nat}, (Fin n → K) → K
+  | 0, _ => zero
+  | _ + 1, f => add (sumFinK (fun i => f i.castSucc)) (f (Fin.last _))
+
+private theorem add_zero (a : K) : add a zero = a := by
+  rw [add_comm, zero_add]
+
+private theorem mul_one (a : K) : mul a one = a := by
+  rw [mul_comm, one_mul]
+
+private theorem add_mul (a b c : K) : mul (add a b) c = add (mul a c) (mul b c) := by
+  rw [mul_comm, mul_add, mul_comm c a, mul_comm c b]
+
+private theorem neg_add_cancel (a : K) : add (neg a) a = zero := by
+  rw [add_comm, add_neg_cancel]
+
+private theorem add_left_cancel {a b c : K} (h : add c a = add c b) : a = b := by
+  have h1 := congrArg (add (neg c)) h
+  rw [← add_assoc, ← add_assoc, neg_add_cancel, zero_add, zero_add] at h1
+  exact h1
+
+private theorem mul_zero (a : K) : mul a zero = zero := by
+  have h : add (mul a zero) zero = add (mul a zero) (mul a zero) := by
+    rw [add_zero, ← mul_add, add_zero]
+  exact (add_left_cancel h).symm
+
+private theorem zero_mul (a : K) : mul zero a = zero := by
+  rw [mul_comm, mul_zero]
+
+private theorem neg_eq_of_add_eq_zero {a b : K} (h : add a b = zero) : neg a = b := by
+  apply add_left_cancel (c := a)
+  rw [add_neg_cancel, h]
+
+private theorem neg_zero : neg (zero : K) = zero :=
+  neg_eq_of_add_eq_zero (add_zero zero)
+
+private theorem neg_neg (a : K) : neg (neg a) = a :=
+  neg_eq_of_add_eq_zero (neg_add_cancel a)
+
+private theorem mul_neg (a b : K) : mul a (neg b) = neg (mul a b) := by
+  symm
+  apply neg_eq_of_add_eq_zero
+  rw [← mul_add, add_neg_cancel, mul_zero]
+
+private theorem neg_mul (a b : K) : mul (neg a) b = neg (mul a b) := by
+  rw [mul_comm, mul_neg, mul_comm]
+
+private theorem neg_add (a b : K) : neg (add a b) = add (neg a) (neg b) := by
+  apply neg_eq_of_add_eq_zero
+  rw [add_assoc, ← add_assoc b (neg a) (neg b), add_comm b (neg a),
+      add_assoc (neg a) b (neg b), add_neg_cancel, add_zero, add_neg_cancel]
+
+private theorem mul_sub (a b c : K) : mul a (sub b c) = sub (mul a b) (mul a c) := by
+  unfold sub; rw [mul_add, mul_neg]
+
+private theorem sub_self (a : K) : sub a a = zero := add_neg_cancel a
+
+private theorem le_refl (a : K) : le a a := by
+  rcases le_total a a with h | h <;> exact h
+
+private theorem add_le_add_right {a b : K} (c : K) (h : le a b) : le (add a c) (add b c) := by
+  rw [add_comm a c, add_comm b c]; exact add_le_add_left c h
+
+private theorem add_le_add {a b c d : K} (h1 : le a b) (h2 : le c d) : le (add a c) (add b d) :=
+  le_trans (add_le_add_right c h1) (add_le_add_left b h2)
+
+private theorem neg_le_neg {a b : K} (h : le a b) : le (neg b) (neg a) := by
+  have h1 := add_le_add_left (neg a) h
+  rw [neg_add_cancel] at h1
+  have h2 := add_le_add_right (neg b) h1
+  rw [zero_add, add_assoc, add_neg_cancel, add_zero] at h2
+  exact h2
+
+private theorem neg_nonneg_of_nonpos {a : K} (h : le a zero) : le zero (neg a) := by
+  have := neg_le_neg h
+  rwa [neg_zero] at this
+
+private theorem mul_le_mul_of_nonneg_right {a b c : K} (h : le a b) (hc : le zero c) :
+    le (mul a c) (mul b c) := by
+  rw [mul_comm a c, mul_comm b c]; exact mul_le_mul_of_nonneg_left h hc
+
+private theorem mul_nonneg {a b : K} (ha : le zero a) (hb : le zero b) : le zero (mul a b) := by
+  have := mul_le_mul_of_nonneg_left hb ha
+  rwa [mul_zero] at this
+
+private theorem kabs_nonneg (a : K) : le zero (kabs a) := by
+  unfold kabs
+  split
+  · next h => exact h
+  · next h =>
+    rcases le_total zero a with h1 | h2
+    · exact absurd h1 h
+    · exact neg_nonneg_of_nonpos h2
+
+private theorem le_kabs_self (a : K) : le a (kabs a) := by
+  unfold kabs
+  split
+  · exact le_refl a
+  · next h =>
+    rcases le_total zero a with h1 | h2
+    · exact absurd h1 h
+    · exact le_trans h2 (neg_nonneg_of_nonpos h2)
+
+private theorem neg_le_kabs_self (a : K) : le (neg a) (kabs a) := by
+  unfold kabs
+  split
+  · next h =>
+    have hle : le (neg a) zero := by
+      have := neg_le_neg h; rwa [neg_zero] at this
+    exact le_trans hle h
+  · exact le_refl (neg a)
+
+private theorem kabs_neg (a : K) : kabs (neg a) = kabs a := by
+  unfold kabs
+  split
+  · next h1 =>
+    split
+    · next h2 =>
+      have ha0 : a = zero := by
+        have hle : le a zero := by
+          have := neg_le_neg h1; rwa [neg_neg, neg_zero] at this
+        exact le_antisymm hle h2
+      rw [ha0, neg_zero]
+    · rfl
+  · next h1 =>
+    split
+    · rw [neg_neg]
+    · next h2 =>
+      exfalso
+      rcases le_total zero a with h3 | h4
+      · exact h2 h3
+      · exact h1 (neg_nonneg_of_nonpos h4)
+
+private theorem kabs_of_nonneg {a : K} (h : le zero a) : kabs a = a := by
+  unfold kabs; simp [h]
+
+private theorem kabs_le_of_le_and_neg_le {a b : K} (h1 : le a b) (h2 : le (neg a) b) :
+    le (kabs a) b := by
+  unfold kabs
+  split <;> assumption
+
+private theorem kabs_add_le (a b : K) : le (kabs (add a b)) (add (kabs a) (kabs b)) := by
+  apply kabs_le_of_le_and_neg_le
+  · exact add_le_add (le_kabs_self a) (le_kabs_self b)
+  · rw [neg_add]
+    exact add_le_add (neg_le_kabs_self a) (neg_le_kabs_self b)
+
+private theorem kabs_mul (a b : K) : kabs (mul a b) = mul (kabs a) (kabs b) := by
+  unfold kabs
+  split
+  · next hab =>
+    split
+    · next ha =>
+      split
+      · rfl
+      · next hb =>
+        have hb_le : le b zero := by rcases le_total zero b with h | h; exact absurd h hb; exact h
+        have hab_le : le (mul a b) zero := by
+          have := mul_le_mul_of_nonneg_left hb_le ha; rwa [mul_zero] at this
+        have h0 : mul a b = zero := le_antisymm hab_le hab
+        rw [h0, mul_neg, h0, neg_zero]
+    · next ha =>
+      have ha_le : le a zero := by rcases le_total zero a with h | h; exact absurd h ha; exact h
+      split
+      · next hb =>
+        have hab_le : le (mul a b) zero := by
+          have := mul_le_mul_of_nonneg_right ha_le hb; rwa [zero_mul] at this
+        have h0 : mul a b = zero := le_antisymm hab_le hab
+        rw [h0, neg_mul, h0, neg_zero]
+      · rw [neg_mul, mul_neg, neg_neg]
+  · next hab =>
+    split
+    · next ha =>
+      split
+      · next hb => exact absurd (mul_nonneg ha hb) hab
+      · rw [mul_neg]
+    · next ha =>
+      have ha_le : le a zero := by rcases le_total zero a with h | h; exact absurd h ha; exact h
+      split
+      · rw [neg_mul]
+      · next hb =>
+        have hb_le : le b zero := by rcases le_total zero b with h | h; exact absurd h hb; exact h
+        have hpos : le zero (mul a b) := by
+          have h := mul_nonneg (neg_nonneg_of_nonpos ha_le) (neg_nonneg_of_nonpos hb_le)
+          rwa [neg_mul, mul_neg, neg_neg] at h
+        exact absurd hpos hab
+
+private theorem ofRat_abs (x : Rat) : ofRat x.abs = kabs (ofRat x : K) := by
+  rw [rat_abs_eq_ite]
+  unfold kabs
+  by_cases hx : (0 : Rat) ≤ x
+  · have hk : le (zero : K) (ofRat x) := by rw [← ofRat_zero]; exact ofRat_le hx
+    simp [hx, hk]
+  · have hx_le : x ≤ 0 := by rcases @Rat.le_total 0 x with h | h; exact absurd h hx; exact h
+    have hk_le : le (ofRat x) (zero : K) := by rw [← ofRat_zero]; exact ofRat_le hx_le
+    by_cases hk : le (zero : K) (ofRat x)
+    · have h0 : (ofRat x : K) = zero := le_antisymm hk_le hk
+      simp [hx, ofRat_neg, h0, neg_zero]
+    · simp [hx, hk, ofRat_neg]
+
+private theorem ofNat_nonneg (n : Nat) : le (zero : K) (ofNat n) := by
+  unfold ofNat
+  rw [← ofRat_zero]
+  exact ofRat_le (@Rat.natCast_nonneg n)
+
+private theorem ofNat_add (a b : Nat) : ofNat (a + b) = add (ofNat a : K) (ofNat b) := by
+  unfold ofNat
+  rw [← ofRat_add]
+  congr 1
+  simp [Rat.natCast_add]
+
+private theorem ofNat_ne_zero {n : Nat} (hn : 0 < n) : (ofNat n : K) ≠ zero := by
+  apply ofRat_ne_zero
+  intro h
+  have : (n : Int) = 0 := by exact_mod_cast h
+  omega
+
+private theorem sumFinK_add : ∀ {n : Nat} (f g : Fin n → K),
+    sumFinK (fun i => add (f i) (g i)) = add (sumFinK f) (sumFinK g)
+  | 0, _, _ => (add_zero zero).symm
+  | _ + 1, f, g => by
+    simp only [sumFinK]
+    rw [sumFinK_add (fun i => f i.castSucc) (fun i => g i.castSucc)]
+    rw [add_assoc, ← add_assoc (sumFinK (fun i => g i.castSucc)),
+        add_comm (sumFinK (fun i => g i.castSucc)) (f (Fin.last _)),
+        add_assoc, ← add_assoc]
+
+private theorem sumFinK_mul_left : ∀ {n : Nat} (c : K) (f : Fin n → K),
+    sumFinK (fun i => mul c (f i)) = mul c (sumFinK f)
+  | 0, c, _ => (mul_zero c).symm
+  | _ + 1, c, f => by
+    simp only [sumFinK]
+    rw [sumFinK_mul_left c (fun i => f i.castSucc), mul_add]
+
+private theorem sumFinK_ofRat : ∀ {n : Nat} (f : Fin n → Rat),
+    sumFinK (fun i => (ofRat (f i) : K)) = ofRat (sumFinRat f)
+  | 0, _ => ofRat_zero.symm
+  | _ + 1, f => by
+    simp only [sumFinK, sumFinRat]
+    rw [sumFinK_ofRat (fun i => f i.castSucc), ofRat_add]
+
+private theorem sumFinK_ofNat : ∀ {n : Nat} (f : Fin n → Nat),
+    sumFinK (fun i => (ofNat (f i) : K)) = ofNat (sumFinNat f)
+  | 0, _ => by simp [sumFinK, sumFinNat, ofNat, ofRat_zero]
+  | _ + 1, f => by
+    simp only [sumFinK, sumFinNat]
+    rw [sumFinK_ofNat (fun i => f i.castSucc), ofNat_add]
+
+private theorem kabs_sumFinK_le : ∀ {n : Nat} (f : Fin n → K),
+    le (kabs (sumFinK f)) (sumFinK (fun i => kabs (f i)))
+  | 0, _ => by
+    simp only [sumFinK]
+    rw [kabs_of_nonneg (le_refl zero)]
+    exact le_refl zero
+  | _ + 1, f => by
+    simp only [sumFinK]
+    exact le_trans (kabs_add_le _ _)
+      (add_le_add_right _ (kabs_sumFinK_le (fun i => f i.castSucc)))
+
+private theorem sumFinK_le_sum : ∀ {n : Nat} {f g : Fin n → K},
+    (∀ i, le (f i) (g i)) → le (sumFinK f) (sumFinK g)
+  | 0, _, _, _ => le_refl zero
+  | _ + 1, f, g, h => by
+    simp only [sumFinK]
+    exact add_le_add (sumFinK_le_sum (fun i => h i.castSucc)) (h (Fin.last _))
+
+private theorem inv_nonneg_of_pos {a : K} (ha : le zero a) (hne : a ≠ zero) : le zero (inv a) := by
+  rcases le_total zero (inv a) with h1 | h2
+  · exact h1
+  · exfalso
+    have hmul := mul_le_mul_of_nonneg_left h2 ha
+    rw [mul_zero, mul_inv_cancel a hne] at hmul
+    have h01 : le (zero : K) one := by
+      rw [← ofRat_zero, ← ofRat_one]; exact ofRat_le (by decide)
+    have h10 : one = (zero : K) := le_antisymm hmul h01
+    have : (ofRat 1 : K) ≠ zero := ofRat_ne_zero (by decide)
+    rw [ofRat_one] at this
+    exact this h10
+
+private theorem ofRat_div_one (Z : Nat) (hZ : 0 < Z) :
+    (ofRat ((1 : Rat) / (Z : Rat)) : K) = div one (ofNat Z) := by
+  have hZne : (Z : Rat) ≠ 0 := by
+    intro h
+    have hZ0 : Z = 0 := by exact_mod_cast h
+    omega
+  have hZneK : (ofNat Z : K) ≠ zero := ofNat_ne_zero hZ
+  have h1 : mul (ofRat ((1 : Rat) / (Z : Rat)) : K) (ofNat Z) = one := by
+    unfold ofNat
+    rw [← ofRat_mul, Rat.div_def, Rat.one_mul, Rat.mul_comm, Rat.mul_inv_cancel _ hZne, ofRat_one]
+  have h2 := congrArg (fun t => mul t (inv (ofNat Z))) h1
+  rw [mul_assoc, mul_inv_cancel _ hZneK, mul_one, one_mul] at h2
+  unfold div
+  rw [one_mul]
+  exact h2
+
+end OrderedField
+
+/-- `Rat` is an `OrderedField` (zero sorrys, zero custom axioms). -/
+instance : OrderedField Rat where
+  zero := 0
+  one := 1
+  add := (· + ·)
+  neg := (- ·)
+  mul := (· * ·)
+  inv := Rat.inv
+  le := (· ≤ ·)
+  ofRat := id
+  add_comm := Rat.add_comm
+  add_assoc := Rat.add_assoc
+  zero_add := Rat.zero_add
+  add_neg_cancel := Rat.add_neg_cancel
+  mul_comm := Rat.mul_comm
+  mul_assoc := Rat.mul_assoc
+  one_mul := Rat.one_mul
+  mul_add := Rat.mul_add
+  mul_inv_cancel := Rat.mul_inv_cancel
+  le_total := fun _ _ => Rat.le_total
+  le_trans := Rat.le_trans
+  le_antisymm := Rat.le_antisymm
+  add_le_add_left := fun c h => (Rat.add_le_add_left (c := c)).mpr h
+  mul_le_mul_of_nonneg_left := Rat.mul_le_mul_of_nonneg_left
+  ofRat_zero := rfl
+  ofRat_one := rfl
+  ofRat_add := fun _ _ => rfl
+  ofRat_neg := fun _ => rfl
+  ofRat_mul := fun _ _ => rfl
+  ofRat_le := id
+  ofRat_ne_zero := id
+
+open OrderedField in
+/-- **Exact Algebraic Identity (Prop 2.2, L388)**:
+    For every `j : Fin q` and every `p_0 > 0`:
+    `∑_s P_{s,j} p_{S(s)} = - p_0 · ∑_s P_{s,j} (ω_{S(s)} - p_{S(s)} / p_0) + p_0 · ∑_s P_{s,j} ω_{S(s)}`. -/
+theorem support_restricted_identity {K : Type} [OrderedField K] {m q : Nat}
+    (S : Fin q → Fin (m + 1))
+    (p : Fin (m + 1) → Nat) (hp0 : 1 ≤ p ⟨0, Nat.succ_pos m⟩)
+    (P : Fin q → Fin q → Rat)
+    (ω : Fin (m + 1) → K) (j : Fin q) :
+    let x : K := ofNat (p ⟨0, Nat.succ_pos m⟩)
+    sumFinK (fun s => mul (ofRat (P s j)) (ofNat (p (S s)))) =
+    add
+      (mul (neg x) (sumFinK (fun s =>
+        mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x)))))
+      (mul x (sumFinK (fun s => mul (ofRat (P s j)) (ω (S s))))) := by
+  intro x
+  have hxne : x ≠ zero := ofNat_ne_zero (by omega)
+  rw [← sumFinK_mul_left (neg x), ← sumFinK_mul_left x, ← sumFinK_add]
+  apply congrArg sumFinK
+  funext s
+  rw [mul_sub, mul_sub, neg_mul, neg_mul]
+  have hcancel : mul x (mul (ofRat (P s j)) (div (ofNat (p (S s))) x)) =
+      mul (ofRat (P s j)) (ofNat (p (S s))) := by
+    unfold div
+    rw [mul_comm x, mul_assoc (ofRat (P s j)), mul_assoc (ofNat (p (S s))),
+        mul_comm (inv x) x, mul_inv_cancel x hxne, mul_one]
+  rw [hcancel]
+  unfold sub
+  rw [neg_neg, add_comm (neg (mul x (mul (ofRat (P s j)) (ω (S s))))),
+      add_assoc, neg_add_cancel, add_zero]
+
+open OrderedField in
+/-- **Support-Restricted Contradiction Inequality (Prop 2.2, L382–393)**:
+    Works for ANY ordered field `K` (including `ℚ` and `ℝ`), ANY `1 ≤ q ≤ m + 1`,
+    and ANY injective `S : Fin q → Fin (m + 1)` — regardless of whether `q < m + 1`
+    or `0 ∉ range S`. Proves:
+    `1 / Z ≤ m · p_0 · U_bound · ρ + p_0 · R_bound`. -/
+theorem support_restricted_contradiction_ineq {K : Type} [OrderedField K] {m q : Nat}
+    (hq : 0 < q)
+    (S : Fin q → Fin (m + 1)) (hS_inj : ∀ s1 s2, S s1 = S s2 → s1 = s2)
+    (p : Fin (m + 1) → Nat) (hp : ∀ i, 1 ≤ p i)
+    (P : Fin q → Fin q → Rat) (hdet : detRat P ≠ 0)
+    (Z : Nat) (hZ : 0 < Z)
+    (Q : Fin q → Fin q → Int) (hZQ : ∀ s j, (Z : Rat) * P s j = (Q s j : Rat))
+    (ω : Fin (m + 1) → K) (hω0 : ω ⟨0, Nat.succ_pos m⟩ = one)
+    (ρ U_bound R_bound : K)
+    (hU0 : le zero U_bound) (hρ0 : le zero ρ)
+    (hP_bound : ∀ s j, le (kabs (ofRat (P s j))) U_bound)
+    (hR_bound : ∀ j, le (kabs (sumFinK (fun s => mul (ofRat (P s j)) (ω (S s))))) R_bound)
+    (hρ_bound : ∀ i : Fin (m + 1), i.val ≠ 0 →
+      le (kabs (sub (ω i) (div (ofNat (p i)) (ofNat (p ⟨0, Nat.succ_pos m⟩))))) ρ) :
+    let x : K := ofNat (p ⟨0, Nat.succ_pos m⟩)
+    le (div one (ofNat Z))
+      (add (mul (mul (mul (ofNat m) x) U_bound) ρ) (mul x R_bound)) := by
+  intro x
+  have hp0 : 1 ≤ p ⟨0, Nat.succ_pos m⟩ := hp ⟨0, Nat.succ_pos m⟩
+  have hx0 : le zero x := ofNat_nonneg _
+  have hxne : x ≠ zero := ofNat_ne_zero (by omega)
+  rcases support_restricted_lower_bound_rat hq S p hp P hdet Z hZ Q hZQ with ⟨j, hlow_rat⟩
+  have hlow_K : le (div (one : K) (ofNat Z))
+      (kabs (sumFinK (fun s => mul (ofRat (P s j)) (ofNat (p (S s)))))) := by
+    have h1 := ofRat_le (K := K) hlow_rat
+    rw [ofRat_div_one (K := K) Z hZ, ofRat_abs (K := K), ← sumFinK_ofRat (K := K)] at h1
+    have hfun : (fun s : Fin q => (ofRat (P s j * (p (S s) : Rat)) : K)) =
+        (fun s : Fin q => mul (ofRat (P s j)) (ofNat (p (S s)))) := by
+      funext s; exact ofRat_mul (K := K) (P s j) (p (S s) : Rat)
+    rwa [hfun] at h1
+  rw [support_restricted_identity S p hp0 P ω j] at hlow_K
+  have htri := kabs_add_le
+    (mul (neg x) (sumFinK (fun s =>
+      mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x)))))
+    (mul x (sumFinK (fun s => mul (ofRat (P s j)) (ω (S s)))))
+  rw [kabs_mul, kabs_neg, kabs_of_nonneg hx0, kabs_mul, kabs_of_nonneg hx0] at htri
+  have hterm1 : le (kabs (sumFinK (fun s =>
+        mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x)))))
+      (mul (ofNat m) (mul U_bound ρ)) := by
+    have h1 := kabs_sumFinK_le (fun s =>
+      mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x)))
+    have hterm_le : ∀ s : Fin q,
+        le (kabs (mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x))))
+          (mul (ofNat (if (S s).val = 0 then 0 else 1)) (mul U_bound ρ)) := by
+      intro s
+      rw [kabs_mul]
+      by_cases h0 : (S s).val = 0
+      · have hS0 : S s = ⟨0, Nat.succ_pos m⟩ := Fin.ext h0
+        simp only [h0, ↓reduceIte]
+        have hdiff0 : sub (ω (S s)) (div (ofNat (p (S s))) x) = zero := by
+          rw [hS0, hω0]
+          unfold div
+          change sub one (mul x (inv x)) = zero
+          rw [mul_inv_cancel x hxne, sub_self]
+        rw [hdiff0, kabs_of_nonneg (le_refl zero), mul_zero]
+        have h0K : (ofNat 0 : K) = zero := by unfold ofNat; simp [ofRat_zero]
+        rw [h0K, zero_mul]
+        exact le_refl zero
+      · simp only [h0, ↓reduceIte]
+        have h1K : (ofNat 1 : K) = one := by unfold ofNat; simp [ofRat_one]
+        rw [h1K, one_mul]
+        have hP := hP_bound s j
+        have hρ := hρ_bound (S s) h0
+        exact le_trans
+          (mul_le_mul_of_nonneg_right hP (kabs_nonneg _))
+          (mul_le_mul_of_nonneg_left hρ hU0)
+    have hsum_le := sumFinK_le_sum hterm_le
+    have hfactor : sumFinK (fun s =>
+          mul (ofNat (if (S s).val = 0 then 0 else 1)) (mul U_bound ρ)) =
+        mul (ofNat (sumFinNat (fun s => if (S s).val = 0 then 0 else 1))) (mul U_bound ρ) := by
+      have hcomm : (fun s : Fin q =>
+            mul (ofNat (if (S s).val = 0 then 0 else 1)) (mul U_bound ρ)) =
+          (fun s : Fin q =>
+            mul (mul U_bound ρ) (ofNat (if (S s).val = 0 then 0 else 1))) := by
+        funext s; exact mul_comm _ _
+      rw [hcomm, sumFinK_mul_left, sumFinK_ofNat, mul_comm]
+    rw [hfactor] at hsum_le
+    have hcnt : sumFinNat (fun s : Fin q => if (S s).val = 0 then 0 else 1) ≤ m :=
+      count_nonzero_le_m S hS_inj
+    have hcntK : le (ofNat (sumFinNat (fun s : Fin q => if (S s).val = 0 then 0 else 1)) : K)
+        (ofNat m) := by
+      unfold ofNat
+      exact ofRat_le (by exact_mod_cast hcnt)
+    have hUρ0 : le zero (mul U_bound ρ) := mul_nonneg hU0 hρ0
+    exact le_trans (le_trans h1 hsum_le) (mul_le_mul_of_nonneg_right hcntK hUρ0)
+  have hpart1 : le
+      (mul x (kabs (sumFinK (fun s =>
+        mul (ofRat (P s j)) (sub (ω (S s)) (div (ofNat (p (S s))) x))))))
+      (mul (mul (mul (ofNat m) x) U_bound) ρ) := by
+    have h := mul_le_mul_of_nonneg_left hterm1 hx0
+    have hassoc : mul x (mul (ofNat m) (mul U_bound ρ)) =
+        mul (mul (mul (ofNat m) x) U_bound) ρ := by
+      rw [← mul_assoc x (ofNat m), mul_comm x (ofNat m), ← mul_assoc (mul (ofNat m) x) U_bound ρ]
+    rwa [hassoc] at h
+  have hpart2 : le
+      (mul x (kabs (sumFinK (fun s => mul (ofRat (P s j)) (ω (S s))))))
+      (mul x R_bound) :=
+    mul_le_mul_of_nonneg_left (hR_bound j) hx0
+  exact le_trans hlow_K (le_trans htri (add_le_add hpart1 hpart2))
+
+open OrderedField in
+/-- **Support-Restricted Lower Bound on `ρ` (Prop 2.2, L398–400)**:
+    Adding `Z ≤ Z_max` (`0 < m`, `0 < U_bound`) and the tail-absorption condition
+    `p_0 · R_bound ≤ 1 / (2 · Z_max)` (eq. L398: `x w W^{-D} ≤ (2 c C^D)^{-1}`),
+    deduces `1 / (2 · m · Z_max · p_0 · U_bound) ≤ ρ`. -/
+theorem support_restricted_rho_lower_bound {K : Type} [OrderedField K] {m q : Nat}
+    (hm : 0 < m) (hq : 0 < q)
+    (S : Fin q → Fin (m + 1)) (hS_inj : ∀ s1 s2, S s1 = S s2 → s1 = s2)
+    (p : Fin (m + 1) → Nat) (hp : ∀ i, 1 ≤ p i)
+    (P : Fin q → Fin q → Rat) (hdet : detRat P ≠ 0)
+    (Z Z_max : Nat) (hZ : 0 < Z) (hZle : Z ≤ Z_max)
+    (Q : Fin q → Fin q → Int) (hZQ : ∀ s j, (Z : Rat) * P s j = (Q s j : Rat))
+    (ω : Fin (m + 1) → K) (hω0 : ω ⟨0, Nat.succ_pos m⟩ = one)
+    (ρ U_bound R_bound : K)
+    (hU0 : le zero U_bound) (hUne : U_bound ≠ zero) (hρ0 : le zero ρ)
+    (hP_bound : ∀ s j, le (kabs (ofRat (P s j))) U_bound)
+    (hR_bound : ∀ j, le (kabs (sumFinK (fun s => mul (ofRat (P s j)) (ω (S s))))) R_bound)
+    (hρ_bound : ∀ i : Fin (m + 1), i.val ≠ 0 →
+      le (kabs (sub (ω i) (div (ofNat (p i)) (ofNat (p ⟨0, Nat.succ_pos m⟩))))) ρ)
+    (htail : le (mul (ofNat (p ⟨0, Nat.succ_pos m⟩)) R_bound)
+      (div one (mul (ofNat 2) (ofNat Z_max)))) :
+    let x : K := ofNat (p ⟨0, Nat.succ_pos m⟩)
+    le (div one (mul (mul (mul (mul (ofNat 2) (ofNat m)) (ofNat Z_max)) x) U_bound)) ρ := by
+  intro x
+  have hineq := support_restricted_contradiction_ineq hq S hS_inj p hp P hdet Z hZ Q hZQ
+    ω hω0 ρ U_bound R_bound hU0 hρ0 hP_bound hR_bound hρ_bound
+  have hZm_pos : 0 < Z_max := by omega
+  have hinv_le : le (div one (ofNat Z_max) : K) (div one (ofNat Z)) := by
+    have hZ_le_Zm : le (ofNat Z : K) (ofNat Z_max) := by
+      unfold ofNat; exact ofRat_le (by exact_mod_cast hZle)
+    have hZinv0 : le zero (inv (ofNat Z : K)) :=
+      inv_nonneg_of_pos (ofNat_nonneg Z) (ofNat_ne_zero hZ)
+    have hZminv0 : le zero (inv (ofNat Z_max : K)) :=
+      inv_nonneg_of_pos (ofNat_nonneg Z_max) (ofNat_ne_zero hZm_pos)
+    have h1 := mul_le_mul_of_nonneg_left hZ_le_Zm hZinv0
+    rw [mul_comm (inv (ofNat Z)) (ofNat Z), mul_inv_cancel _ (ofNat_ne_zero hZ)] at h1
+    have h2 := mul_le_mul_of_nonneg_right h1 hZminv0
+    rw [one_mul, mul_assoc, mul_inv_cancel _ (ofNat_ne_zero hZm_pos), mul_one] at h2
+    unfold div; rw [one_mul, one_mul]; exact h2
+  have hineq2 : le (div one (ofNat Z_max))
+      (add (mul (mul (mul (ofNat m) x) U_bound) ρ) (mul x R_bound)) :=
+    le_trans hinv_le hineq
+  have h2ne : (ofNat 2 : K) ≠ zero := ofNat_ne_zero (by omega)
+  have hZmne : (ofNat Z_max : K) ≠ zero := ofNat_ne_zero hZm_pos
+  have h2Zm_ne : mul (ofNat 2 : K) (ofNat Z_max) ≠ zero := by
+    intro h
+    have h1 := congrArg (fun t => mul t (inv (ofNat Z_max))) h
+    rw [zero_mul, mul_assoc, mul_inv_cancel _ hZmne, mul_one] at h1
+    exact h2ne h1
+  have hhalf_eq : add (div one (mul (ofNat 2 : K) (ofNat Z_max)))
+      (div one (mul (ofNat 2) (ofNat Z_max))) = div one (ofNat Z_max) := by
+    unfold div
+    rw [one_mul, one_mul]
+    have h2eq : (ofNat 2 : K) = add one one := by
+      have : (2 : Nat) = 1 + 1 := rfl
+      rw [this, ofNat_add]
+      unfold ofNat; simp [ofRat_one]
+    have hmul := congrArg (fun t => mul t (inv (mul (ofNat 2 : K) (ofNat Z_max)))) h2eq
+    rw [add_mul, one_mul] at hmul
+    rw [← hmul]
+    have hcancel : mul (mul (ofNat 2 : K) (inv (mul (ofNat 2) (ofNat Z_max)))) (ofNat Z_max) = one := by
+      rw [mul_comm (ofNat 2) (inv (mul (ofNat 2) (ofNat Z_max))),
+          mul_assoc (inv (mul (ofNat 2) (ofNat Z_max))),
+          mul_comm (inv (mul (ofNat 2) (ofNat Z_max))),
+          mul_inv_cancel _ h2Zm_ne]
+    have hstep := congrArg (fun t => mul t (inv (ofNat Z_max))) hcancel
+    rw [mul_assoc, mul_inv_cancel _ hZmne, mul_one, one_mul] at hstep
+    exact hstep
+  have hhalf_le : le (div one (mul (ofNat 2 : K) (ofNat Z_max)))
+      (mul (mul (mul (ofNat m) x) U_bound) ρ) := by
+    have hcomb := le_trans hineq2 (add_le_add_left _ htail)
+    rw [← hhalf_eq] at hcomb
+    have hsub := add_le_add_right (neg (div one (mul (ofNat 2 : K) (ofNat Z_max)))) hcomb
+    rw [add_assoc, add_neg_cancel, add_zero, add_assoc, add_neg_cancel, add_zero] at hsub
+    exact hsub
+  let A : K := mul (mul (ofNat m) x) U_bound
+  have hp0 : 1 ≤ p ⟨0, Nat.succ_pos m⟩ := hp ⟨0, Nat.succ_pos m⟩
+  have hmne : (ofNat m : K) ≠ zero := ofNat_ne_zero hm
+  have hxne : x ≠ zero := ofNat_ne_zero (by omega)
+  have hA0 : le zero A := mul_nonneg (mul_nonneg (ofNat_nonneg m) (ofNat_nonneg _)) hU0
+  have hAne : A ≠ zero := by
+    intro h
+    have h1 := congrArg (fun t => mul t (inv U_bound)) h
+    rw [zero_mul, mul_assoc, mul_inv_cancel _ hUne, mul_one] at h1
+    have h2 := congrArg (fun t => mul t (inv x)) h1
+    rw [zero_mul, mul_assoc, mul_inv_cancel _ hxne, mul_one] at h2
+    exact hmne h2
+  have hAinv0 : le zero (inv A) := inv_nonneg_of_pos hA0 hAne
+  have hdiv := mul_le_mul_of_nonneg_left hhalf_le hAinv0
+  rw [← mul_assoc (inv A) A ρ, mul_comm (inv A) A, mul_inv_cancel _ hAne, one_mul] at hdiv
+  let D : K := mul (mul (mul (mul (ofNat 2) (ofNat m)) (ofNat Z_max)) x) U_bound
+  have hD_eq : D = mul A (mul (ofNat 2) (ofNat Z_max)) := by
+    dsimp only [D, A]
+    rw [mul_comm (ofNat 2) (ofNat m),
+        mul_assoc (ofNat m) (ofNat 2) (ofNat Z_max),
+        mul_assoc (ofNat m) (mul (ofNat 2) (ofNat Z_max)) x,
+        mul_comm (mul (ofNat 2) (ofNat Z_max)) x,
+        ← mul_assoc (ofNat m) x (mul (ofNat 2) (ofNat Z_max)),
+        mul_assoc (mul (ofNat m) x) (mul (ofNat 2) (ofNat Z_max)) U_bound,
+        mul_comm (mul (ofNat 2) (ofNat Z_max)) U_bound,
+        ← mul_assoc (mul (ofNat m) x) U_bound (mul (ofNat 2) (ofNat Z_max))]
+  have hDne : D ≠ zero := by
+    rw [hD_eq]
+    intro h
+    have h1 := congrArg (fun t => mul t (inv (mul (ofNat 2) (ofNat Z_max)))) h
+    rw [zero_mul, mul_assoc, mul_inv_cancel _ h2Zm_ne, mul_one] at h1
+    exact hAne h1
+  have hinv_prod : mul (inv A) (div one (mul (ofNat 2) (ofNat Z_max))) = div one D := by
+    unfold div
+    rw [one_mul, one_mul]
+    have hcheck : mul D (mul (inv A) (inv (mul (ofNat 2) (ofNat Z_max)))) = one := by
+      rw [hD_eq, mul_assoc A, ← mul_assoc (mul (ofNat 2) (ofNat Z_max)) (inv A),
+          mul_comm (mul (ofNat 2) (ofNat Z_max)) (inv A),
+          mul_assoc (inv A), mul_inv_cancel _ h2Zm_ne, mul_one,
+          mul_inv_cancel _ hAne]
+    have hstep := congrArg (fun t => mul (inv D) t) hcheck
+    rw [← mul_assoc, mul_comm (inv D) D, mul_inv_cancel _ hDne, one_mul, mul_one] at hstep
+    exact hstep
+  rwa [hinv_prod] at hdiv
+
+/-- Concrete `Rat` specialization of `support_restricted_contradiction_ineq`. -/
+theorem support_restricted_contradiction_ineq_rat {m q : Nat}
+    (hq : 0 < q)
+    (S : Fin q → Fin (m + 1)) (hS_inj : ∀ s1 s2, S s1 = S s2 → s1 = s2)
+    (p : Fin (m + 1) → Nat) (hp : ∀ i, 1 ≤ p i)
+    (P : Fin q → Fin q → Rat) (hdet : detRat P ≠ 0)
+    (Z : Nat) (hZ : 0 < Z)
+    (Q : Fin q → Fin q → Int) (hZQ : ∀ s j, (Z : Rat) * P s j = (Q s j : Rat))
+    (ω : Fin (m + 1) → Rat) (hω0 : ω ⟨0, Nat.succ_pos m⟩ = 1)
+    (ρ U_bound R_bound : Rat)
+    (hU0 : 0 ≤ U_bound) (hρ0 : 0 ≤ ρ)
+    (hP_bound : ∀ s j, (P s j).abs ≤ U_bound)
+    (hR_bound : ∀ j, (sumFinRat (fun s => P s j * ω (S s))).abs ≤ R_bound)
+    (hρ_bound : ∀ i : Fin (m + 1), i.val ≠ 0 →
+      (ω i - (p i : Rat) / (p ⟨0, Nat.succ_pos m⟩ : Rat)).abs ≤ ρ) :
+    (1 : Rat) / (Z : Rat) ≤
+      (m : Rat) * (p ⟨0, Nat.succ_pos m⟩ : Rat) * U_bound * ρ +
+      (p ⟨0, Nat.succ_pos m⟩ : Rat) * R_bound := by
+  have hkabs : ∀ r : Rat, OrderedField.kabs r = r.abs := by
+    intro r
+    rw [rat_abs_eq_ite]
+    unfold OrderedField.kabs
+    by_cases h : (0 : Rat) ≤ r <;> simp [OrderedField.le, OrderedField.zero, OrderedField.neg, h]
+  have hsumK : ∀ {n : Nat} (f : Fin n → Rat), OrderedField.sumFinK f = sumFinRat f := by
+    intro n
+    induction n with
+    | zero => intro _; rfl
+    | succ k ih =>
+      intro f
+      simp only [OrderedField.sumFinK, sumFinRat]
+      exact congrArg (· + f (Fin.last k)) (ih (fun i => f i.castSucc))
+  have hmain := support_restricted_contradiction_ineq (K := Rat) hq S hS_inj p hp P hdet Z hZ Q hZQ
+    ω hω0 ρ U_bound R_bound hU0 hρ0
+    (fun s j => by rw [hkabs]; exact hP_bound s j)
+    (fun j => by rw [hkabs, hsumK]; exact hR_bound j)
+    (fun i hi => by
+      have hsub : OrderedField.sub (ω i)
+          (OrderedField.div (OrderedField.ofNat (p i))
+            (OrderedField.ofNat (p ⟨0, Nat.succ_pos m⟩))) =
+          ω i - (p i : Rat) / (p ⟨0, Nat.succ_pos m⟩ : Rat) := by
+        change ω i + -((p i : Rat) * (p ⟨0, Nat.succ_pos m⟩ : Rat)⁻¹) = _
+        rw [Rat.sub_eq_add_neg, Rat.div_def]
+      rw [hsub, hkabs]
+      exact hρ_bound i hi)
+  change (1 : Rat) * (Z : Rat)⁻¹ ≤
+      (m : Rat) * (p ⟨0, Nat.succ_pos m⟩ : Rat) * U_bound * ρ +
+      (p ⟨0, Nat.succ_pos m⟩ : Rat) * R_bound at hmain
+  rwa [Rat.div_def]
+
+
+private theorem sumFinInt_natAbs_le : ∀ {n : Nat} (f : Fin n → Int),
+    (sumFinInt f).natAbs ≤ sumFinNat (fun i => (f i).natAbs)
+  | 0, _ => Nat.le_refl 0
+  | _ + 1, f => by
+    simp only [sumFinInt, sumFinNat]
+    exact Nat.le_trans (Int.natAbs_add_le _ _)
+      (Nat.add_le_add_right (sumFinInt_natAbs_le (fun i => f i.castSucc)) _)
+
+private theorem sumFinRat_abs_le : ∀ {n : Nat} (f : Fin n → Rat),
+    (sumFinRat f).abs ≤ sumFinRat (fun i => (f i).abs)
+  | 0, _ => by simp [sumFinRat, rat_abs_eq_ite]
+  | _ + 1, f => by
+    simp only [sumFinRat]
+    have htri : ∀ a b : Rat, (a + b).abs ≤ a.abs + b.abs := by
+      intro a b
+      have h := OrderedField.kabs_add_le (K := Rat) a b
+      have hk : ∀ r : Rat, OrderedField.kabs r = r.abs := by
+        intro r; rw [rat_abs_eq_ite]; unfold OrderedField.kabs
+        by_cases hr : (0 : Rat) ≤ r <;> simp [OrderedField.le, OrderedField.zero, OrderedField.neg, hr]
+      simpa [OrderedField.add, OrderedField.le, hk] using h
+    exact Rat.le_trans (htri _ _)
+      (Rat.add_le_add_right.mpr (sumFinRat_abs_le (fun i => f i.castSucc)))
+
+private theorem sumFinRat_le_sum : ∀ {n : Nat} {f g : Fin n → Rat},
+    (∀ i, f i ≤ g i) → sumFinRat f ≤ sumFinRat g
+  | 0, _, _, _ => Rat.le_refl
+  | _ + 1, f, g, h => by
+    simp only [sumFinRat]
+    exact Rat.le_trans (Rat.add_le_add_right.mpr (sumFinRat_le_sum (fun i => h i.castSucc)))
+      ((Rat.add_le_add_left (c := sumFinRat (fun i => g i.castSucc))).mpr (h (Fin.last _)))
+
+private theorem sumFinRat_const (n : Nat) (c : Rat) :
+    sumFinRat (fun _ : Fin n => c) = (n : Rat) * c := by
+  induction n with
+  | zero => simp [sumFinRat]
+  | succ k ih =>
+    simp only [sumFinRat, ih]
+    rw [Rat.natCast_add, Rat.add_mul]
+    simp
+
+/-- **Complete Lemma 3.2 Construction (`P_0, P_1, ..., P_4`, Full Vanishing `0 ≤ v ≤ 3D`,
+    Coefficient & Remainder Bounds)** (`paper_draft.tex` L462–535, Theorem 1.1 regime
+    `m = 4, O = 3D, ε₀ = 2, γ = 3, α = 1`):
+    Given any rational Taylor coefficients `b_{i,ℓ}` (`1 ≤ i ≤ 4`, `ℓ ≥ 0`) satisfying
+    Lemma 3.1 (`r^{2ℓ} b_{i,ℓ} = c_{i,ℓ} ∈ ℕ` and `b_{i,ℓ} ≤ 2^M (2M)^ℓ`), constructs
+    integer polynomial coefficients `p0 : Fin (D + 1) → Int` and `p : Fin 4 → Fin (D + 1) → Int`
+    with `X₀ = 8*(D+1) * 2^M * r^(4*D) * (2*M)^D` such that:
+    1. At least one `p i k ≠ 0` (`1 ≤ i ≤ 4`);
+    2. `|p i k| ≤ r^(2*D) * X₀ * (2*M)^k` and `|p0 v| ≤ 4*(D+1)*2^M*r^(2*D)*X₀*(2*M)^v`;
+    3. Exact Padé vanishing on ALL `0 ≤ v ≤ 3*D`:
+       - `0 ≤ v ≤ D`: `p0 v + ∑_{i=1}^4 ∑_{k=0}^v p_{i,k} b_{i,v-k} = 0`,
+       - `D + 1 ≤ v ≤ 3*D`: `∑_{i=1}^4 ∑_{k=0}^D p_{i,k} b_{i,v-k} = 0`;
+    4. Remainder bound for every `v ≥ D + 1`:
+       `|∑_{i=1}^4 ∑_{k=0}^D p_{i,k} b_{i,v-k}| ≤ 4*(D+1)*2^M*r^(2*D)*X₀*(2*M)^v`. -/
+theorem lemma_3_2_m4_with_P0 {D M r : Nat} (hD : 1 ≤ D) (hM : 1 ≤ M) (hr : 2 ≤ r)
+    (b : Fin 4 → Nat → Rat)
+    (c_int : Fin 4 → Nat → Nat)
+    (hb_int : ∀ (i : Fin 4) (ℓ : Nat), ((r ^ (2 * ℓ) : Nat) : Rat) * b i ℓ = (c_int i ℓ : Rat))
+    (hb_le : ∀ (i : Fin 4) (ℓ : Nat),
+      b i ℓ ≤ ((2 ^ M * (2 * M) ^ ℓ : Nat) : Rat)) :
+    let X₀ := 8 * (D + 1) * 2 ^ M * r ^ (4 * D) * (2 * M) ^ D
+    ∃ (p0 : Fin (D + 1) → Int) (p : Fin 4 → Fin (D + 1) → Int),
+      (∃ i k, p i k ≠ 0) ∧
+      (∀ i k, (p i k).natAbs ≤ r ^ (2 * D) * X₀ * (2 * M) ^ k.val) ∧
+      (∀ v : Fin (D + 1),
+        (p0 v).natAbs ≤ 4 * (D + 1) * 2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v.val) ∧
+      (∀ v : Fin (D + 1),
+        (p0 v : Rat) + sumFinRat (fun i : Fin 4 => sumFinRat (fun k : Fin (D + 1) =>
+          if k.val ≤ v.val then (p i k : Rat) * b i (v.val - k.val) else 0)) = 0) ∧
+      (∀ v : Fin (2 * D),
+        sumFinRat (fun i : Fin 4 => sumFinRat (fun k : Fin (D + 1) =>
+          (p i k : Rat) * b i (v.val + D + 1 - k.val))) = 0) ∧
+      (∀ v : Nat, D + 1 ≤ v →
+        (sumFinRat (fun i : Fin 4 => sumFinRat (fun k : Fin (D + 1) =>
+          (p i k : Rat) * b i (v - k.val)))).abs ≤
+        ((4 * (D + 1) * 2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v : Nat) : Rat)) := by
+  intro X₀
+  have hr_pow_pos : ∀ e : Nat, 0 < r ^ e := fun e => Nat.pow_pos (by omega)
+  have hr_pow_ne : ∀ e : Nat, ((r ^ e : Nat) : Rat) ≠ 0 := by
+    intro e h
+    have h0 : r ^ e = 0 := by exact_mod_cast h
+    have := hr_pow_pos e
+    omega
+  -- Nonnegativity of b i ℓ follows from r^(2ℓ) * b i ℓ = c_int i ℓ ≥ 0
+  have hb_nonneg : ∀ (i : Fin 4) (ℓ : Nat), (0 : Rat) ≤ b i ℓ := by
+    intro i ℓ
+    rcases @Rat.le_total 0 (b i ℓ) with h1 | h2
+    · exact h1
+    · have hpos : (0 : Rat) < ((r ^ (2 * ℓ) : Nat) : Rat) := rat_natCast_pos (hr_pow_pos _)
+      have hmul := Rat.mul_le_mul_of_nonneg_left h2 (Rat.le_of_lt hpos)
+      rw [Rat.mul_zero, hb_int i ℓ] at hmul
+      have h0le : (0 : Rat) ≤ (c_int i ℓ : Rat) := @Rat.natCast_nonneg (c_int i ℓ)
+      have hcz : (c_int i ℓ : Rat) = 0 := Rat.le_antisymm hmul h0le
+      have hbz : ((r ^ (2 * ℓ) : Nat) : Rat) * b i ℓ = 0 := by rw [hb_int i ℓ, hcz]
+      rcases Rat.mul_eq_zero.mp hbz with h1 | h2'
+      · exact absurd h1 (hr_pow_ne _)
+      · rw [h2']; exact Rat.le_refl
+  -- Helper: integer scaling r^(2*E) * b i ℓ = r^(2*(E - ℓ)) * c_int i ℓ when ℓ ≤ E
+  have hscale_nat : ∀ (E ℓ : Nat) (hℓ : ℓ ≤ E) (i : Fin 4),
+      ((r ^ (2 * E) : Nat) : Rat) * b i ℓ = ((r ^ (2 * (E - ℓ)) * c_int i ℓ : Nat) : Rat) := by
+    intro E ℓ hℓ i
+    have hexp : 2 * E = 2 * (E - ℓ) + 2 * ℓ := by omega
+    rw [hexp, Nat.pow_add, Rat.natCast_mul, Rat.mul_assoc, hb_int i ℓ, ← Rat.natCast_mul]
+  -- Helper: Nat upper bound from scaled inequality
+  have hscale_le : ∀ (E ℓ : Nat) (hℓ : ℓ ≤ E) (i : Fin 4),
+      r ^ (2 * (E - ℓ)) * c_int i ℓ ≤ r ^ (2 * E) * 2 ^ M * (2 * M) ^ ℓ := by
+    intro E ℓ hℓ i
+    have hrat : ((r ^ (2 * (E - ℓ)) * c_int i ℓ : Nat) : Rat) ≤
+        ((r ^ (2 * E) * 2 ^ M * (2 * M) ^ ℓ : Nat) : Rat) := by
+      rw [← hscale_nat E ℓ hℓ i]
+      have h1 := Rat.mul_le_mul_of_nonneg_left (hb_le i ℓ) (@Rat.natCast_nonneg (r ^ (2 * E)))
+      rw [← Rat.natCast_mul, ← Nat.mul_assoc] at h1
+      exact h1
+    exact_mod_cast hrat
+  -- Step 1: Build high-degree cleared matrix a v i k = r^(2*k) * c_int i (v+D+1-k)
+  let a : Fin (2 * D) → Fin 4 → Fin (D + 1) → Nat := fun v i k =>
+    r ^ (2 * k.val) * c_int i (v.val + D + 1 - k.val)
+  have ha_rat : ∀ (v : Fin (2 * D)) (i : Fin 4) (k : Fin (D + 1)),
+      ((r ^ (2 * (v.val + D + 1)) : Nat) : Rat) * b i (v.val + D + 1 - k.val) = (a v i k : Rat) := by
+    intro v i k
+    have hkv : v.val + D + 1 - k.val ≤ v.val + D + 1 := by omega
+    have hsub : v.val + D + 1 - (v.val + D + 1 - k.val) = k.val := by have := k.isLt; omega
+    simpa [a, hsub] using hscale_nat (v.val + D + 1) (v.val + D + 1 - k.val) hkv i
+  have ha_bound : ∀ (v : Fin (2 * D)) (i : Fin 4) (k : Fin (D + 1)),
+      a v i k ≤ r ^ (2 * (v.val + D + 1)) * 2 ^ M * (2 * M) ^ (v.val + D + 1 - k.val) := by
+    intro v i k
+    have hkv : v.val + D + 1 - k.val ≤ v.val + D + 1 := by omega
+    have hsub : v.val + D + 1 - (v.val + D + 1 - k.val) = k.val := by have := k.isLt; omega
+    simpa [a, hsub] using hscale_le (v.val + D + 1) (v.val + D + 1 - k.val) hkv i
+  -- Step 2: Apply lemma_3_2_m4_exact
+  rcases lemma_3_2_m4_exact hD hM hr a ha_bound with ⟨x, hx_nz, hx_vanish, hx_bound⟩
+  -- Step 3: Set p i k = r^(2*D) * x i k and construct p0 v
+  let p : Fin 4 → Fin (D + 1) → Int := fun i k => ((r ^ (2 * D) : Nat) : Int) * x i k
+  let c_low : Fin 4 → Fin (D + 1) → Fin (D + 1) → Nat := fun i v k =>
+    r ^ (2 * (D - (v.val - k.val))) * c_int i (v.val - k.val)
+  let p0 : Fin (D + 1) → Int := fun v =>
+    - sumFinInt (fun i : Fin 4 => sumFinInt (fun k : Fin (D + 1) =>
+        if k.val ≤ v.val then x i k * (c_low i v k : Int) else 0))
+  refine ⟨p0, p, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- (1) Nonzero p i k
+    rcases hx_nz with ⟨i, k, hik⟩
+    refine ⟨i, k, ?_⟩
+    simp only [p]
+    intro h0
+    have hpos : (0 : Int) < ((r ^ (2 * D) : Nat) : Int) := by exact_mod_cast hr_pow_pos (2 * D)
+    rcases Int.mul_eq_zero.mp h0 with h1 | h2
+    · omega
+    · exact hik h2
+  · -- (2a) Coefficient bound for p i k
+    intro i k
+    simp only [p, Int.natAbs_mul, Int.natAbs_natCast]
+    have h1 := Nat.mul_le_mul_left (r ^ (2 * D)) (hx_bound i k)
+    rwa [← Nat.mul_assoc] at h1
+  · -- (2b) Coefficient bound for p0 v
+    intro v
+    simp only [p0, Int.natAbs_neg]
+    have hstep1 := sumFinInt_natAbs_le (fun i : Fin 4 => sumFinInt (fun k : Fin (D + 1) =>
+      if k.val ≤ v.val then x i k * (c_low i v k : Int) else 0))
+    have hstep2 : sumFinNat (fun i : Fin 4 => (sumFinInt (fun k : Fin (D + 1) =>
+        if k.val ≤ v.val then x i k * (c_low i v k : Int) else 0)).natAbs) ≤
+        sumFinNat (fun _ : Fin 4 => (D + 1) * (2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v.val)) := by
+      apply sumFinNat_le_sum
+      intro i
+      refine Nat.le_trans (sumFinInt_natAbs_le _) ?_
+      rw [← sumFinNat_const (D + 1)]
+      apply sumFinNat_le_sum
+      intro k
+      by_cases hkv : k.val ≤ v.val
+      · simp only [hkv, ↓reduceIte, Int.natAbs_mul, Int.natAbs_natCast]
+        have hℓD : v.val - k.val ≤ D := by have := v.isLt; omega
+        have hclow : c_low i v k ≤ r ^ (2 * D) * 2 ^ M * (2 * M) ^ (v.val - k.val) :=
+          hscale_le D (v.val - k.val) hℓD i
+        have hmul := Nat.mul_le_mul (hx_bound i k) hclow
+        have hpow : (2 * M) ^ k.val * (2 * M) ^ (v.val - k.val) = (2 * M) ^ v.val := by
+          rw [← Nat.pow_add]; congr 1; omega
+        have hrhs : X₀ * (2 * M) ^ k.val * (r ^ (2 * D) * 2 ^ M * (2 * M) ^ (v.val - k.val)) =
+            2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v.val := by
+          calc X₀ * (2 * M) ^ k.val * (r ^ (2 * D) * 2 ^ M * (2 * M) ^ (v.val - k.val))
+              = (X₀ * (r ^ (2 * D) * 2 ^ M)) * ((2 * M) ^ k.val * (2 * M) ^ (v.val - k.val)) := by
+                  simp only [Nat.mul_assoc]
+                  rw [Nat.mul_left_comm ((2 * M) ^ k.val) (r ^ (2 * D)),
+                      Nat.mul_left_comm ((2 * M) ^ k.val) (2 ^ M)]
+            _ = 2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v.val := by
+                  rw [hpow, Nat.mul_comm (r ^ (2 * D)) (2 ^ M), Nat.mul_comm X₀ (2 ^ M * r ^ (2 * D))]
+        rwa [hrhs] at hmul
+      · simp only [hkv, ↓reduceIte, Int.natAbs_zero]
+        exact Nat.zero_le _
+    refine Nat.le_trans hstep1 (Nat.le_trans hstep2 ?_)
+    rw [sumFinNat_const]
+    simp only [Nat.mul_assoc]
+    exact Nat.le_refl _
+  · -- (3a) Exact Padé vanishing for 0 ≤ v ≤ D
+    intro v
+    have hsum_eq : sumFinRat (fun i : Fin 4 => sumFinRat (fun k : Fin (D + 1) =>
+        if k.val ≤ v.val then (p i k : Rat) * b i (v.val - k.val) else 0)) =
+        (sumFinInt (fun i : Fin 4 => sumFinInt (fun k : Fin (D + 1) =>
+          if k.val ≤ v.val then x i k * (c_low i v k : Int) else 0)) : Rat) := by
+      rw [← sumFinRat_intCast]
+      apply congrArg sumFinRat
+      funext i
+      rw [← sumFinRat_intCast]
+      apply congrArg sumFinRat
+      funext k
+      by_cases hkv : k.val ≤ v.val
+      · simp only [hkv, ↓reduceIte, p, Rat.intCast_mul, Rat.intCast_natCast]
+        have hℓD : v.val - k.val ≤ D := by have := v.isLt; omega
+        rw [Rat.mul_comm ((r ^ (2 * D) : Nat) : Rat) (x i k : Rat), Rat.mul_assoc,
+            hscale_nat D (v.val - k.val) hℓD i]
+      · simp [hkv]
+    rw [hsum_eq]
+    simp only [p0, Rat.intCast_neg]
+    rw [Rat.add_comm, Rat.add_neg_cancel]
+  · -- (3b) Exact Padé vanishing for D + 1 ≤ v ≤ 3*D
+    intro v
+    let R : Rat := sumFinRat (fun i : Fin 4 => sumFinRat (fun k : Fin (D + 1) =>
+      (p i k : Rat) * b i (v.val + D + 1 - k.val)))
+    have hmulR : ((r ^ (2 * (v.val + D + 1)) : Nat) : Rat) * R = 0 := by
+      simp only [R]
+      rw [← sumFinRat_mul_left]
+      have hmlc : ∀ u w z : Rat, u * (w * z) = w * (u * z) := by
+        intro u w z; rw [← Rat.mul_assoc, Rat.mul_comm u w, Rat.mul_assoc]
+      have hinner : (fun i : Fin 4 =>
+            ((r ^ (2 * (v.val + D + 1)) : Nat) : Rat) *
+            sumFinRat (fun k : Fin (D + 1) => (p i k : Rat) * b i (v.val + D + 1 - k.val))) =
+          (fun i : Fin 4 =>
+            ((r ^ (2 * D) : Nat) : Rat) *
+            sumFinRat (fun k : Fin (D + 1) => (((a v i k : Int) * x i k : Int) : Rat))) := by
+        funext i
+        rw [← sumFinRat_mul_left, ← sumFinRat_mul_left]
+        apply congrArg sumFinRat
+        funext k
+        simp only [p, Rat.intCast_mul, Rat.intCast_natCast]
+        rw [Rat.mul_assoc ((r ^ (2 * D) : Nat) : Rat),
+            hmlc ((r ^ (2 * (v.val + D + 1)) : Nat) : Rat) ((r ^ (2 * D) : Nat) : Rat),
+            hmlc ((r ^ (2 * (v.val + D + 1)) : Nat) : Rat) (x i k : Rat),
+            ha_rat v i k, Rat.mul_comm (x i k : Rat) (a v i k : Rat)]
+      rw [congrArg sumFinRat hinner, sumFinRat_mul_left]
+      have hcast : sumFinRat (fun i : Fin 4 =>
+            sumFinRat (fun k : Fin (D + 1) => (((a v i k : Int) * x i k : Int) : Rat))) =
+          (sumFinInt (fun i : Fin 4 => sumFinInt (fun k : Fin (D + 1) => (a v i k : Int) * x i k)) : Rat) := by
+        rw [← sumFinRat_intCast]
+        apply congrArg sumFinRat
+        funext i
+        exact sumFinRat_intCast _
+      rw [hcast, hx_vanish v, Rat.intCast_zero, Rat.mul_zero]
+    rcases Rat.mul_eq_zero.mp hmulR with h1 | h2
+    · exact absurd h1 (hr_pow_ne _)
+    · exact h2
+  · -- (4) Remainder bound for every v ≥ D + 1
+    intro v hv
+    refine Rat.le_trans (sumFinRat_abs_le _) ?_
+    have houter : sumFinRat (fun i : Fin 4 =>
+          (sumFinRat (fun k : Fin (D + 1) => (p i k : Rat) * b i (v - k.val))).abs) ≤
+        sumFinRat (fun _ : Fin 4 =>
+          ((D + 1 : Nat) : Rat) * ((2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v : Nat) : Rat)) := by
+      apply sumFinRat_le_sum
+      intro i
+      refine Rat.le_trans (sumFinRat_abs_le _) ?_
+      rw [← sumFinRat_const (D + 1)]
+      apply sumFinRat_le_sum
+      intro k
+      have hbk : (0 : Rat) ≤ b i (v - k.val) := hb_nonneg i (v - k.val)
+      rw [Rat.mul_comm, rat_abs_mul_pos hbk, Rat.mul_comm]
+      have hpabs : (p i k : Rat).abs = ((p i k).natAbs : Rat) := by
+        rw [rat_abs_eq_ite]
+        by_cases h0 : (0 : Int) ≤ p i k
+        · have h0r : (0 : Rat) ≤ (p i k : Rat) := by exact_mod_cast h0
+          simp only [h0r, ↓reduceIte]
+          have hna : ((p i k).natAbs : Int) = p i k := Int.natAbs_of_nonneg h0
+          rw [← Rat.intCast_natCast, hna]
+        · have h0r : ¬ ((0 : Rat) ≤ (p i k : Rat)) := by
+            intro hc
+            have hle : (0 : Int) ≤ p i k := by exact_mod_cast hc
+            exact h0 hle
+          simp only [h0r, ↓reduceIte]
+          have hna : ((p i k).natAbs : Int) = - p i k := by omega
+          rw [← Rat.intCast_natCast, hna, Rat.intCast_neg]
+      rw [hpabs]
+      have hple : ((p i k).natAbs : Rat) ≤ ((r ^ (2 * D) * X₀ * (2 * M) ^ k.val : Nat) : Rat) := by
+        have hpnat : (p i k).natAbs ≤ r ^ (2 * D) * X₀ * (2 * M) ^ k.val := by
+          simp only [p, Int.natAbs_mul, Int.natAbs_natCast]
+          have h1 := Nat.mul_le_mul_left (r ^ (2 * D)) (hx_bound i k)
+          rwa [← Nat.mul_assoc] at h1
+        exact_mod_cast hpnat
+      have hmul := Rat.le_trans
+        (Rat.mul_le_mul_of_nonneg_right hple hbk)
+        (Rat.mul_le_mul_of_nonneg_left (hb_le i (v - k.val)) (@Rat.natCast_nonneg _))
+      have hpow : (2 * M) ^ k.val * (2 * M) ^ (v - k.val) = (2 * M) ^ v := by
+        rw [← Nat.pow_add]; congr 1; have := k.isLt; omega
+      have hnat_eq : (r ^ (2 * D) * X₀ * (2 * M) ^ k.val) * (2 ^ M * (2 * M) ^ (v - k.val)) =
+          2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v := by
+        calc (r ^ (2 * D) * X₀ * (2 * M) ^ k.val) * (2 ^ M * (2 * M) ^ (v - k.val))
+            = (r ^ (2 * D) * X₀ * 2 ^ M) * ((2 * M) ^ k.val * (2 * M) ^ (v - k.val)) := by
+                simp only [Nat.mul_assoc]
+                rw [Nat.mul_left_comm ((2 * M) ^ k.val) (2 ^ M)]
+          _ = 2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v := by
+                rw [hpow, Nat.mul_comm (r ^ (2 * D) * X₀) (2 ^ M)]
+                simp only [Nat.mul_assoc]
+      rw [← Rat.natCast_mul, hnat_eq] at hmul
+      exact hmul
+    refine Rat.le_trans houter ?_
+    rw [sumFinRat_const, ← Rat.mul_assoc, ← Rat.natCast_mul, ← Rat.natCast_mul]
+    have hnat : 4 * (D + 1) * (2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v) =
+        4 * (D + 1) * 2 ^ M * r ^ (2 * D) * X₀ * (2 * M) ^ v := by
+      simp only [Nat.mul_assoc]
+    rw [hnat]
+    exact Rat.le_refl
+
+
 end Brocard
-
-
-
-
