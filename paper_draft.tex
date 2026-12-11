@@ -260,7 +260,7 @@ Here, in the fifth row ($1 < \kappa < 2$, $\delta := \kappa - 1 \in (0, 1)$), we
 L_0 &:= (\gamma - 1) - \frac{\alpha + \gamma}{m + 2}, & \chi_0 &:= \frac{1 + \alpha/(m+2)}{L_0}, \notag \\
 \delta_* &:= \min\!\left(\frac{L_0}{4},\, \frac{\delta - \chi_0}{4(\delta + \chi_0 + 2)},\, \frac{1}{4}\right), & A_* &:= \left\lceil \frac{(m+2)\max(1, 4/(rL_0))}{\delta_*} \right\rceil.
 \end{align}
-In the fourth row ($\kappa \ge 17$, $m = 1$, $\theta < \theta_{\max}(1, \kappa)$), choose $\gamma \in (\sqrt{2}, 2)$ so that $\theta < \frac{(\kappa-1)(\gamma-1)-1}{\kappa\alpha(\gamma)+(\kappa-1)\gamma}$; then $L_1 := (\gamma-1)-(\alpha+\gamma)\theta > 0$ and $\chi_1 := (1+\alpha\theta)/L_1 < \kappa - 1$, so taking $\delta_1 > 0$ sufficiently small yields $(1+\delta_1)\frac{1+\delta_1+\alpha\theta}{L_1-\delta_1} < \kappa - 1$, and we set $A_1 := \lceil \frac{3\max(1, 4/(rL_1))}{\delta_1} \rceil$.
+In the fourth row ($\kappa \ge 17$, $m = 1$, $\theta < \theta_{\max}(1, \kappa)$), choose $\gamma \in (\sqrt{2}, 2)$ so that $\theta < \frac{(\kappa-1)(\gamma-1)-1}{\kappa\alpha(\gamma)+(\kappa-1)\gamma}$; then $L_1 := (\gamma-1)-(\alpha+\gamma)\theta > 0$ and $\chi_1 := (1+\alpha\theta)/L_1 < \kappa - 1$, so choosing $0 < \delta_1 < \min(L_1/4, 1/4)$ sufficiently small yields $(1+\delta_1)\frac{1+\delta_1+\alpha\theta}{L_1-\delta_1} < \kappa - 1$, and we set $A_1 := \lceil \frac{3\max(1, 4/(rL_1))}{\delta_1} \rceil$.
 We verify in Lemma~\ref{lem:chi-identity} below that $L_0 > 0$ and $\chi_0 < \frac{1+\sqrt{2}}{m-2} < \delta$, so $\delta_* > 0$ and $A_* \ge 1$ are well-defined positive constants.
 
 For brevity, call $n \in [N, 2N)$ \emph{admissible} if there exists $x \in \N$ solving~\eqref{eq:unified-eq}. Note that since $a(x+1)^r - a x^r \ge a r x^{r-1} \gg 2 C_0 x^{r-\kappa}$, for sufficiently large $N$ each admissible $n$ determines a unique $x = x(n) \in \N$, satisfying $x(n) = (1+o(1))(s n!/a)^{1/r}$.
@@ -303,14 +303,14 @@ Factoring over $r$-th roots of unity $\zeta = e^{2\pi i/r}$,
 \[
 \left|\frac{(n-\beta_i)!}{n!} x^r - x_i^r\right| = \prod_{j=0}^{r-1} \left|\zeta^j \left(\frac{(n-\beta_i)!}{n!}\right)^{1/r} x - x_i\right|.
 \]
-For $1 \le j \le r-1$, each factor is $\gg_r (\frac{(n-\beta_i)!}{n!})^{1/r} x$ (taking imaginary parts if $\zeta^j \neq -1$, and noting both terms are positive if $\zeta^j = -1$). Since $\frac{n!}{(n-\beta_i)!} < (2N)^{\mathcal{M}} = x^{o(1)}$ (as $\mathcal{M} \le N^{1/4}$ while $\log x \asymp N\log N$), each of these $r-1$ factors exceeds $x^{1 - o(1)}$. Dividing through gives
+For $1 \le j \le r-1$, each factor is $\gg_r (\frac{(n-\beta_i)!}{n!})^{1/r} x$ (taking imaginary parts if $\zeta^j \neq -1$, and noting both terms are positive if $\zeta^j = -1$). Since $\frac{n!}{(n-\beta_i)!} < (2N)^{\mathcal{M}} = x^{o(1)}$ (as $\mathcal{M} \le N^{\theta}$ with $\theta < 1$, while $\log x \asymp N\log N$), each of these $r-1$ factors exceeds $x^{1 - o(1)}$. Dividing through gives
 \[
 \left|\left(\frac{(n-\beta_i)!}{n!}\right)^{1/r} x - x_i\right| \ll_{r,a,C_0} x^{-(\kappa - 1) + o(1)}.
 \]
 Since $(\frac{(n-\beta_i)!}{n!})^{1/r} = n^{-\beta_i/r} \omega_i(1/n)$ and $n^{\beta_i/r} \le (2N)^{\mathcal{M}/r} = x^{o(1)}$, multiplying by $n^{\beta_i/r} / x$ yields~\eqref{eq:simul-approx}.
 \end{proof}
 
-Before stating the main technical proposition, we verify the algebraic inequality governing the fourth row of Table~\ref{tab:params}.
+Before stating the main technical proposition, we verify the algebraic inequality governing the fifth row of Table~\ref{tab:params}.
 
 \begin{lemma}[Exact $\chi_0$ bound for $1 < \kappa < 2$]\label{lem:chi-identity}
 Let $m \ge 4$ be an integer, set $t := \sqrt{2} - 1$, $\varepsilon_0 := t m$, and $\gamma := m + 1 - \varepsilon_0 = (2-\sqrt{2})m + 1$. Then
@@ -517,7 +517,7 @@ Set
 \[
 X_0 := \big(2m(D+1) 2^{\mathcal{M}}\big)^{\frac{m-\varepsilon_0}{\varepsilon_0}} \cdot r^{\frac{\gamma^2}{\varepsilon_0} D} \cdot (2\mathcal{M})^{\alpha D}.
 \]
-Because $\frac{m-\varepsilon_0}{\varepsilon_0}(V - K) \ge (m-\varepsilon_0)D + \frac{m(m-\varepsilon_0)}{\varepsilon_0} > K$ and $\frac{\gamma^2}{\varepsilon_0} D(V - K) \ge \gamma^2 D^2 + \frac{m\gamma^2}{\varepsilon_0} D > (\gamma^2 - 1)D^2 + (\gamma - 1)D \ge 2 S_{\mathcal{O}}$ (using $m > \varepsilon_0$ and $\gamma > 1$), the pigeonhole inequality holds strictly for \emph{every} $D \ge 1$. Setting $\tilde{\mathbf{p}} := \mathbf{p}' - \mathbf{p}'' \neq \mathbf{0}$ yields a nontrivial integer solution to~\eqref{eq:pade-system} with $|\tilde{p}_{i,k}| \le X_0 (2\mathcal{M})^k$.
+Because $\frac{m-\varepsilon_0}{\varepsilon_0}(V - K) \ge (m-\varepsilon_0)D + \frac{m(m-\varepsilon_0)}{\varepsilon_0} > K$ and $\frac{\gamma^2}{\varepsilon_0} D(V - K) \ge \gamma^2 D^2 + \frac{m\gamma^2}{\varepsilon_0} D > (\gamma^2 - 1)D^2 + (\gamma - 1)D \ge 2 S_{\mathcal{O}}$ (using $m > \varepsilon_0$ and $\gamma > 1$), the pigeonhole inequality holds strictly for every $D \ge 1$ with $K = \lfloor \gamma D \rfloor - D \ge 1$ (and hence for all sufficiently large $D$). Setting $\tilde{\mathbf{p}} := \mathbf{p}' - \mathbf{p}'' \neq \mathbf{0}$ yields a nontrivial integer solution to~\eqref{eq:pade-system} with $|\tilde{p}_{i,k}| \le X_0 (2\mathcal{M})^k$.
 
 Now set $p_{i,k} := r^{2D} \tilde{p}_{i,k}$ for $1 \le i \le m$, $0 \le k \le D$. By Lemma~\ref{lem:taylor}, $r^{2D} b_{i, v-k} \in \Z$ for $0 \le k \le v \le D$, so defining
 \[
@@ -585,7 +585,7 @@ The degree bound follows from $\deg(P_{i_s}^{[k]}) \le D + k\mathcal{M}$. If $q 
 \[
 \sum_{k=0}^\mu B_k(x)\left(T(x)\frac{d}{dx}\right)^k y = \sum_{j=0}^\mu C_j(x) y^{(\mu-j)} = 0,
 \]
-where $C_0 = B_\mu T^\mu \not\equiv 0$. On a small disk inside $\{|x| < 1/\mathcal{M}\}$ avoiding the zeros of $C_0$, the solution space has $\C$-dimension $\mu < q$, so there exist constants $c_1, \dots, c_q \in \C$, not all zero, such that $\sum_{s=1}^q c_s P_{i_s}(x)\omega_{i_s}(x) = 0$. By Lemma~\ref{lem:lin-indep}, $c_s P_{i_s} \equiv 0$ for every $1 \le s \le q$. Since $P_{i_s} \not\equiv 0$ for all $i_s \in S$, we get $c_1 = \dots = c_q = 0$, a contradiction.
+where $C_0 = B_\mu T^\mu \not\equiv 0$. On a small disk $U \subset \{|x| < 1/\mathcal{M}\}$ avoiding the zeros of $C_0$, the solution space has $\C$-dimension $\mu < q$, so there exist constants $c_1, \dots, c_q \in \C$, not all zero, such that $\sum_{s=1}^q c_s P_{i_s}(x)\omega_{i_s}(x) = 0$ on $U$. Since each $P_{i_s}\omega_{i_s}$ is holomorphic on the connected disk $\{|x| < 1/\mathcal{M}\}$, the identity theorem extends this relation to all of $\{|x| < 1/\mathcal{M}\}$ (in particular, to a neighborhood of $x = 0$). By Lemma~\ref{lem:lin-indep}, $c_s P_{i_s} \equiv 0$ for every $1 \le s \le q$. Since $P_{i_s} \not\equiv 0$ for all $i_s \in S$, we get $c_1 = \dots = c_q = 0$, a contradiction.
 \end{proof}
 
 \begin{lemma}[Full rank $q$ on the active support]\label{lem:rank-square}
@@ -601,13 +601,21 @@ By Cramer's rule applied to $R^{[\ell]} = \sum_{s=1}^q P_{i_s}^{[\ell]} \omega_{
 \[
 \widetilde{\Delta}_S(x) \omega_{i_t}(x) = \sum_{\ell=0}^{q-1} \widetilde{\Delta}_{t,\ell}(x) R^{[\ell]}(x),
 \]
-where $\widetilde{\Delta}_{t,\ell} \in \Z[x]$ is the corresponding cofactor. Applying $(T\frac{d}{dx})^J$ inductively and using $(T\frac{d}{dx})(f \omega_{i_s}) = (T f' + T A_{i_s} f)\omega_{i_s}$ yields
+where $\widetilde{\Delta}_{t,\ell} \in \Z[x]$ is the corresponding cofactor. We prove by induction on $J \ge 0$ that there exist polynomials $Q_{J,t,j} \in \Z[x]$ ($0 \le j \le J-1$) and $M_{J,t,\ell} \in \Z[x]$ ($0 \le \ell \le J+q-1$) such that on $\{|x| < 1/\mathcal{M}\}$,
 \[
-T(x)^J \widetilde{\Delta}_S^{(J)}(x) \omega_{i_t}(x) + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) L_{J,t,j}(x) = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) \sum_{s=1}^q P_{i_s}^{[\ell]}(x) \omega_{i_s}(x),
+T(x)^J \widetilde{\Delta}_S^{(J)}(x) \omega_{i_t}(x) + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) Q_{J,t,j}(x) \omega_{i_t}(x) = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) R^{[\ell]}(x).
 \]
-where each $L_{J,t,j}$ is a linear form in $\{\omega_{i_1}, \dots, \omega_{i_q}\}$ with polynomial coefficients and $M_{J,t,\ell} \in \Z[x]$. By Lemma~\ref{lem:lin-indep}, the coefficients of $\omega_{i_1}, \dots, \omega_{i_q}$ match identically as polynomials, giving the identity in independent variables $y_1, \dots, y_q$:
+The base case $J = 0$ is Cramer's identity above with $M_{0,t,\ell} := \widetilde{\Delta}_{t,\ell}$ (and empty sum on the left). Assuming the identity for $J$, apply $\mathcal{D} := T\frac{d}{dx}$ to both sides. On the right-hand side, $\mathcal{D}(M_{J,t,\ell} R^{[\ell]}) = (T M'_{J,t,\ell}) R^{[\ell]} + M_{J,t,\ell} R^{[\ell+1]}$ preserves the form with $M_{J+1,t,\ell} := T M'_{J,t,\ell} + M_{J,t,\ell-1} \in \Z[x]$ (where $M_{J,t,-1} := M_{J,t,J+q} := 0$). On the left-hand side, using $\mathcal{D}(\omega_{i_t}) = (T A_{i_t})\omega_{i_t}$ and $T, T', T A_{i_t} \in \Z[x]$, we obtain
 \[
-T(x)^J \widetilde{\Delta}_S^{(J)}(x) y_t + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) L_{J,t,j}(x; y_1, \dots, y_q) = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) \sum_{s=1}^q P_{i_s}^{[\ell]}(x) y_s.
+\mathcal{D}\!\left(T^J \widetilde{\Delta}_S^{(J)} \omega_{i_t}\right) = T^{J+1} \widetilde{\Delta}_S^{(J+1)} \omega_{i_t} + \widetilde{\Delta}_S^{(J)}\big(J T^J T' + T^J(T A_{i_t})\big)\omega_{i_t},
+\]
+and for each $0 \le j \le J-1$,
+\[
+\mathcal{D}\!\left(\widetilde{\Delta}_S^{(j)} Q_{J,t,j} \omega_{i_t}\right) = \widetilde{\Delta}_S^{(j+1)}(T Q_{J,t,j})\omega_{i_t} + \widetilde{\Delta}_S^{(j)}\big(T Q'_{J,t,j} + (T A_{i_t})Q_{J,t,j}\big)\omega_{i_t};
+\]
+collecting coefficients of $\widetilde{\Delta}_S^{(j)}$ ($0 \le j \le J$) completes the induction. Substituting $R^{[\ell]} = \sum_{s=1}^q P_{i_s}^{[\ell]} \omega_{i_s}$ and applying Lemma~\ref{lem:lin-indep}, the coefficients of $\omega_{i_1}, \dots, \omega_{i_q}$ match identically in $\Z[x]$, giving the polynomial identity in independent variables $y_1, \dots, y_q$:
+\[
+T(x)^J \widetilde{\Delta}_S^{(J)}(x) y_t + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) Q_{J,t,j}(x) y_t = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) \sum_{s=1}^q P_{i_s}^{[\ell]}(x) y_s.
 \]
 Evaluating at $x = \alpha$ with $J = a$ kills all terms with $j < a$, while $T(\alpha)^a \widetilde{\Delta}_S^{(a)}(\alpha) \neq 0$. Thus every coordinate $y_t$ ($1 \le t \le q$) is a linear combination of the $a+q$ linear forms $\sum_{s=1}^q P_{i_s}^{[\ell]}(\alpha) y_s$ ($0 \le \ell \le a+q-1$), so the matrix has full rank $q$.
 \end{proof}
