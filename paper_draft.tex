@@ -23,30 +23,27 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\ord}{\operatorname{ord}}
-\newcommand{\rad}{\operatorname{rad}}
 
 \allowdisplaybreaks
 
-\title[Improved Power Savings for Polynomial-Factorial Equations]{Improved Power Savings for Polynomial-Factorial Equations, Multifactorials, and Explicit Semistable $abc$-Reductions for Brocard's Problem}
+\title[Power Savings for Polynomial-Factorial Equations]{Improved Power Savings for Polynomial-Factorial Equations and Multifactorials}
 \author{Isaac Liu}
 \email{tearsofphoenix@icloud.com}
 \urladdr{https://github.com/tearsofphoenix/brocard}
-\date{December 2026}
-\subjclass[2020]{11D61, 11J82, 11G05, 11Y50}
-\keywords{Brocard's problem, polynomial-factorial equations, Pad\'e approximation, simultaneous rational approximation, multifactorials, Frey elliptic curves, $abc$ conjecture}
+\date{\today}
+\subjclass[2020]{11D61, 11J82}
+\keywords{Brocard's problem, polynomial-factorial equations, Pad\'e approximation, simultaneous rational approximation, multifactorials}
 
 \begin{document}
 
 \begin{abstract}
-Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$ and let $s \in \Z \setminus \{0\}$ be fixed. Bui, Pratt, and Zaharescu (\emph{Adv.\ Math.}~422, 2023) proved the first unconditional power-saving upper bound for the number of integer solutions to $s\cdot n! = P(x)$ with $N \le n < 2N$, establishing the estimate $\ll_{P,s} N^{33/34}$ (with method limit $N^{12\sqrt{2}-16+\varepsilon} \approx N^{0.97056+\varepsilon}$). We sharpen this bound unconditionally to
+Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$ and let $s \in \Z \setminus \{0\}$ be fixed. Bui, Pratt, and Zaharescu (\emph{Adv.\ Math.}~422, 2023) proved the first unconditional power-saving upper bound for the number of integer solutions to $s\cdot n! = P(x)$ with $N \le n < 2N$, establishing the estimate $\ll_{P,s} N^{33/34}$ (with their triple-based method having limiting exponent $12\sqrt{2}-16+\varepsilon \approx 0.97056+\varepsilon$). We sharpen this bound unconditionally to
 \[
 \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{5/6},
 \]
-eliminating all $\varepsilon$ and logarithmic factors and enlarging the power saving by a factor of $5.66\times$ (from $17-12\sqrt{2}\approx 0.02944$ to $1/6\approx 0.16667$). In particular, Brocard--Ramanujan's equation $n!+1=x^2$ has $O(N^{5/6})$ solutions with $n \le N$. For polynomials whose depressed form $Q$ satisfies $[x^{r-1}]Q = \dots = [x^{r-d+1}]Q = 0$, we obtain the sharper log-free bounds $\ll_{P,s} N^{4/5}$ ($d = 3$), $\ll_{P,s} N^{3/4}$ ($d \ge 4$), and---via a pair ($m=1$) Pad\'e regime for $d \ge 17$---bounds strictly beating $N^{3/4}$ and approaching $N^{1/\sqrt{2}+o(1)} \approx N^{0.7071}$ as $d \to \infty$.
+without $\varepsilon$ or logarithmic factors. In particular, Brocard--Ramanujan's equation $n!+1=x^2$ has $O(N^{5/6})$ solutions with $n \le N$. For polynomials whose depressed form $Q$ satisfies $[x^{r-1}]Q = \dots = [x^{r-d+1}]Q = 0$, we obtain the sharper bounds $\ll_{P,s} N^{4/5}$ ($d = 3$), $\ll_{P,s} N^{3/4}$ ($d \ge 4$), and---via a pair ($m=1$) Pad\'e regime for $d \ge 17$---exponents strictly below $3/4$ approaching $1/\sqrt{2} \approx 0.70711$ as $d \to \infty$.
 
-We further resolve Questions~2 and~5 of Bui--Pratt--Zaharescu: (a)~for near-power factorials $|s\cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ ($\delta \in (0,1]$), we obtain the explicit linear-in-$\delta$ saving $N^{1 - 1/(m(\delta)+2)}$ with $m(\delta) = \lfloor(1+\sqrt{2})/\delta\rfloor + 3$; (b)~for general $P \in \Z[x]$ of degree $r$ and height $H(P)$, we establish the effective coefficient-uniform bound $\le C_r\big(N^{5/6} + \frac{\log(2|s|H(P))}{\log\log(3|s|H(P))}\big)$ with $C_r$ depending only on $r$; and (c)~we extend every log-free bound verbatim to $k$-fold multifactorials $s\cdot n!_{(k)} = P(x)$. For the double-factorial Brocard equation $n!! + 1 = m^2$, an exhaustive quadratic-residue sieve (exploiting a $2$-adic Gauss--Wilson obstruction eliminating $43/48 = 89.58\%$ of odd integers) verifies that $(3,2),(4,3),(5,4),(6,7)$ are the only solutions for $1 \le n \le 10^{11}$ (expanding the prior record $n < 10^5$ by six orders of magnitude and closing $n!! + 1 = m^2$ under Baker's explicit $abc$ conjecture and all $abc$-qualities $q \le 1.7176$).
-
-In complementary sections, we construct an explicit globally minimal, strictly semistable Frey elliptic curve $E_k/\Q$ attached to any solution $n \ge 8$ of $n!+1=m^2$ with exact invariants $N(E_k)=n\#$ and $|\Delta_{\min}(E_k)|=2^{-12}(n!)^2$, determine the sharp explicit-$abc$ closure boundary anchored at $n \le 10^{15}$, and present an eight-way quantitative structural barrier analysis proving that $N^{5/6}$ is the hard structural limit of the Siegel--Nagata geometry-of-numbers Pad\'e paradigm.
+We also resolve Questions~2 and~5 of Bui--Pratt--Zaharescu: for near-power factorials $|s\cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ ($\delta \in (0,1]$), we obtain the explicit linear-in-$\delta$ saving $N^{1 - 1/(m(\delta)+2)}$ with $m(\delta) = \lfloor(1+\sqrt{2})/\delta\rfloor + 3$; for general $P \in \Z[x]$ of degree $r$ and height $H(P)$, we establish the effective coefficient-uniform bound $\le C_r\big(N^{5/6} + \frac{\log(2|s|H(P))}{\log\log(3|s|H(P))}\big)$ with $C_r$ depending only on $r$; and we extend all of these bounds verbatim to $k$-fold multifactorials $s\cdot n!_{(k)} = P(x)$. The proof combines $(m+1)$-tuple simultaneous Pad\'e approximation ($m=4$ for general $P$), an asymmetric weighted-box pigeonhole construction for the initial Pad\'e polynomials, and a support-restricted Siegel--Nagata nonvanishing argument.
 \end{abstract}
 
 \maketitle
@@ -63,13 +60,13 @@ s \cdot n! = P(x).
 \end{equation}
 Assuming the $abc$ conjecture, Overholt~\cite{Over1993} proved finiteness for~\eqref{eq:brocard} and Luca~\cite{Luca2002} proved finiteness for~\eqref{eq:polyfac}. Unconditionally, finiteness is known for irreducible polynomials and certain special families~\cite{EO1937,PS1973,BH2006,Tak2021}, while for general $P$ (including $P(x)=x^2-1$) Berend and Osgood~\cite{BO1992} proved that the number of solutions $n \le N$ is $o(N)$, answering a question of Erd\H{o}s.
 
-A major unconditional breakthrough was achieved by Bui, Pratt, and Zaharescu~\cite{BPZ2023}, who combined Rickert's simultaneous approximation framework~\cite{Ric1993} with Siegel--Nagata Pad\'e approximants~\cite{Sieg1949,Nag1995} to obtain the first power saving over the trivial bound:
+Bui, Pratt, and Zaharescu~\cite{BPZ2023} obtained the first unconditional power-saving upper bound for~\eqref{eq:polyfac} by combining Rickert's simultaneous approximation framework~\cite{Ric1993} with Siegel--Nagata Pad\'e approximants~\cite{Sieg1949,Nag1995}:
 \[
 \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{33/34},
 \]
-with their method's limiting exponent being $12\sqrt{2}-16+\varepsilon \approx 0.97056+\varepsilon$ (a power saving of $\theta = 17 - 12\sqrt{2} \approx 0.02944$). In Section~8 of~\cite{BPZ2023}, the authors highlight several open problems: (1)~improving the exponent $33/34$, (2)~making the dependence on the coefficients of $P$ uniform, (4)~replacing $n!$ by other arithmetic products, and (5)~establishing an explicit power saving for near-perfect-power factorials $|n! - x^r| \ll x^{r-1-\delta}$ ($\delta > 0$).
+with their method's limiting exponent being $12\sqrt{2}-16+\varepsilon \approx 0.97056+\varepsilon$ (a power saving of $\theta = 17 - 12\sqrt{2} \approx 0.02944$). In Section~8 of~\cite{BPZ2023}, they highlighted several open questions: (1)~improving the exponent $33/34$, (2)~making the dependence on the coefficients of $P$ uniform, (4)~replacing $n!$ by other arithmetic products, and (5)~establishing an explicit power saving for near-perfect-power factorials $|n! - x^r| \ll x^{r-1-\delta}$ ($\delta > 0$).
 
-Our main results resolve Problems~(1), (2), and~(5) with substantial sharpenings, extend the framework to $k$-fold multifactorials $n!_{(k)}$, and analyze the sharp boundaries of both the unconditional Pad\'e paradigm and conditional $abc$-reductions (see Table~\ref{tab:summary}).
+In this paper we resolve Questions~(1), (2), and~(5) unconditionally and extend the method to $k$-fold multifactorials $n!_{(k)}$ (summarized in Table~\ref{tab:summary}).
 
 \begin{table}[htbp]
 \centering
@@ -77,20 +74,18 @@ Our main results resolve Problems~(1), (2), and~(5) with substantial sharpenings
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
-Problem / Regime & Prior Best & This Paper & Result / Parameters \\
+Problem / Regime & Prior Bound & This Paper & Result / Parameters \\
 \midrule
 General $s\cdot n! = P(x)$ ($d=2$) & $N^{33/34}$~\cite{BPZ2023} & $N^{5/6}$ (log-free) & Thm.~\ref{thm:main} ($m=4, \mathcal{O}=3D$) \\
 Sparse depressed ($d=3$) & $N^{33/34}$ & $N^{4/5}$ (log-free) & Thm.~\ref{thm:gap} ($m=3, \mathcal{O}=\lfloor\frac{5}{2}D\rfloor$) \\
 Sparse depressed ($4 \le d \le 16$) & $N^{33/34}$ & $N^{3/4}$ (log-free) & Thm.~\ref{thm:gap} ($m=2, \mathcal{O}=\lfloor\frac{39}{20}D\rfloor$) \\
-Ultra-high gap ($d \ge 17$) & $N^{33/34}$ & $N^{1-\theta}$ ($\to N^{1/\sqrt{2}}$) & Thm.~\ref{thm:gap} ($m=1$, $\theta > 1/4$) \\
+High depressed gap ($d \ge 17$) & $N^{33/34}$ & $N^{1-\theta}$ ($\to N^{1/\sqrt{2}}$) & Thm.~\ref{thm:gap} ($m=1$, $\theta > 1/4$) \\
 Near-power (BPZ Q5, $\delta \le 1$) & none explicit & $N^{1 - 1/(m(\delta)+2)}$ & Thm.~\ref{thm:near-power} (linear in $\delta$) \\
 Uniformity (BPZ Q2) & ineffective in $H$ & $C_r(N^{5/6}{+}\frac{\log(2|s|H)}{\log\log(3|s|H)})$ & Thm.~\ref{thm:uniform} (Erd\H{o}s--Selfridge) \\
-Multifactorials $n!_{(k)}$ & none & $N^{5/6}, N^{4/5}, N^{3/4}$ & Thm.~\ref{thm:multifac} (mod $kr$) \\
-$n!! + 1 = m^2$ computation & $n < 10^5$~\cite{Ter2026} & $1 \le n \le 10^{11}$ & Sec.~\ref{sec:extensions} (42 primes) \\
-Brocard $abc$-closure ($n>10^{15}$) & $q_{\mathrm{Overholt}}\to 2$ & $s < 16.7689$ & Thm.~\ref{thm:frey}, Cor.~\ref{cor:abc-boundary} \\
+Multifactorials $n!_{(k)}$ & --- & $N^{5/6}, N^{4/5}, N^{3/4}$ & Thm.~\ref{thm:multifac} (mod $kr$) \\
 \bottomrule
 \end{tabular}
-\caption{Summary of unconditional, uniform, multifactorial, computational, and conditional results compared with the prior state of the art.}
+\caption{Summary of unconditional counting bounds obtained in this paper.}
 \label{tab:summary}
 \end{table}
 
@@ -101,13 +96,13 @@ Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$, and let $s \in \Z \setmin
 \]
 \end{theorem}
 
-By dyadic summation $\sum_{j \ge 0} (N/2^j)^{1-\theta} \ll_\theta N^{1-\theta}$, any bound $\ll N^{1-\theta}$ on dyadic intervals $[N, 2N)$ implies the identical bound $\ll N^{1-\theta}$ on $[1, N]$. Setting $P(x)=x^2-1$ and $s=1$ immediately yields the following bound for Brocard's problem (Erd\H{o}s Problem~\#398).
+By dyadic summation $\sum_{j \ge 0} (N/2^j)^{1-\theta} \ll_\theta N^{1-\theta}$, any bound $\ll N^{1-\theta}$ on dyadic intervals $[N, 2N)$ implies the identical bound $\ll N^{1-\theta}$ on $[1, N]$. Setting $P(x)=x^2-1$ and $s=1$ immediately yields the following bound for Brocard's problem.
 
 \begin{corollary}\label{cor:brocard}
 The number of positive integers $n \le N$ such that $n! + 1$ is a perfect square is $O(N^{5/6})$.
 \end{corollary}
 
-When the depressed translate of $P$ has additional vanishing sub-leading terms, the simultaneous rational approximation quality improves from $x^{-2+o(1)}$ to $x^{-d+o(1)}$, enabling smaller tuples ($m=3, 2, 1$) and even stronger log-free exponents.
+When the depressed translate of $P$ has additional vanishing sub-leading terms, the simultaneous rational approximation quality improves from $x^{-2+o(1)}$ to $x^{-d+o(1)}$, enabling smaller tuples ($m=3, 2, 1$) and sharper exponents.
 
 \begin{theorem}[Sharper bounds for sparse depressed polynomials]\label{thm:gap}
 Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge 3$ ($a_r \neq 0$), and let $Q(x) := P\!\left(x - \frac{a_{r-1}}{ra_r}\right)$ be its depressed translate. Suppose $[x^{r-1}]Q = \dots = [x^{r-d+1}]Q = 0$ for an integer $d \ge 3$ (for instance, $P(x)=ax^r+b$ with $b\neq 0$ has $d=r$). Then for any fixed $s \in \Z \setminus \{0\}$ and all positive integers $N$:
@@ -126,7 +121,7 @@ Moreover, $\theta_{\max}(1, d) \ge 1 - \frac{1}{\sqrt{2}} - \frac{1}{\sqrt{2}(d-
 \end{enumerate}
 \end{theorem}
 
-Our unified method also applies verbatim to real approximation gaps $d = 1 + \delta$ ($\delta \in (0, 1]$), yielding an explicit, log-free, \emph{linear-in-$\delta$} power saving for Question~5 of~\cite[Section~8]{BPZ2023}.
+The same method applies to real approximation gaps $d = 1 + \delta$ ($\delta \in (0, 1]$), yielding an explicit, log-free, \emph{linear-in-$\delta$} power saving for Question~5 of~\cite[Section~8]{BPZ2023}.
 
 \begin{theorem}[Explicit linear power saving for near-power factorials]\label{thm:near-power}
 Let $r \ge 2$ be an integer, let $s, a \in \N$ and $C_0 > 0$, and let $\delta \in (0, 1]$. Define
@@ -140,7 +135,7 @@ Then for all positive integers $N$,
 In particular, the power saving is $\frac{1}{m(\delta)+2} = (\sqrt{2}-1)\delta - O(\delta^2) \ge \frac{\delta}{1+\sqrt{2}+5\delta}$ (whereas uniform Siegel's lemma with $\varepsilon_0 < 1$ yields only a quadratic saving $\Theta(\delta^2)$).
 \end{theorem}
 
-Tracking the exact dependence of all constants on $s$ and the polynomial height $H(P) := \max_{0 \le j \le r} |a_j|$---and resolving the pure-monomial degenerate case via the Erd\H{o}s--Selfridge theorem~\cite{ES1975}---answers Question~2 of~\cite[Section~8]{BPZ2023}.
+Tracking the exact dependence of all constants on $s$ and the polynomial height $H(P) := \max_{0 \le j \le r} |a_j|$---and treating the pure-monomial degenerate case via the Erd\H{o}s--Selfridge theorem~\cite{ES1975}---answers Question~2 of~\cite[Section~8]{BPZ2023}.
 
 \begin{theorem}[Effective coefficient uniformity]\label{thm:uniform}
 Let $r \ge 2$ be an integer. There exist effective constants $C_r, C_r' > 0$, depending \emph{only} on $r$, such that for every polynomial $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ of degree $r$ ($a_r \neq 0$) with height $H(P) = \max_j |a_j|$, every $s \in \Z \setminus \{0\}$, and every integer $N \ge 1$,
@@ -150,49 +145,26 @@ Let $r \ge 2$ be an integer. There exist effective constants $C_r, C_r' > 0$, de
 In particular, whenever $N \log N \ge C_r' \log(2|s|H(P))$, the dyadic count satisfies $\#\{N \le n < 2N : s\cdot n! = P(x)\} \le C_r N^{5/6}$ with a constant completely independent of $s$ and the coefficients of $P$.
 \end{theorem}
 
-Next, for any fixed integer $k \ge 1$, define the $k$-fold multifactorial $n!_{(k)} := \prod_{0 \le j < n/k} (n - jk)$ (so $n!_{(1)} = n!$ and $n!_{(2)} = n!!$). Restricting tuples to a single residue class modulo $kr$ preserves the entire Pad\'e architecture.
+Finally, for any fixed integer $k \ge 1$, define the $k$-fold multifactorial $n!_{(k)} := \prod_{0 \le j < n/k} (n - jk)$ (so $n!_{(1)} = n!$ and $n!_{(2)} = n!!$). Restricting tuples to a single residue class modulo $kr$ preserves the entire Pad\'e construction.
 
-\begin{theorem}[$k$-fold multifactorials and double-factorial verification]\label{thm:multifac}
-Let $k \ge 1$ be a fixed integer. All unconditional log-free counting bounds of Theorems~\ref{thm:main}, \ref{thm:gap}, \ref{thm:near-power}, and~\ref{thm:uniform} hold verbatim when $n!$ is replaced by $n!_{(k)}$ (with implied constants depending additionally on $k$). In particular, the double-factorial Brocard equation
-\begin{equation}\label{eq:df-brocard}
-n!! + 1 = m^2
-\end{equation}
-has $O(N^{5/6})$ solutions with $n \le N$. Moreover, an exhaustive modular quadratic-residue computation establishes that the only positive integer solutions to~\eqref{eq:df-brocard} with $1 \le n \le 10^{11}$ are $(n, m) \in \{(3,2), (4,3), (5,4), (6,7)\}$.
+\begin{theorem}[$k$-fold multifactorials]\label{thm:multifac}
+Let $k \ge 1$ be a fixed integer. All unconditional log-free counting bounds of Theorems~\ref{thm:main}, \ref{thm:gap}, \ref{thm:near-power}, and~\ref{thm:uniform} hold verbatim when $n!$ is replaced by $n!_{(k)}$ (with implied constants depending additionally on $k$). In particular, the double-factorial Brocard equation $n!! + 1 = m^2$ has $O(N^{5/6})$ solutions with $n \le N$.
 \end{theorem}
 
-\subsection*{Overview of the three technical innovations}
-Consider an $(m+1)$-tuple of close solutions $n, n-\beta_1, \dots, n-\beta_m$ in $[N,2N)$ with $r \mid \beta_i$ and $r \le \beta_1 < \dots < \beta_m \le \mathcal{M} = \lfloor N^\theta \rfloor$. The method of~\cite{BPZ2023} constructs Pad\'e polynomials $P_0, \dots, P_m \in \Z[x]$ of degree $\le D$ so that $R(x) = \sum_{i=0}^m P_i(x)\omega_i(x)$ vanishes at $x=0$ to order $> \mathcal{O} = \lfloor(m+1-\varepsilon_0)D\rfloor$. Three bottlenecks limited~\cite{BPZ2023} to $m=2$ and $\theta < 17-12\sqrt{2}$:
+\subsection*{Overview of the method}
+Consider an $(m+1)$-tuple of close solutions $n, n-\beta_1, \dots, n-\beta_m$ in $[N,2N)$ with $r \mid \beta_i$ and $r \le \beta_1 < \dots < \beta_m \le \mathcal{M} = \lfloor N^\theta \rfloor$. The method of~\cite{BPZ2023} constructs Pad\'e polynomials $P_0, \dots, P_m \in \Z[x]$ of degree $\le D$ so that $R(x) = \sum_{i=0}^m P_i(x)\omega_i(x)$ vanishes at $x=0$ to order $> \mathcal{O} = \lfloor(m+1-\varepsilon_0)D\rfloor$. Three bottlenecks limited~\cite{BPZ2023} to $m=2$ (triples) and $\theta < 17-12\sqrt{2}$:
 
 \begin{enumerate}
-\item \textbf{Weighted-Box Pigeonhole Construction (Lemma~\ref{lem:initial-pade}).} The Taylor coefficients of $\omega_i(x) = \sum_{\ell \ge 0} b_{i,\ell} x^\ell$ satisfy $0 \le b_{i,\ell} \le 2^{\mathcal{M}}(2\mathcal{M})^\ell$. Rather than applying uniform Siegel's lemma on a cube $[-W,W]^{m(D+1)}$ (which forces the height exponent $\frac{(m-\varepsilon_0)(m+1-\varepsilon_0)}{\varepsilon_0}$), we search inside the asymmetric box $\prod_{i=1}^m \prod_{k=0}^D [0, \lfloor X_0 (2\mathcal{M})^k \rfloor]$. Because $(2\mathcal{M})^{v-k}(2\mathcal{M})^k = (2\mathcal{M})^v$ cancels $k$, the box volume gains $(2\mathcal{M})^{\frac{m}{2}D(D+1)}$ while the image volume grows as $\prod_{v=D+1}^{\mathcal{O}} (2\mathcal{M})^v$, reducing the height exponent to
+\item \textbf{Weighted-Box Pigeonhole Construction (Lemma~\ref{lem:initial-pade}).} The Taylor coefficients of $\omega_i(x) = \sum_{\ell \ge 0} b_{i,\ell} x^\ell$ satisfy $0 \le b_{i,\ell} \le 2^{\mathcal{M}}(2\mathcal{M})^\ell$. Rather than applying uniform Siegel's lemma on a cube $[-W,W]^{m(D+1)}$ (which gives height exponent $\frac{(m-\varepsilon_0)(m+1-\varepsilon_0)}{\varepsilon_0}$), we search inside the asymmetric box $\prod_{i=1}^m \prod_{k=0}^D [0, \lfloor X_0 (2\mathcal{M})^k \rfloor]$. Because $(2\mathcal{M})^{v-k}(2\mathcal{M})^k = (2\mathcal{M})^v$ cancels $k$, the box volume gains $(2\mathcal{M})^{\frac{m}{2}D(D+1)}$ while the image volume grows as $\prod_{v=D+1}^{\mathcal{O}} (2\mathcal{M})^v$, reducing the height exponent to
 \[
 \alpha(m,\varepsilon_0) = \frac{(m+1-\varepsilon_0)^2 - (m+1)}{2\varepsilon_0}
 \]
-and preserving the $(2\mathcal{M})^v$ bound required in Nagata's derivative estimates. Even at $m=2$ alone, this improves $\theta$ from $0.02944$ to $(3-2\sqrt{2})/3 \approx 0.05719$.
+while preserving the $(2\mathcal{M})^v$ bound required in Nagata's derivative estimates. Even at $m=2$ alone, this improves $\theta$ from $17 - 12\sqrt{2} \approx 0.02944$ to $(3-2\sqrt{2})/3 \approx 0.05719$.
 
-\item \textbf{Support-Restricted Siegel--Nagata Nonvanishing (Lemmas~\ref{lem:det-nonzero}--\ref{lem:rank-angle}).} To guarantee that the full $(m+1)\times(m+1)$ determinant $\Delta(x) = \det(P_i^{[k]})_{0\le k,i\le m}$ is not identically zero, one must rule out any $P_i \equiv 0$, which forces $\mathcal{O} > mD + \binom{m}{2}\mathcal{M}$, i.e.\ $\varepsilon_0 \in (0,1)$. We remove this restriction completely: letting $S = \{i \in \{0,\dots,m\} : P_i \not\equiv 0\}$ be the active support ($q = |S| \ge 1$), we prove via a short monodromy argument at the smallest branch point $x_0 = \frac{1}{\beta_k-1}$ that $\omega_0, \dots, \omega_m$ are linearly independent over $\C(x)$ for arbitrary $m \ge 1$, whence the $q\times q$ determinant $\widetilde{\Delta}_S(x) = \det(P_{i_s}^{[k]})_{0\le k<q,\, 1\le s\le q}$ is identically nonzero and yields a nonsingular $q\times q$ evaluation matrix at $\alpha = 1/n_0$. Because \emph{every} coordinate $p_0 = x$ and $p_i = n_0^{\beta_i/r} x_i$ ($1\le i\le m$) is strictly positive, the restricted vector $\mathbf{p}_S = (p_{i_1},\dots,p_{i_q}) \in \N^q$ is automatically nonzero even if $0 \notin S$. This unlocks the full range $\varepsilon_0 \in (0, m)$, raising the Pad\'e threshold for general $P$ to $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$ and enabling $\varepsilon_0 = (\sqrt{2}-1)m \asymp m$ in Theorem~\ref{thm:near-power}.
+\item \textbf{Support-Restricted Siegel--Nagata Nonvanishing (Lemmas~\ref{lem:lin-indep}--\ref{lem:rank-angle}).} To guarantee that the full $(m+1)\times(m+1)$ determinant $\Delta(x) = \det(P_i^{[k]})_{0\le k,i\le m}$ is not identically zero, one must rule out any $P_i \equiv 0$, which forces $\mathcal{O} > mD + \binom{m}{2}\mathcal{M}$, i.e.\ $\varepsilon_0 \in (0,1)$. We remove this restriction: letting $S = \{i \in \{0,\dots,m\} : P_i \not\equiv 0\}$ be the active support ($q = |S| \ge 1$), we prove via a short monodromy argument at the smallest branch point $x_0 = \frac{1}{\beta_k-1}$ that $\omega_0, \dots, \omega_m$ are linearly independent over $\C(x)$ for arbitrary $m \ge 1$, whence the $q\times q$ determinant $\widetilde{\Delta}_S(x) = \det(P_{i_s}^{[k]})_{0\le k<q,\, 1\le s\le q}$ is identically nonzero and yields a nonsingular $q\times q$ evaluation matrix at $\alpha = 1/n_0$. Because \emph{every} coordinate $p_0 = x$ and $p_i = n_0^{\beta_i/r} x_i$ ($1\le i\le m$) is strictly positive, the restricted vector $\mathbf{p}_S = (p_{i_1},\dots,p_{i_q}) \in \N^q$ is automatically nonzero even if $0 \notin S$. This unlocks the full range $\varepsilon_0 \in (0, m)$, raising the Pad\'e threshold for general $P$ to $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$ and enabling $\varepsilon_0 = (\sqrt{2}-1)m \asymp m$ in Theorem~\ref{thm:near-power}.
 
-\item \textbf{Optimal Balancing and Constant-Slack Log Removal.} Against the structural derivative-denominator ceiling $\theta \le \frac{1}{m+2}$ (coming from $Z = r^{a+q} n_0^{D+(a+q)\mathcal{M}}$ with $a \ll \mathcal{M}^{m+1}$), the global optimum for $d=2$ is attained at $m = 4, \varepsilon_0 = 2$ ($\mathcal{O} = 3D$), where $\alpha(4,2) = 1$, $\theta_{\mathrm{Mink}}(4,2) = 1/5 > 1/6 = 1/(m+2)$, and at $\theta = 1/6$ the irrationality exponent is $\chi = 7/8 < 1$ with a fixed constant margin $1/8$. This slack absorbs both a constant-count interval cover ($K_0=100$ intervals of length $\lfloor N/100\rfloor$ instead of $\log N$ intervals) and a constant denominator margin $a\mathcal{M} \le 0.01D$, yielding the exact log-free bound $O_{P,s}(N^{5/6})$.
+\item \textbf{Optimal Balancing and Log-Free Slack.} Against the derivative-denominator ceiling $\theta \le \frac{1}{m+2}$ (arising from $Z = r^{a+q} n_0^{D+(a+q)\mathcal{M}}$ with $a \ll \mathcal{M}^{m+1}$), the optimum for $d=2$ is attained at $m = 4, \varepsilon_0 = 2$ ($\mathcal{O} = 3D$), where $\alpha(4,2) = 1$, $\theta_{\mathrm{Mink}}(4,2) = 1/5 > 1/6 = 1/(m+2)$, and at $\theta = 1/6$ the irrationality exponent is $\chi = 7/8 < 1$ with a fixed constant margin $1/8$. This slack absorbs both a constant-count interval cover ($K_0=100$ intervals of length $\lfloor N/100\rfloor$ instead of $\log N$ intervals) and a constant denominator margin $a\mathcal{M} \le 0.01D$, yielding the log-free bound $O_{P,s}(N^{5/6})$.
 \end{enumerate}
-
-\subsection*{Complementary conditional reduction for Brocard's problem}
-In Section~\ref{sec:frey-abc}, we complement our unconditional bounds with a sharp conditional reduction for~\eqref{eq:brocard}. Overholt's original $abc$-triple $(1, n!, x^2)$ has quality $q \to 2$ as $n \to \infty$ and therefore cannot utilize weak explicit $abc$ inequalities with exponent $s \ge 2$. Passing to the coprime factorization $k(k+1) = n!/4$ ($k = (x-1)/2$) eliminates this ceiling and produces a globally minimal, strictly semistable Frey curve.
-
-\begin{theorem}[Strictly semistable Brocard Frey curve]\label{thm:frey}
-Let $(n,x)$ be an integer solution to $n! + 1 = x^2$ with $n \ge 8$, and write $k = (x-1)/2 \in \N$ so that $k(k+1) = n!/4$. Then either $16 \mid k$ or $16 \mid (k+1)$, and the elliptic curve $E_k/\Q$ defined by
-\[
-E_k :
-\begin{cases}
-Y^2 + XY = X^3 - \dfrac{k}{4} X^2 - \dfrac{k}{16} X & \text{if } 16 \mid k, \\[8pt]
-Y^2 + XY = X^3 + \dfrac{k+1}{4} X^2 + \dfrac{k+1}{16} X & \text{if } 16 \mid (k+1)
-\end{cases}
-\]
-is a globally minimal, strictly semistable Weierstrass model over $\Q$ with full rational $2$-torsion $E_k(\Q)[2] \cong (\Z/2\Z)^2$ and exact arithmetic invariants
-\[
-N(E_k) = n\# := \prod_{p \le n} p, \qquad |\Delta_{\min}(E_k)| = 2^{-12}(n!)^2, \qquad c_{4,\min}(E_k) = k^2 + k + 1,
-\]
-satisfying $\gcd(c_{4,\min}(E_k), \Delta_{\min}(E_k)) = 1$.
-\end{theorem}
 
 \section{Unified Reduction to Simultaneous Rational Approximation}\label{sec:reduction}
 
@@ -702,9 +674,9 @@ Since $\mathcal{O} + 1 > \gamma D$ and $4\mathcal{M}/\mathcal{N} < 1$, we have $
 This completes the proof of Proposition~\ref{prop:good-rationals}, and hence of Theorems~\ref{thm:main}, \ref{thm:gap}, and~\ref{thm:near-power}.
 \end{proof}
 
-\section{Coefficient Uniformity, $k$-Fold Multifactorials, and Double-Factorial Computation}\label{sec:extensions}
+\section{Coefficient Uniformity and $k$-Fold Multifactorials}\label{sec:extensions}
 
-In this section we prove Theorems~\ref{thm:uniform} and~\ref{thm:multifac}, discuss the obstruction to primorials (Question~4 of~\cite{BPZ2023}), and report our exhaustive computational verification of $n!! + 1 = m^2$ up to $10^{11}$.
+In this section we prove Theorems~\ref{thm:uniform} and~\ref{thm:multifac} and record three brief concluding remarks on primorials (Question~4 of~\cite{BPZ2023}), the exponent $5/6$, and the formal verification of the new combinatorial and algebraic ingredients.
 
 \subsection*{Proof of Theorem~\ref{thm:uniform} (Effective coefficient uniformity)}
 Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ ($a_r \neq 0$) have height $H(P) = \max_j |a_j| \ge 1$, let $s \in \Z \setminus \{0\}$, and set $H := \max(|s|, H(P)) \ge 1$. Replacing $(s, P)$ by $(-s, -P)$ if necessary, assume $a_r > 0$. Form the depressed polynomial $Q(x) := P(x - \frac{a_{r-1}}{ra_r}) \in \Q[x]$.
@@ -748,125 +720,29 @@ T_k(z) := r \prod_{j=1}^{\widetilde{\mathcal{M}}} (1 - kjz) \in \Z[z],
 \]
 which has $\deg(T_k) = \widetilde{\mathcal{M}} \le \mathcal{M}$, $0 < T_k(1/n_0) < r$, and $T_k A_i^{(k)} \in \Z[z]$ of degree $\le \widetilde{\mathcal{M}}$. In Lemma~\ref{lem:lin-indep}, the smallest branch point of $\omega_t^{(k)}$ is $x_0 = \frac{1}{k(\tilde{\beta}_t - 1)}$, strictly smaller than every other branch point $\frac{1}{kj}$ ($j \le \tilde{\beta}_t - 2$), so the identical monodromy loop proves $\C(x)$-linear independence. Finally, replacing $(M_1!)^{1/r}$ in~\eqref{eq:def-D} by $\max_{n \in [\mathcal{N}, M_1)} (n!_{(k)})^{1/r}$ gives $D \asymp \frac{1}{krL} N \le c_D N$ and $\log(M_1!_{(k)}) = (1+\delta_I+o(1))\log(\mathcal{N}!_{(k)})$ by~\eqref{eq:multifac-stirling}, while $\log(cuw) \ll N^{(m+1)\theta}\log N = o(\frac{1}{k}N\log N)$. Thus the irrationality exponent $\chi$ and all five regimes of Table~\ref{tab:params} are completely unchanged.
 \end{enumerate}
-For pure monomials $Q(x) = a_r x^r$ in Theorem~\ref{thm:uniform}, $n!_{(k)}/(n_1)!_{(k)}$ is a product of terms in an arithmetic progression of common difference $k$, where the elementary Bertrand-postulate argument rules out solutions above $O_k\!\left(\frac{\log(2|s|H(P))}{\log\log(3|s|H(P))}\right)$. This proves the analytical assertions of Theorem~\ref{thm:multifac}. \qed
+For pure monomials $Q(x) = a_r x^r$ in Theorem~\ref{thm:uniform}, $n!_{(k)}/(n_1)!_{(k)}$ is a product of terms in an arithmetic progression of common difference $k$, where the elementary Bertrand-postulate argument rules out solutions above $O_k\!\left(\frac{\log(2|s|H(P))}{\log\log(3|s|H(P))}\right)$. This completes the proof of Theorem~\ref{thm:multifac}. \qed
 
 \begin{remark}[Question~4 of~\cite{BPZ2023}: primorials $n\#$ and $\operatorname{lcm}(1,\dots,n)$]
-The same mechanism explains why replacing $n!$ by the primorial $n\# = \prod_{p\le n} p$ or $L_n = \operatorname{lcm}(1,\dots,n)$ encounters two fundamental obstructions: (i)~by the Prime Number Theorem, $\log(n\#) \sim \log L_n \sim n$ lacks the $\log n$ factor of $\log(n!_{(k)}) \sim \frac{1}{k} n\log n$, lowering the Pad\'e degree to $D \asymp N/\log N$; and (ii)~the quotient $n\#/(n-\beta)\# = \prod_{n-\beta < p \le n} p$ depends on the irregular prime pattern inside $(n-\beta, n]$ rather than a translation-invariant product $\prod_{j}(1-kjz)$, preventing the sharing of a single Pad\'e polynomial across $> N/\mathcal{M}^{m+1}$ values of $n$.
+The same mechanism explains why replacing $n!$ by the primorial $n\# = \prod_{p\le n} p$ or $L_n = \operatorname{lcm}(1,\dots,n)$ encounters two obstructions: (i)~by the Prime Number Theorem, $\log(n\#) \sim \log L_n \sim n$ lacks the $\log n$ factor of $\log(n!_{(k)}) \sim \frac{1}{k} n\log n$, lowering the Pad\'e degree to $D \asymp N/\log N$; and (ii)~the quotient $n\#/(n-\beta)\# = \prod_{n-\beta < p \le n} p$ depends on the irregular prime pattern inside $(n-\beta, n]$ rather than a translation-invariant product $\prod_{j}(1-kjz)$, preventing the sharing of a single Pad\'e polynomial across $> N/\mathcal{M}^{m+1}$ values of $n$.
 \end{remark}
 
-\subsection*{Exhaustive computational verification of $n!! + 1 = m^2$ for $1 \le n \le 10^{11}$}
-The double-factorial Brocard equation $n!! + 1 = m^2$ has the four small solutions $(3,2)$, $(4,3)$, $(5,4)$, and $(6,7)$, and was previously checked up to $n < 10^5$~\cite{Ter2026}. To exhaustively verify $1 \le n \le 10^{11}$, we combine two exact arithmetic criteria (developed in full detail, together with an atlas for $n!_{(k)}+1=m^2$, $n!!+1=m^r$, and $n!!+a=m^2$, in our companion paper~\cite{Liu2026Comp}):
-\begin{enumerate}
-\item \emph{Exact $2$-adic Gauss--Wilson obstruction for odd $n$:} By Gauss's generalization of Wilson's theorem modulo $2^r$, $(n+2^r)!! \equiv n!! \pmod{2^r}$ for every odd $n \ge 1$ and $r \ge 3$, and the exact count of odd classes modulo $2^r$ for which $n!! + 1$ is a square modulo $2^r$ is $g(r) = 2^{r-5} + (2^{r-4} + 9 + (-1)^{r+1})/3$ for all $r \ge 6$. In particular, $43/48 = 89.583\overline{3}\%$ of all odd positive integers are $2$-adically obstructed from solving~\eqref{eq:df-brocard} (with the complete arbitrary-$r$ proof formally machine-verified in \texttt{Brocard.lean}). Using an L1-resident mod-$16384$ table ($856/8192$ surviving classes) eliminates $89.55\%$ of odd integers in one clock cycle.
-\item \emph{Pipelined low-Hamming-weight Euler sieve across $42$ primes $> 10^{11}$:} For any prime $p > N$, every solution $n \le N$ satisfies $\left(\frac{n!! + 1}{p}\right) \in \{0, +1\}$. In \texttt{df\_brocard\_sieve\_v2.c}, we pair zero-exit-conversion $64$-bit Montgomery arithmetic with $8$-way pipelined Euler criteria on the special primes $p_0 = 2^{37}+9 = 137{,}438{,}953{,}481$ (Hamming weight $2$) and $p_1 = 2^{37}+41 = 137{,}438{,}953{,}513$ (Hamming weight $3$), heterogeneous P-core/E-core dynamic work-stealing, exact $42$-prime checkpointing, and $42$ primes $p_0 \dots p_{41} = 137{,}438{,}954{,}447$ ($14$ Stage-1 + $28$ Stage-2).
-\end{enumerate}
-Running on $14$ ARM64 cores over $1 \le n \le 10^{11}$ completed in $1128.53$\,s ($88.61 \times 10^6$ values of $n$ per second; logged in \texttt{df\_brocard\_1e11.log}):
-\begin{itemize}
-\item Odd branch ($1 \le n < 10^{11}$, $5 \times 10^{10}$ terms, $89.55\%$ skipped via mod $16384$): $392.27$\,s; Stage-1 survivors $= 318{,}637$ (expected $318{,}890$, error $-0.08\%$); final survivors $= 2$ ($n \in \{3, 5\}$).
-\item Even branch ($2 \le n \le 10^{11}$, $5 \times 10^{10}$ terms in two checkpointed halves): $399.64\text{\,s} + 336.62\text{\,s} = 736.26$\,s; Stage-1 survivors $= 1{,}525{,}147 + 1{,}527{,}857 = 3{,}053{,}004$ (expected $3{,}051{,}758$, error $+0.04\%$); final survivors $= 2$ ($n \in \{4, 6\}$).
-\end{itemize}
-This proves the computational assertion of Theorem~\ref{thm:multifac}, extending~\cite{Ter2026} by a factor of $10^6$ and conditionally closing $n!! + 1 = m^2$ under Baker's explicit $abc$ conjecture ($n \le 34{,}248$) as well as every $abc$-quality bound $q(a,b,c) \le 1.7176$ (surpassing Reyssat's all-time empirical record $q = 1.62991$).
+\begin{remark}[On the exponent $5/6$]
+Within the present Siegel--Nagata Pad\'e framework for general polynomials ($\kappa = 2$), two competing constraints meet at $m = 4$: the pigeonhole cluster size $T \asymp N/\mathcal{M}^{m+1}$ gives multiplicity $a \ll \mathcal{M}^{m+1}$ and denominator exponent $a\mathcal{M} \ll \mathcal{M}^{m+2}$, imposing $\theta \le \frac{1}{m+2}$ to keep $a\mathcal{M} \ll D \asymp N$; meanwhile the weighted-box Pad\'e threshold $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$ lies below $\frac{1}{m+2}$ for $m \in \{2, 3\}$ ($\theta_{\mathrm{Mink}}(2) \approx 0.0572$, $\theta_{\mathrm{Mink}}(3) \approx 0.1340$), first exceeds $\frac{1}{m+2}$ at $m = 4$ ($\frac{1}{5} > \frac{1}{6}$), and is superseded by the ceiling $\frac{1}{m+2} \le \frac{1}{7} < \frac{1}{6}$ for all $m \ge 5$. Improving upon $N^{5/6}$ for general $P$ (including $n! + 1 = x^2$) therefore appears to require either reducing the $n_0^{a\mathcal{M}}$ denominator growth arising from $T(x)^a$ or introducing a new arithmetic input beyond simultaneous Pad\'e approximation.
+\end{remark}
 
-\section{Strictly Semistable Brocard Frey Curve and Explicit $abc$-Closure}\label{sec:frey-abc}
-
-We now prove Theorem~\ref{thm:frey} and establish the sharp conditional closure boundary for Brocard's equation~\eqref{eq:brocard}.
-
-\begin{proof}[Proof of Theorem~\ref{thm:frey}]
-For any solution $n! + 1 = x^2$ with $n \ge 8$, $x$ is odd, so writing $x = 2k+1$ gives $k(k+1) = n!/4$. Since $n \ge 8$, we have $v_2(n!) = \sum_{j\ge 1} \lfloor n/2^j \rfloor \ge 7$, so $v_2(k(k+1)) = v_2(n!) - 2 \ge 5$. Because $\gcd(k, k+1) = 1$, either $32 \mid k$ (hence $16 \mid k$) or $32 \mid (k+1)$ (hence $16 \mid (k+1)$).
-
-In Case~A ($16 \mid k$), the coefficients $(a_1, a_2, a_3, a_4, a_6) = (1, -k/4, 0, -k/16, 0) \in \Z^5$ yield Tate's standard invariants:
-\begin{align*}
-b_2 &= a_1^2 + 4a_2 = 1 - k, & b_4 &= 2a_4 = -\frac{k}{8}, \\
-b_6 &= 0, & b_8 &= -a_4^2 = -\frac{k^2}{256}, \\
-c_4 &= b_2^2 - 24b_4 = (1-k)^2 + 3k = k^2 + k + 1, \\
-\Delta &= -b_2^2 b_8 - 8b_4^3 = \frac{k^2(1-k)^2}{256} + \frac{k^3}{64} = \frac{k^2(k+1)^2}{256} = 2^{-12}(n!)^2.
-\end{align*}
-In Case~B ($16 \mid (k+1)$), $(a_1, a_2, a_3, a_4, a_6) = (1, (k+1)/4, 0, (k+1)/16, 0) \in \Z^5$, giving $b_2 = k+2$, $b_4 = (k+1)/8$, $b_6 = 0$, $b_8 = -(k+1)^2/256$, and again
-\begin{align*}
-c_4 &= (k+2)^2 - 3(k+1) = k^2 + k + 1, \\
-\Delta &= \frac{(k+1)^2(k+2)^2}{256} - \frac{(k+1)^3}{64} = \frac{k^2(k+1)^2}{256} = 2^{-12}(n!)^2.
-\end{align*}
-In both cases, $c_4 = k(k+1) + 1$ is coprime to $k(k+1)$, and hence $\gcd(c_4, \Delta) = 1$. Thus no prime $p$ can satisfy $p^4 \mid c_4$ and $p^{12} \mid \Delta$, so the model is globally minimal over $\Q$, and for every prime $p \mid \Delta$ we have $p \nmid c_4$, so $E_k$ has multiplicative (semistable) reduction at $p$ and good reduction outside $\Delta$. Because $v_2(\Delta) = 2 v_2(n!) - 12 \ge 2$ for $n \ge 8$, the set of primes dividing $\Delta$ is precisely $\{p \le n\}$, whence the conductor is $N(E_k) = \prod_{p \le n} p = n\#$.
-
-Finally, the $2$-division polynomial $4X^3 + b_2 X^2 + 2b_4 X + b_6$ factors over $\Q$ as
-\[
-X(4X + 1)\!\left(X - \frac{k}{4}\right) \quad (\text{Case A}), \qquad X(4X + 1)\!\left(X + \frac{k+1}{4}\right) \quad (\text{Case B}),
-\]
-with three distinct rational roots, proving $E_k(\Q)[2] \cong (\Z/2\Z)^2$.
-\end{proof}
-
-\begin{corollary}[Explicit $abc$ / Modified Szpiro closure boundary]\label{cor:abc-boundary}
-Suppose an explicit $abc$ inequality $c \le K \rad(abc)^s$ holds for all coprime triples $a + b = c$ (or a modified Szpiro inequality $c_{4,\min}(E)^3 \le K^6 N(E)^{6s}$ holds for semistable curves with $E(\Q)[2]\cong (\Z/2\Z)^2$). Then any solution $n \ge 8$ to $n! + 1 = x^2$ satisfies
-\[
-\frac{1}{2}\log\!\left(\frac{n!}{4}\right) < \log K + s \cdot \theta(n),
-\]
-where $\theta(n) = \sum_{p \le n} \log p$ is Chebyshev's first function. In particular, the coprime quality $q_{\mathrm{coprime}}(n) := \log(k+1)/\theta(n)$ grows as $(\frac{1}{2} + o(1))\log n$, whereas Overholt's triple $(1, n!, x^2)$ satisfies $q_{\mathrm{Overholt}}(n) \to 2$ and pure Szpiro $|\Delta_{\min}| \le K' N^\sigma$ yields $\sigma/6 \sim \frac{1}{3}\log n$.
-
-Using Dusart's unconditional bound $\theta(n) < 1.000028\,n$~\cite{Dus2010} and Epstein--Glickman's verified range $n \le 10^{15}$~\cite{EG2020}, any hypothetical solution $n > 10^{15}$ satisfies $q_{\mathrm{coprime}}(n) > 16.7689$. Since $f(n) := \frac{1}{2}\log(n!/4) - 1.000028\,s\,n$ is strictly increasing for $n \ge 10^{15}$ and $s < 16.7689$, Brocard's problem is completely resolved (no solutions beyond $n=4,5,7$) by any explicit $abc$ or modified Szpiro inequality with $s < 16.7689$ and
-\[
-\log K \le (16.7689 - s) \cdot 1.000028 \cdot 10^{15}.
-\]
-\end{corollary}
-
-For illustration: Baker's explicit $abc$ conjecture~\cite{Bak2004} ($c \le \frac{6}{5}\rad(abc)^{1.75}$) rules out all $n \ge 48$; a weak pure-power bound $c \le \rad(abc)^{10}$ rules out all $n \ge 1.32 \times 10^9$; and even a double-exponential constant $K < 2^{2^{53.1}}$ with $s = 10$ suffices to close the problem unconditionally past $10^{15}$. By contrast, double-exponential towers of height $2^{2^{2^{90}}}$ still leave a gap up to $n \approx 10^{3.73 \times 10^{26}}$.
-
-\section{Quantitative Structural Barriers and Verification}\label{sec:barriers}
-
-Why is $N^{5/6}$ the exact structural limit of the Siegel--Nagata geometry-of-numbers Pad\'e paradigm for general polynomials ($\kappa = 2$, including Brocard's equation $n!+1=x^2$)? At the macroscopic level, two opposing forces meet at $m = 4$:
-\begin{enumerate}
-\item \emph{Derivative-denominator ceiling ($\theta \le \frac{1}{m+2}$):} Pigeonhole over $\le \mathcal{M}^m$ difference vectors $(\beta_1, \dots, \beta_m)$ produces a cluster of size $T \asymp N/\mathcal{M}^{m+1}$ (counting all $(m+1)$-tuples via Jensen's inequality yields the identical bound), forcing $a = \ord_{x=1/n_0}\widetilde{\Delta}_S \ll \mathcal{M}^{m+1}$ and denominator exponent $a\mathcal{M} \ll \mathcal{M}^{m+2}$. Keeping $a\mathcal{M} \ll D \asymp N$ imposes $\theta \le \frac{1}{m+2}$.
-\item \emph{Weighted-box Pad\'e threshold:} $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$. For $m = 2, 3$, $\theta_{\mathrm{Mink}}(m) \in \{0.05719, 0.13397\} < \frac{1}{m+2}$, whereas at $m = 4$, $\theta_{\mathrm{Mink}}(4) = 1/5 > 1/6 = \frac{1}{m+2}$, and for $m \ge 5$, $\frac{1}{m+2} \le 1/7 < 1/6$.
-\end{enumerate}
-
-To test whether any refinement within the Pad\'e / geometry-of-numbers framework can breach $N^{5/6}$ (e.g.\ reaching $N^{4/5}$ at $m=3$ or $N^{3/4}$ at $m=2$), we systematically audited eight natural relaxations---both analytically and via exact rational and $300$-digit \texttt{Decimal} computations. Table~\ref{tab:barriers} summarizes the exact obstructions.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Attempted Refinement ($\kappa = 2$) & Quantitative Outcome & Exact Structural Obstruction \\
-\midrule
-1.\ Exact Type~I Pad\'e ($\varepsilon_0 = 0$) & $\log H \asymp c D^2 \log \mathcal{M}$ & Multi-pole genus $\asymp \mathcal{M} \implies D^2$ blow-up \\
-2.\ Bombieri--Vaaler Gram det.~\cite{BV1983} & $\alpha_{\mathrm{BV}} \to \alpha_{\mathrm{box}}$ & Row decay $e^{-2.3\,\mathrm{row}} = O(1)^D$, indep.\ of $\mathcal{M}$ \\
-3.\ Asymmetric degrees $(\lambda_i D)$ & Optimum at $\lambda_i \equiv 1$ & Convexity of $\sum \lambda_i^2$ vs.\ $(\sum \lambda_i)^2$ \\
-4.\ Generalized weights $(2\mathcal{M})^{\sigma k}$ & Optimum at $\sigma = 1$ & Exact cancellation $(2\mathcal{M})^{v-k}(2\mathcal{M})^k$ \\
-5.\ Type~II Hermite--Pad\'e & $\gamma \le 1 + 1/m$ & Forces $\chi \ge m \ge 2 > 1$ \\
-6.\ Product basis $\{1,\omega_1,\omega_2,\omega_1\omega_2\}$ & $\kappa_{\mathrm{eff}} = 1$ & Common denom.\ $Q = x^2 \implies Q\rho = O(1)$ \\
-7.\ Gauss's Lemma root multiplicity & Saves constant $\theta$ in $a$ & Leaves $(m+1)\eta + \theta \le 1$ unchanged \\
-8.\ Minkowski 2nd Thm.\ descent & Multiplier $N^{m/(\tau\varepsilon_0)}$ & $s < \varepsilon_0 D < mD$ exceeds $n_0^{-1}$ gain \\
-\bottomrule
-\end{tabular}
-\caption{Eight-way quantitative barrier audit for $\kappa = 2$ ($N^{5/6}$).}
-\label{tab:barriers}
-\end{table}
-
-Two findings from Table~\ref{tab:barriers} deserve special emphasis:
-\begin{itemize}
-\item \emph{Single-pole vs.\ multi-pole phase transition (Row~1):} For Rickert's single-pole algebraic functions $(1 - a_i x)^{-1/2}$, exact Type~I Hermite--Pad\'e approximants ($\varepsilon_0 = 0$) exist with \emph{linear} logarithmic height $\log H \approx 1.83\,D \log \mathcal{M}$. By contrast, for the Brocard multi-pole products $\omega_i(x) = \prod_{j=1}^{\beta_i-1}(1-jx)^{-1/2}$ ($m=2, r=2, D \le 12$), exact rational computation reveals a sharp phase transition to \emph{quadratic} height $\log H \asymp c D^2 \log \mathcal{M}$ ($c \approx 0.9\text{--}1.7$), reflecting the growing hyperelliptic genus $g_i = \lfloor(\beta_i - 1)/2\rfloor \asymp \mathcal{M}$. Consequently, no Rickert-type explicit hypergeometric Pad\'e family with linear height can exist for $\omega_i$ without decoupling the $\mathcal{M}$ distinct branch points.
-\item \emph{Asymptotic tightness of the weighted box (Row~2):} Evaluating the Bombieri--Vaaler Gram determinant~\cite{BV1983} at $300$-digit precision ($m = 3, r = 2$, up to $\mathcal{M} = 95, D = 28$) shows that the Gram--Schmidt orthogonalized rows decay at a rate $O(1)^D$ completely independent of $\mathcal{M}$, so $\alpha_{\mathrm{BV}} \to \frac{\gamma^2 - (m+1)}{2\varepsilon_0} = \alpha_{\mathrm{box}}$ as $\mathcal{M} \to \infty$. Thus Lemma~\ref{lem:initial-pade} is already asymptotically sharp within the geometry of numbers.
-\end{itemize}
-Breaking $N^{5/6}$ for Brocard's equation $n! + 1 = x^2$ will therefore require a genuinely new idea beyond Siegel--Nagata Pad\'e approximation---such as a zero-multiplicity estimate avoiding the $n_0^{a\mathcal{M}}$ denominator growth of $T(x)^a$, or a structural Diophantine input exploiting the multiplicative arithmetic of $n!$ directly.
-
-\begin{remark}[Symbolic and Lean~4 machine verification]
-All algebraic identities, Pad\'e constructions, degenerate-support nonvanishing stress tests ($q < m+1$ and $0 \notin S$), multifactorial operators, Frey-curve invariants, arbitrary-$r$ $2$-adic obstructions, effective-$abc$/Szpiro closure certificates, and parameter regimes in this paper and its computational companions~\cite{Liu2026Comp,Liu2026Padic} have been independently audited by: (i)~exact rational Python suites (\texttt{verify\_pade\_m4.py} and \texttt{verify\_padic\_baker.py}, $100\%$ exact \texttt{fractions.Fraction} arithmetic), and (ii)~a zero-dependency Lean~4.36.0 formalization (\texttt{Brocard.lean}, $84$ machine-verified theorems with zero \texttt{sorry} and zero custom axioms; Parts~1--9 cover the present paper and~\cite{Liu2026Comp}, while Part~10 covers~\cite{Liu2026Padic}), including the exact Table~\ref{tab:params} rational regimes (including $m=1$ at $d=17, 18$), exact $\Z[\sqrt{2}]$ proofs of Lemma~\ref{lem:chi-identity} and $L_0 > 1$, the full Theorem~\ref{thm:frey} Frey-curve invariants and conductor support, the complete arbitrary-$r$ proof of the $43/48$ $2$-adic Gauss--Wilson obstruction (\texttt{df\_2adic\_exact\_closed\_form} for all $r \ge 6$), multifactorial mod-$3$/$4$/$5$/$6$ obstructions, and integer effective-$abc$, Baker, and Frey--Szpiro closure certificates. All code, Lean~4 proofs, sieve logs, and the single-command audit pipeline (\texttt{verify\_all.sh}) are archived at \texttt{https://github.com/tearsofphoenix/brocard}.
+\begin{remark}[Formal verification of the key algebraic steps]
+The two combinatorial-algebraic steps newly introduced relative to~\cite{BPZ2023}---namely the weighted-box Siegel construction in Lemma~\ref{lem:initial-pade} (including the box-volume gain $(2\mathcal{M})^{\frac{m}{2}D(D+1)}$ and the exact $m=4, \mathcal{O}=3D$ construction of $P_0, \dots, P_4$ with full Pad\'e vanishing on $0 \le v \le 3D$ and remainder bounds) and the support-restricted determinant and linear-form contradiction chain in the proof of Proposition~\ref{prop:repulsion} (for arbitrary $1 \le q \le m+1$, including $q < m+1$ and $0 \notin S$)---together with the parameter verifications of Table~\ref{tab:params} and Lemma~\ref{lem:chi-identity}, have been machine-verified from first principles in pure Lean~4 (zero external dependencies, zero \texttt{sorry}) in \texttt{Brocard.lean}, archived at \texttt{https://github.com/tearsofphoenix/brocard} (Zenodo DOI:\,10.5281/zenodo.25089816).
 \end{remark}
 
 \begin{thebibliography}{99}
-\bibitem{Bak2004} A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
 \bibitem{BH2006} D.~Berend and J.~E.~Harmse, \emph{On polynomial-factorial Diophantine equations}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{358} (2006), 1741--1779.
 \bibitem{BO1992} D.~Berend and C.~F.~Osgood, \emph{On the equation $P(x)=n!$ and a question of Erd\H{o}s}, J.\ Number Theory \textbf{42} (1992), 189--193.
-\bibitem{BV1983} E.~Bombieri and J.~Vaaler, \emph{On Siegel's lemma}, Invent.\ Math.\ \textbf{73} (1983), 11--32.
 \bibitem{Bro1876} H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
 \bibitem{Bro1885} H.~Brocard, \emph{Question 1532}, Nouv.\ Ann.\ Math.\ (3) \textbf{4} (1885), 391.
 \bibitem{BPZ2023} H.~M.~Bui, K.~Pratt, and A.~Zaharescu, \emph{Power savings for counting solutions to polynomial-factorial equations}, Adv.\ Math.\ \textbf{422} (2023), Paper No.\ 109021, 32 pp. (arXiv:2204.08423).
-\bibitem{Dus2010} P.~Dusart, \emph{Estimates of some functions over primes without R.H.}, arXiv:1002.0442 (2010).
 \bibitem{EG2020} A.~Epstein and J.~Glickman, \emph{C++ Brocard GitHub repository (computational verification of Brocard's problem up to $10^{15}$)}, \texttt{github.com/jhg023/brocard} (2020).
 \bibitem{EO1937} P.~Erd\H{o}s and R.~Obl\'ath, \emph{\"Uber Diophantische Gleichungen der Form $n! = x^p \pm y^p$ und $n! \pm m! = x^p$}, Acta Litt.\ Sci.\ Szeged \textbf{8} (1937), 241--255.
 \bibitem{ES1975} P.~Erd\H{o}s and J.~L.~Selfridge, \emph{The product of consecutive integers is never a power}, Illinois J.\ Math.\ \textbf{19} (1975), 292--301.
-\bibitem{Liu2026Comp} I.~Liu, \emph{Brocard's problem for double and multifactorials: verification to $10^{11}$, exact $2$-adic obstructions, effective-$abc$ closure, and formalization in Lean~4}, companion manuscript (\texttt{paper\_comp.tex}), \texttt{github.com/tearsofphoenix/brocard} (2026).
-\bibitem{Liu2026Padic} I.~Liu, \emph{Unified $p$-adic Haar obstruction theory and complete Baker explicit $abc$ closure for multifactorial, higher-power, and shifted Brocard equations}, companion manuscript (\texttt{paper\_padic\_baker.tex}), \texttt{github.com/tearsofphoenix/brocard} (2026).
 \bibitem{Luca2002} F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
 \bibitem{Nag1995} M.~Nagata, \emph{Rational approximations to linear forms in values of $G$-functions}, Acta Arith.\ \textbf{70} (1995), 313--341.
 \bibitem{Over1993} M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
@@ -875,7 +751,6 @@ All algebraic identities, Pad\'e constructions, degenerate-support nonvanishing 
 \bibitem{Ric1993} J.~H.~Rickert, \emph{Simultaneous rational approximations and related Diophantine equations}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{113} (1993), 461--472.
 \bibitem{Sieg1949} C.~L.~Siegel, \emph{Transcendental Numbers}, Ann.\ of Math.\ Stud.\ \textbf{16}, Princeton Univ.\ Press, 1949.
 \bibitem{Tak2021} W.~Takeda, \emph{On the finiteness of solutions for polynomial-factorial Diophantine equations}, Forum Math.\ \textbf{33} (2021), 361--374.
-\bibitem{Ter2026} P.~Terzi\'c, \emph{An analogue to Brocard's problem: the double factorial Diophantine equation}, ResearchGate preprint, DOI:\,10.13140/RG.2.2.23899.53287 (2026).
 \end{thebibliography}
 
 \end{document}
