@@ -30,6 +30,7 @@ mitm_delta
 arxiv_submission.tar.gz
 arxiv_theory.tar.gz
 arxiv_comp.tar.gz
+arxiv_padic_baker.tar.gz
 refs/
 
 # Python / OS clutter

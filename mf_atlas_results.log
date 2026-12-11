@@ -82,3 +82,16 @@ Range: 1 <= n <= 10000000 | Threads: 14 | Primes: 32, p_0=10000079..p_31=1000065
   a= +47: 2
   a= +48: 1
   a= +49: 5
+
+=== Multifactorial Brocard Sieve: n!_(6) + 1 = m^2 ===
+Range: 1 <= n <= 1000000000 | Threads: 14 | Primes: 42 (14+28), p_0=1000000007..p_41=1000000861
+  [Branch r=1/6: 166666667 terms] 100% ELIMINATED by exact modular obstruction (mod 3)!
+  [Branch r=4/6: 166666667 terms] 100% ELIMINATED by exact modular obstruction (mod 3)!
+  [Remaining branches r in {2,3,5,6}/6: 666666666 terms]
+=== COMPLETE k=6 in 26.09 s (38.33 M n/s) | Survivors (2): 3 14 ===
+
+=== Universal Higher-Power Exact Audit: n!! + 1 = m^ell (1 <= n <= 1000, ALL ell >= 3) ===
+Method: Exact prime-factorization gcd(v_p(n!! + 1)) in Python (verify_padic_baker.py)
+  Exact solutions for 1 <= n <= 1000, ALL ell >= 3: {(5, 2, 4)} (since 5!! + 1 = 16 = 2^4)
+=== COMPLETE universal higher-power base check (closes ALL ell >= 3 under Baker 2004, N_Baker <= 896) ===
+

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-title: "Brocard's Problem & Polynomial-Factorial Diophantine Equations: N^{5/6} Padé Bounds, 10^{11} Double-Factorial Verification, Exact 43/48 2-adic Obstructions, and 67-Theorem Pure Lean 4 Formalization"
+title: "Brocard's Problem & Polynomial-Factorial Diophantine Equations: N^{5/6} Padé Bounds, 10^{11} Verification, Unified p-adic Haar Obstruction Theory, Complete Baker Explicit abc Closure, and 84-Theorem Pure Lean 4 Formalization"
 message: "If you use these manuscripts, Lean 4 formalization, symbolic verification scripts, or C sieves in your research, please cite this repository and/or the accompanying manuscripts."
 type: software
-version: 1.0.0
+version: 2.0.0
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/tearsofphoenix/brocard"
@@ -17,7 +17,10 @@ keywords:
   - pade-approximation
   - double-factorial
   - multifactorial
-  - 2-adic-obstructions
+  - p-adic-haar-measure
+  - teichmuller-lift
+  - fermat-quotient
+  - baker-explicit-abc
   - abc-conjecture
   - frey-curve
   - lean4
@@ -37,3 +40,10 @@ references:
         given-names: Isaac
     year: 2026
     url: "https://github.com/tearsofphoenix/brocard/blob/main/paper_comp.pdf"
+  - type: article
+    title: "Unified p-adic Haar Obstruction Theory and Complete Baker Explicit abc Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations"
+    authors:
+      - family-names: Liu
+        given-names: Isaac
+    year: 2026
+    url: "https://github.com/tearsofphoenix/brocard/blob/main/paper_padic_baker.pdf"

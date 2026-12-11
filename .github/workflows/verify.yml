@@ -21,20 +21,23 @@ jobs:
       - name: Install SymPy
         run: pip install sympy
 
-      - name: "[1/4] Run Exact Symbolic & Rational Audit Suite (9/9)"
+      - name: "[1/5] Run Exact Symbolic & Rational Audit Suite (9/9)"
         run: python3 verify_pade_m4.py
+
+      - name: "[2/5] Run Unified p-adic Haar & Baker Closure Audit (6/6)"
+        run: python3 verify_padic_baker.py
 
       - name: Install Elan & Pure Lean 4.36.0 (Zero Mathlib Dependencies)
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: "[2/4] Build & Axiom-Audit Brocard.lean (67 Theorems, 0 sorry)"
+      - name: "[3/5] Build & Axiom-Audit Brocard.lean (84 Theorems, 0 sorry)"
         run: |
           lake build
           THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-          if [ "$THM_COUNT" -ne 67 ]; then
-            echo "ERROR: Expected 67 public theorems in Brocard.lean, found ${THM_COUNT}!"
+          if [ "$THM_COUNT" -ne 84 ]; then
+            echo "ERROR: Expected 84 public theorems in Brocard.lean, found ${THM_COUNT}!"
             exit 1
           fi
           AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -69,6 +72,23 @@ jobs:
           #print axioms Brocard.df_2adic_survival_decomp
           #print axioms Brocard.df_2adic_exact_closed_form
           #print axioms Brocard.df_2adic_haar_asymptotic_bounds
+          #print axioms Brocard.multifactorial_pow_ge_factorial
+          #print axioms Brocard.mf6_known_solutions
+          #print axioms Brocard.mf6_mod6_obstruction
+          #print axioms Brocard.df_odd_shift_mod8_eq4_obstruction
+          #print axioms Brocard.df_mod7_bijective_two_pow
+          #print axioms Brocard.df_mod1_bijective_half_two_pow
+          #print axioms Brocard.mf4_block_prod_congr
+          #print axioms Brocard.mf4_mod3_bijective_two_pow
+          #print axioms Brocard.mf4_2adic_exact_closed_form
+          #print axioms Brocard.primeBlockProd_step_congr
+          #print axioms Brocard.primeBlockProd_teichmuller_fermat_congr
+          #print axioms Brocard.mf_prime_ratio_slope_congr
+          #print axioms Brocard.abc_closure_mf_power_general
+          #print axioms Brocard.baker_closure_mf_power_general
+          #print axioms Brocard.abc_closure_mf3456_1e9_certs
+          #print axioms Brocard.abc_closure_df_powers_1e9_certs
+          #print axioms Brocard.baker_closure_mf1_to_6_and_powers_certs
           EOF
           )"
           echo "$AXIOM_OUT"
@@ -77,7 +97,7 @@ jobs:
             exit 1
           fi
 
-      - name: "[3/4] Compile & Self-Test C Sieves"
+      - name: "[4/5] Compile & Self-Test C Sieves"
         run: |
           gcc -O3 -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
           DF2_OUT="$(./df_brocard_sieve_v2 1000000 4 14 28)"
@@ -90,17 +110,20 @@ jobs:
           echo "$MF4_OUT" | grep -q "Survivors (4): 3 10 14 26"
           MF5_OUT="$(./mf_atlas_sieve mf 5 100000 4)"
           echo "$MF5_OUT" | grep -q "Survivors (3): 3 8 12"
+          MF6_OUT="$(./mf_atlas_sieve mf 6 100000 4)"
+          echo "$MF6_OUT" | grep -q "Survivors (2): 3 14"
           POW_OUT="$(./mf_atlas_sieve pow 100000 4)"
           echo "$POW_OUT" | grep -q "r=3 surv=0, r=5 surv=0, r=7 surv=0"
           OFF_OUT="$(./mf_atlas_sieve offset 50 100000 4)"
           echo "$OFF_OUT" | grep -q "Total survivors=61"
           gcc -O3 -pthread brocard_v2.c -o brocard_v2 -lm
 
-      - name: "[4/4] Clean LaTeX Build Audit (Theory & Companion Papers)"
+      - name: "[5/5] Clean LaTeX Build Audit (All 3 Manuscripts)"
         uses: xu-cheng/latex-action@v3
         with:
           root_file: |
             paper_draft.tex
             paper_comp.tex
+            paper_padic_baker.tex
           latexmk_use_lualatex: false
           args: -pdf -interaction=nonstopmode
