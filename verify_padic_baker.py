@@ -417,7 +417,30 @@ def check_5_odd_primes_and_crt() -> None:
     assert coprime6_obstructed == Fraction(13813, 13824)  # 99.9204%
     all6_obstructed = 1 - (Fraction(1, 1) + 0 + Fraction(1, 16) + Fraction(5, 16) + 0 + mu6_b5) / 6
     assert all6_obstructed == Fraction(31957, 41472)  # 77.0568%
-    print(f"  PASS: Universal odd-prime lifting (p=5..31); p=3 91/96 coprime; k=6 13813/13824 (99.92%) coprime, 31957/41472 (77.06%) all.")
+    # 5E: Verify Block-Cube law R_{s+1}(m) ≡ R_s(m)^3 (mod 3^(2s)) & Block-Square law R_{r+1}(m) ≡ R_r(m)^2 (mod 2^(r+2))
+    for a, k in [(2, 3), (2, 6), (5, 6)]:
+        for s in range(2, 6):
+            mod = 3 ** (2 * s)
+            for m in [0, 1, 2, 7, 16, 25]:
+                Rs = 1
+                for i in range(1, 2 * (3 ** (s - 1)) + 1):
+                    Rs = (Rs * (a + (m + i) * k)) % mod
+                Rs1 = 1
+                for i in range(1, 2 * (3 ** s) + 1):
+                    Rs1 = (Rs1 * (a + (m + i) * k)) % mod
+                assert Rs1 == pow(Rs, 3, mod)
+    for a in [3, 5]:
+        for r in range(4, 10):
+            mod = 1 << (r + 2)
+            for m in [0, 1, 2, 3]:
+                Rr = 1
+                for i in range(1, (1 << (r - 1)) + 1):
+                    Rr = (Rr * (a + (m + i) * 6)) % mod
+                Rr1 = 1
+                for i in range(1, (1 << r) + 1):
+                    Rr1 = (Rr1 * (a + (m + i) * 6)) % mod
+                assert Rr1 == pow(Rr, 2, mod)
+    print(f"  PASS: Universal odd-prime lifting (p=5..31); block-cube/square laws; p=3 91/96 coprime; k=6 13813/13824 (99.92%) coprime, 31957/41472 (77.06%) all.")
 
 
 def check_6_baker_closure() -> None:

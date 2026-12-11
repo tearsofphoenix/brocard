@@ -70,11 +70,12 @@ Audited across **6/6 exact rational & numerical stages** (`verify_padic_baker.py
 | :--- | :--- | :--- |
 | `paper_draft.tex` / `paper_draft.pdf` | **Theory Manuscript** | Self-contained AMS LaTeX paper (Theorems 1.1–1.6, 8-way barrier audit); **0 errors, 0 warnings, 0 overfull hboxes** |
 | `paper_comp.tex` / `paper_comp.pdf` | **Companion Paper** | AMS computational & formalization paper ($10^{11}$ record, $43/48$ $2$-adic theorem, effective-$abc$/Baker closure, variant atlas); **0 errors, 0 warnings, 0 overfull hboxes** |
-| `paper_padic_baker.tex` / `paper_padic_baker.pdf` | **Paper 3 (v2.0.0)** | AMS unified $p$-adic Haar obstruction theory & complete Baker (2004) explicit $abc$ closure (13 pp.); **0 errors, 0 warnings, 0 overfull hboxes** |
+| `paper_padic_baker.tex` / `paper_padic_baker.pdf` | **Paper 3 (v2.0.0)** | AMS unified $p$-adic Haar obstruction theory & complete Baker (2004) explicit $abc$ closure (14 pp.); **0 errors, 0 warnings, 0 overfull hboxes** |
 | `Brocard.lean` (`lakefile.toml`, `lean-toolchain`) | **Lean 4 Verified** | **84 machine-verified theorems** (4,773 lines) in pure **Lean 4.36.0** (`lake build` PASS, 0 warnings, 0 `sorry`, `#print axioms` clean, **0 external dependencies**) |
 | `df_brocard_sieve_v2.c` & `df_brocard_1e11.log` | **$10^{11}$ World Record** | Exhaustive verification of $n!!+1=m^2$ to **$10^{11}$** in **1128.53 s** (88.61 M $n$/s, 42 primes $> 10^{11}$): exact survivors `{3, 4, 5, 6}` |
 | `mf_atlas_sieve.c` & `mf_atlas_results.log` | **Variant Atlas** | Exhaustive sweeps for $n!_{(3,4,5,6)}+1=m^2$ ($10^9$), $n!!+1=m^{3,5,7}$ ($10^9$), exact $\forall \ell \ge 3$ ($n \le 1000$), and $n!!+a=m^2$ ($1 \le |a| \le 50$, $10^7$) |
 | `verify_pade_m4.py` & `verify_padic_baker.py` | **Symbolic Audits** | 9/9 Padé & rational audit suite + 6/6 unified $p$-adic Haar & Baker closure audit suite — **100% PASS** |
 | `verify_all.sh` & `.github/workflows/verify.yml` | **Reproducible CI** | 7-stage end-to-end automated verification script + GitHub Actions workflow |
-| `LICENSE` & `CITATION.cff` | **Release Metadata** | MIT License (2026 Isaac Liu) & CFF 1.2.0 citation metadata (v2.0.0) |
+| `SUBMISSION_GUIDE.md` | **Submission Guide** | Consolidated arXiv/journal submission plan, exact unconditional vs. conditional boundary, and primary-source bibliography audit |
+| `LICENSE` & `CITATION.cff` | **Release Metadata** | MIT License (2026 Isaac Liu) & CFF 1.2.0 citation metadata (v2.0.1) |
 | `df_brocard_sieve.c`, `df_brocard_1e10.log`, `brocard_v2.c`, `mitm_delta.c`, `analyze_brocard.py` | **Companion Tools** | v1 $10^{10}$ sieve + classical Brocard $n!+1=x^2$ computational tools |

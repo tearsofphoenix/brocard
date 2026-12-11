@@ -495,22 +495,23 @@ Lean~4 theorem identifier & Verified statement \\
 \end{tabular}
 \end{table}
 
-An automated \texttt{\#print axioms} audit confirms zero \texttt{sorryAx} and zero non-standard axioms across all $67$ theorems.
+An automated \texttt{\#print axioms} audit confirms zero \texttt{sorryAx} and zero non-standard axioms across all $67$ theorems (a subsequent companion study~\cite{Liu2026Padic} extends \texttt{Brocard.lean} with Part~10 to $84$ theorems, generalizes the $p$-adic Haar theory to all primes $p$, and sharpens the Baker bound above from $34{,}248$ to $14{,}609$).
 All source files, Lean~4 proofs, C~sieves, verification logs, and the single-command audit pipeline (\texttt{verify\_all.sh}, mirrored in GitHub Actions CI) are publicly archived at \url{https://github.com/tearsofphoenix/brocard}.
 
 \begin{thebibliography}{99}
 \bibitem{Bak2004} A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
 \bibitem{Bro1876} H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
-\bibitem{Bro1885} H.~Brocard, \emph{Question 1532}, Nouv.\ Corresp.\ Math.\ \textbf{4} (1885), 391.
-\bibitem{EG2020} A.~Epstein and J.~Glickman, \emph{Computational verification of Brocard's problem up to $10^{15}$}, GitHub repository \url{https://github.com/jhg023/brocard} (2020).
+\bibitem{Bro1885} H.~Brocard, \emph{Question 1532}, Nouv.\ Ann.\ Math.\ (3) \textbf{4} (1885), 391.
+\bibitem{EG2020} A.~Epstein and J.~Glickman, \emph{C++ Brocard GitHub repository (computational verification of Brocard's problem up to $10^{15}$)}, \url{https://github.com/jhg023/brocard} (2020).
 \bibitem{Liu2026Theory} I.~Liu, \emph{Improved power savings for polynomial-factorial equations, multifactorials, and explicit semistable $abc$-reductions for Brocard's problem}, companion manuscript (\texttt{paper\_draft.tex}), \url{https://github.com/tearsofphoenix/brocard} (2026).
+\bibitem{Liu2026Padic} I.~Liu, \emph{Unified $p$-adic Haar obstruction theory and complete Baker explicit $abc$ closure for multifactorial, higher-power, and shifted Brocard equations}, companion manuscript (\texttt{paper\_padic\_baker.tex}), \url{https://github.com/tearsofphoenix/brocard} (2026).
 \bibitem{Luca2002} F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
 \bibitem{Over1993} M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
 \bibitem{Ram1913} S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.
 \bibitem{Rob1983} G.~Robin, \emph{Estimation de la fonction de Tchebychef $\theta$ sur le $k$-i\`eme nombre premier et grandes valeurs de la fonction $\omega(n)$ nombre de diviseurs premiers de $n$}, Acta Arith.\ \textbf{42} (1983), 367--389.
 \bibitem{RS1962} J.~B.~Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J.\ Math.\ \textbf{6} (1962), 64--94.
 \bibitem{Sch1976} L.~Schoenfeld, \emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II}, Math.\ Comp.\ \textbf{30} (1976), 337--360.
-\bibitem{Ter2026} P.~Terzi\'c, \emph{Brocard's problem for double factorials}, ResearchGate preprint, DOI:\,10.13140/RG.2.2.23899.53287 (2026).
+\bibitem{Ter2026} P.~Terzi\'c, \emph{An analogue to Brocard's problem: the double factorial Diophantine equation}, ResearchGate preprint, DOI:\,10.13140/RG.2.2.23899.53287 (2026).
 \end{thebibliography}
 
 \end{document}

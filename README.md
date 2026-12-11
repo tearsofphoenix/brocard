@@ -41,7 +41,7 @@ The identical pipeline is configured in `.github/workflows/verify.yml` for GitHu
 
 - `paper_draft.tex` / `paper_draft.pdf` — Theory manuscript (*Improved Power Savings for Polynomial-Factorial Equations, Multifactorials, and Explicit Semistable $abc$-Reductions for Brocard's Problem*, AMS `amsart`, MSC 2020 `11D61, 11J82, 11G05, 11Y50`, 0 warnings, 0 overfull hboxes).
 - `paper_comp.tex` / `paper_comp.pdf` — Companion computational & formalization manuscript (*Brocard's Problem for Double and Multifactorials: Verification to $10^{11}$, Exact $2$-adic Obstructions, Effective-$abc$ Closure, and Formalization in Lean 4*, AMS `amsart`, 0 warnings, 0 overfull hboxes).
-- `paper_padic_baker.tex` / `paper_padic_baker.pdf` — Third manuscript (*Unified $p$-adic Haar Obstruction Theory and Complete Baker Explicit $abc$ Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations*, AMS `amsart`, 13 pp., 0 warnings, 0 overfull hboxes).
+- `paper_padic_baker.tex` / `paper_padic_baker.pdf` — Third manuscript (*Unified $p$-adic Haar Obstruction Theory and Complete Baker Explicit $abc$ Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations*, AMS `amsart`, 14 pp., 0 warnings, 0 overfull hboxes).
 - `Brocard.lean`, `lakefile.toml`, `lean-toolchain` — Pure **Lean 4.36.0** formalization (**84 machine-verified theorems**, 4,773 lines, zero external dependencies / zero Mathlib cache required, 0 `sorry`, 0 custom axioms): Parts 1–9 (67 theorems) plus Parts 10A–10D (17 new theorems covering $(n!_{(k)})^k \ge n!$, $k=2$ all-branch pushforward, $k=4$ arbitrary-$r$ exact $2$-adic closed form, universal odd-prime Teichmüller–Fermat-quotient lifting & slope, and universal pure-$\mathbb{N}$ effective-$abc$ & Baker closure certificates).
 - `verify_pade_m4.py` — 9-test exact symbolic & rational verification suite (`fractions.Fraction` throughout) for `paper_draft.tex` and `paper_comp.tex`.
 - `verify_padic_baker.py` — 6-stage exact rational & numerical audit suite verifying every theorem, closed form, resonance, and Baker/effective-$abc$ bound in `paper_padic_baker.tex`.
@@ -50,4 +50,4 @@ The identical pipeline is configured in `.github/workflows/verify.yml` for GitHu
 - `df_brocard_sieve.c` & `df_brocard_1e10.log` — v1 double-factorial sieve verifying $1 \le n \le 10^{10}$ in 123.77 s.
 - `brocard_v2.c`, `brocard_sieve.c`, `mitm_delta.c`, `analyze_brocard.py` — Companion tools for classical Brocard $n! + 1 = x^2$.
 - `.github/workflows/verify.yml` & `verify_all.sh` — Reproducible CI and local one-click verification.
-- `LICENSE`, `CITATION.cff`, `REPORT.md` — MIT license, CFF 1.2.0 citation metadata (v2.0.0), and detailed technical research report.
+- `SUBMISSION_GUIDE.md`, `REPORT.md`, `LICENSE`, `CITATION.cff` — Referee-audited arXiv/journal submission guide (epistemic boundary, target venues, bibliography audit), detailed technical research report, MIT license, and CFF 1.2.0 citation metadata (v2.0.1).
