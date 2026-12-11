@@ -28,23 +28,25 @@
 3. **初步判断 3（“Lemma 3.2 加权盒子等价于变量替换 $x \to x/(2\mathcal{M})$，BPZ 很可能已经隐含使用”）——证伪。**
    - **BPZ 并未使用加权盒子，也未使用逐行界**：核对 BPZ Lemma 4.4（L555–557），BPZ 直接在等边立方体上调用 Thue–Siegel 引理（Lemma 4.3），且对所有线性方程 $v \in [D+1, \mathcal{O}]$ 的系数统一取最坏一致上界 $(2\mathcal{M})^{\mathcal{O}}$（见 BPZ L557），得到高度指数
      $$\alpha_{\mathrm{BPZ}}(m, \varepsilon_0) = \frac{(m - \varepsilon_0)(m + 1 - \varepsilon_0)}{\varepsilon_0}.$$
-     代入 $m = 2$（$\gamma = 3 - \varepsilon_0$），最大化 $\theta = \frac{\gamma - 2}{\alpha_{\mathrm{BPZ}} + \gamma} = \frac{(1-\varepsilon_0)\varepsilon_0}{(3-\varepsilon_0)(2-\varepsilon_0+\varepsilon_0)} = \frac{\varepsilon_0(1-\varepsilon_0)}{2(3-\varepsilon_0)}$，极大值恰好在 $\varepsilon_0 = 3 - 2\sqrt{2}$ 处取得：
+     代入 $m = 2$（$\gamma = 3 - \varepsilon_0$），Padé 矛盾条件 $\chi < 1$（见 BPZ L401–418）给出
+     $$\theta < \frac{\gamma - 2}{2\alpha_{\mathrm{BPZ}} + \gamma} = \frac{(1-\varepsilon_0)\varepsilon_0}{2(2-\varepsilon_0)(3-\varepsilon_0) + \varepsilon_0(3-\varepsilon_0)} = \frac{\varepsilon_0(1-\varepsilon_0)}{(3-\varepsilon_0)(4-\varepsilon_0)},$$
+     右端在 $\varepsilon_0 \in (0, 1)$ 上的极大值恰好在 $\varepsilon_0 = 2 - \sqrt{2} \approx 0.58579$ 处取得：
      $$\theta_{\mathrm{BPZ}} = 17 - 12\sqrt{2} \approx 0.029437, \qquad 1 - \theta_{\mathrm{BPZ}} = 12\sqrt{2} - 16 \approx 0.970563.$$
-     这就是 BPZ 在 L294–302 与 L700–710 中得出 $12\sqrt{2}-16$ 作为其方法极限的精确来源。
+     这就是 BPZ 在 L408–418 中得出 $12\sqrt{2}-16$ 作为其方法极限的精确来源。
    - **变量替换 $x \to x/(2\mathcal{M})$ 并不能给出 Lemma 3.2 的指数**：若仅做朴素代换 $y = 2\mathcal{M} x$ 并在等边立方体中寻找整系数 $\tilde{p}_{i,k} \in \mathbb{Z}$，则换回原变量后 $p_{i,k} = (2\mathcal{M})^k \tilde{p}_{i,k}$ 被强迫为 $(2\mathcal{M})^k$ 的倍数，白白丢掉了整格点区域体积增益 $(2\mathcal{M})^{\frac{m}{2}D(D+1)}$！按行界但无盒子体积增益只能给出 $\alpha_{\mathrm{row}} = \frac{\gamma^2 - 1}{2\varepsilon_0}$，远逊于 Lemma 3.2 的加权盒子指数 $\alpha_{\mathrm{wbox}} = \frac{\gamma^2 - (m+1)}{2\varepsilon_0}$。
 
 ### 2.2 定量消融分析：为何三项改进缺一不可？
 
 对一般多项式（$\kappa = 2$），Padé 矛盾条件为 $\chi = \frac{1 + \alpha\theta}{(\gamma-1) - (\alpha+\gamma)\theta} < 1$，等价于
 $$\theta < \theta_{\mathrm{Pad\acute{e}}}(m, \varepsilon_0) := \frac{\gamma - 2}{2\alpha + \gamma},$$
-同时导数分母阶数 $a\mathcal{M} \ll \mathcal{M}^{m+2} D/N$ 给出硬天花板 $\theta \le \frac{1}{m+2}$。下表独立计算了各类变体的最优 $\theta_{\max}$（精确到 5 位小数）：
+同时导数分母阶数 $a\mathcal{M} \ll \mathcal{M}^{m+2} D/N$ 给出硬天花板 $\theta \le \frac{1}{m+2}$。下表独立计算了各类变体的最优 $\sup \theta_{\mathrm{Pad\acute{e}}}$（精确到 5 位小数；当无约束 Padé 阈值超过 $\frac{1}{m+2}$ 时统一标出截断）：
 
 | $m$ | 导数分母上限 $\frac{1}{m+2}$ | BPZ 均匀 Siegel ($\varepsilon_0 < 1$) | BPZ 均匀 Siegel + 支撑限制 ($\varepsilon_0 < m$) | 仅逐行界（无加权体积）+ 支撑限制 ($\varepsilon_0 < m$) | 加权盒子 + 无支撑限制 ($\varepsilon_0 < 1$) | **加权盒子 + 支撑限制 ($\varepsilon_0 < m$)** |
 |---:|---:|---:|---:|---:|---:|---:|
-| 2 | $0.25000$ | **$0.02944$** (BPZ 极限) | $0.02944$ | $0.03981$ | $0.05719$ | $0.05719$ |
-| 3 | $0.20000$ | $0.06666$ | $0.07180$ | $0.09772$ | $0.10557$ | $0.13397$ |
-| **4** | **$0.16667$** | $0.07142$ | $0.11111$ | $0.14424$ | $0.13332$ | **$0.20000 \to$ 截断为 $1/6$** |
-| 5 | $0.14286$ | $0.07142$ | $0.14018$ | $0.14286$ | $0.14286$ | $0.25573 \to$ 截断为 $1/7$ |
+| 2 | $0.25000$ | **$0.02944$** (BPZ 极限) | $0.02944$ | $0.03899$ | $0.05719$ | $0.05719$ |
+| 3 | $0.20000$ | $0.06667$ | $0.07180$ | $0.09413$ | $0.12500$ | $0.13397$ |
+| **4** | **$0.16667$** | $0.07143$ | $0.11111$ | $0.14424$ | $0.13333$ | **$0.20000 \to$ 截断为 $1/6$** |
+| 5 | $0.14286$ | $0.06667$ | $0.14590 \to$ 截断为 $1/7$ | $0.18770 \to$ 截断为 $1/7$ | $0.12500$ | $0.25464 \to$ 截断为 $1/7$ |
 
 **关键结论**：
 - 任何**单独**保留 1 项或 2 项改进的组合在 $m=4$ 处均无法达到 $1/6 \approx 0.16667$（最高仅 $0.14424$）。
@@ -227,21 +229,10 @@ $$\theta < \theta_{\mathrm{Pad\acute{e}}}(m, \varepsilon_0) := \frac{\gamma - 2}
      - 第一因子：因为 $P_i \in \mathbb{Z}[x]$，多项式求导除以阶乘 $\frac{P_i^{(k-\ell)}(x)}{(k-\ell)!} = \sum_v p_{i,v} \binom{v}{k-\ell} x^{v-(k-\ell)} \in \mathbb{Z}[x]$，且 $T \in \mathbb{Z}[x]$，故第一因子属于 $\mathbb{Z}[x]$（次数 $\le D + (k-\ell)(\mathcal{M}-1) \le D + (k-\ell)\mathcal{M}$）。
      - 第二因子：
        - 当 $i = 0$ 时，$\omega_0 \equiv 1$，仅 $\ell = 0$ 项为 $1 \in \mathbb{Z}[x]$，其余为 $0$，平凡成立。
-       - 当 $1 \le i \le m$ 时，由 $\omega_i(x) = \prod_{j=1}^{\beta_i-1}(1-jx)^{-1/r}$ 及广义 Leibniz 法则：
+       - 当 $1 \le i \le m$ 时，由 $\omega_i(x) = \prod_{j=1}^{\beta_i-1}(1-jx)^{-1/r}$ 及广义 Leibniz 法则，
          $$\frac{1}{\ell!}\frac{\omega_i^{(\ell)}(x)}{\omega_i(x)} = \sum_{n_1 + \dots + n_{\beta_i-1} = \ell} \prod_{j=1}^{\beta_i-1} (-1)^{n_j}\binom{-1/r}{n_j} \frac{j^{n_j}}{(1-jx)^{n_j}}.$$
-         注意每一因子中 $(-1)^{n_j}\binom{-1/r}{n_j} = \frac{\prod_{t=0}^{n_j-1}(tr+1)}{r^{n_j} n_j!}$。Wait——这里 BPZ Lemma 6.4 的精妙之处在于**不**用 $r^{2n_j}$，而是直接观察 $(1 - jx)^{-\ell}$ 乘以 $T(x)^\ell = r^\ell \prod_{t=1}^{\mathcal{M}}(1-tx)^\ell$ 后：**$n_j!$ 是否真被消去了？**
-         - **请仔细核对这一点！** 看 $r^\ell \cdot (-1)^{n_j}\binom{-1/r}{n_j}$：
-           如果把 $r^{2\ell}$ 换成 $r^\ell$，能否消去 $n_j!$？！
-           **检验 $r=2, n_j=2$**：$(-1)^2 \binom{-1/2}{2} = \frac{1 \cdot 3}{2^2 \cdot 2!} = \frac{3}{8}$！乘以 $r^2 = 4$ 是 $3/2 \notin \mathbb{Z}$！！
-           **等等！！停下来！！快检查 `P_i^{<k>}` 里 $T(x)$ 本身含有一个因子 $r$！！**
-           计算 $T(x)^\ell = r^\ell \prod_{t=1}^{\mathcal{M}}(1-tx)^\ell$！所以 $\frac{T(x)^\ell}{\ell!}\frac{\omega_i^{(\ell)}}{\omega_i}$ 已经自带了一个 $r^\ell$！
-           再乘以 Lemma 5.1(1) 声称的分母 $r^k$（$k \ge \ell$），合起来总共有 $r^{\ell + k} \ge r^{2\ell}$ 个因子 $r$！！
-           验证 $r=2, \ell=2$：
-           - $\frac{T(x)^2}{2!}\frac{\omega_i''}{\omega_i}$ 中，分子自带 $T^2$ 的 $r^2 = 4$，乘以 $\frac{3}{8}$ 得 $\frac{3}{2}$——分母恰好整除 $r^2 = 4$（实际仅需 $2$）！
-           - 一般地，$r^\ell \cdot r^\ell \binom{-1/r}{n_j} = r^{2\ell} \binom{-1/r}{n_j}$；而 $\prod_j \binom{-1/r}{n_j}$ 的分母由 Lemma 3.1 整除 $\prod_j r^{2n_j} = r^{2\ell}$！
-           - 因为 $T^\ell$ 自带 $r^\ell$，故 $\frac{T^\ell}{\ell!}\frac{\omega_i^{(\ell)}}{\omega_i}$ 的系数分母整除 $r^{2\ell} / r^\ell = r^\ell \mid r^k$！！
-           - 惊险但**完全正确**！（我们的独立精确有理数脚本也已在全部 14 组测试中逐项断言了 `(c * r**k).denominator == 1`，全部通过！）
-     - 次数界：$(1-jx)^{-n_j}$ 乘以 $\prod_{t=1}^{\mathcal{M}}(1-tx)^\ell$ 为整系数多项式，次数 $\le \ell\mathcal{M} - \ell \le \ell\mathcal{M}$，故 $P_i^{\langle k \rangle}$ 次数 $\le D + (k-\ell)\mathcal{M} + \ell\mathcal{M} = D + k\mathcal{M}$。
+         乘以 $T(x)^\ell = r^\ell \prod_{t=1}^{\mathcal{M}}(1-tx)^\ell$ 后，多项式因子 $\prod_{t=1}^{\mathcal{M}}(1-tx)^\ell / \prod_{j=1}^{\beta_i-1}(1-jx)^{n_j}$ 属于 $\mathbb{Z}[x]$（因 $\beta_i - 1 < \mathcal{M}$ 且 $n_j \le \ell$），其次数为 $\ell\mathcal{M} - \ell \le \ell\mathcal{M}$。至于有理系数 $\prod_{j=1}^{\beta_i-1} (-1)^{n_j}\binom{-1/r}{n_j}$，由 Lemma 3.1（BPZ Lemma 4.1）知其分母整除 $\prod_{j=1}^{\beta_i-1} r^{2n_j} = r^{2\ell}$；由于 $T(x)^\ell$ 自身已携带因子 $r^\ell$，相乘后剩余分母仅整除 $r^{2\ell}/r^\ell = r^\ell$，而 $\ell \le k$ 故整除 $r^k$（$k!$ 因子在此被完全消去）。结合第一因子属于 $\mathbb{Z}[x]$，即得 $r^k P_i^{\langle k \rangle} \in \mathbb{Z}[x]$（独立精确有理数脚本亦在全部测试中逐项验证了 `(c * r**k).denominator == 1`）。
+     - 次数界：$\deg P_i^{\langle k \rangle} \le D + (k-\ell)\mathcal{M} + \ell\mathcal{M} = D + k\mathcal{M}$。
      - 项 (2)：$R^{\langle k \rangle} = \sum_{i=0}^m P_i^{\langle k \rangle}\omega_i = \sum_{s=1}^q P_{i_s}^{\langle k \rangle}\omega_{i_s}$，因为 $P_i \equiv 0 \implies P_i^{\langle k \rangle} \equiv 0$。
   4. **项 (4) 大小界核验（L638–652）**：
      - 由 $|p_{i,v}| \le B_0 (2\mathcal{M})^v$ 及 $\binom{v}{k-\ell} \le 2^v$、$4\mathcal{M}/n_0 \le 4\mathcal{M}/N \le 1/2$：
@@ -296,7 +287,7 @@ $$\theta < \theta_{\mathrm{Pad\acute{e}}}(m, \varepsilon_0) := \frac{\gamma - 2}
 
 1. **7 组满支撑（$q=5$）实例**：覆盖 $r=2$ 的 $D \in \{6, 8, 10, 12\}$、多组 $\beta$ 元组（含非等差 $(4,6,8,12)$ 与稀疏 $(2,6,10,14)$）以及 $r=3, \beta=(3,6,9,12)$；
 2. **5 组刻意构造的退化支撑（$q = 4$ 与 $q = 3$）实例**：包含 $0 \in S$（如 $P_4 \equiv 0$ 或 $P_3=P_4 \equiv 0$）以及 **$0 \notin S$**（$P_0 \equiv 0$、$P_0=P_4 \equiv 0$、$P_0=P_1 \equiv 0$）；
-3. **2 组高零点重数压力测试（$x = 0$ 处 $a = 17$ 与 $a = 15$）**：在 $T(0) = r \neq 0$ 但 $\operatorname{ord}_0(\widetilde{\Delta}_S) = a$ 极大的奇异点上直接检验 Lemma 4.3 与 Lemma 5.1(3)。
+3. **2 组 $x = 0$ 处高零点重数额外压力测试（$a = 17$ 与 $a = 15$）**：注意 Lemma 4.3 的陈述显式要求 $\alpha \in \mathbb{C}\setminus\{0\}$，因此 $x = 0$ 不在 Lemma 4.3 的字面适用范围内；但 Lemma 4.3 的证明实际仅依赖多项式恒等式与 $T(\alpha) \neq 0$（而 $T(0) = r \neq 0$），故在 $x = 0$ 处可将这两组测试作为额外的边界高重数压力测试，用以检验 $a > 0$ 时的秩跳升机制。
 
 每组实例均以精确有理数逐项断言：
 - Lemma 3.1：所有 Taylor 系数 $b_{i,\ell} \ge 0$、分母整除 $r^{2\ell}$、上界 $\le 2^{\beta_i}(2\beta_i)^\ell$；
@@ -837,4 +828,4 @@ if __name__ == "__main__":
 === ALL 14 INDEPENDENT EXACT-RATIONAL AUDIT TESTS PASSED ===
 ```
 
-**数值现象评注**：最后两条高重数压力测试尤为说明问题——在 $x = 0$ 处（$T(0) = r = 2 \neq 0$），$q=3$ 时 $a = \operatorname{ord}_0(\widetilde{\Delta}_S) = 17$，$q=5$ 时 $a = 15$，矩阵在 $k < a+q-1 = 19$ 之前秩始终亏缺为 $q - 1$，并**恰好在 Lemma 4.3 给出的精确紧界 $k = a + q - 1 = 19$ 处**跳升为满秩 $q$（选出 `k=[0,1,19]` 与 `k=[0,1,2,3,19]`）。这从实验上直接验证了 Lemma 4.3 不仅正确，而且其上界 $a + q - 1$ 紧到精确整数。
+**数值现象评注**：需注明 Lemma 4.3 的字面条件要求 $\alpha \neq 0$，因此最后两条 $x = 0$ 处的检验并不在 Lemma 4.3 的直接适用范围内，而是利用其证明实际上仅依赖 $T(\alpha) \neq 0$（且 $T(0) = r = 2 \neq 0$）所做的**额外高重数压力测试**。测试显示，当 $q=3$（$a = \operatorname{ord}_0(\widetilde{\Delta}_S) = 17$）与 $q=5$（$a = 15$）时，矩阵在 $k < a+q-1 = 19$ 之前秩始终亏缺为 $q - 1$，并恰好在 $k = a + q - 1 = 19$ 处跳升为满秩 $q$（选出 `k=[0,1,19]` 与 `k=[0,1,2,3,19]`），与 Lemma 4.3 的上界 $a + q - 1$ 严丝合缝。
