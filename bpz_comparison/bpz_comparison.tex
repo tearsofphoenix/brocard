@@ -1,0 +1,46 @@
+% =====================================================================
+% Comparison with BPZ 2023 -- drop-in subsection for paper_draft.tex.
+% Suggested placement: end of the Introduction (before Section 2), via
+%     \input{bpz_comparison/bpz_comparison}
+% Needs only amsmath + booktabs (already loaded in paper_draft.tex).
+% Every number below is reproduced by bpz_comparison/ablation_table.py.
+% =====================================================================
+
+\subsection{Comparison with the method of Bui--Pratt--Zaharescu}\label{subsec:bpz-comparison}
+
+Our argument follows the architecture of~\cite{BPZ2023}: counting $(m+1)$-tuples of admissible integers, simultaneous rational approximation of $\omega_1(1/n),\dots,\omega_m(1/n)$ with common denominator $x$, Siegel--Nagata Pad\'e approximants, and a multiplicity estimate. It departs from~\cite{BPZ2023} in exactly three places:
+\begin{enumerate}
+\item[(i)] \emph{Tuple order.} We work with $(m+1)$-tuples for general $m$, and take $m=4$ for Theorem~\ref{thm:main}. \cite{BPZ2023} uses $m = 2$.
+\item[(ii)] \emph{Weighted-box Siegel lemma} (Lemma~\ref{lem:initial-pade}). The $k$-th coefficient of each $P_i$ is sought in $[0, X_0(2\mathcal{M})^k]$ rather than in a cube with a uniform matrix-entry bound. The factor $(2\mathcal{M})^{v-k}$ in the $v$-th equation cancels against $(2\mathcal{M})^k$, and the box keeps the full lattice volume $(2\mathcal{M})^{\frac m2 D(D+1)}$. This lowers the height exponent to $\alpha = \frac{\gamma^2-(m+1)}{2\varepsilon_0}$. (A substitution $x \mapsto x/(2\mathcal{M})$ does not achieve this, since it forces $(2\mathcal{M})^k \mid p_{i,k}$ and loses that volume.)
+\item[(iii)] \emph{Support restriction} (Lemma~\ref{lem:det-nonzero} and the proof of Proposition~\ref{prop:repulsion}). Nonvanishing is proved only for the $q\times q$ determinant on $S = \{i : P_i \not\equiv 0\}$. This suffices because every coordinate of the target vector $\mathbf p = (x, n^{\beta_1/r}x_1, \dots, n^{\beta_m/r}x_m)$ is a positive integer, so $\mathbf p_S \neq \mathbf 0$ for every non-empty $S$. It removes the restriction $\varepsilon_0 < 1$, which is needed when all $P_i$ must be non-zero, and allows any $\varepsilon_0 \in (0, m)$.
+\end{enumerate}
+
+For $\kappa = 2$ the contradiction in Proposition~\ref{prop:repulsion} requires $\chi < 1$, that is,
+\[
+\theta < \theta_{\mathrm{Pad\acute e}}(m,\varepsilon_0) := \frac{\gamma - 2}{2\alpha + \gamma}, \qquad \gamma = m+1-\varepsilon_0,
+\]
+while the multiplicity step requires $\theta \le \frac{1}{m+2}$. With (ii) and (iii) together, $2\alpha + \gamma = (m+1)(m-\varepsilon_0)/\varepsilon_0$, and therefore
+\[
+\sup_{0<\varepsilon_0<m} \theta_{\mathrm{Pad\acute e}}(m,\varepsilon_0) = \frac{(\sqrt m - 1)^2}{m+1}, \qquad \text{attained at } \varepsilon_0 = m - \sqrt m .
+\]
+The quantity $\min\big\{\frac{(\sqrt m-1)^2}{m+1}, \frac{1}{m+2}\big\}$ is maximised over $m \ge 2$ at $m = 4$, where it equals $\frac16$ (with $\theta_{\mathrm{Pad\acute e}} = \frac15$ at $\varepsilon_0 = 2$). This explains both the choice $m=4$ and the exponent $5/6$. Table~\ref{tab:ablation} shows that none of (i)--(iii) can be dropped. The same computation with the uniform-cube exponent of~\cite[Lemma~4.4]{BPZ2023} recovers their limiting saving $17 - 12\sqrt2$ exactly, at $m=2$ and $\varepsilon_0 = 2-\sqrt2$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+ & cap & \multicolumn{2}{c}{uniform cube~\cite{BPZ2023}} & row bound only & \multicolumn{2}{c}{weighted box (ii)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}
+$m$ & $\frac{1}{m+2}$ & $\varepsilon_0<1$ & $\varepsilon_0<m$ (iii) & $\varepsilon_0<m$ (iii) & $\varepsilon_0<1$ & $\varepsilon_0<m$ (iii) \\
+\midrule
+$2$ & $0.25000$ & $\mathbf{0.02944}$\,{\tiny($0.586$)} & $0.02944$\,{\tiny($0.586$)} & $0.03899$\,{\tiny($0.558$)} & $0.05719$\,{\tiny($0.586$)} & $0.05719$\,{\tiny($0.586$)} \\
+$3$ & $0.20000$ & $0.06667$\,{\tiny($\to1$)} & $0.07180$\,{\tiny($1.268$)} & $0.09413$\,{\tiny($1.188$)} & $0.12500$\,{\tiny($\to1$)} & $0.13397$\,{\tiny($1.268$)} \\
+$4$ & $0.16667$ & $0.07143$\,{\tiny($\to1$)} & $0.11111$\,{\tiny($2.000$)} & $0.14424$\,{\tiny($1.861$)} & $0.13333$\,{\tiny($\to1$)} & $\mathbf{0.20000}$\,{\tiny($2.000$)} \\
+$5$ & $0.14286$ & $0.06667$\,{\tiny($\to1$)} & $0.14590$\,{\tiny($2.764$)} & $0.18770$\,{\tiny($2.563$)} & $0.12500$\,{\tiny($\to1$)} & $0.25464$\,{\tiny($2.764$)} \\
+\bottomrule
+\end{tabular}
+\caption{Supremum over $\varepsilon_0$ of $\theta_{\mathrm{Pad\acute e}}(m,\varepsilon_0) = \frac{\gamma-2}{2\alpha+\gamma}$ ($\kappa=2$) under the three height exponents $\alpha_{\mathrm{cube}} = \frac{(m-\varepsilon_0)(m+1-\varepsilon_0)}{\varepsilon_0}$, $\alpha_{\mathrm{row}} = \frac{\gamma^2-1}{2\varepsilon_0}$ and $\alpha_{\mathrm{wbox}} = \frac{\gamma^2-(m+1)}{2\varepsilon_0}$. The optimal $\varepsilon_0$ is shown in brackets; $\to 1$ means the supremum is approached at the open endpoint $\varepsilon_0 \to 1^-$. The admissible saving is $\min\{\theta_{\mathrm{Pad\acute e}}, \frac{1}{m+2}\}$. Only the last column at $m = 4$ reaches $\frac16$; the bold entry at $m=2$ is the limit $17-12\sqrt2$ of~\cite{BPZ2023}. These are \emph{parameter} comparisons: they show what each ingredient contributes inside this framework, not lower bounds for other methods.}
+\label{tab:ablation}
+\end{table}
