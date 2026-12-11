@@ -16,8 +16,7 @@ uniform cube of BPZ 2023 (Lemma 4.4).
 * `weighted_exponent_bound`: the exponent inequality
   `S_𝒪 − (m/2)·D(D+1) ≤ α·ε₀·D² − (ε₀/2)·D` with `α = (γ² − (m+1))/(2ε₀)` (L509–511).
 
-STATUS: statements only. Every proof is `sorry`, to be filled in once the statements
-have been checked against the paper.
+STATUS: fully proved (no `sorry`), on top of Mathlib.
 -/
 
 namespace PadeLean
@@ -35,7 +34,41 @@ theorem siegel_weighted_box {ι κ : Type*} [Fintype ι] [Fintype κ] [Decidable
     (hcount : ∏ v, (C v + 1) < ∏ i, (b i + 1)) :
     ∃ x : ι → ℤ, x ≠ 0 ∧ (∀ i, |x i| ≤ (b i : ℤ)) ∧
       ∀ v, ∑ i, (A v i : ℤ) * x i = 0 := by
-  sorry
+  classical
+  let s : Finset (ι → ℕ) := Fintype.piFinset (fun i => range (b i + 1))
+  let t : Finset (κ → ℕ) := Fintype.piFinset (fun v => range (C v + 1))
+  let f : (ι → ℕ) → (κ → ℕ) := fun y v => ∑ i, A v i * y i
+  have hc : t.card < s.card := by simpa [s, t, Fintype.card_piFinset] using hcount
+  have hf : Set.MapsTo f s t := by
+    intro y hy
+    rw [Finset.mem_coe, Fintype.mem_piFinset] at hy ⊢
+    intro v
+    rw [Finset.mem_range, Nat.lt_succ_iff]
+    calc ∑ i, A v i * y i ≤ ∑ i, A v i * b i :=
+          Finset.sum_le_sum fun i _ =>
+            Nat.mul_le_mul_left _ (Nat.lt_succ_iff.mp (Finset.mem_range.mp (hy i)))
+      _ ≤ C v := hC v
+  obtain ⟨y1, hy1, y2, hy2, hne, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hc hf
+  refine ⟨fun i => (y1 i : ℤ) - y2 i, ?_, ?_, ?_⟩
+  · intro h
+    apply hne
+    funext i
+    have := congrFun h i
+    simp only [Pi.zero_apply, sub_eq_zero, Nat.cast_inj] at this
+    exact this
+  · intro i
+    have h1 := Finset.mem_range.mp ((Fintype.mem_piFinset.mp hy1) i)
+    have h2 := Finset.mem_range.mp ((Fintype.mem_piFinset.mp hy2) i)
+    show |(y1 i : ℤ) - y2 i| ≤ (b i : ℤ)
+    rw [abs_le]
+    constructor <;> omega
+  · intro v
+    have h := congrFun heq v
+    simp only [f] at h
+    have h' : ((∑ i, A v i * y1 i : ℕ) : ℤ) = ((∑ i, A v i * y2 i : ℕ) : ℤ) := by rw [h]
+    push_cast at h'
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    linarith
 
 /-- **Lemma 3.2, combinatorial core, in the paper's indexing.**
 * unknowns `p̃_{i,k}`, `(i, k) ∈ Fin m × Fin (D+1)` (the paper's `1 ≤ i ≤ m` is shifted to `Fin m`);
@@ -52,16 +85,40 @@ theorem siegel_weighted_box_pade (m D K c R W X₀ : ℕ)
     ∃ x : Fin m × Fin (D + 1) → ℤ, x ≠ 0 ∧
       (∀ i, |x i| ≤ ((X₀ * W ^ (i.2 : ℕ) : ℕ) : ℤ)) ∧
       ∀ t, ∑ i, (A t i : ℤ) * x i = 0 := by
-  sorry
+  have key : ∀ t i, A t i * (X₀ * W ^ (i.2 : ℕ)) ≤
+      c * R ^ (D + 1 + (t : ℕ)) * W ^ (D + 1 + (t : ℕ)) * X₀ := by
+    intro t i
+    have hk : (i.2 : ℕ) ≤ D + 1 + (t : ℕ) := by have := i.2.isLt; omega
+    have hw : W ^ (D + 1 + (t : ℕ) - i.2) * W ^ (i.2 : ℕ) = W ^ (D + 1 + (t : ℕ)) := by
+      rw [← pow_add, Nat.sub_add_cancel hk]
+    calc A t i * (X₀ * W ^ (i.2 : ℕ))
+        ≤ (c * R ^ (D + 1 + (t : ℕ)) * W ^ (D + 1 + (t : ℕ) - i.2)) * (X₀ * W ^ (i.2 : ℕ)) :=
+          Nat.mul_le_mul_right _ (hA t i)
+      _ = c * R ^ (D + 1 + (t : ℕ)) * (W ^ (D + 1 + (t : ℕ) - i.2) * W ^ (i.2 : ℕ)) * X₀ := by
+          ring
+      _ = _ := by rw [hw]
+  refine siegel_weighted_box A (fun i => X₀ * W ^ (i.2 : ℕ))
+    (fun t => m * (D + 1) * c * R ^ (D + 1 + (t : ℕ)) * W ^ (D + 1 + (t : ℕ)) * X₀) ?_ hcount
+  intro t
+  calc ∑ i, A t i * (X₀ * W ^ (i.2 : ℕ))
+      ≤ ∑ _i : Fin m × Fin (D + 1), c * R ^ (D + 1 + (t : ℕ)) * W ^ (D + 1 + (t : ℕ)) * X₀ :=
+        Finset.sum_le_sum fun i _ => key t i
+    _ = _ := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
+          smul_eq_mul]
+        ring
 
 /-- **Exponent inequality of Lemma 3.2** (L509–511). With `γ = m + 1 − ε₀ ≥ 0`,
 `𝒪 ≤ γ·D` and `S_𝒪 = (𝒪(𝒪+1) − D(D+1))/2`, the excess exponent of `2𝓜` is at most
 `α·ε₀·D² − (ε₀/2)·D`, where `α·ε₀ = (γ² − (m+1))/2`. -/
 theorem weighted_exponent_bound (m D O : ℕ) (ε₀ : ℝ)
-    (hγ : 0 ≤ (m : ℝ) + 1 - ε₀)
+    (_hγ : 0 ≤ (m : ℝ) + 1 - ε₀)
     (hO : (O : ℝ) ≤ ((m : ℝ) + 1 - ε₀) * D) :
     ((O : ℝ) * (O + 1) - (D : ℝ) * (D + 1)) / 2 - (m : ℝ) / 2 * ((D : ℝ) * (D + 1)) ≤
       (((m : ℝ) + 1 - ε₀) ^ 2 - ((m : ℝ) + 1)) / 2 * (D : ℝ) ^ 2 - ε₀ / 2 * D := by
-  sorry
+  have hO0 : (0 : ℝ) ≤ O := Nat.cast_nonneg O
+  have h1 : 0 ≤ ((m : ℝ) + 1 - ε₀) * D - O := by linarith
+  have h2 : 0 ≤ ((m : ℝ) + 1 - ε₀) * D + O := by linarith
+  nlinarith [mul_nonneg h1 h2]
 
 end PadeLean
