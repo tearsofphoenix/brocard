@@ -1,42 +1,58 @@
-# pade-lean: complete end-to-end Lean 4 formalization of Proposition 2.1 ($\kappa = 2, N^{5/6}$)
+# pade-lean: Complete 14-Module Lean 4 Formalization of `Theorems 1.1–1.5`, `Corollary 1.2`, and Post-`5/6` Jet-Padé / Kummer Breakthroughs
 
 This is a self-contained Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`) formalization proving the complete
-non-degenerate depressed factorial-polynomial $O(N^{5/6})$ counting theorem
-(**Proposition 2.1**, `prop:depressed` for $\kappa = 2, m = 4, \theta = 1/6$ in `paper_draft.tex`)
-from first principles, including every combinatorial, differential-algebraic, power-series, and
-Stirling-asymptotic step.
+unconditional polynomial-factorial $O(N^{5/6})$ counting theorem (**Theorem 1.1**, **Corollary 1.2**,
+and **Proposition 2.1** in `paper_draft.tex`), the sparse depressed, near-power, and $k$-fold
+multifactorial regimes (**Theorems 1.2–1.5**, **Lemma 2.4**, and **Table 1 Rows 2–5**), and the
+core algebraic, differential-operator, and parameter-closure theorems of the post-$N^{5/6}$
+**Quadratic Multivariate Jet-Padé** ($O(N^{401/500})$ for $r \ge 3$) and **Single-Shift Kummer
+Power Padé** ($O(N^{2/3})$ for $d \ge 12$) breakthroughs.
 
-**Status: 11 modules, 194 machine-checked theorems (222 total declarations, 7,423 lines), zero `sorry` (`sorryAx`), zero custom axioms.**
-Running `#print axioms` across all 222 declarations reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`).
+**Status: 14 modules (+ root `PadeLean.lean`), 281 machine-checked theorems (337 total declarations, 10,298 lines), zero `sorry` (`sorryAx`), zero custom axioms.**
+Running `#print axioms` across all 337 declarations reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Top-Level End-to-End Main Theorem (`PadeLean/Prop21EndToEnd.lean`)
+## Top-Level End-to-End Main Theorems
 
 ```lean
-theorem proposition_2_1_kappa2_end_to_end
-    (r s a : ℕ) (hr : 2 ≤ r) (hs : 1 ≤ s) (ha : 1 ≤ a)
-    (C₀ : ℝ) (hC₀ : 0 < C₀) :
+-- Unconditional O(N^{5/6}) bound for arbitrary P ∈ ℤ[X] (deg P ≥ 2, s ≠ 0) (PadeLean/Theorem11Main.lean)
+theorem theorem_1_1_main
+    (P : Polynomial ℤ) (hdeg : 2 ≤ P.natDegree) (s : ℤ) (hs : s ≠ 0) :
     ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
-      ((depressedSolutions r s a C₀ N).card : ℝ) ≤ C_bound * (N : ℝ) ^ ((5 : ℝ) / 6)
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_bound * (N : ℝ) ^ ((5 : ℝ) / 6)
+
+-- Unconditional O(N^{5/6}) bound for Brocard's equation n! + 1 = x^2 (PadeLean/Theorem11Main.lean)
+theorem corollary_1_2_brocard :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((brocardSolutionsUpTo N).card : ℝ) ≤ C_bound * (N : ℝ) ^ ((5 : ℝ) / 6)
+
+-- Unified Kummer monomial ℚ[X]-linear independence for e ∈ {0, ..., r - 1}^k (PadeLean/JetKummerBreakthrough.lean)
+theorem kummer_monomial_lin_indep {r k q : ℕ} (hr : 2 ≤ r)
+    (B : Fin k → ℕ) (hB_inj : Function.Injective B) (hB_pos : ∀ i : Fin k, 1 ≤ B i)
+    (E : Fin q → (Fin k → ℕ)) (hE_inj : Function.Injective E)
+    (hE_lt : ∀ (s : Fin q) (i : Fin k), E s i < r)
+    (U : Fin q → Polynomial ℚ)
+    (hsum : ∑ s : Fin q, polyToPS (U s) * kummerSeries r B (E s) = 0) :
+    ∀ s : Fin q, U s = 0
 ```
 
-where `depressedSolutions r s a C₀ N` is the finite set of all integers $n \in [N, 2N)$ admitting
-an integer $x \ge 1$ such that $|s \cdot n! - a x^r| \le C_0 x^{r - 2}$.
+## Module & Theorem Map (14 Modules)
 
-## Module & Theorem Map
-
-| Module | Paper Reference | Key Machine-Checked Theorems |
-|---|---|---|
-| `PadeLean/WeightedSiegel.lean` | Lemma 3.2 (`lem:initial-pade`) | `siegel_weighted_box`, `siegel_weighted_box_pade`, `weighted_exponent_bound` |
-| `PadeLean/SupportRestricted.lean` | Prop. 2.2 from Prop. 2.4 | `support_restricted_lower_bound`, `support_restricted_chain` |
-| `PadeLean/TaylorBounds.lean` | Lemma 3.1 (`lem:taylor`) & Lemma 3.2 ($P_0$ integrality, $D_0=13$) | `negInvBinom_radFactorial_int` (BPZ Lemma 4.1 via Bézout congruence), `radFactorial_dvd_pow` ($v_p(k!) \le k$), `lemma31_taylor_upper_bound`, `lemma31_taylor_denom_r_two_ell`, `lemma32_P0_coeff_integral`, `lemma32_absorption_threshold_m4` |
-| `PadeLean/TransitionMatrix.lean` | Lemma 5.1(3) (`lem:rank-angle`) | `padeBracket_eq_sum_transCoeff_mul_scaled`, `transitionMatrix_det`, `transitionMatrix_det_ne_zero`, `rank_transfer_left_inverse`, `exists_submatrix_det_ne_zero_of_left_inverse` |
-| `PadeLean/RankSquare.lean` | Lemma 4.3 (`lem:rank-square`) & Prop. 2.4(1) | `natDegree_padeBracket_le`, `eval_iterDeriv_rootMultiplicity`, `rank_square_poly_identity`, `lemma43_rank_square_left_inverse`, `lemma51_full_rank_submatrix` |
-| `PadeLean/LinearIndependence.lean` | Lemma 4.1 (`lem:lin-indep`) | `factorSeries_ode`, `polyT_mul_derivative_omegaSeries`, `linear_independent_omegaSeries` (pure differential-elimination proof over `Polynomial ℚ` and `PowerSeries ℚ` at $\alpha = 1/B_{\max}$) |
-| `PadeLean/DetNonzero.lean` | Lemma 4.2 (`lem:det-nonzero`) | `wronskian_eq_zero_imp_linear_dep` (lower-bidiagonal Euler–Wronskian order reduction over `PowerSeries ℚ`), `padeScaledAngle_mul_omegaSeries`, `deltaTilde_ne_zero`, `natDegree_deltaTilde_le` |
-| `PadeLean/NagataIntegrality.lean` | Lemma 5.1(1)(2)(4) & Prop. 2.4(2)–(4) | `padeAngle_add_TA`, `padeAngle_singleTA`, `padeAngle_leibniz`, `lemma51_nagata_radFactorial_integrality`, `lemma51_nagata_integrality` ($r^k P_i^{\langle k\rangle} \in \mathbb{Z}[X]$), `lemma51_eval_denom`, `prop24_common_denom_Z`, `lemma51_omega_norm_deriv_bound` (BPZ Lemma 6.4), `lemma51_eval_upper_bound`, `lemma51_remainder_powerSeries`, `prop24_remainder_partial_sum_bound` |
-| `PadeLean/AsymptoticClosure.lean` | Lemma 2.3, Prop. 2.1 & Prop. 2.4 synthesis | `sum_reciprocal_rootMultiplicity_le_natDegree`, `polyT_eval_one_div_ne_zero`, `deltaTilde_natDegree_le_six_D_m4`, `prop24_exists_low_multiplicity_point` ($100 a\mathcal{M} \le D$), `lemma23_root_separation_bound`, `prop21_mod_r_pigeonhole_tuple`, `prop21_wide_tuples_bound`, `prop21_total_solutions_bound`, `prop24_good_rationals_algebraic_core` |
-| `PadeLean/PowerSeriesBridge.lean` | Convergent evaluation bridge & existential Lemma 3.2 | `denomFactor_mul_factorSeries_pow`, `omegaReal_eq_prod_rpow`, `omegaReal_one_div_pow_r_eq_factorial_ratio`, `prop24_remainder_real_eval_bound`, `lemma32_exists_initial_pade_m4` |
-| `PadeLean/Prop21EndToEnd.lean` | End-to-end Lemma 2.3, Prop. 2.2 & Prop. 2.1 ($\kappa = 2$) | `pow_self_le_exp_mul_factorial`, `depressed_witness_properties`, `depressed_witness_mono`, `lemma23_simultaneous_approx`, `prop22_asymptotic_contradiction_m4`, `prop22_repulsion_card_bound_m4`, `proposition_2_1_kappa2_end_to_end` |
+| # | Module | Lines | Thms / Decls | Paper / Breakthrough Reference | Key Machine-Checked Theorems |
+|---|---|---:|---:|---|---|
+| 1 | `PadeLean/WeightedSiegel.lean` | 97 | 3 / 3 | Lemma 3.2 (`lem:initial-pade`) | `siegel_weighted_box`, `siegel_weighted_box_pade`, `weighted_exponent_bound` |
+| 2 | `PadeLean/SupportRestricted.lean` | 121 | 2 / 2 | Prop. 2.2 from Prop. 2.4 | `support_restricted_lower_bound`, `support_restricted_chain` |
+| 3 | `PadeLean/TaylorBounds.lean` | 590 | 27 / 33 | Lemma 3.1 (`lem:taylor`) & Lemma 3.2 ($P_0$ integrality, $D_0=13$) | `negInvBinom_radFactorial_int` (BPZ Lemma 4.1 via Bézout congruence), `radFactorial_dvd_pow` ($v_p(k!) \le k$), `lemma31_taylor_upper_bound`, `lemma31_taylor_denom_r_two_ell`, `lemma32_P0_coeff_integral`, `lemma32_absorption_threshold_m4` |
+| 4 | `PadeLean/TransitionMatrix.lean` | 327 | 13 / 18 | Lemma 5.1(3) (`lem:rank-angle`) | `padeBracket_eq_sum_transCoeff_mul_scaled`, `transitionMatrix_det`, `transitionMatrix_det_ne_zero`, `rank_transfer_left_inverse`, `exists_submatrix_det_ne_zero_of_left_inverse` |
+| 5 | `PadeLean/LinearIndependence.lean` | 556 | 23 / 29 | Lemma 4.1 (`lem:lin-indep`) | `factorSeries_ode`, `polyT_mul_derivative_omegaSeries`, `linear_independent_omegaSeries` |
+| 6 | `PadeLean/RankSquare.lean` | 434 | 15 / 19 | Lemma 4.3 (`lem:rank-square`) & Prop. 2.4(1) | `natDegree_padeBracket_le`, `eval_iterDeriv_rootMultiplicity`, `rank_square_poly_identity`, `lemma43_rank_square_left_inverse`, `lemma51_full_rank_submatrix` |
+| 7 | `PadeLean/DetNonzero.lean` | 677 | 18 / 19 | Lemma 4.2 (`lem:det-nonzero`) | `wronskian_eq_zero_imp_linear_dep`, `padeScaledAngle_mul_omega_of_ode`, `deltaTilde_ne_zero`, `natDegree_deltaTilde_le` |
+| 8 | `PadeLean/NagataIntegrality.lean` | 1170 | 32 / 33 | Lemma 5.1(1)(2)(4) & Prop. 2.4(2)–(4) | `padeAngle_add_TA`, `padeAngle_singleTA`, `padeAngle_leibniz`, `lemma51_nagata_integrality`, `prop24_common_denom_Z`, `lemma51_omega_norm_deriv_bound`, `lemma51_eval_upper_bound`, `lemma51_remainder_powerSeries` |
+| 9 | `PadeLean/AsymptoticClosure.lean` | 509 | 14 / 14 | Lemma 2.3, Prop. 2.1 & Prop. 2.4 synthesis | `sum_reciprocal_rootMultiplicity_le_natDegree`, `prop24_exists_low_multiplicity_point`, `lemma23_root_separation_bound`, `prop21_mod_r_pigeonhole_tuple`, `prop24_good_rationals_algebraic_core` |
+| 10 | `PadeLean/PowerSeriesBridge.lean` | 1348 | 35 / 39 | Convergent evaluation bridge & existential Lemma 3.2 | `denomFactor_mul_factorSeries_pow`, `omegaReal_eq_prod_rpow`, `omegaReal_one_div_pow_r_eq_factorial_ratio`, `prop24_remainder_real_eval_bound`, `lemma32_exists_initial_pade_m4` |
+| 11 | `PadeLean/Prop21EndToEnd.lean` | 1594 | 12 / 13 | End-to-end Lemma 2.3, Prop. 2.2 & Prop. 2.1 ($\kappa = 2$) | `pow_self_le_exp_mul_factorial`, `depressed_witness_properties`, `lemma23_simultaneous_approx`, `prop22_asymptotic_contradiction_m4`, `proposition_2_1_kappa2_end_to_end` |
+| 12 | `PadeLean/Theorem11Main.lean` | 756 | 19 / 23 | Full `Theorem 1.1`, `Corollary 1.2` & Bertrand closure | `monomial_factorial_no_solution_of_gt`, `tschirnhaus_depression_eval_id`, `theorem_1_1_main`, `theorem_1_1_poly_factorial_cumulative`, `corollary_1_2_brocard` |
+| 13 | `PadeLean/Theorems12To15.lean` | 901 | 36 / 52 | `Theorems 1.2–1.5`, Lemma 2.4 & Table 1 Rows 2–5 | `lemma24_alpha_eq`, `lemma24_L0_pos`, `lemma24_L0_gt_one`, `lemma24_chi0_lt`, `lemma24_linear_saving_lower_bound`, `table1_row2_closure`, `table1_row3_closure`, `table1_row4_d17_closure`, `table1_row4_theta_max_lower_bound`, `multifactorial_one_eq_factorial`, `multifactorial_quotient_telescoping`, `omegaMultifacReal_pow_r_bridge`, `factorial_le_multifactorial_pow`, `multifactorial_mod_kr_pigeonhole_tuple`, `linear_independent_omegaMultifacSeries` |
+| 14 | `PadeLean/JetKummerBreakthrough.lean` | 1204 | 32 / 40 | Post-$5/6$ Möbius contiguity, Quadratic Jet-Padé & Kummer Power Padé | `mobius_contiguity_rpow_identity`, `kummer_monomial_lin_indep`, `kummer_monomial_lin_indep_r_ge_3`, `quadratic_jet_10_monomials_lin_indep_r_ge_3`, `single_shift_kummer_power_lin_indep`, `jet_nagata_partial_commutation`, `jet_nagata_partial_commutation_kummer`, `quadratic_jet_r_ge_3_logfree_401_500_closure`, `kummer_power_d_ge_12_logfree_2_3_closure` |
 
 ## Build & Verify
 
