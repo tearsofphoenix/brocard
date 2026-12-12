@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Multivariate Jet-Pade and Kummer Power Approximants for Polynomial-Factorial Equations}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\lcm}{\operatorname{lcm}}
+
+\allowdisplaybreaks
+
+\title[Multivariate Jet-Pad\'e and Kummer Power Approximants]{%
+  Multivariate Jet-Pad\'e and Kummer Power Approximants\\
+  for Polynomial-Factorial Equations}
+
+\author{Isaac Liu}
+\email{tearsofphoenix@icloud.com}
+\urladdr{https://github.com/tearsofphoenix/brocard}
+\date{December 2026}
+
+\subjclass[2020]{11D61, 11J82, 11B83, 34M35}
+\keywords{Brocard's problem, polynomial-factorial equations, multivariate Jet-Pad\'e approximation, Kummer extensions, Fuchsian Wronskians, additive combinatorics}
+
+\begin{document}
+
+\begin{abstract}
+Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$ and let $s \in \Z \setminus \{0\}$ be fixed. Five-tuple linear simultaneous Pad\'e approximation yields the unconditional counting bound $\#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{5/6}$, where $5/6$ arises as the simultaneous intersection of the weighted-box Pad\'e threshold $\theta_{\mathrm{Mink}}(m) = (\sqrt{m}-1)^2/(m+1)$ and the derivative-denominator ceiling $\theta \le 1/(m+2)$ at $m = 4$.
+
+In this paper we break the $N^{5/6}$ barrier unconditionally for \emph{every} polynomial $P \in \Z[x]$ of degree $r \ge 3$---with zero sparsity assumption beyond Tschirnhaus depression---by passing from linear Pad\'e forms to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k)$ over Kummer power monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$. Using $k = 3$ shifts, the $10$ quadratic Kummer monomials ($e_1 + e_2 + e_3 \le 2$), jet order $\mu_0 = 2$ at $\mathbf{Y} = \boldsymbol{\omega}(z)$, and an exact Leibniz Jet--Nagata commutation identity, we prove
+\[
+\#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C(P,s)\,N^{401/500} = O_{P,s}\bigl(N^{0.802}\bigr),
+\]
+and more generally $\ll_{P,s,\varepsilon} N^{3/\sqrt{14} + \varepsilon}$ ($3/\sqrt{14} \approx 0.8017837$). Second, for sparse depressed polynomials of gap $d \ge 8$, single-shift Kummer power Pad\'e $\{1, \omega_1, \dots, \omega_1^L\}$ breaks $N^{3/4}$ starting at $d = 8$ (down from $d = 17$) and attains the log-free pair ceiling $O_{P,s}(N^{2/3})$ for all $d \ge 12$. Third, for near-power factorials $|s\cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ across \emph{all} $r \ge 2$ (including $r = 2$), multilinear squarefree Jet-Pad\'e improves the linear-in-$\delta$ power saving from $(\sqrt{2}-1)\delta$ to $(1 - o(1))\delta$ as $\delta \to 0^+$. Fourth, we prove exact Fuchsian Wronskian divisibility, two-point Pad\'e sharpness at $1/n_0$, M\"obius shift contiguity, shifted-center Taylor obstructions, and a Hilbert-cube Cauchy--Schwarz $B^t$ cancellation duality explaining why quadratic Brocard ($r = 2, d = 2$) sits at an exact triple fixed point at $N^{5/6}$.
+\end{abstract}
+
+\maketitle
+
+%% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+%% ============================================================================
+
+For a fixed polynomial $P \in \Z[x]$ of degree $r \ge 2$ and a fixed nonzero integer $s \in \Z \setminus \{0\}$, the polynomial-factorial Diophantine equation
+\begin{equation}\label{eq:polyfac}
+  s \cdot n! = P(x)
+\end{equation}
+generalizes the classical Brocard--Ramanujan problem $n! + 1 = x^2$~\cite{Bro1876,Bro1885,Ram1913}, whose only known positive integer solutions up to $n \le 10^{15}$ are the Brown pairs $(n,x) \in \{(4,5),(5,11),(7,71)\}$~\cite{EG2020}. Conditional on the $abc$ conjecture, finiteness was proved by Overholt~\cite{Over1993} for $n! + 1 = x^2$ and by Luca~\cite{Luca2002} for general $P \in \Z[x]$. Unconditionally, finiteness is known for irreducible polynomials and special families~\cite{EO1937,PS1973,BH2006,Tak2021}, whereas for general reducible polynomials Berend and Osgood~\cite{BO1992} proved that the solution set has natural density zero.
+
+Bui, Pratt, and Zaharescu~\cite{BPZ2023} obtained the first unconditional power-saving upper bound for~\eqref{eq:polyfac} by combining Rickert's simultaneous Pad\'e method~\cite{Ric1993} with Siegel--Nagata differential operators~\cite{Sieg1949,Nag1995} on triples of nearby solutions ($m = 2$), establishing $\#\{N \le n < 2N : s\cdot n! = P(x)\} \ll_{P,s} N^{33/34}$. In~\cite{Liu2026Theory}, we introduced an asymmetric weighted-box pigeonhole construction and support-restricted formal Wronskian nonvanishing, unlocking five-tuples ($m = 4$) and obtaining the log-free bound
+\begin{equation}\label{eq:linear-5-6}
+  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{5/6}.
+\end{equation}
+Within linear simultaneous Pad\'e approximation $R(z) = \sum_{i=0}^m P_i(z)\omega_i(z)$ on $m$ shifts $r \le \beta_1 < \dots < \beta_m \le \mathcal{M} = \lfloor N^\theta \rfloor$, the weighted-box threshold $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$ meets the Nagata denominator ceiling $\theta \le \frac{1}{m+2}$ uniquely at $m = 4$, where $\min(\theta_{\mathrm{Mink}}(4), \frac{1}{6}) = \min(\frac{1}{5}, \frac{1}{6}) = \frac{1}{6}$. Consequently, $N^{5/6}$ appeared to be a structural limit for general polynomials of depressed gap $\kappa = 2$.
+
+In this paper we break $N^{5/6}$ unconditionally for every polynomial $P \in \Z[x]$ of degree $r \ge 3$ by passing from linear forms in $\omega_i(z) := \prod_{j=1}^{\beta_i - 1}(1 - jz)^{-1/r}$ to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k) \in \Z[z][Y_1, \dots, Y_k]$ over Kummer monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$. Imposing simultaneous Taylor vanishing at $z = 0$ both on $F(z, \boldsymbol{\omega}(z))$ to order $\mathcal{O}_0 = \lfloor 2\tau D \rfloor$ and on every first partial derivative $\partial_{Y_i} F(z, \boldsymbol{\omega}(z))$ to order $\mathcal{O}_1 = \lfloor \tau D \rfloor$ creates two reinforcing mechanisms when $F^{\langle u \rangle}(1/n_0, \mathbf{Y})$ is expanded in a degree-$2$ multivariate Taylor polynomial around $\boldsymbol{\omega}(1/n_0)$ at $\mathbf{Y}_0 = (p_1/x_0, \dots, p_k/x_0) = \boldsymbol{\omega}(1/n_0) - \boldsymbol{\delta}$ and cleared by $Z x_0^2$:
+\begin{enumerate}
+  \item \emph{Factorial cancellation on order-$1$ jet terms:} Because $|\delta_i| \ll (2N)^{\mathcal{M}} x_0^{-2}$, the prefactor $x_0^2$ cancels the factorial scale completely in $x_0^2 |\delta_i| \ll (2N)^{\mathcal{M}}$, allowing geometric decay $(C/W_1)^D$ of the differentiated jet remainders to drive the linear Taylor terms below $1/3$.
+  \item \emph{Gap doubling on order-$2$ jet terms:} The quadratic products $|\delta_i\delta_j| \le \rho^2 \ll (2N)^{2\mathcal{M}} x_0^{-4}$ satisfy $x_0^2\rho^2 \ll (2N)^{2\mathcal{M}} x_0^{-2}$, doubling the irrationality gap while recruiting $10$ independent Kummer monomials from only $k = 3$ shifts (raising the denominator ceiling from $1/6$ to $1/5$).
+\end{enumerate}
+
+The same Kummer and Jet-Pad\'e architecture yields sharp improvements for sparse depressed polynomials and near-power factorials, while our fourth theorem reveals why quadratic Brocard ($r = 2, d = 2$) sits at an exact triple fixed point at $N^{5/6}$. Table~\ref{tab:overview} summarizes our results.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Diophantine Regime & Prior Bound & This Paper & Mechanism / Parameters \\
+\midrule
+General $\deg P = r \ge 3$ ($d = 2$) & $N^{5/6}$~\cite{Liu2026Theory} & $N^{401/500}$ ($\to N^{3/\sqrt{14}+\varepsilon}$) & Thm.~\ref{thm:general-r3} ($k=3, L=2, \mu_0=2$) \\
+Sparse depressed ($d = 8$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{1499/2000}$ (log-free) & Thm.~\ref{thm:kummer-sparse} ($k=1, L=2$) \\
+Sparse depressed ($d \in \{9,10,11\}$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{0.721}, N^{0.694}, N^{0.673}$ & Thm.~\ref{thm:kummer-sparse} ($k=1, L=3$) \\
+Sparse depressed ($d \ge 12$) & $N^{3/4}$ ($\to N^{1/\sqrt{2}}$) & $N^{2/3}$ (log-free) & Thm.~\ref{thm:kummer-sparse} ($k=1, L=3, \theta=1/3$) \\
+Near-power ($r \ge 2$, $\delta \to 0^+$) & $N^{1 - (\sqrt{2}-1)\delta}$~\cite{Liu2026Theory} & $N^{1 - (1 - o(1))\delta}$ (log-free) & Thm.~\ref{thm:multilinear-near} ($e_i \in \{0,1\}, \mu_0=L$) \\
+Quadratic $r = 2, d = 2$ (Brocard) & $N^{5/6}$~\cite{Liu2026Theory} & Triple fixed point $N^{5/6}$ & Thm.~\ref{thm:duality} ($\omega_i^2 \in \Q(z)$, $Q_t$ duality) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of main counting theorems and structural dualities.}
+\label{tab:overview}
+\end{table}
+
+\begin{theorem}[Breaking $N^{5/6}$ for general polynomials of degree $r \ge 3$]\label{thm:general-r3}
+Let $P \in \Z[x]$ be any polynomial of degree $r \ge 3$ (with zero sparsity assumption), and let $s \in \Z \setminus \{0\}$ be fixed. There exists a constant $C = C(P,s) > 0$ such that for all positive integers $N$,
+\begin{equation}\label{eq:thm11-401}
+  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C(P,s)\,N^{401/500} = O_{P,s}\bigl(N^{0.802}\bigr).
+\end{equation}
+More generally, for every $\varepsilon > 0$,
+\begin{equation}\label{eq:thm11-opt}
+  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s,\varepsilon} N^{\frac{3}{\sqrt{14}} + \varepsilon},
+\end{equation}
+where $\frac{3}{\sqrt{14}} \approx 0.8017837 < \frac{5}{6} \approx 0.8333333$. By dyadic summation, the same bounds hold on $[1, N]$.
+\end{theorem}
+
+For sparse depressed polynomials whose depressed translate $Q(u) = P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$, linear pair Pad\'e ($m = 1, L = 1$) in~\cite[Theorem~1.3]{Liu2026Theory} required $d \ge 17$ to beat $N^{3/4}$ and approached $N^{1/\sqrt{2}} \approx N^{0.70711}$ as $d \to \infty$. Single-shift Kummer power Pad\'e $\{1, \omega_1, \dots, \omega_1^L\}$ ($1 \le L \le d-1 \le r-1$) breaks $N^{3/4}$ at $d = 8$, surpasses $N^{1/\sqrt{2}}$ already at $d = 10$, and hits the pair ceiling $O_{P,s}(N^{2/3})$ log-free for all $d \ge 12$.
+
+\begin{theorem}[Single-shift Kummer power Pad\'e for sparse depressed polynomials]\label{thm:kummer-sparse}
+Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge 8$ ($a_r \neq 0$), and suppose $Q(u) := P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$ for an integer $d \ge 8$. Fix $s \in \Z \setminus \{0\}$.
+\begin{enumerate}
+  \item[\textup{(i)}] For each $d \in \{8, 9, 10, 11\}$, with $(L, \gamma, \alpha, \theta_{\mathrm{rat}}, \delta_C)$ and $\theta_{\max}(L, d)$ from Table~\ref{tab:kummer-d8-12},
+  \[
+    \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{1 - \theta_{\mathrm{rat}}},
+  \]
+  and $\ll_{P,s,\varepsilon} N^{1 - \theta_{\max}(L,d) + \varepsilon}$ for every $\varepsilon > 0$. In particular, $d = 8$ achieves $O_{P,s}(N^{1499/2000})$.
+  \item[\textup{(ii)}] If $d \ge 12$, then with $L = 3$, $\gamma = \frac{49}{20}$, $\alpha = \frac{801}{1240}$, $\theta = \frac{1}{3}$, and $\delta_C = \delta_I = \frac{1}{500}$,
+  \begin{equation}\label{eq:thm12-2-3}
+    \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{2/3}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+$d$ & $L$ & $\gamma$ & $\alpha = \frac{\gamma^2-(L+1)}{2(L+1-\gamma)}$ & $\theta_{\mathrm{rat}}$ & Log-Free Bound & $\delta_C = \delta_I$ & Closed-Form Limit $1 - \theta_{\max}(L,d)$ \\
+\midrule
+$8$ & $2$ & $39/20$ & $107/280$ & $501/2000$ & $N^{1499/2000} = N^{0.7495}$ & $1/20000$ & $\frac{4\sqrt{114}}{57} \approx 0.749269$ \\
+$9$ & $3$ & $47/20$ & $203/440$ & $279/1000$ & $N^{721/1000} = N^{0.7210}$ & $1/10000$ & $\frac{3\sqrt{39}}{26} \approx 0.720577$ \\
+$10$ & $3$ & $23/10$ & $129/340$ & $153/500$ & $N^{347/500} = N^{0.6940}$ & $1/10000$ & $\frac{5\sqrt{13}}{26} \approx 0.693375$ \\
+$11$ & $3$ & $113/50$ & $923/2900$ & $327/1000$ & $N^{673/1000} = N^{0.6730}$ & $1/5000$ & $\frac{11\sqrt{67}}{134} \approx 0.671932$ \\
+$\ge 12$ & $3$ & $49/20$ & $801/1240$ & $1/3$ & $N^{2/3} \approx N^{0.6667}$ & $1/500$ & $2/3$ (attains pair ceiling) \\
+\bottomrule
+\end{tabular}
+\caption{Single-shift Kummer power Pad\'e parameters ($k = 1$) for Theorem~\ref{thm:kummer-sparse}.}
+\label{tab:kummer-d8-12}
+\end{table}
+
+At $r = 2$, pure squares collapse via $\omega_i(z)^2 \in \Q(z)$, but all \emph{squarefree} Kummer monomials $\Phi_I(z) := \prod_{i \in I} \omega_i(z)$ ($I \subseteq \{1, \dots, k\}$) remain $\C(z)$-linearly independent. Order-$L$ multilinear Jet-Pad\'e on $|I| \le L = \lfloor \delta^{-1/2} \rfloor$ drives the weighted-box height penalty $\alpha\theta \to 0$ as $\delta \to 0^+$.
+
+\begin{theorem}[Multilinear squarefree Jet-Pad\'e for near-power factorials, all $r \ge 2$]\label{thm:multilinear-near}
+Let $r \ge 2$ be an integer, let $s, a \in \N$ and $C_0 > 0$, and let $\delta \in (0, 1]$. There exists an explicit exponent $\theta_{\mathrm{jet}}(\delta) > 0$, depending only on $\delta$, satisfying
+\begin{equation}\label{eq:thm13-asymp}
+  \theta_{\mathrm{jet}}(\delta) \ge \bigl(1 - 7\delta^{1/4}\bigr)\delta = \bigl(1 - o(1)\bigr)\delta \qquad (\delta \to 0^+),
+\end{equation}
+such that for all positive integers $N$,
+\[
+  \#\bigl\{N \le n < 2N : |s\cdot n! - a x^r| \le C_0 x^{r - 1 - \delta} \text{ for some } x \in \N\bigr\} \ll_{r,s,a,C_0,\delta} N^{1 - \theta_{\mathrm{jet}}(\delta)}.
+\]
+Equivalently, for every fixed $\varepsilon \in (0, 1)$, fixed jet order $L(\varepsilon) := \lceil 48/\varepsilon^2 \rceil$ achieves the log-free saving $\theta \ge (1 - \varepsilon)\delta$ for all $\delta \in (0, \delta_0(\varepsilon)]$ across all $r \ge 2$ (including $r = 2$).
+\end{theorem}
+
+\begin{theorem}[Exact Fuchsian Wronskian divisibility, M\"obius contiguity, and triple fixed-point duality at $r = 2$]\label{thm:duality}
+Let $r \ge 2$, $m \ge 1$, $r \le \beta_1 < \dots < \beta_m \le \mathcal{M}$ ($\beta_0 := 1$), and let $P_0, \dots, P_m \in \Z[x]$ of degree $\le D$ (not all zero) satisfy $\ord_0\bigl(\sum_{i=0}^m P_i\omega_i\bigr) \ge \mathcal{O} + 1$. Let $S = \{i_1 < \dots < i_q\}$ ($q \ge 1$) be the active support and $\widetilde{\Delta}_S(x) := \det\bigl(P_{i_s}^{[k]}(x)\bigr)_{0 \le k < q,\, 1 \le s \le q} \in \Z[x] \setminus \{0\}$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{(Fuchsian origin and singular-point divisibility.)} With $c_j := \#\{i \in S : \beta_i \le j\}$ and $p_j := q - c_j$ ($1 \le j \le \mathcal{M}$), we have $\ord_0 \widetilde{\Delta}_S \ge \max(0, \mathcal{O} + 2 - q)$ and in $\Z[x]$,
+  \begin{equation}\label{eq:fuchsian-div}
+    x^{\max(0,\,\mathcal{O} + 2 - q)} \prod_{j=1}^{\mathcal{M}} (1 - jx)^{\binom{c_j}{2} + \binom{p_j}{2}} \;\Big|\; \widetilde{\Delta}_S(x).
+  \end{equation}
+  The stripped polynomial $\Delta_{\mathrm{ord}}(x) \in \Z[x]$ satisfies $\deg\Delta_{\mathrm{ord}} \le (qD - \mathcal{O} + q - 2) + \sum_{1 \le u < v \le q}(\beta_{i_v} - \beta_{i_u} - 1)$, which is independent of $D$ at $\mathcal{O}_{\max} = (m+1)(D+1) - 2$ ($q = m+1$).
+  \item[\textup{(b)}] \emph{(Two-point Pad\'e sharpness at $\alpha = 1/n_0$.)} For $\mathcal{O} = \lfloor (m + 1 - \varepsilon_0)D \rfloor$ ($\varepsilon_0 \in (0, m)$) and any integer $n_0 > \mathcal{M}$, the rational Pad\'e kernel $\mathcal{K}_{\mathcal{O}}$ contains primitive integer-coefficient tuples $(P_0, \dots, P_m) \in \Z[x]^{m+1}$ with $\ord_{1/n_0} \Delta_{\mathrm{ord}} \ge \varepsilon_0 D - 1$. For shifts with $\beta_m = O_m(1)$, even tuples inside the exact weighted box of~\cite[Lemma~3.2]{Liu2026Theory} can satisfy $\ord_{1/n_0} \Delta_{\mathrm{ord}} \ge c_m D / \log N \gg D / \mathcal{M}$.
+  \item[\textup{(c)}] \emph{(Exact M\"obius shift-contiguity identity.)} For all integers $r \ge 2$ and $b \ge 1$, in $\Q[\![x]\!]$,
+  \begin{equation}\label{eq:mobius-contiguity}
+    \omega_{br}(x) = \left(\prod_{t=1}^{b-1} \frac{1}{1 - t r x}\right) \prod_{t=0}^{b-1} \omega_r\!\left(\frac{x}{1 - t r x}\right),
+  \end{equation}
+  while $[\C(x)(\omega_r, \omega_{2r}, \dots, \omega_{Br}) : \C(x)] = r^B$ for all $B \ge 1$. Multiplying $1$-variable Pad\'e approximants of $\omega_r$ at $z_t(1/n_0) = \frac{1}{n_0 - tr}$ inflates denominators to $\asymp n_0^{bD}$ ($\chi \ge 1$).
+  \item[\textup{(d)}] \emph{(Hilbert-cube Cauchy--Schwarz $B^t$ cancellation and triple fixed point at $r = 2$.)} Any $S \subseteq [0, B)$ of size $k \ge 6 B^{1 - 1/(2^t - 1)}$ ($t \ge 1$) contains $\gg_t k^{2^t} / B^{2^t - t - 1}$ non-degenerate Hilbert $t$-cubes $Q_t$ ($m = 2^t - 1$). Summing over $N/B$ windows against the Pad\'e union bound $O_t(B^{t+1})$ cancels $|\mathcal{F}| \asymp B^t$ identically, giving at best $R \ll_t \max(N^{1 - \theta/2^t}, N^{1 - (1-\theta)/2^t}) \ge N^{7/8}$ ($t \ge 2$). Moreover, for every $m \ge 1$ and $\theta \in (\frac{1}{m+2}, 1)$, there exist sets $A \subseteq [N, 2N)$ of size $|A| \gg N^{1 - (1-\theta)/(m+1)} \gg N^{(m+1)/(m+2)}$ with $\max_{\boldsymbol{\beta} \in [1,B]^m} T_{\boldsymbol{\beta}}(A) \ll_m B$. Together with uniform graded-degree optimality on $[0,1]^{m+1}$ and $\omega_i(z)^2 \in \Q(z)$ at $r = 2$, the exponent $5/6$ is an exact triple fixed point for $r = 2, d = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Extension to $k_0$-fold multifactorials]
+Restricting solution tuples to one residue class modulo $k_0 r$ as in~\cite[Theorem~1.5]{Liu2026Theory} replaces $\omega_i(z)$ by $\prod_{j=1}^{\tilde{\beta}_i - 1}(1 - k_0 j z)^{-1/r}$ ($\tilde{\beta}_i \le \lfloor \mathcal{M}/k_0 \rfloor$) and $T(z)$ by $r\prod_{j=1}^{\lfloor\mathcal{M}/k_0\rfloor}(1 - k_0 j z)$, extending Theorems~\ref{thm:general-r3}--\ref{thm:multilinear-near} verbatim to $s\cdot n!_{(k_0)} = P(x)$.
+\end{remark}
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:kummer-diff} develops monic Tschirnhaus depression, Bertrand finiteness, Kummer Taylor bounds, formal power-series Kummer linear independence, support-restricted Wronskians, and the Exact Leibniz Jet--Nagata Commutation Lemma. Sections~\ref{sec:thm11}, \ref{sec:thm12}, \ref{sec:thm13}, and~\ref{sec:thm14} prove Theorems~\ref{thm:general-r3}, \ref{thm:kummer-sparse}, \ref{thm:multilinear-near}, and~\ref{thm:duality}, respectively.
+
+%% ============================================================================
+\section{Tschirnhaus Depression, Kummer Independence, and Jet--Nagata Algebra}\label{sec:kummer-diff}
+%% ============================================================================
+
+\begin{lemma}[Monic Tschirnhaus reduction and Bertrand finiteness]\label{lem:tschirnhaus}
+Let $P(x) = \sum_{m=0}^r a_m x^m \in \Z[x]$ have degree $r \ge 2$ ($a_r \neq 0$) and let $s \in \Z \setminus \{0\}$. Set $y := r a_r x + a_{r-1}$ and $s' := s r^r a_r^{r-1} \in \Z \setminus \{0\}$.
+\begin{enumerate}
+  \item[\textup{(a)}] There exists $\widetilde{Q}(y) \in \Z[y]$ of degree $\le r - 2$ such that
+  \begin{equation}\label{eq:monic-depress}
+    r^r a_r^{r-1} P(x) = y^r + \widetilde{Q}(y) \qquad \text{in } \Z[x].
+  \end{equation}
+  Moreover, $\widetilde{Q} \equiv 0$ iff $Q(u) := P\bigl(u - \frac{a_{r-1}}{r a_r}\bigr) = a_r u^r$, and for $d \in \{2, \dots, r\}$ one has $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$ iff $\deg \widetilde{Q} \le r - d$.
+  \item[\textup{(b)}] If $\widetilde{Q} \equiv 0$, then $s \cdot n! = P(x)$ has \emph{zero} integer solutions $(n, x)$ with $n \ge 2|s'| + 2$.
+  \item[\textup{(c)}] If $\widetilde{Q} \not\equiv 0$ has degree $\le r - d$ ($2 \le d \le r$), there exist $s'' \in \N$, $C_0 > 0$, and $N_0(P, s) \in \N$ such that every $n \ge N_0$ solving $s \cdot n! = P(x)$ for some $x \in \Z$ determines a unique $y = y(n) \in \N$ solving
+  \begin{equation}\label{eq:monic-ineq}
+    \bigl|s'' n! - y^r\bigr| \le C_0 y^{r - d}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), substituting $x = \frac{y - a_{r-1}}{r a_r}$ into $r^r a_r^{r-1} P(x)$ gives
+\[
+  r^r a_r^{r-1} P(x) = (y - a_{r-1})^r + r a_{r-1}(y - a_{r-1})^{r-1} + \sum_{m=0}^{r-2} r^{r-m} a_r^{r-1-m} a_m (y - a_{r-1})^m.
+\]
+For $0 \le m \le r - 2$, both $r - m \ge 2$ and $r - 1 - m \ge 1$ are positive integers, so every term lies in $\Z[y]$, and $(y - a_{r-1})^r + r a_{r-1}(y - a_{r-1})^{r-1} = y^r + O(y^{r-2})$ cancels $y^{r-1}$. Since $\widetilde{Q}(y) = r^r a_r^{r-1}\bigl(Q(\frac{y}{ra_r}) - a_r(\frac{y}{ra_r})^r\bigr)$, the gap statements match.
+
+For~(b), if $\widetilde{Q} \equiv 0$ and $n \ge 2|s'| + 2$, then $\lfloor n/2 \rfloor \ge |s'| + 1 \ge 2$. By Bertrand's postulate there exists a prime $p$ satisfying $\lfloor n/2 \rfloor < p \le n$. Then $p > |s'|$ implies $p \nmid s'$, while $p \le n < 2p < p^2$ implies $v_p(n!) = 1$. Hence $v_p(s' n!) = 1 \neq r v_p(y)$, contradicting $s' n! = y^r$.
+
+For~(c), write $\widetilde{Q}(y) = \sum_{j=0}^{r-d} c_j y^j$ and $C_0 := \sum_{j=0}^{r-d} |c_j| > 0$, and choose $N_0$ so that $N_0! > |c_0|$ (excluding $y = 0$) and $(N_0!)^{1/r} > 4(C_0 + 1)$. For even $r$, $y^r + \widetilde{Q}(y) > 0$ for $|y| > 2C_0$, leaving no solutions $n \ge N_0$ if $s' < 0$, while for $s' > 0$ replacing $y$ by $|y| \in \N$ gives $|s' n! - |y|^r| \le C_0 |y|^{r-d}$ with $s'' := s'$. For odd $r$, replacing $(s', y, \widetilde{Q}(y))$ by $(-s', -y, -\widetilde{Q}(-y))$ when $s' < 0$ gives $s'' := |s'| \in \N$, $y \ge 1$, and~\eqref{eq:monic-ineq}. Uniqueness of $y(n) \in \N$ follows from $(y+1)^r - y^r \ge r y^{r-1} > 2 C_0 y^{r-d}$.
+\end{proof}
+
+\begin{lemma}[Explicit gap-$\kappa$ simultaneous and Kummer power approximation]\label{lem:simul-approx}
+Let $r \ge 2$, $s, a \in \N$, $C_0 > 0$, $\kappa \in (1, r]$, $1 \le \mathcal{M} \le N/2$, and let $r \le \beta_1 < \dots < \beta_k \le \mathcal{M}$ be multiples of $r$. Suppose $n_0 \in [N, 2N)$ and $n_0 - \beta_1, \dots, n_0 - \beta_k$ admit $x_0, x_1, \dots, x_k \in \N$ solving $|s\cdot n! - a x^r| \le C_0 x^{r - \kappa}$. Put $\omega_i(z) := \prod_{j=1}^{\beta_i - 1}(1 - jz)^{-1/r}$ and $p_i := n_0^{\beta_i / r} x_i \in \N$.
+\begin{enumerate}
+  \item[\textup{(a)}] For all sufficiently large $N$ and $1 \le i \le k$,
+  \begin{equation}\label{eq:delta-explicit}
+    \left|\omega_i(1/n_0) - \frac{p_i}{x_0}\right| \ll_{r,s,a,C_0} (2N)^{\mathcal{M}} x_0^{-\kappa}.
+  \end{equation}
+  \item[\textup{(b)}] For every $L \ge 1$ and $1 \le \ell \le L$, with $q_\ell := p_1^\ell x_0^{L - \ell} \in \N$ and $X := x_0^L \in \N$,
+  \begin{equation}\label{eq:kummer-pow-approx}
+    \left|\omega_1(1/n_0)^\ell - \frac{q_\ell}{X}\right| \ll_{r,s,a,C_0,L} (2N)^{2\mathcal{M}} x_0^{-\kappa} = (2N)^{2\mathcal{M}} X^{-\kappa/L}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Writing $s n_0! = a x_0^r + E_0$ and $s(n_0 - \beta_i)! = a x_i^r + E_i$, we have $1 \le x_i < x_0$ for large $N$ and $x_i^{r-\kappa} \le x_0^{r-\kappa}$, so
+\[
+  \left|\frac{(n_0 - \beta_i)!}{n_0!} x_0^r - x_i^r\right| = \frac{|E_i x_0^r - E_0 x_i^r|}{s n_0!} \le \frac{2 C_0 x_0^{2r-\kappa}}{s n_0!} \ll_{a,C_0} x_0^{r - \kappa}.
+\]
+Factoring the left-hand side over $\zeta = e^{2\pi i/r}$, each of the $r - 1$ conjugate factors ($1 \le u \le r - 1$) has modulus $\gg_r \bigl(\frac{(n_0-\beta_i)!}{n_0!}\bigr)^{1/r} x_0 > (2N)^{-\mathcal{M}/r} x_0$. Dividing by these $r - 1$ factors and multiplying by $n_0^{\beta_i/r}/x_0 < (2N)^{\mathcal{M}/r}/x_0$ gives~\eqref{eq:delta-explicit}. Since $1 - j/n_0 \ge 1/2$ for $\mathcal{M} \le N/2$, we have $1 < \omega_1(1/n_0) \le 2^{\mathcal{M}/r}$ and $p_1/x_0 \le 2^{\mathcal{M}/r} + 1$; factoring $\omega_1(1/n_0)^\ell - (p_1/x_0)^\ell$ multiplies~\eqref{eq:delta-explicit} by $\ll_L 2^{L\mathcal{M}} \le (2N)^{\mathcal{M}}$ for $N \ge 2^L$, proving~\eqref{eq:kummer-pow-approx}.
+\end{proof}
+
+\begin{lemma}[Taylor coefficients of Kummer monomials]\label{lem:kummer-taylor}
+Let $r \ge 2$, $k, L \ge 1$, and $2 \le \beta_1 < \dots < \beta_k \le \mathcal{M}$. For any $\mathbf{e} \in \Z_{\ge 0}^k$ with $|\mathbf{e}| := e_1 + \dots + e_k \le L$, expand $\Phi_{\mathbf{e}}(z) := \prod_{i=1}^k \omega_i(z)^{e_i} = \sum_{\ell=0}^\infty \phi_{\mathbf{e}, \ell}\,z^\ell \in \Q[\![z]\!]$. Then for every $\ell \ge 0$,
+\begin{equation}\label{eq:kummer-taylor-bound}
+  r^{2\ell} \phi_{\mathbf{e}, \ell} \in \Z_{\ge 0} \qquad \text{and} \qquad 0 \le \phi_{\mathbf{e}, \ell} \le 2^{L\mathcal{M}} (2\mathcal{M})^\ell.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The case $\mathbf{e} = \mathbf{0}$ is trivial. For $|\mathbf{e}| \ge 1$, write $\Phi_{\mathbf{e}}(z) = \prod_{t=1}^{F_{\mathbf{e}}} (1 - j_t z)^{-1/r}$ with $F_{\mathbf{e}} := \sum_{i=1}^k e_i(\beta_i - 1) \in [1, L(\mathcal{M}-1)]$ and $1 \le j_t < \mathcal{M}$. Each factor $(1 - jz)^{-1/r} = \sum_{m=0}^\infty c_m j^m z^m$ has $c_m = (-1)^m \binom{-1/r}{m} = \frac{1}{r^m m!}\prod_{u=0}^{m-1}(ur + 1) \in (0, 1]$. For every prime $p \nmid r$ with $e = v_p(m!)$, choosing $u_0 \in \Z_{\ge 0}$ with $r u_0 \equiv 1 \pmod{p^e}$ gives $p^e \mid r^m m!\binom{u_0+m-1}{m} \equiv \prod_{u=0}^{m-1}(ur + 1) \pmod{p^e}$; for $p \mid r$, $v_p(m!) < \frac{m}{p-1} \le m$ gives $\prod_{p \mid r} p^{v_p(m!)} \mid r^m$. Thus $\bigl(\prod_{p \mid r} p^{v_p(m!)}\bigr) r^m c_m \in \Z$ and $r^{2m} c_m \in \Z_{\ge 0}$. Cauchy multiplication across the $F_{\mathbf{e}}$ factors yields
+\[
+  r^{2\ell} \phi_{\mathbf{e}, \ell} = \sum_{m_1 + \dots + m_{F_{\mathbf{e}}} = \ell} \prod_{t=1}^{F_{\mathbf{e}}} \bigl(r^{2m_t} c_{m_t} j_t^{m_t}\bigr) \in \Z_{\ge 0},
+\]
+and $\phi_{\mathbf{e}, \ell} \le \mathcal{M}^\ell \binom{\ell + F_{\mathbf{e}} - 1}{F_{\mathbf{e}} - 1} \le \mathcal{M}^\ell 2^{\ell + L\mathcal{M}} = 2^{L\mathcal{M}}(2\mathcal{M})^\ell$.
+\end{proof}
+
+\begin{proposition}[Pure formal power-series Kummer linear independence]\label{prop:kummer-indep}
+Let $r \ge 2$, $k \ge 1$, and $2 \le \beta_1 < \beta_2 < \dots < \beta_k$. The $r^k$ formal power series $\{\Phi_{\mathbf{e}}(z) : \mathbf{e} \in \{0, 1, \dots, r - 1\}^k\}$ in $\Q[\![z]\!]$ are linearly independent over $\C(z)$. In particular:
+\begin{enumerate}
+  \item[\textup{(i)}] For $r \ge 3$ and $k = 3$, the $10$ quadratic monomials $\{\Phi_{\mathbf{e}} : e_1 + e_2 + e_3 \le 2\}$ are $\C(z)$-linearly independent.
+  \item[\textup{(ii)}] For $k = 1$ and $1 \le L \le r - 1$, $\{1, \omega_1, \dots, \omega_1^L\}$ are $\C(z)$-linearly independent.
+  \item[\textup{(iii)}] For all $r \ge 2$ and $1 \le L \le k$, the squarefree monomials $\{\Phi_{\mathbf{e}} : \mathbf{e} \in \{0, 1\}^k,\, |\mathbf{e}| \le L\}$ are $\C(z)$-linearly independent.
+  \item[\textup{(iv)}] The algebraic extension $\C(z)(\omega_1, \dots, \omega_k) / \C(z)$ has exact degree $r^k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Suppose not, and choose a relation $\sum_{\mathbf{e} \in I} U_{\mathbf{e}}(z)\Phi_{\mathbf{e}}(z) = 0$ in $\C[\![z]\!]$ ($U_{\mathbf{e}} \in \C[z] \setminus \{0\}$) whose nonempty support $I \subseteq \{0, \dots, r - 1\}^k$ has minimal cardinality $|I|$. Since each $\Phi_{\mathbf{e}}(0) = 1$ is a unit in $\C[\![z]\!]$, $|I| \ge 2$. Let $m_* \in \{1, \dots, k\}$ be the largest index on which vectors in $I$ are not all equal: there exist $c_m$ ($m > m_*$) with $e_m = c_m$ for all $\mathbf{e} \in I$, while choosing $\mathbf{e}^{(-)}, \mathbf{e}^{(+)} \in I$ minimizing and maximizing $e_{m_*}$ gives
+\begin{equation}\label{eq:exp-gap}
+  1 \le e_{m_*}^{(+)} - e_{m_*}^{(-)} \le r - 1
+\end{equation}
+(for~(i), $e_1 + e_2 + e_3 \le 2$ forces $e_{m_*}^{(+)} - e_{m_*}^{(-)} \in \{1, 2\} \subseteq [1, r - 1]$ whenever $r \ge 3$).
+
+Dividing by the unit $\Psi(z) := \prod_{m=m_*+1}^k \omega_m(z)^{c_m} \in \C[\![z]\!]^\times$ gives $\sum_{\mathbf{e} \in I} U_{\mathbf{e}}(z)\widetilde{\Phi}_{\mathbf{e}}(z) = 0$ where $\widetilde{\Phi}_{\mathbf{e}} := \prod_{i=1}^{m_*}\omega_i^{e_i}$. Put $\mathcal{M}_* := \beta_{m_*} - 1 \ge 1$ and $T_*(z) := r\prod_{j=1}^{\mathcal{M}_*}(1 - jz) \in \Z[z]$. With $D := \frac{d}{dz}$ and $A_i(z) := \sum_{j=1}^{\beta_i-1}\frac{j}{r(1-jz)}$, we have $T_* D\widetilde{\Phi}_{\mathbf{e}} = (T_*\widetilde{A}_{\mathbf{e}})\widetilde{\Phi}_{\mathbf{e}}$, where
+\[
+  \bigl(T_*\widetilde{A}_{\mathbf{e}}\bigr)(z) := \sum_{i=1}^{m_*} e_i \sum_{j=1}^{\beta_i - 1} j \prod_{\substack{1 \le t \le \mathcal{M}_* \\ t \neq j}} (1 - tz) \;\in\; \Z[z].
+\]
+Applying $U_{\mathbf{e}^{(-)}} T_* D$, subtracting $(T_* U'_{\mathbf{e}^{(-)}} + U_{\mathbf{e}^{(-)}} T_* \widetilde{A}_{\mathbf{e}^{(-)}})\sum_{\mathbf{e} \in I} U_{\mathbf{e}}\widetilde{\Phi}_{\mathbf{e}} = 0$, and multiplying back by $\Psi(z)$ eliminates $\mathbf{e}^{(-)}$:
+\[
+  \sum_{\mathbf{e} \in I \setminus \{\mathbf{e}^{(-)}\}} \Bigl( U_{\mathbf{e}^{(-)}} T_* U'_{\mathbf{e}} - T_* U'_{\mathbf{e}^{(-)}} U_{\mathbf{e}} + U_{\mathbf{e}^{(-)}} U_{\mathbf{e}}\bigl(T_* \widetilde{A}_{\mathbf{e}} - T_* \widetilde{A}_{\mathbf{e}^{(-)}}\bigr) \Bigr) \Phi_{\mathbf{e}}(z) = 0.
+\]
+By minimality of $|I|$, the $\mathbf{e} = \mathbf{e}^{(+)}$ polynomial coefficient vanishes identically in $\C[z]$:
+\begin{equation}\label{eq:kummer-elim}
+  T_*(z)\Bigl(U_{\mathbf{e}^{(+)}}(z) U'_{\mathbf{e}^{(-)}}(z) - U_{\mathbf{e}^{(-)}}(z) U'_{\mathbf{e}^{(+)}}(z)\Bigr) = U_{\mathbf{e}^{(-)}}(z) U_{\mathbf{e}^{(+)}}(z)\Bigl(T_* \widetilde{A}_{\mathbf{e}^{(+)}}(z) - T_* \widetilde{A}_{\mathbf{e}^{(-)}}(z)\Bigr).
+\end{equation}
+Set $\alpha := \frac{1}{\mathcal{M}_*} = \frac{1}{\beta_{m_*} - 1}$, write $U_{\mathbf{e}^{(\pm)}}(z) = (z - \alpha)^{a_\pm} V_\pm(z)$ with $V_\pm(\alpha) \neq 0$, and write $T_*(z) = -r\mathcal{M}_*(z - \alpha)\widetilde{T}_*(z)$ where $\widetilde{T}_*(\alpha) = \prod_{j=1}^{\mathcal{M}_*-1}(1 - j/\mathcal{M}_*) \neq 0$. Dividing~\eqref{eq:kummer-elim} by $(z - \alpha)^{a_+ + a_-}$ and setting $z = \alpha$, every summand of $T_* A_i$ ($i < m_*$) and every $j < \mathcal{M}_*$ summand of $T_* A_{m_*}$ vanishes at $\alpha$, while $j = \mathcal{M}_*$ evaluates to $\mathcal{M}_*\widetilde{T}_*(\alpha)$. Cancelling $\mathcal{M}_*\widetilde{T}_*(\alpha) V_+(\alpha) V_-(\alpha) \neq 0$ yields
+\[
+  (a_+ - a_-)r = e_{m_*}^{(+)} - e_{m_*}^{(-)},
+\]
+contradicting~\eqref{eq:exp-gap}. Assertions~(i)--(iv) follow since $\omega_i^r \in \Q(z)$.
+\end{proof}
+
+Let $\mathcal{E} \subseteq \{0, \dots, r - 1\}^k$ satisfy $\max_{\mathbf{e} \in \mathcal{E}} |\mathbf{e}| \le L$, and set $T(z) := r\prod_{j=1}^{\mathcal{M}}(1 - jz) \in \Z[z]$ and $A_{\mathbf{e}}(z) := \sum_{i=1}^k e_i A_i(z)$. For polynomials $\{P_{\mathbf{e}} \in \Z[z] : \mathbf{e} \in \mathcal{E}\}$ of degree $\le D$ (not all zero), define
+\[
+  P_{\mathbf{e}}^{[u]}(z) := \Bigl(T(z)\bigl(D + A_{\mathbf{e}}(z)\bigr)\Bigr)^u P_{\mathbf{e}}(z), \qquad P_{\mathbf{e}}^{\langle u \rangle}(z) := \frac{T(z)^u}{u!}\bigl(D + A_{\mathbf{e}}(z)\bigr)^u P_{\mathbf{e}}(z),
+\]
+and assemble $F^{\langle u \rangle}(z, \mathbf{Y}) := \sum_{\mathbf{e} \in \mathcal{E}} P_{\mathbf{e}}^{\langle u \rangle}(z)\mathbf{Y}^{\mathbf{e}}$.
+
+\begin{lemma}[Support-restricted Kummer Wronskian nonvanishing and full rank]\label{lem:kummer-wronskian}
+Let $S := \{\mathbf{e} \in \mathcal{E} : P_{\mathbf{e}} \not\equiv 0\} = \{\mathbf{e}_1, \dots, \mathbf{e}_q\}$ ($q \ge 1$) and $\widetilde{\Delta}_S(z) := \det\bigl(P_{\mathbf{e}_s}^{[u]}(z)\bigr)_{0 \le u < q,\, 1 \le s \le q} \in \Z[z]$.
+\begin{enumerate}
+  \item[\textup{(a)}] $\widetilde{\Delta}_S(z) \not\equiv 0$, and $\deg \widetilde{\Delta}_S \le qD + \binom{q}{2}(\mathcal{M} - 1)$.
+  \item[\textup{(b)}] For any $\alpha \in \C \setminus \{0\}$ with $T(\alpha) \neq 0$ and $a := \ord_{z=\alpha} \widetilde{\Delta}_S(z)$, both $(a+q)\times q$ matrices $\bigl(P_{\mathbf{e}_s}^{[u]}(\alpha)\bigr)_{0 \le u < a+q,\, 1 \le s \le q}$ and $\bigl(P_{\mathbf{e}_s}^{\langle u \rangle}(\alpha)\bigr)_{0 \le u < a+q,\, 1 \le s \le q}$ have full column rank $q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\deg T = \mathcal{M}$ and $\deg(T A_{\mathbf{e}}) \le \mathcal{M} - 1$, induction on $P_{\mathbf{e}}^{[u+1]} = T(P_{\mathbf{e}}^{[u]})' + (T A_{\mathbf{e}})P_{\mathbf{e}}^{[u]}$ gives $P_{\mathbf{e}}^{[u]} \in \Z[z]$ and $\deg P_{\mathbf{e}}^{[u]} \le D + u(\mathcal{M} - 1)$. Moreover, in the operator ring over $\Z[z]$,
+\begin{equation}\label{eq:TD-triangular}
+  (T D)^u = \sum_{\ell=0}^u c_{u,\ell}(z)\,T(z)^\ell D^\ell \qquad \bigl(c_{u,\ell} \in \Z[z],\; c_{u,u} = 1\bigr).
+\end{equation}
+With $y_s := P_{\mathbf{e}_s}\Phi_{\mathbf{e}_s} \in \Q[\![z]\!]$, $(T D)^u y_s = P_{\mathbf{e}_s}^{[u]}\Phi_{\mathbf{e}_s}$ gives
+\[
+  \widetilde{\Delta}_S(z)\prod_{s=1}^q \Phi_{\mathbf{e}_s}(z) = T(z)^{\binom{q}{2}}\,W(y_1, \dots, y_q), \qquad W(y_1, \dots, y_q) := \det\bigl(D^u y_s\bigr)_{0 \le u < q,\, 1 \le s \le q}.
+\]
+We verify by induction on $q \ge 1$ that $W(y_1, \dots, y_q) = 0$ in $\Q[\![z]\!]$ forces a nontrivial $\Q$-linear relation among $y_1, \dots, y_q$. The case $q = 1$ is immediate. For $q \ge 2$ with $y_1 \neq 0$, write $y_1 = z^d v$ ($d \in \Z_{\ge 0}$, $v \in \Q[\![z]\!]^\times$) and put $z_s := v^{-1} y_s$ ($z_1 = z^d$), so $W(z_1, \dots, z_q) = v^{-q} W(y_1, \dots, y_q) = 0$. Left-multiplying $(D^u z_s)$ by the lower-bidiagonal matrix $E \in \Q[\![z]\!]^{q\times q}$ having $1$ at $(0,0)$ and $(-(d-u+1), z)$ at $(u, u-1), (u, u)$ ($1 \le u < q$) gives $z^{q-1} W(z_1, \dots, z_q) = z^d W(w_2, \dots, w_q) = 0$ where $w_s := z D z_s - d z_s$, whence by induction $\sum_{s=2}^q c_s w_s = 0$ for some $(c_2, \dots, c_q) \neq \mathbf{0}$, forcing $\sum_{s=2}^q c_s z_s = c_1 z^d = c_1 z_1$. Thus $\widetilde{\Delta}_S \equiv 0$ would imply $\sum_{s=1}^q c_s P_{\mathbf{e}_s}\Phi_{\mathbf{e}_s} = 0$ with $(c_1, \dots, c_q) \neq \mathbf{0}$, contradicting Proposition~\ref{prop:kummer-indep}.
+
+For~(b), Cramer's rule on $R_0^{[\ell]} = \sum_{s=1}^q P_{\mathbf{e}_s}^{[\ell]}\Phi_{\mathbf{e}_s}$ gives $\widetilde{\Delta}_S\Phi_{\mathbf{e}_t} = \sum_{\ell=0}^{q-1} \widetilde{\Delta}_{t,\ell} R_0^{[\ell]}$. Applying $T D$ repeatedly $a$ times and matching coefficients of $\Phi_{\mathbf{e}_s}$ via Proposition~\ref{prop:kummer-indep} yields polynomials $Q_{a,t,j}, M_{a,t,\ell} \in \Z[z]$ such that in independent variables $v_1, \dots, v_q$,
+\[
+  T(z)^a \widetilde{\Delta}_S^{(a)}(z) v_t + \sum_{j=0}^{a-1} \widetilde{\Delta}_S^{(j)}(z) Q_{a,t,j}(z) v_t = \sum_{\ell=0}^{a+q-1} M_{a,t,\ell}(z) \sum_{s=1}^q P_{\mathbf{e}_s}^{[\ell]}(z) v_s.
+\]
+At $z = \alpha$, $\widetilde{\Delta}_S^{(j)}(\alpha) = 0$ ($j < a$) and $T(\alpha)^a \widetilde{\Delta}_S^{(a)}(\alpha) \neq 0$, so every $v_t$ lies in the span of the $a + q$ row forms $(P_{\mathbf{e}_s}^{[\ell]}(\alpha))$. Since $P_{\mathbf{e}_s}^{[u]}(\alpha) = \sum_{\ell=0}^u c_{u,\ell}(\alpha)\,\ell!\,P_{\mathbf{e}_s}^{\langle \ell \rangle}(\alpha)$ has nonsingular lower-triangular transition matrix, both evaluation matrices have rank $q$.
+\end{proof}
+
+\begin{lemma}[Kummer Nagata integrality and Exact Leibniz Jet--Nagata Commutation]\label{lem:jet-nagata}
+Let $\mathcal{E} \subseteq \{0, \dots, r-1\}^k$ satisfy $\max_{\mathbf{e} \in \mathcal{E}} |\mathbf{e}| \le L$, and let $\{P_{\mathbf{e}} \in \Z[z] : \mathbf{e} \in \mathcal{E}\}$ have degree $\le D$ with $|[z^v] P_{\mathbf{e}}| \le B_0 (2\mathcal{M})^v$. Let $n_0 \in [N, 2N)$ with $\mathcal{M} \le N/8$ and $N \le \mathcal{N} \le n_0 < 2\mathcal{N}$.
+\begin{enumerate}
+  \item[\textup{(a)}] For all $\mathbf{e} \in \mathcal{E}$ and $u \ge 0$, $r^u P_{\mathbf{e}}^{\langle u \rangle}(z) \in \Z[z]$, $r^u n_0^{D + u\mathcal{M}} P_{\mathbf{e}}^{\langle u \rangle}(1/n_0) \in \Z$, and
+  \begin{equation}\label{eq:kummer-nagata-bound}
+    \bigl|P_{\mathbf{e}}^{\langle u \rangle}(1/n_0)\bigr| \le (4r\mathcal{N})^{u+1} 2^{L\mathcal{M}} B_0.
+  \end{equation}
+  \item[\textup{(b)}] \emph{(Exact Leibniz Jet--Nagata Commutation.)} For every $\boldsymbol{\nu} \in \Z_{\ge 0}^k$ and $u \ge 0$, setting $R_{\boldsymbol{\nu}}(z) := \bigl(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F\bigr)\bigl(z, \boldsymbol{\omega}(z)\bigr)$ gives, in $\Q[\![z]\!]$ and analytically on $|z| < 1/\mathcal{M}$,
+  \begin{equation}\label{eq:leibniz-commutation}
+    \bigl(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F^{\langle u \rangle}\bigr)\bigl(z, \boldsymbol{\omega}(z)\bigr) = \frac{1}{\boldsymbol{\omega}(z)^{\boldsymbol{\nu}}}\,\frac{T(z)^u}{u!}\,\frac{d^u}{dz^u}\Bigl(\boldsymbol{\omega}(z)^{\boldsymbol{\nu}} R_{\boldsymbol{\nu}}(z)\Bigr).
+  \end{equation}
+  In particular, for $1 \le i \le k$ and $R_{1,i}(z) := \frac{\partial F}{\partial Y_i}\bigl(z, \boldsymbol{\omega}(z)\bigr)$,
+  \begin{equation}\label{eq:leibniz-order1}
+    \frac{\partial F^{\langle u \rangle}}{\partial Y_i}\bigl(z, \boldsymbol{\omega}(z)\bigr) = \frac{1}{\omega_i(z)}\,\frac{T(z)^u}{u!}\,\frac{d^u}{dz^u}\bigl(\omega_i(z) R_{1,i}(z)\bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+From $D(P_{\mathbf{e}}\Phi_{\mathbf{e}}) = \Phi_{\mathbf{e}}(D + A_{\mathbf{e}})P_{\mathbf{e}}$, induction gives
+\begin{equation}\label{eq:eigen-op}
+  P_{\mathbf{e}}^{\langle u \rangle}(z)\Phi_{\mathbf{e}}(z) = \frac{T(z)^u}{u!} D^u\bigl(P_{\mathbf{e}}(z)\Phi_{\mathbf{e}}(z)\bigr),
+\end{equation}
+whence
+\[
+  P_{\mathbf{e}}^{\langle u \rangle}(z) = \sum_{\ell=0}^u T(z)^{u-\ell}\,\frac{P_{\mathbf{e}}^{(u-\ell)}(z)}{(u-\ell)!}\,G_{\mathbf{e},\ell}(z), \qquad G_{\mathbf{e},\ell}(z) := \frac{T(z)^\ell}{\ell!}\,\frac{\Phi_{\mathbf{e}}^{(\ell)}(z)}{\Phi_{\mathbf{e}}(z)}.
+\]
+Defining $H_0(B) := 1$ and $H_{s+1}(B) := T H'_s(B) + (B - s T')H_s(B)$ gives $G_{\mathbf{e},\ell} = \frac{1}{\ell!} H_\ell(T A_{\mathbf{e}})$ and $H_s(B_1 + B_2) = \sum_{v=0}^s \binom{s}{v} H_{s-v}(B_1) H_v(B_2)$. Splitting $T A_{\mathbf{e}} = \sum_{t=1}^{F_{\mathbf{e}}} B^{(t)}$ into $F_{\mathbf{e}} \le L(\mathcal{M}-1)$ single-factor polynomials $B^{(t)}(z) = j_t \prod_{w \neq j_t}(1 - wz)$, the relation $(1 - j_t z)B^{(t)} = \frac{j_t}{r} T$ yields $\frac{H_s(B^{(t)})}{s!} = (-1)^s \binom{-1/r}{s} r^s (B^{(t)})^s$. By the proof of Lemma~\ref{lem:kummer-taylor} and $\sum_t v_p(s_t!) \le v_p(\ell!) \le \ell$ across $G_{\mathbf{e},\ell} = \sum_{s_1+\dots+s_{F_{\mathbf{e}}}=\ell}\prod_t \frac{H_{s_t}(B^{(t)})}{s_t!}$, we obtain $r^\ell G_{\mathbf{e},\ell} \in \Z[z]$ and hence $r^u P_{\mathbf{e}}^{\langle u \rangle} \in \Z[z]$. At $z = 1/n_0$, $0 < T(1/n_0) < r$, $0 < B^{(t)}(1/n_0) < \mathcal{M}$, $0 \le G_{\mathbf{e},\ell}(1/n_0) \le (r\mathcal{M})^\ell\binom{\ell+F_{\mathbf{e}}-1}{F_{\mathbf{e}}-1} \le 2^{L\mathcal{M}}(2r\mathcal{M})^\ell$, and $|P_{\mathbf{e}}^{(u-\ell)}(1/n_0)|/(u-\ell)! \le 2(2\mathcal{N})^{u-\ell} B_0$, giving~\eqref{eq:kummer-nagata-bound}.
+
+For~(b), writing $(\mathbf{e})_{\boldsymbol{\nu}} := \prod_{i=1}^k e_i(e_i-1)\cdots(e_i-\nu_i+1)$ and using $\boldsymbol{\omega}^{\boldsymbol{\nu}}\Phi_{\mathbf{e}-\boldsymbol{\nu}} = \Phi_{\mathbf{e}}$ with~\eqref{eq:eigen-op},
+\begin{align*}
+  \boldsymbol{\omega}(z)^{\boldsymbol{\nu}} \bigl(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F^{\langle u \rangle}\bigr)\bigl(z, \boldsymbol{\omega}(z)\bigr)
+  &= \sum_{\mathbf{e} \ge \boldsymbol{\nu}} (\mathbf{e})_{\boldsymbol{\nu}} P_{\mathbf{e}}^{\langle u \rangle}(z) \Phi_{\mathbf{e}}(z)
+   = \frac{T(z)^u}{u!} \frac{d^u}{dz^u}\!\left( \sum_{\mathbf{e} \ge \boldsymbol{\nu}} (\mathbf{e})_{\boldsymbol{\nu}} P_{\mathbf{e}}(z) \Phi_{\mathbf{e}}(z) \right) \\
+  &= \frac{T(z)^u}{u!} \frac{d^u}{dz^u}\Bigl(\boldsymbol{\omega}(z)^{\boldsymbol{\nu}} R_{\boldsymbol{\nu}}(z)\Bigr),
+\end{align*}
+and dividing by the unit $\boldsymbol{\omega}(z)^{\boldsymbol{\nu}} \in \Q[\![z]\!]^\times$ proves~\eqref{eq:leibniz-commutation} and~\eqref{eq:leibniz-order1}.
+\end{proof}
+
+%% ============================================================================
+\section{Quadratic Multivariate Jet-Pad\'e and Proof of Theorem~\texorpdfstring{\ref{thm:general-r3}}{1.1}}\label{sec:thm11}
+%% ============================================================================
+
+Fix $r \ge 3$, $k = 3$ shifts $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M} = \lfloor N^\theta \rfloor$ ($r \mid \beta_i$, $\theta \le \frac{1}{5}$), and the $10$-element set $\mathcal{E}_{3,2} := \{\mathbf{e} \in \Z_{\ge 0}^3 : |\mathbf{e}| \le 2\} = \{\mathbf{0}\} \sqcup \{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\} \sqcup \mathcal{E}_{3,2}^{(2)}$ ($|\mathcal{E}_{3,2}^{(2)}| = 6$).
+
+\begin{lemma}[Weighted-box Quadratic Jet-Pad\'e construction]\label{lem:quad-jet-init}
+Let $r \ge 3$, $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M}$, and $\tau \in \bigl(\sqrt{10/7}, 2\bigr)$. Put $\varepsilon_0 := 10 - 5\tau > 0$, $\mathcal{O}_1 := \lfloor \tau D \rfloor$, $\mathcal{O}_0 := \lfloor 2\tau D \rfloor$, and
+\begin{equation}\label{eq:alpha-tau}
+  \alpha(\tau) := \frac{7\tau^2 - 10}{2(10 - 5\tau)} > 0, \qquad C_1 := 2^{2 + \frac{8\tau - 6}{\varepsilon_0}}, \qquad C_2 := 2 r^{4 + \frac{7\tau^2}{\varepsilon_0}}.
+\end{equation}
+For all sufficiently large $D$ (depending on $\tau$), there exist $\{P_{\mathbf{e}} \in \Z[z] : \mathbf{e} \in \mathcal{E}_{3,2}\}$ of degree $\le D$ such that, with $F(z, \mathbf{Y}) := \sum_{\mathbf{e} \in \mathcal{E}_{3,2}} P_{\mathbf{e}}(z)\mathbf{Y}^{\mathbf{e}}$ and $B_0 := C_1^{\mathcal{M}}\bigl(C_2(2\mathcal{M})^{\alpha(\tau)}\bigr)^D$:
+\begin{enumerate}
+  \item[\textup{(a)}] At least one quadratic polynomial $P_{\mathbf{e}}$ ($\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}$) is not identically zero.
+  \item[\textup{(b)}] Every coefficient satisfies $|[z^v] P_{\mathbf{e}}| \le B_0 (2\mathcal{M})^v$ ($\mathbf{e} \in \mathcal{E}_{3,2}$, $0 \le v \le D$).
+  \item[\textup{(c)}] $R_0(z) := F(z, \boldsymbol{\omega}(z)) = \sum_{v > \mathcal{O}_0} r_{0,v} z^v$ and $R_{1,i}(z) := \frac{\partial F}{\partial Y_i}(z, \boldsymbol{\omega}(z)) = \sum_{v > \mathcal{O}_1} r_{1,i,v} z^v$ ($1 \le i \le 3$) satisfy $|r_{0,v}| \le B_0(2\mathcal{M})^v$ ($v > \mathcal{O}_0$) and $|r_{1,i,v}| \le B_0(2\mathcal{M})^v$ ($v > \mathcal{O}_1$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parameterize the $6$ quadratic polynomials $\widetilde{P}_{\mathbf{e}}(z) = \sum_{m=0}^D \tilde{p}_{\mathbf{e},m} z^m$ ($\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}$) by $V := 6(D+1)$ integer unknowns $\tilde{\mathbf{p}}$ drawn from
+\[
+  \mathcal{B} := \prod_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} \prod_{m=0}^D \Bigl(\bigl[0, \lfloor X_0(2\mathcal{M})^m \rfloor\bigr] \cap \Z\Bigr), \qquad |\mathcal{B}| > X_0^V (2\mathcal{M})^{3D(D+1)}.
+\]
+In stage~1, define $\widehat{P}_{\mathbf{u}_i}(z) = \sum_{u=0}^D \hat{p}_{\mathbf{u}_i, u}(\tilde{\mathbf{p}}) z^u$ ($1 \le i \le 3$) to annihilate $[z^u]R_{1,i}$ for $0 \le u \le D$:
+\[
+  \hat{p}_{\mathbf{u}_i, u}(\tilde{\mathbf{p}}) := -\sum_{\substack{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)} \\ e_i \ge 1}} e_i \sum_{m=0}^u \tilde{p}_{\mathbf{e}, m}\,\phi_{\mathbf{e}-\mathbf{u}_i, u-m} \qquad (0 \le u \le D).
+\]
+In stage~2, set
+\[
+  M_v(\tilde{\mathbf{p}}) := \sum_{i=1}^3 \sum_{u=0}^{\min(D, v)} \hat{p}_{\mathbf{u}_i, u}(\tilde{\mathbf{p}})\,\phi_{\mathbf{u}_i, v - u} + \sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} \sum_{m=0}^{\min(D, v)} \tilde{p}_{\mathbf{e}, m}\,\phi_{\mathbf{e}, v - m},
+\]
+and define $\widehat{P}_{\mathbf{0}}(z) := -\sum_{v=0}^D M_v(\tilde{\mathbf{p}}) z^v$ to annihilate $[z^v]R_0$ for $0 \le v \le D$.
+
+By Lemma~\ref{lem:kummer-taylor} and $(u - m) + (v - u) = v - m \le v$, both $L_{0,v}(\tilde{\mathbf{p}}) := r^{2v} M_v(\tilde{\mathbf{p}})$ ($D < v \le \mathcal{O}_0$) and $L_{1,i,v}(\tilde{\mathbf{p}}) := r^{2v}\sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}, e_i \ge 1} e_i \sum_{m=0}^D \tilde{p}_{\mathbf{e}, m}\phi_{\mathbf{e}-\mathbf{u}_i, v-m}$ ($D < v \le \mathcal{O}_1$) lie in $\Z$ for $\tilde{\mathbf{p}} \in \mathcal{B}$, with $0 \le L_{1,i,v}(\tilde{\mathbf{p}}) \le C_{1,v} := 4(D+1)2^{\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$ and $|L_{0,v}(\tilde{\mathbf{p}})| \le C_{0,v} := 18(D+1)^2 2^{2\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$. Putting $K_1 := \mathcal{O}_1 - D$, $K_0 := \mathcal{O}_0 - D$, $K := 3K_1 + K_0$, and $S_{\mathrm{img}} := 3\sum_{v=D+1}^{\mathcal{O}_1} v + \sum_{v=D+1}^{\mathcal{O}_0} v$, we have $V - K \ge \varepsilon_0 D + 6$, $2 S_{\mathrm{img}} < 7\tau^2 D^2 < \frac{7\tau^2}{\varepsilon_0} D(V - K)$, and
+\[
+  S_{\mathrm{img}} - 3D(D+1) \le \frac{7\tau^2 - 10}{2} D^2 - \frac{10 - 5\tau}{2} D = \alpha(\tau)\varepsilon_0 D^2 - \frac{\varepsilon_0}{2} D < \alpha(\tau) D(V - K).
+\]
+Hence
+\[
+  X_0 := \bigl(54(D+1)^2\bigr)^{\frac{5\tau-4}{\varepsilon_0}} 2^{\frac{8\tau-6}{\varepsilon_0}\mathcal{M}} r^{\frac{7\tau^2}{\varepsilon_0}D}(2\mathcal{M})^{\alpha(\tau)D}
+\]
+gives $|\mathcal{B}| > \prod_{v=D+1}^{\mathcal{O}_1}(2C_{1,v})^3 \prod_{v=D+1}^{\mathcal{O}_0}(3C_{0,v})$, yielding $\tilde{\mathbf{p}} = \mathbf{p}' - \mathbf{p}'' \in \Z^V \setminus \{\mathbf{0}\}$ in the joint kernel with $|\tilde{p}_{\mathbf{e},m}| \le X_0(2\mathcal{M})^m$. Multiplying all three tiers by $r^{4D}$ ($r^{2D}$ clearing stage~1 and $r^{2D}$ clearing stage~2) produces $P_{\mathbf{e}} \in \Z[z]$ satisfying~(a)--(c).
+\end{proof}
+
+\begin{proposition}[Quadratic Jet-Pad\'e $4$-tuple repulsion for $r \ge 3$]\label{prop:quad-repulsion}
+Let $r \ge 3$, $s'' \in \N$, $C_0 > 0$, and let $\tau \in (\sqrt{10/7}, 2)$, $\theta \in (0, 1/5]$, and $\delta_C = \delta_I \in (0, 1/4)$ satisfy
+\begin{equation}\label{eq:quad-jet-conds}
+  \eta_1 := (1 - \theta)\tau - \bigl(1 + \delta_C + \alpha(\tau)\theta\bigr) > 0 \quad \text{and} \quad (1 + \delta_I)\,\frac{1 + \delta_C + \alpha(\tau)\theta}{2\tau(1 - \theta) - (1 + \delta_C + \alpha(\tau)\theta)} < 1.
+\end{equation}
+With $\mathcal{M} := \lfloor N^\theta \rfloor$, $K_0 := \lceil \delta_I^{-1} \rceil$, $A_0 := \lceil 11/\delta_C \rceil$, and admissibility defined by~\eqref{eq:monic-ineq} ($d = 2$), for any multiples $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M}$ of $r$, any $\mathcal{N} \in [N, 2N)$, and all large $N$,
+\begin{equation}\label{eq:quad-repulsion}
+  \sum_{\substack{\mathcal{N} \le n < \mathcal{N} + \lfloor N/K_0 \rfloor,\; N \le n < 2N \\ n,\; n-\beta_1,\; n-\beta_2,\; n-\beta_3 \text{ admissible}}} 1 \le \frac{A_0 N}{\mathcal{M}^4}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Assume~\eqref{eq:quad-repulsion} fails. With $C_1, C_2$ from~\eqref{eq:alpha-tau}, $b := 2(2s'')^{1/r}$, and $M_1 := \mathcal{N} + \lfloor N/K_0 \rfloor$, define
+\begin{align*}
+  c &:= (2r\mathcal{N})^{10\mathcal{M}}, & C &:= r^{\delta_C}(2\mathcal{N})^{1+\delta_C}, & U &:= C_2(2\mathcal{M})^{\alpha(\tau)}, \\
+  u_0 &:= (4r\mathcal{N})^{N^{4\theta}}(4C_1)^{\mathcal{M}}, & W_0 &:= \frac{\mathcal{N}^{2\tau}}{U(4\mathcal{M})^{2\tau}}, & W_1 &:= \frac{\mathcal{N}^\tau}{U(4\mathcal{M})^\tau},
+\end{align*}
+$w_0 := 2(2r\mathcal{N})^{N^{4\theta}} C_1^{\mathcal{M}}$, $w_1 := (2r\mathcal{N})^{N^{4\theta}}(2C_1)^{\mathcal{M}}$, and set
+\begin{equation}\label{eq:quad-D}
+  D := 1 + \left\lfloor \frac{\log\bigl(3 b^2 c w_0 (M_1!)^{2/r}\bigr)}{\log(W_0 / C)} \right\rfloor \asymp N.
+\end{equation}
+Construct $\{P_{\mathbf{e}}\}$ via Lemma~\ref{lem:quad-jet-init}. By Proposition~\ref{prop:kummer-indep}(i) and Lemma~\ref{lem:kummer-wronskian}(a), $\widetilde{\Delta}_S(z) \not\equiv 0$ ($q = |S| \in [1, 10]$) has $\deg\widetilde{\Delta}_S \le 11D$, so some admissible $n_0$ has $a := \ord_{1/n_0}\widetilde{\Delta}_S \le \frac{11D}{A_0 N}\mathcal{M}^4$, whence $a\mathcal{M} \le \delta_C D$ (since $\theta \le 1/5$) and $a + 10 < N^{4\theta}$.
+
+Put $x_0 = y(n_0)$, $p_i = n_0^{\beta_i/r} y(n_0 - \beta_i) \in \N$, and $\mathbf{Y}_0 := (p_1/x_0, p_2/x_0, p_3/x_0) = \boldsymbol{\omega}(1/n_0) - \boldsymbol{\delta}$, where $\rho := \max_i |\delta_i| \ll_{P,s} (2N)^{\mathcal{M}} x_0^{-2}$ by Lemma~\ref{lem:simul-approx}(a). Since $x_0^2 \mathbf{Y}_0^{\mathbf{e}} \in \N$ is strictly positive for all $\mathbf{e} \in \mathcal{E}_{3,2}$, Lemma~\ref{lem:kummer-wronskian}(b) and Lemma~\ref{lem:jet-nagata}(a) furnish $u \in \{0, \dots, a + 9\}$ and $Z := r^{a+9} n_0^{D+(a+9)\mathcal{M}} \le c C^D$ such that $Z x_0^2 F^{\langle u \rangle}(1/n_0, \mathbf{Y}_0) \in \Z \setminus \{0\}$, so $1 \le Z x_0^2 |F^{\langle u \rangle}(1/n_0, \mathbf{Y}_0)|$. Expanding $F^{\langle u \rangle}(1/n_0, \mathbf{Y})$ in its exact degree-$2$ Taylor polynomial around $\boldsymbol{\omega} := \boldsymbol{\omega}(1/n_0)$,
+\begin{equation}\label{eq:quad-taylor-exact}
+  F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega} - \boldsymbol{\delta}) = F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega}) - \sum_{i=1}^3 \frac{\partial F^{\langle u \rangle}}{\partial Y_i}(1/n_0, \boldsymbol{\omega})\,\delta_i + \sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} P_{\mathbf{e}}^{\langle u \rangle}(1/n_0)(-\boldsymbol{\delta})^{\mathbf{e}},
+\end{equation}
+we estimate the three tiers multiplied by $Z x_0^2$:
+\begin{enumerate}
+  \item \emph{Order-$0$ tier:} $|F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega})| = \frac{T(1/n_0)^u}{u!}|R_0^{(u)}(1/n_0)| \le w_0 W_0^{-D}$, so~\eqref{eq:quad-D} and $x_0 \le \frac{b}{2}(M_1!)^{1/r}$ yield $Z x_0^2 |F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega})| \le \frac{1}{12} < \frac{1}{3}$.
+  \item \emph{Order-$1$ tier:} Writing $\omega_i R_{1,i} = \sum_{w > \mathcal{O}_1} \tilde{r}_{1,i,w} z^w$ gives $|\tilde{r}_{1,i,w}| \le w\,2^{\mathcal{M}} B_0(2\mathcal{M})^w$. By Lemma~\ref{lem:jet-nagata}(b) and $0 < \omega_i(1/n_0)^{-1} < 1$, $|\partial_{Y_i} F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega})| \le 6D w_1 W_1^{-D}$. Since $x_0^2|\delta_i| \ll (2N)^{\mathcal{M}}$, $\log(W_1/C) = (\eta_1 + o(1))\log N$ ($\eta_1 > 0$), and $\log(c w_1 D(2N)^{\mathcal{M}}) \ll N^{4\theta}\log N = o(D\log N)$, the order-$1$ sum is $\ll c w_1 D(2N)^{\mathcal{M}}(C/W_1)^D < \frac{1}{3}$ for large $N$.
+  \item \emph{Order-$2$ tier:} Subtracting $\frac{2}{3}$ from $1$ and using $|P_{\mathbf{e}}^{\langle u \rangle}(1/n_0)| \le u_0 U^D$ gives
+  \[
+    \frac{1}{3} \le 6 c u_0 (C U)^D \cdot x_0^2 \rho^2 \ll_{P,s} c u_0 (2N)^{2\mathcal{M}} (C U)^D x_0^{-2}.
+  \]
+\end{enumerate}
+With $\chi_{\mathrm{jet}} := \frac{\log(C U)}{\log(W_0/C)}$, Stirling's formula $\log(M_1!) = (1 + \delta_I + o(1))\log(\mathcal{N}!)$ gives $(C U)^D \le (\mathcal{N}!)^{\frac{2}{r}(1+\delta_I)\chi_{\mathrm{jet}} + o(1)}$ against $x_0^{-2} \ll (\mathcal{N}!)^{-2/r + o(1)}$, contradicting~\eqref{eq:quad-jet-conds}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general-r3}]
+By Lemma~\ref{lem:tschirnhaus}, grouping admissible $n \in [N, 2N)$ into $(3r + 1)$-tuples and summing~\eqref{eq:quad-repulsion} over $\le \mathcal{M}^3$ shift triples and $\le K_0 + 2$ subintervals yields $R \ll_{P,s,\tau,\theta} N^{1-\theta}$. As $\delta_C = \delta_I \to 0^+$,~\eqref{eq:quad-jet-conds} reduces to $\theta < \theta(\tau) := \frac{\tau - 1}{\tau + \alpha(\tau)}$, where
+\[
+  1 - \theta(\tau) = \frac{1 + \alpha(\tau)}{\tau + \alpha(\tau)} = \frac{7\tau^2 - 10\tau + 10}{-3\tau^2 + 20\tau - 10}
+\]
+satisfies the exact sum-of-squares identity
+\[
+  \sqrt{14}\bigl(7\tau^2 - 10\tau + 10\bigr) - 3\bigl(-3\tau^2 + 20\tau - 10\bigr) = \bigl(7\sqrt{14} + 9\bigr)\!\left(\tau - \frac{4 + 3\sqrt{14}}{11}\right)^2 \ge 0.
+\]
+Hence $\inf_{\tau \in (\sqrt{10/7},2)}(1 - \theta(\tau)) = \frac{3}{\sqrt{14}}$ at $\tau_* = \frac{4 + 3\sqrt{14}}{11}$ ($\theta_* = 1 - \frac{3}{\sqrt{14}} < \frac{1}{5}$), proving~\eqref{eq:thm11-opt}. Evaluating at $\tau = \frac{173}{125}$, $\theta = \frac{99}{500}$, and $\delta_C = \delta_I = \frac{1}{5000}$ gives $\varepsilon_0 = \frac{77}{25}$, $\alpha(\tau) = \frac{53253}{96250}$,
+\[
+  \eta_1 = \frac{401}{500}\cdot\frac{173}{125} - \left(1 + \frac{1}{5000} + \frac{53253}{96250}\cdot\frac{99}{500}\right) = \frac{479}{2187500} > 0,
+\]
+and $(1 + \delta_I)\chi_{\mathrm{jet}} = \frac{1517538447}{1517833750} + O(\frac{1}{\log N}) < 1$, establishing the log-free bound~\eqref{eq:thm11-401}.
+\end{proof}
+
+%% ============================================================================
+\section{Single-Shift Kummer Power Pad\'e and Proof of Theorem~\texorpdfstring{\ref{thm:kummer-sparse}}{1.2}}\label{sec:thm12}
+%% ============================================================================
+
+\begin{lemma}[Weighted-box Kummer power Pad\'e construction]\label{lem:kummer-power-init}
+Let $r \ge 3$, $1 \le L \le r - 1$, $r \le \beta_1 \le \mathcal{M}$, and $\gamma \in \bigl(\sqrt{L+1}, L+1\bigr)$. Put $\varepsilon_0 := L + 1 - \gamma \in (0, L)$, $\mathcal{O} := \lfloor \gamma D \rfloor$, $\alpha := \frac{\gamma^2 - (L + 1)}{2\varepsilon_0} > 0$, $C_1 := 2^{L^2/\varepsilon_0}$, and $C_2 := 2 r^{2 + \gamma^2/\varepsilon_0}$. For all large $D$, there exist $P_0, \dots, P_L \in \Z[z]$ of degree $\le D$, with $(P_1, \dots, P_L) \neq \mathbf{0}$ and $B_0 := C_1^{\mathcal{M}}\bigl(C_2(2\mathcal{M})^\alpha\bigr)^D$, such that $|[z^v]P_\ell| \le B_0(2\mathcal{M})^v$ and $R(z) := \sum_{\ell=0}^L P_\ell(z)\omega_1(z)^\ell = \sum_{v > \mathcal{O}} r_v z^v$ satisfies $|r_v| \le B_0(2\mathcal{M})^v$ ($v > \mathcal{O}$).
+\end{lemma}
+
+\begin{proof}
+For $\tilde{\mathbf{p}}$ in $\prod_{\ell=1}^L \prod_{m=0}^D ([0, \lfloor X_0(2\mathcal{M})^m \rfloor] \cap \Z)$ ($V = L(D+1)$), the $K = \mathcal{O} - D$ forms $L_v(\tilde{\mathbf{p}}) := \sum_{\ell=1}^L \sum_{m=0}^D (r^{2v} \phi_{\ell, v-m})\tilde{p}_{\ell, m}$ ($D < v \le \mathcal{O}$) satisfy $0 \le L_v(\tilde{\mathbf{p}}) \le L(D+1) 2^{L\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$ by Lemma~\ref{lem:kummer-taylor}. Since $V - K \ge \varepsilon_0 D + L$ and $\sum_{v=D+1}^{\mathcal{O}} v - \frac{L}{2}D(D+1) < \alpha D(V - K)$, setting
+\[
+  X_0 := \bigl(2L(D+1)2^{L\mathcal{M}}\bigr)^{\frac{L-\varepsilon_0}{\varepsilon_0}} r^{\frac{\gamma^2}{\varepsilon_0}D}(2\mathcal{M})^{\alpha D}
+\]
+yields $\tilde{\mathbf{p}} \in \Z^V \setminus \{\mathbf{0}\}$ in the kernel by pigeonhole; setting $p_{\ell, m} := r^{2D}\tilde{p}_{\ell, m}$ ($\ell \ge 1$) and $p_{0, v} := -\sum_{\ell=1}^L \sum_{m=0}^v \tilde{p}_{\ell, m}(r^{2D}\phi_{\ell, v-m}) \in \Z$ concludes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}]
+By Lemma~\ref{lem:tschirnhaus}, assume $\widetilde{Q} \not\equiv 0$ has degree $\le r - d$ ($r \ge d \ge 8$, so $L \le d - 1 \le r - 1$). Grouping admissible $n \in [N, 2N)$ into $(r + 1)$-tuples produces pairs $(n - \beta_1, n)$ with $r \mid \beta_1$ and $r \le \beta_1 \le \mathcal{M} = \lfloor N^\theta \rfloor$ ($\theta \le 1/3$, $\le \mathcal{M}$ shift choices). It suffices to show $[\mathcal{N}, M_1) \cap [N, 2N)$ ($M_1 = \mathcal{N} + \lfloor N/K_0 \rfloor$, $K_0 = \lceil \delta_I^{-1}\rceil$) contains at most $A_0 N / \mathcal{M}^2$ admissible pairs ($A_0 = \lceil (L + 2)/\delta_C \rceil$).
+
+If not, set $b := 2(2s'')^{1/r}$, $c := (2r\mathcal{N})^{(L+1)\mathcal{M}}$, $C := r^{\delta_C}(2\mathcal{N})^{1+\delta_C}$, $U := C_2(2\mathcal{M})^\alpha$, $u_0 := (4r\mathcal{N})^{N^{2\theta}}(2^L C_1)^{\mathcal{M}}$, $w_0 := 2(2r\mathcal{N})^{N^{2\theta}} C_1^{\mathcal{M}}$, $W := \mathcal{N}^\gamma / \bigl(U(4\mathcal{M})^\gamma\bigr)$, and
+\[
+  D := 1 + \left\lfloor \frac{\log\bigl(2 b^L c w_0 (M_1!)^{L/r}\bigr)}{\log(W/C)} \right\rfloor.
+\]
+Construct $P_0, \dots, P_L$ via Lemma~\ref{lem:kummer-power-init}. By Proposition~\ref{prop:kummer-indep}(ii) and Lemma~\ref{lem:kummer-wronskian}(a), $\deg\widetilde{\Delta}_S \le (L+2)D$, so some pair $(n_0 - \beta_1, n_0)$ satisfies $a := \ord_{1/n_0}\widetilde{\Delta}_S \le \frac{(L+2)D}{A_0 N}\mathcal{M}^2$, giving $a\mathcal{M} \le \delta_C D$ and $a + L + 1 < N^{2\theta}$. With $x_0 = y(n_0)$, $p_1 = n_0^{\beta_1/r} y(n_0 - \beta_1)$, $X := x_0^L \in \N$, and $q_\ell := p_1^\ell x_0^{L-\ell} \in \N$ ($0 \le \ell \le L$), Lemma~\ref{lem:kummer-wronskian}(b) and Lemma~\ref{lem:jet-nagata}(a) furnish $u \in \{0, \dots, a + L\}$ and $Z \le c C^D$ such that
+\[
+  \frac{1}{c C^D} \le \left|\sum_{s=1}^q P_{\ell_s}^{\langle u \rangle}(1/n_0) q_{\ell_s}\right| \le L X u_0 U^D \rho_L + X w_0 W^{-D},
+\]
+where $\rho_L \ll (2N)^{2\mathcal{M}} x_0^{-d}$ by Lemma~\ref{lem:simul-approx}(b) and $X w_0 W^{-D} \le (2c C^D)^{-1}$ by our choice of $D$. Thus $\rho_L \gg \bigl(c u_0 X (C U)^D\bigr)^{-1}$, contradicting $\rho_L \ll (\mathcal{N}!)^{-d/r + o(1)}$ whenever $\gamma - 1 - \delta_C - (\alpha + \gamma)\theta > 0$ and
+\begin{equation}\label{eq:kummer-chi-cond}
+  (1 + \delta_I)\,\frac{1 + \delta_C + \alpha\theta}{(\gamma - 1 - \delta_C) - (\alpha + \gamma)\theta} < \frac{d}{L} - 1.
+\end{equation}
+Maximizing $\theta_{L,d}(\gamma) := \frac{(d/L - 1)(\gamma - 1) - 1}{(d/L)\alpha(\gamma) + (d/L - 1)\gamma}$ over $\gamma \in (\sqrt{L+1}, L+1)$ yields the closed-form optima in Table~\ref{tab:kummer-d8-12}: $\gamma_* = \frac{3+\sqrt{114}}{7}$ ($d=8, L=2$), $\frac{4+2\sqrt{39}}{7}$ ($d=9, L=3$), $\frac{1+\sqrt{13}}{2}$ ($d=10, L=3$), and $\frac{4+2\sqrt{67}}{9}$ ($d=11, L=3$). Direct rational evaluation of~\eqref{eq:kummer-chi-cond} on Table~\ref{tab:kummer-d8-12} yields $2.99614 < 3$ ($d=8$), $1.99624 < 2$ ($d=9$), $2.32565 < 7/3$ ($d=10$), $2.65056 < 8/3$ ($d=11$), and $\frac{188501253}{64291250} \approx 2.93203 < 3 \le \frac{d}{3} - 1$ ($d \ge 12$, $\theta = 1/3$).
+\end{proof}
+
+%% ============================================================================
+\section{Multilinear Squarefree Jet-Pad\'e and Proof of Theorem~\texorpdfstring{\ref{thm:multilinear-near}}{1.3}}\label{sec:thm13}
+%% ============================================================================
+
+Let $r \ge 2$, $\delta \in (0, 1]$, $\kappa := 1 + \delta$, and for $k \ge L \ge 1$ let $\mathcal{S}_{k, L} := \{I \subseteq \{1, \dots, k\} : |I| \le L\}$, writing $\Phi_I(z) := \prod_{i \in I}\omega_i(z)$, $\mathbf{Y}_I := \prod_{i \in I} Y_i$, and $\partial_J := \prod_{i \in J}\frac{\partial}{\partial Y_i}$. For $F(z, \mathbf{Y}) = \sum_{I \in \mathcal{S}_{k,L}} P_I(z)\mathbf{Y}_I$, all non-squarefree partial derivatives vanish identically, while for $|J| \le L - 1$,
+\begin{equation}\label{eq:sqf-triangular}
+  R_J(z) := (\partial_J F)\bigl(z, \boldsymbol{\omega}(z)\bigr) = P_J(z) + \sum_{\substack{I \in \mathcal{S}_{k,L} \\ I \supsetneq J}} P_I(z)\,\Phi_{I \setminus J}(z).
+\end{equation}
+
+\begin{lemma}[Order-$L$ multilinear squarefree Jet-Pad\'e construction]\label{lem:sqf-jet-init}
+Let $r \ge 2$, $k \ge L \ge 1$, $r \le \beta_1 < \dots < \beta_k \le \mathcal{M}$, and let $w_0 > \dots > w_{L-1} > 1$ and $\tau > 1$ satisfy
+\[
+  \varepsilon_0 := \sum_{j=0}^L \binom{k}{j} - \tau \sum_{j=0}^{L-1} \binom{k}{j} w_j > 0.
+\]
+Set $\mathcal{O}_j := \lfloor w_j \tau D \rfloor$ and $\alpha := \max\!\bigl(0, \frac{1}{2\varepsilon_0}(\sum_{j=0}^{L-1}\binom{k}{j}((w_j\tau)^2 - 1) - \binom{k}{L})\bigr)$. There exist constants $C_1, C_2 > 1$ (depending only on $r, k, L, \mathbf{w}, \tau$) such that for all large $D$, there exist $\{P_I \in \Z[z] : I \in \mathcal{S}_{k,L}\}$ of degree $\le D$, not all zero on $|I| = L$, satisfying $|[z^v]P_I| \le B_0(2\mathcal{M})^v$ with $B_0 := C_1^{\mathcal{M}}\bigl(C_2(2\mathcal{M})^\alpha\bigr)^D$ and $R_J(z) = \sum_{v > \mathcal{O}_{|J|}} r_{J,v} z^v$ with $|r_{J,v}| \le B_0(2\mathcal{M})^v$ ($|J| \le L - 1$, $v > \mathcal{O}_{|J|}$).
+\end{lemma}
+
+\begin{proof}
+Draw the $V := \binom{k}{L}(D + 1)$ integer coefficients $\tilde{\mathbf{p}}$ of $\widetilde{P}_I$ ($|I| = L$) from the weighted box $\prod_{|I|=L}\prod_{m=0}^D ([0, \lfloor X_0(2\mathcal{M})^m \rfloor] \cap \Z)$. Proceeding by downward induction on $j = L - 1, \dots, 0$, define for each $|J| = j$ and $0 \le u \le D$:
+\[
+  \hat{p}_{J, u}(\tilde{\mathbf{p}}) := -\sum_{\substack{I \in \mathcal{S}_{k,L} \\ I \supsetneq J}} \sum_{m=0}^u \hat{p}_{I, m}(\tilde{\mathbf{p}})\,\phi_{I \setminus J, u - m},
+\]
+forcing $[z^u]R_J = 0$ for $0 \le u \le D$. By Lemma~\ref{lem:kummer-taylor} and induction, $r^{2u}\hat{p}_{J, u}(\tilde{\mathbf{p}}) \in \Z$ and
+\[
+  \bigl|\hat{p}_{J,u}(\tilde{\mathbf{p}})\bigr| \le \bigl(2^k(D+1)\bigr)^{L-j} 2^{(L-j)L\mathcal{M}} X_0(2\mathcal{M})^u,
+\]
+while $L_{J, v}(\tilde{\mathbf{p}}) := r^{2v} [z^v]R_J \in \Z$ ($D < v \le \mathcal{O}_j$) satisfies the analogous bound with $r^{2v}(2\mathcal{M})^v X_0$. Comparing box and image cardinalities across the $K = \sum_{j=0}^{L-1}\binom{k}{j}(\mathcal{O}_j - D)$ equations ($V - K \ge \varepsilon_0 D + \binom{k}{L}$) yields a nonzero kernel vector $\tilde{\mathbf{p}}$, and multiplying all $\widehat{P}_I$ by $r^{2D}$ clears denominators into $\Z[z]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multilinear-near}]
+For $\delta > 4 \times 10^{-4}$, \cite[Theorem~1.4]{Liu2026Theory} furnishes a positive log-free exponent while $(1 - 7\delta^{1/4})\delta < 0$. Assume $0 < \delta \le 4 \times 10^{-4}$, and fix (independently of $N$):
+\[
+  L := \bigl\lfloor \delta^{-1/2} \bigr\rfloor \ge 50, \qquad \eta := \frac{\lceil 5000\,\delta^{1/4} \rceil}{1000} \in \bigl[5\delta^{1/4},\, 5\delta^{1/4} + 10^{-3}\bigr], \qquad k := \left\lceil \frac{1 + \eta}{\delta} \right\rceil + L - 1,
+\]
+$w_j := \frac{\kappa(L - j)}{L\delta}$ ($0 \le j \le L - 1$), $\tau := 1 + \frac{\eta}{4}$, and $\theta := \frac{1}{k + 2}$ (numerical benchmarks are given in Table~\ref{tab:multilinear-delta}). Since $L\delta \le \delta^{1/2} \le \frac{1}{50}$, every $w_j \ge w_{L-1} > 50 > 1$, and $k + 2 \le \frac{1 + 6\delta^{1/4}}{\delta}$ implies $\theta \ge (1 - 6\delta^{1/4})\delta > (1 - 7\delta^{1/4})\delta$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$\delta$ & $L = \lfloor \delta^{-1/2}\rfloor$ & $k$ & $\tau$ & $\varepsilon_0 / \binom{k}{L}$ & $\alpha\theta$ & Ratio $\theta(\delta)/\delta$ \\
+\midrule
+$10^{-2}$ & $10$ & $268$ & $1.39550$ & $0.4563$ & $0.03153$ & $0.37037$ \\
+$10^{-3}$ & $31$ & $1920$ & $1.22250$ & $0.3482$ & $0.01959$ & $0.52029$ \\
+$10^{-4}$ & $100$ & $15099$ & $1.12500$ & $0.2466$ & $0.01150$ & $0.66221$ \\
+$10^{-5}$ & $316$ & $128515$ & $1.07050$ & $0.1633$ & $0.00678$ & $0.77811$ \\
+$10^{-6}$ & $1000$ & $1159999$ & $1.03975$ & $0.1022$ & $0.00394$ & $0.86207$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational Multilinear Squarefree Jet-Pad\'e convergence $\theta(\delta)/\delta \to 1$ as $\delta \to 0^+$ across all $r \ge 2$ (versus the linear Pad\'e limit $\sqrt{2}-1 \approx 0.41421$).}
+\label{tab:multilinear-delta}
+\end{table}
+
+For $1 \le s \le L$, $\rho_s := \binom{k}{L-s}/\binom{k}{L} = \prod_{t=0}^{s-1}\frac{L-t}{k-L+1+t} \le q^s$ where $q := \frac{L}{k - L + 1} < \delta^{1/2} \le \frac{1}{50}$. With $u := \frac{\kappa}{L\delta}$, we have $w_{L-s} = s u$, $q u \le \frac{1+\delta}{1+\eta}$, and $(1 - q)^{-2} < 1 + 3\delta^{1/2}$, giving
+\[
+  \Sigma_1 := \frac{1}{\binom{k}{L}}\sum_{j=0}^{L-1}\binom{k}{j} w_j = u \sum_{s=1}^L s \rho_s \le \frac{q u}{(1 - q)^2} < \frac{1 + 4\delta^{1/2}}{1 + \eta}.
+\]
+On $\delta \le 4\times 10^{-4}$, $\delta^{1/4} \le 0.1415$ gives $4\delta^{1/2} < \frac{1}{8}\eta$ and $\eta < 0.71$, so $\tau \Sigma_1 < \frac{(1 + \eta/4)(1 + \eta/8)}{1 + \eta} < 1 - \frac{\eta}{3}$, whence $\varepsilon_0 / \binom{k}{L} > 1 - \tau\Sigma_1 > \frac{\eta}{3} > 0$. Next, $\sum_{s=1}^\infty s^2 q^s = \frac{q(1+q)}{(1-q)^3} < \frac{4}{3} q$ and $\tau < 1.2$ give $\Sigma_2 := \frac{1}{\binom{k}{L}}\sum_{j=0}^{L-1}\binom{k}{j}(w_j\tau)^2 < \frac{4}{3}\tau^2(q u)u < \frac{3}{L\delta}$, so $\alpha \le \frac{9}{2\eta L\delta}$. Using $\theta < \delta$ and $L \ge \frac{49}{50}\delta^{-1/2}$, we find
+\[
+  \alpha\theta < \frac{9}{2\eta L} < \delta^{1/4} \le \frac{\eta}{5} \implies (1 - \theta)\tau - (1 + \alpha\theta) > (1 - \delta)\Bigl(1 + \frac{\eta}{4}\Bigr) - \Bigl(1 + \frac{\eta}{5}\Bigr) > \frac{\eta}{25} > 0.
+\]
+
+Choose $\delta_C = \delta_I > 0$ small enough (depending only on $\delta$) that $\eta_* := (1 - \theta)\tau - (1 + \delta_C + \alpha\theta) > \frac{\eta}{30}$ and $(1 + \delta_I)\frac{1 + \delta_C + \alpha\theta}{w_0\tau(1-\theta) - (1 + \delta_C + \alpha\theta)} < \delta$. Applying Lemma~\ref{lem:sqf-jet-init}, Proposition~\ref{prop:kummer-indep}(iii), and Lemma~\ref{lem:kummer-wronskian} with $D := 1 + \bigl\lfloor \frac{\log(3 b^L c w_0 (M_1!)^{L/r})}{\log(W_0/C)} \bigr\rfloor$ ($W_j := \mathcal{N}^{w_j\tau}/(U(4\mathcal{M})^{w_j\tau})$) gives $1 \le Z x_0^L |F^{\langle u \rangle}(1/n_0, \mathbf{Y}_0)|$. In the exact degree-$L$ multilinear Taylor expansion
+\[
+  F^{\langle u \rangle}(1/n_0, \boldsymbol{\omega} - \boldsymbol{\delta}) = \sum_{j=0}^{L-1}(-1)^j \sum_{|J|=j} (\partial_J F^{\langle u \rangle})(1/n_0, \boldsymbol{\omega})\prod_{i \in J}\delta_i + (-1)^L \sum_{|I|=L} P_I^{\langle u \rangle}(1/n_0)\prod_{i \in I}\delta_i,
+\]
+tier $j = 0$ times $Z x_0^L$ is $\le \frac{1}{3}$ by choice of $D$. For $1 \le j \le L - 1$, Lemma~\ref{lem:jet-nagata}(b), Lemma~\ref{lem:simul-approx}(a), and the exact identity
+\[
+  w_j - \frac{L - j\kappa}{L} w_0 = \frac{\kappa(L - j) - \kappa(L - j\kappa)}{L\delta} = \frac{j\kappa}{L}
+\]
+give $N^D$-exponent $-\frac{j\kappa}{L}\eta_* + O(\delta_I w_0) < 0$, so all tiers $1 \le j \le L - 1$ decay to $o(1)$ as $N \to \infty$, forcing $\frac{1}{3} \ll \binom{k}{L} c u_0 (2N)^{L\mathcal{M}} (C U)^D x_0^{-L\delta}$ and a contradiction (the fixed-$L(\varepsilon)$ claim follows identically with $\eta = \varepsilon/2$ and $L = \lceil 48/\varepsilon^2 \rceil$).
+\end{proof}
+
+%% ============================================================================
+\section{Fuchsian Divisibility, M\"obius Contiguity, and Triple Fixed-Point Duality}\label{sec:thm14}
+%% ============================================================================
+
+\subsection{Fuchsian Wronskian divisibility and two-point Pad\'e sharpness}
+
+\begin{proof}[Proof of Theorem~\ref{thm:duality}\textup{(a)} and~\textup{(b)}]
+For~(a), $R^{[k]} := (T D)^k R = \sum_{s=1}^q P_{i_s}^{[k]}\omega_{i_s}$ satisfies $\ord_0 R^{[k]} \ge \max(0, \mathcal{O} + 1 - k) \ge \max(0, \mathcal{O} + 2 - q)$ ($0 \le k < q$), so summing the $\omega_{i_s}$-weighted columns of $(P_{i_s}^{[k]})$ in $\Q[\![x]\!]$ yields $\ord_0 \widetilde{\Delta}_S \ge \max(0, \mathcal{O} + 2 - q)$. Next, fix $1 \le j \le \mathcal{M}$, put $\alpha_j := 1/j$, $t := x - \alpha_j$, and write $T(x) = t U_j(x)$ ($U_j \in \Q[\![t]\!]^\times$). By~\eqref{eq:TD-triangular}, $\widetilde{\Delta}_S(x) = \det\bigl(F_{i_s, k}(x)\bigr)$ where $F_{i,k} := T^k(D + A_i)^k P_i \in \Z[x]$. Splitting $S = S_{\mathrm{hol}}^{(j)} \sqcup S_{\mathrm{ram}}^{(j)}$ ($|S_{\mathrm{hol}}^{(j)}| = c_j$, $|S_{\mathrm{ram}}^{(j)}| = p_j$), Laplace expansion expresses $\widetilde{\Delta}_S(\alpha_j + t)$ as
+\[
+  \widetilde{\Delta}_S(\alpha_j + t) = \sum_{\substack{I \sqcup J = \{0, \dots, q-1\} \\ |I| = c_j,\; |J| = p_j}} \pm \det\bigl(F_{i, k}(\alpha_j + t)\bigr)_{k \in I,\, i \in S_{\mathrm{hol}}^{(j)}} \cdot \det\bigl(F_{i, k}(\alpha_j + t)\bigr)_{k \in J,\, i \in S_{\mathrm{ram}}^{(j)}}.
+\]
+For $i \in S_{\mathrm{hol}}^{(j)}$, $A_i \in \Q[\![t]\!]$ implies $F_{i,k} \in t^k \Q[\![t]\!]$, so every $c_j \times c_j$ minor has $t$-order $\ge \sum_{u=1}^{c_j}(u - 1) = \binom{c_j}{2}$. For $i \in S_{\mathrm{ram}}^{(j)}$, writing $A_i(\alpha_j + t) = -\frac{1}{rt} + B_{i,j}(t)$ ($B_{i,j} \in \Q[\![t]\!]$), $E_{i,j}(t) := \exp\bigl(\int_0^t B_{i,j}(s)\,ds\bigr) \in \Q[\![t]\!]^\times$, and $g_i(t) := P_i(\alpha_j + t) E_{i,j}(t) \in \Q[\![t]\!]$, induction on $k$ yields
+\[
+  E_{i,j}(t) F_{i,k}(\alpha_j + t) = U_j(\alpha_j + t)^k t^k \Bigl(D - \frac{1}{r t}\Bigr)^k g_i(t) = \sum_{v=0}^k \gamma_{k,v}(t)\,t^v D^v g_i(t),
+\]
+with $\gamma_{k,v}(t) := U_j(\alpha_j + t)^k \binom{k}{v}\prod_{w=0}^{k-v-1}\bigl(-\frac{1}{r} - w\bigr) \in \Q[\![t]\!]$ independent of $i$. By Cauchy--Binet over $\Q[\![t]\!]$, every $p_j \times p_j$ minor on $S_{\mathrm{ram}}^{(j)}$ has $t$-order $\ge \sum_{w=1}^{p_j}(w - 1) = \binom{p_j}{2}$, proving~\eqref{eq:fuchsian-div} in $\Z[x]$. Using $\binom{q}{2} - \binom{c_j}{2} - \binom{p_j}{2} = c_j p_j$ and $\sum_{j=1}^{\mathcal{M}} c_j p_j = \sum_{u < v}(\beta_{i_v} - \beta_{i_u})$ gives the stated bound on $\deg\Delta_{\mathrm{ord}}$.
+
+For~(b), $\dim_\Q \mathcal{K}_{\mathcal{O}} =: d_{\mathrm{null}} \ge \varepsilon_0 D + m$. At $\alpha = 1/n_0$ ($n_0 > \mathcal{M}$) and $t = x - \alpha$, the normalized series
+\[
+  \tilde{\omega}_i(\alpha + t) := \frac{\omega_i(\alpha + t)}{\omega_i(\alpha)} = \prod_{j=1}^{\beta_i - 1}\left(1 - \frac{j n_0}{n_0 - j} t\right)^{-1/r} \;\in\; \Q[\![t]\!]
+\]
+has rational coefficients, so $\widetilde{R}_\alpha(t) := \sum_{i=0}^m P_i(\alpha + t)\tilde{\omega}_i(\alpha + t) = O(t^{\mathcal{O}_\alpha + 1})$ ($\mathcal{O}_\alpha := d_{\mathrm{null}} - 2$) imposes $d_{\mathrm{null}} - 1$ rational equations on $\mathcal{K}_{\mathcal{O}}$, admitting a primitive integer-coefficient solution $(P_0, \dots, P_m) \in \Z[x]^{m+1}$. Since $T D\tilde{\omega}_i = (T A_i)\tilde{\omega}_i$, summing the $\tilde{\omega}_{i_s}$-weighted columns of $(P_{i_s}^{[k]})$ at $t = 0$ gives $\ord_{1/n_0}\Delta_{\mathrm{ord}} = \ord_{1/n_0}\widetilde{\Delta}_S \ge \mathcal{O}_\alpha + 2 - q \ge \varepsilon_0 D - 1$ (explicitly $\Q[x]$-coprime with $\ord_{1/11}\Delta_{\mathrm{ord}} = 2D - 1$ for $m = 4, \gamma = 3, 2 \le D \le 8$). When $\beta_m = O_m(1)$, $[t^v]\bigl(P_i(1/n_0 + t)\tilde{\omega}_i(1/n_0 + t)\bigr)$ has denominator dividing $n_0^D r^{2v}\prod_{j < \beta_m}(n_0 - j)^v \le (2rN)^{D + \beta_m v}$, so the unused slack $(3/2)^{\varepsilon_0 D^2}$ in the weighted box of~\cite[Lemma~3.2]{Liu2026Theory} accommodates $K_\alpha \asymp D/\log N$ extra equations at $1/n_0$, yielding $\ord_{1/n_0}\Delta_{\mathrm{ord}} \gg_m D/\log N \gg D/\mathcal{M}$.
+\end{proof}
+
+\subsection{Exact M\"obius shift contiguity and shifted-center obstructions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:duality}\textup{(c)}]
+Since $z_t(x) := \frac{x}{1 - trx} \in x\Q[\![x]\!]$, both sides of~\eqref{eq:mobius-contiguity} lie in $1 + x\Q[\![x]\!]$, where $r$-th roots are unique. Taking $r$-th powers in $\Q(x) \cap \Q[\![x]\!]$ via $1 - u z_t(x) = \frac{1 - (tr + u)x}{1 - trx}$ gives
+\[
+  \left(\prod_{t=1}^{b-1}\frac{1}{(1 - trx)^r}\right)\prod_{t=0}^{b-1}\prod_{u=1}^{r-1}\frac{1 - trx}{1 - (tr + u)x} = \prod_{j=1}^{br - 1}\frac{1}{1 - jx} = \bigl[\omega_{br}(x)\bigr]^r,
+\]
+proving~\eqref{eq:mobius-contiguity}, while $[\C(x)(\omega_r, \dots, \omega_{Br}) : \C(x)] = r^B$ is Proposition~\ref{prop:kummer-indep}(iv). Multiplying degree-$D$ Pad\'e approximants across $z_t(1/n_0) = \frac{1}{n_0 - tr}$ ($0 \le t < b$) produces denominator $\asymp n_0^{bD}$ ($\log_N C = b$) against error $O(n_0^{-(2D+1)})$ ($\log_N W = 2$), forcing $\chi \ge \frac{b}{2 - b} \ge 1$ for all $b \ge 1$.
+\end{proof}
+
+\begin{remark}[Shifted-center Pad\'e obstructions at $x_* = 1/n_*$]
+Expanding $\tilde{\omega}_i(1/n_* + u) = \omega_i(1/n_* + u)/\omega_i(1/n_*)$ around an anchor solution $n_* \in [N, 2N)$ ($u_0 = 1/n_0 - 1/n_*$, $|u_0| \le N^{-(1+\phi)}$) encounters three independent obstructions: (i)~the Taylor coefficients $[u^\ell]\tilde{\omega}_i(1/n_* + u)$ have denominators growing as $\lcm(n_* - 1, \dots, n_* - \mathcal{M} + 1)^\ell \ge (N/\mathcal{M}^2)^{(\mathcal{M}-1)\ell}$, inflating $\log_N U$ from $O(1)$ to $\Theta(N^\theta)$; (ii)~clearing the shifted differential operator $\widetilde{T}_\Z(u) = r\prod_{j=1}^{\mathcal{M}}((n_* - j) - j n_* u) \in \Z[u]$ gives $|\widetilde{T}_\Z(u_0)| \asymp N^{\mathcal{M}}$ instead of $O(1)$, while $\operatorname{denom}(u_0) = n_0 n_*/\gcd(n_0 - n_*, n_0 n_*) \in [N^{1+\phi}, 4N^2]$ erases the remainder gain; and (iii)~normalizing $\omega_i(1/n_0)/\omega_i(1/n_*)$ introduces $m$ distinct witness denominators $x_{*,1}, \dots, x_{*,m}$, making $X_{\mathrm{common}}\rho \asymp (N!)^{(m+1-\kappa)/r} \to \infty$ for $m \ge 2 = \kappa$.
+\end{remark}
+
+\subsection{Hilbert-cube Cauchy--Schwarz cancellation and triple fixed-point duality at \texorpdfstring{$r = 2$}{r = 2}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:duality}\textup{(d)}]
+For $S \subseteq [0, B)$ ($|S| = k$) and $t \ge 1$, let $\widetilde{N}_t(S)$ count $(y, d_1, \dots, d_t) \in \Z \times (-B, B)^t$ with $y - \sum_{j=1}^t \varepsilon_j d_j \in S$ for all $\boldsymbol{\varepsilon} \in \{0, 1\}^t$. Clearly $\widetilde{N}_1(S) = k^2$; inductively, setting $S_{\mathbf{d}} := \{y \in S : \forall \boldsymbol{\varepsilon} \in \{0,1\}^t,\; y - \sum_{j=1}^t \varepsilon_j d_j \in S\}$ ($\mathbf{d} \in (-B, B)^t$), Cauchy--Schwarz gives
+\[
+  \widetilde{N}_{t+1}(S) = \sum_{\mathbf{d} \in (-B, B)^t} |S_{\mathbf{d}}|^2 \ge \frac{\widetilde{N}_t(S)^2}{(2B)^t} \ge \frac{k^{2^{t+1}}}{(2B)^{2^{t+1} - (t+1) - 1}}.
+\]
+Degenerate tuples satisfy $\sum_{j=1}^t \eta_j d_j = 0$ for some $\boldsymbol{\eta} \in \{-1, 0, 1\}^t \setminus \{\mathbf{0}\}$, numbering $< (3^t - 1)(2B)^{t-1} k \le \frac{1}{2}\widetilde{N}_t(S)$ once $k \ge 6 B^{1 - 1/(2^t - 1)}$, and dividing by $2^t t!$ cube symmetries gives $\gg_t k^{2^t}/B^{2^t - t - 1}$ non-degenerate Hilbert $t$-cubes. Summing over $U \asymp N/B$ windows against the Pad\'e bound $\sum_{\boldsymbol{\beta} \in \mathcal{F}} T_{\boldsymbol{\beta}}(A) \le C_0 B^{t+1}$ ($|\mathcal{F}| \le B^t$) yields
+\[
+  C_0 B^{t+1} \ge \sum_{\boldsymbol{\beta} \in \mathcal{F}} T_{\boldsymbol{\beta}}(A) \gg_t \sum_{u} \frac{k_u^{2^t}}{B^{2^t - t - 1}} \ge \frac{(R/2)^{2^t}}{B^{2^t - t - 1} U^{2^t - 1}} \asymp \frac{R^{2^t} B^t}{N^{2^t - 1}}
+\]
+once $R \ge 12 N B^{-1/(2^t - 1)}$, cancelling $B^t$ identically and leaving the upper bound $R \ll_t N^{1-\theta/2^t} + N^{1-(1-\theta)/2^t}$ (at best $N^{7/8}$ for all $t \ge 2$, using~\cite{GR1999}; see Table~\ref{tab:hilbert-cubes}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Dimension $t$ & $m = 2^t - 1$ & Divisor Exp.\ $2^t - t - 1$ & $\theta_{\mathrm{Mink}}(m)$ & Best $Q_t$ Bound & Full-Tuple Bound \\
+\midrule
+$1$ & $1$ & $0$ & $0.00000$ & $N^{1.00000}$ & $N^{1.00000}$ \\
+$2$ & $3$ & $1$ & $0.13397$ & $N^{0.96651}$ & $N^{0.86603}$ \\
+$3$ & $7$ & $4$ & $0.33856$ & $N^{0.95768}$ & $N^{8/9} \approx N^{0.88889}$ \\
+$4$ & $15$ & $11$ & $0.51588$ & $N^{31/32} = N^{0.96875}$ & $N^{16/17} \approx N^{0.94118}$ \\
+$5$ & $31$ & $26$ & $0.65201$ & $N^{63/64} = N^{0.98438}$ & $N^{32/33} \approx N^{0.96970}$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of $t$-dimensional Hilbert-cube sub-families $Q_t$ ($|\mathcal{F}| \asymp B^t$) against full $(m+1)$-tuple linear Pad\'e at depressed gap $\kappa = 2$.}
+\label{tab:hilbert-cubes}
+\end{table}
+
+For arbitrary $m \ge 1$ and $\theta \in (\frac{1}{m+2}, 1)$ ($B = \lfloor N^\theta \rfloor$), sampling $A \subseteq [N, 2N)$ i.i.d.\ with probability $p := N^{-(1-\theta)/(m+1)}$ gives $\mathbb{E}[|A|] = N^{1-(1-\theta)/(m+1)} \gg N^{(m+1)/(m+2)}$. Partitioning the dependency graph of $I_n = \mathbf{1}_{\{n, n-\beta_1, \dots, n-\beta_m \in A\}}$ (max degree $< (m+1)^2$) into $(m+1)^2$ independent sets $V_c$, each sum $\sum_{n \in V_c} I_n$ has mean $\le N^\theta \le 2B$, so Chernoff's bound gives $\mathbb{P}(\sum_{n \in V_c} I_n \ge 4B) \le (e/4)^{2B} < e^{-0.77 B}$; a union bound over $(m+1)^2 B^m$ pairs yields $A$ with $|A| \ge \frac{1}{2} N^{1-(1-\theta)/(m+1)}$ and $\max_{\boldsymbol{\beta}} T_{\boldsymbol{\beta}}(A) \le 4(m+1)^2 B$. Finally, for graded degrees $\deg P_i \le \lambda_i D$ ($\lambda_i \in [0, 1], \max_i \lambda_i = 1$), $\sum \lambda_i^2 \le \sum \lambda_i \le m + 1$ makes $\lambda_0 = \dots = \lambda_m = 1$ uniquely optimal; and at $r = 2$, $\omega_i(z)^2 \in \Q(z)$ collapses the $3$ pure squares in $\mathcal{E}_{3,2}$, leaving $3$ free squarefree monomials at $k = 3, \mu_0 = 2$ with $\alpha_{\mathrm{sqf}}(\tau) = \frac{7(\tau^2-1)}{2(7-5\tau)}$ and $\sup_{\tau \in (1,7/5)}\frac{\tau-1}{\tau + \alpha_{\mathrm{sqf}}(\tau)} \approx 0.07418 < \frac{1}{6}$.
+\end{proof}
+
+\begin{remark}[Lean~4 formal verification and symbolic audit]
+The M\"obius contiguity rational power identity, the formal power-series Kummer linear independence theorem on $\{0, \dots, r-1\}^k$, the Exact Leibniz Jet--Nagata Commutation Lemma, and the rational log-free closures of Theorems~\ref{thm:general-r3} and~\ref{thm:kummer-sparse} are formally verified in Lean~4 (\texttt{v4.36.0}, zero \texttt{sorry}) in \texttt{JetKummerBreakthrough.lean} at \url{https://github.com/tearsofphoenix/brocard}, alongside \texttt{verify\_jet\_kummer.py}.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BH2006}
+D.~Berend and J.~E.~Harmse, \emph{On polynomial-factorial Diophantine equations}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{358} (2006), 1741--1779.
+
+\bibitem{BO1992}
+D.~Berend and C.~F.~Osgood, \emph{On the equation $P(x)=n!$ and a question of Erd\H{o}s}, J.\ Number Theory \textbf{42} (1992), 189--193.
+
+\bibitem{Bro1876}
+H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
+
+\bibitem{Bro1885}
+H.~Brocard, \emph{Question 1532}, Nouv.\ Ann.\ Math.\ (3) \textbf{4} (1885), 391.
+
+\bibitem{BPZ2023}
+H.~M.~Bui, K.~Pratt, and A.~Zaharescu, \emph{Power savings for counting solutions to polynomial-factorial equations}, Adv.\ Math.\ \textbf{422} (2023), Paper No.\ 109021, 32~pp.
+
+\bibitem{EG2020}
+A.~Epstein and J.~Glickman, \emph{C++ Brocard GitHub repository (computational verification of Brocard's problem up to $10^{15}$)}, \url{https://github.com/jhg023/brocard} (2020).
+
+\bibitem{EO1937}
+P.~Erd\H{o}s and R.~Obl\'ath, \emph{\"Uber Diophantische Gleichungen der Form $n! = x^p \pm y^p$ und $n! \pm m! = x^p$}, Acta Litt.\ Sci.\ Szeged \textbf{8} (1937), 241--255.
+
+\bibitem{GR1999}
+D.~S.~Gunderson and V.~R\"odl, \emph{Extremal problems for affine cubes of integers}, Combin.\ Probab.\ Comput.\ \textbf{8} (1999), 265--282.
+
+\bibitem{Liu2026Theory}
+I.~Liu, \emph{Improved power savings for polynomial-factorial equations and multifactorials}, preprint (2026), \url{https://github.com/tearsofphoenix/brocard}.
+
+\bibitem{Luca2002}
+F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
+
+\bibitem{Nag1995}
+M.~Nagata, \emph{Rational approximations to linear forms in values of $G$-functions}, Acta Arith.\ \textbf{70} (1995), 313--341.
+
+\bibitem{Over1993}
+M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
+
+\bibitem{PS1973}
+R.~M.~Pollack and H.~N.~Shapiro, \emph{The next to last case of a factorial Diophantine equation}, Comm.\ Pure Appl.\ Math.\ \textbf{26} (1973), 313--325.
+
+\bibitem{Ram1913}
+S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.
+
+\bibitem{Ric1993}
+J.~H.~Rickert, \emph{Simultaneous rational approximations and related Diophantine equations}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{113} (1993), 461--472.
+
+\bibitem{Sieg1949}
+C.~L.~Siegel, \emph{Transcendental Numbers}, Ann.\ of Math.\ Stud.\ \textbf{16}, Princeton Univ.\ Press, 1949.
+
+\bibitem{Tak2021}
+W.~Takeda, \emph{On the finiteness of solutions for polynomial-factorial Diophantine equations}, Forum Math.\ \textbf{33} (2021), 361--374.
+
+\end{thebibliography}
+
+\end{document}

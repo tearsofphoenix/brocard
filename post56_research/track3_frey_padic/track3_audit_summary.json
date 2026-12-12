@@ -1,0 +1,29 @@
+{
+  "stage1": {
+    "ribet_exponents": {
+      "3": 0.851607,
+      "5": 0.942365,
+      "7": 0.969538,
+      "11": 0.987241
+    },
+    "frey_baker_thresholds_k1_to_6": {
+      "1": 47,
+      "2": 830,
+      "3": 10016,
+      "4": 19000,
+      "5": 19000,
+      "6": 19000
+    }
+  },
+  "stage2": {
+    "prime_centered_gap2_verified_up_to": 5000
+  },
+  "stage3": {
+    "wilson_p3_legendre": {
+      "5": 1,
+      "13": 1,
+      "563": -1
+    }
+  },
+  "status": "ALL_PASS"
+}

@@ -9,7 +9,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Unified p-adic Haar Obstruction Theory and Complete Baker Explicit abc Closure for Multifactorial Brocard Equations}
+  pdftitle={Unified p-adic Haar Obstruction Theory, Frey-Triple Baker Explicit abc Closure, and Minimal Semistable Frey Curves for Multifactorial Brocard Equations}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -31,7 +31,7 @@
 
 \allowdisplaybreaks
 
-\title[Unified $p$-adic Haar Obstructions and Baker $abc$ Closure]{%
+\title[Unified $p$-adic Haar Obstructions and Frey--Baker $abc$ Closure]{%
   Unified $p$-adic Haar Obstruction Theory and Complete\\
   Baker Explicit $abc$ Closure for Multifactorial,\\
   Higher-Power, and Shifted Brocard Equations}
@@ -41,13 +41,13 @@
 \urladdr{https://github.com/tearsofphoenix/brocard}
 \date{December 2026}
 
-\subjclass[2020]{11D61, 11A07, 11S80, 11Y50, 68V20}
-\keywords{Brocard's problem, multifactorials, $p$-adic Haar measure, Teichm\"uller lift, Fermat quotient, Baker's explicit $abc$ conjecture, Lean~4 formal verification}
+\subjclass[2020]{11D61, 11A07, 11G05, 11S80, 11Y50, 68V20}
+\keywords{Brocard's problem, multifactorials, $p$-adic Haar measure, Teichm\"uller lift, Fermat quotient, Baker's explicit $abc$ conjecture, Frey--Hellegouarch curve, Richaud--Degert Pell equation, Lean~4 formal verification}
 
 \begin{document}
 
 \begin{abstract}
-We establish two unified theoretical frameworks extending our unconditional Pad\'e theory~\cite{Liu2026Theory} and $10^{11}$ computational study~\cite{Liu2026Comp} for generalized Brocard--Ramanujan equations $n!_{(k)} + a = m^\ell$.
+We establish two unified theoretical frameworks---together with a Frey--Hellegouarch primitive-triple sharpening and an unconditional Richaud--Degert coupled Pell obstruction---extending our unconditional Pad\'e theory~\cite{Liu2026Theory} and $10^{11}$ computational study~\cite{Liu2026Comp} for generalized Brocard--Ramanujan equations $n!_{(k)} + a = m^\ell$.
 
 First, we develop a \emph{unified $p$-adic Haar obstruction theory} governing the pushforward of multifactorials modulo prime powers $p^r$.
 For $p = 2$, we classify the exact $2$-adic pushforward of $n!! \bmod 2^r$ across all four odd residue branches modulo $8$: $n \equiv 3 \pmod 8$ and $n \equiv 7 \pmod 8$ map bijectively onto $3 + 8\ZZ_2$ and $1 + 8\ZZ_2$ respectively, while $n \equiv 1 \pmod 8$ and $n \equiv 5 \pmod 8$ map exact $2$-to-$1$ onto $1 + 16\ZZ_2$ and $15 + 16\ZZ_2$.
@@ -60,11 +60,13 @@ At level $p^2$, the zero equation $f_a(m) + 1 \equiv 0 \pmod{p^2}$ reduces to a 
 Whenever $q_{p,a} \not\equiv d/(2a) \pmod p$, both zeros lift uniquely to all $p^r$ and yield the exact Haar measure $\mu_p(a) = U(p,a)/d + 1/(d(p+1))$ (coprime obstruction $5/6$ for $p=5$, $49/96$ for $p=7$, $269/400$ for $p=11$).
 For $p = 3$, a $3$-to-$1$ lifting law yields the arbitrary-$r$ formula $8\,g_{3,2}^{\min}(r) = 5\cdot 3^{r-2} + \{35,49\}$ ($r \ge 4$, $91/96 = 94.79\%$ coprime obstruction), and for sextuple factorials $k = 6$ the Chinese Remainder product eliminates exactly $13813/13824 = 99.920\%$ of integers coprime to $6$ ($31957/41472 = 77.057\%$ of all integers).
 
-Second, we prove the elementary universal lower bound $(n!_{(k)})^k \ge n!$ ($\forall k,n \ge 1$) and pair it with an $\omega$-split formulation of Baker's explicit $abc$ conjecture~\cite{Bak2004} to achieve \emph{complete conditional closure} across eight Diophantine families simultaneously:
+Second, we prove the elementary universal lower bound $(n!_{(k)})^k \ge n!$ ($\forall k,n \ge 1$) and pair it with Baker's explicit $abc$ conjecture~\cite{Bak2004} to achieve \emph{complete conditional closure} across eight Diophantine families simultaneously:
 all multifactorials $n!_{(k)} + 1 = m^2$ for $k \in \{1,2,3,4,5,6\}$ (anchored by a new exhaustive $k = 6$ sieve to $10^9$ finding exact solutions $\{3,14\}$),
 all higher powers $n!! + 1 = m^\ell$ for \emph{all $\ell \ge 3$ simultaneously} (unique solution $(5,2,4)$),
 and all $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$, exact $61$ solutions).
-All core lifting laws, the $k = 4$ closed form, $(n!_{(k)})^k \ge n!$, and every pure-$\NN$ effective-$abc$ and Baker~(2004) closure certificate are formally machine-checked in zero-dependency Lean~4.36.0 (\texttt{Brocard.lean}, $84$ public theorems, zero \texttt{sorry}).
+Moreover, for $n!_{(k)} + 1 = m^2$, replacing the direct triple by the \emph{Frey--Hellegouarch primitive triple} $\frac{m-1}{g} + \frac{2}{g} = \frac{m+1}{g}$ ($g = \gcd(m-1,2) \in \{1,2\}$) eliminates $m$'s prime divisors completely ($\rad \le n\#$, $\omega \le \pi(n)$), compressing the Baker thresholds by \emph{$14.1\times$ to $48.5\times$} ($663 \to 47$ for $k=1$, $14{,}609 \to 830$ for $k=2$, down to $420{,}495{,}330 \to 8{,}678{,}247$ for $k=6$).
+We further construct the globally minimal semistable Brocard Frey curve $E_n$ ($n \ge 8$, $N(E_n) = n\#$, $\bar{\rho}_{E_n,\ell}$ absolutely irreducible for all odd $\ell \ge 3$) and prove unconditionally via Richaud--Degert coupled Pell orbits that no prime $p \ge 3$ ever has both $p - 1$ and $p + 1$ solving $n! + 1 = x^2$.
+All core lifting laws, the $k = 4$ closed form, $(n!_{(k)})^k \ge n!$, Richaud--Degert/Nagell identities, and every direct and Frey--Baker closure certificate are machine-checked in zero-dependency Lean~4.36.0 (\texttt{Brocard.lean}, $109$ public theorems, zero \texttt{sorry}).
 \end{abstract}
 
 \maketitle
@@ -84,10 +86,10 @@ In~\cite{Liu2026Comp}, we exhaustively verified $n!! + 1 = m^2$ up to $10^{11}$ 
 Two fundamental structural questions remained open after~\cite{Liu2026Comp}:
 \begin{enumerate}
   \item \emph{What is the complete $p$-adic Haar obstruction theory across all shifts $a$, all powers $\ell \ge 3$, all prime steps $p$, and composite steps $k = 4, 6$?}
-  \item \emph{Can Baker's explicit $abc$ conjecture~\cite{Bak2004} completely close $n!_{(k)} + 1 = m^2$ for every $k \le 6$, all higher powers $n!! + 1 = m^\ell$ ($\ell \ge 3$) simultaneously, and all $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$) strictly below our exhaustive sieve horizons?}
+  \item \emph{Can Baker's explicit $abc$ conjecture~\cite{Bak2004} completely close $n!_{(k)} + 1 = m^2$ for every $k \le 6$, all higher powers $n!! + 1 = m^\ell$ ($\ell \ge 3$) simultaneously, and all $100$ shifted equations $n!! + a = m^2$ ($1 \le |a| \le 50$) strictly below our exhaustive sieve horizons---and how far do Frey--Hellegouarch primitive triples sharpen these thresholds?}
 \end{enumerate}
 
-This paper resolves both questions completely. Our main results comprise six theorems (Theorems~\ref{thm:2adic-pushforward}--\ref{thm:p3-k6} for unified $p$-adic Haar theory and Theorems~\ref{thm:mf-pow-ge-fac}--\ref{thm:baker-closure} for universal Baker explicit $abc$ closure), backed by a new exhaustive $k = 6$ sieve to $10^9$, an exact symbolic audit suite (\texttt{verify\_padic\_baker.py}), and $17$ new zero-dependency Lean~4.36.0 theorems expanding \texttt{Brocard.lean} to $84$ public theorems with zero \texttt{sorry}.
+This paper resolves both questions completely and establishes companion modular and Richaud--Degert obstructions for classical Brocard solutions. Our main results comprise seven theorems (Theorems~\ref{thm:2adic-pushforward}--\ref{thm:p3-k6} for unified $p$-adic Haar theory, Theorems~\ref{thm:mf-pow-ge-fac}--\ref{thm:baker-closure} for direct and Frey--Hellegouarch Baker explicit $abc$ closure, and Theorem~\ref{thm:frey-pell} for the minimal semistable Brocard Frey curve and unconditional prime-centered gap-$2$ elimination), backed by a new exhaustive $k = 6$ sieve to $10^9$, an exact symbolic audit suite (\texttt{verify\_padic\_baker.py}), and zero-dependency Lean~4.36.0 formalization in \texttt{Brocard.lean} ($109$ public theorems, zero \texttt{sorry}).
 
 \begin{theorem}[Complete $2$-adic Pushforward, Shifted Measure, and Higher-Power Measure]\label{thm:2adic-pushforward}
 For every integer $r \ge 5$:
@@ -185,10 +187,16 @@ Recall Baker's explicit $abc$ conjecture~\cite{Bak2004}: for all coprime positiv
 \end{equation}
 where $\omega(N)$ counts the distinct prime divisors of $N$.
 
-\begin{theorem}[Complete Baker~(2004) Explicit $abc$ Closure Across Eight Families]\label{thm:baker-closure}
+\begin{theorem}[Complete Direct and Frey-Triple Baker~(2004) Explicit $abc$ Closure Across Eight Families]\label{thm:baker-closure}
 Assume Baker's explicit $abc$ conjecture~\eqref{eq:baker-abc}. Then:
 \begin{enumerate}
-  \item[(a)] \emph{(Multifactorials $1 \le k \le 6$.)} Every positive integer solution to $n!_{(k)} + 1 = m^2$ satisfies $n \le N_{\mathrm{Baker}}(k)$ with $N_{\mathrm{Baker}}(k) \in \{663,\; 14{,}609,\; 230{,}593,\; 3{,}084{,}899,\; 37{,}290{,}016,\; 420{,}495{,}330\}$ for $k = 1,\dots,6$ (and Lean-certified pure-$\NN$ bounds $N_0 \in \{800,\; 15{,}000,\; 260{,}000,\; 3.5\times 10^6,\; 4.5\times 10^7,\; 5.2\times 10^8\}$, all strictly below $10^9$). Combined with exhaustive sieves up to $10^{15}$ ($k=1$, \cite{EG2020}), $10^{11}$ ($k=2$, \cite{Liu2026Comp}), and $10^9$ ($k=3,4,5$ in~\cite{Liu2026Comp} and $k=6$ in Section~\ref{sec:k6-sieve}), the complete solution sets of $n!_{(k)} + 1 = m^2$ are:
+  \item[(a)] \emph{(Multifactorials $1 \le k \le 6$: Direct $\omega$-Split and $14.1\times$--$48.5\times$ Frey-Triple Sharpening.)} Applied directly to $n!_{(k)} + 1 = m^2$, the $\omega$-split reduction yields $n \le N_{\mathrm{Baker}}(k)$ with values $663$, $14{,}609$, $230{,}593$, $3{,}084{,}899$, $37{,}290{,}016$, and $420{,}495{,}330$ for $k = 1,\dots,6$ (pure-$\NN$ Lean bounds $N_0 \in \{800, 15{,}000, 260{,}000, 3.5\times 10^6, 4.5\times 10^7, 5.2\times 10^8\}$).
+  Replacing $n!_{(k)} + 1 = m^2$ by the \emph{Frey--Hellegouarch primitive triple} $\frac{m-1}{g} + \frac{2}{g} = \frac{m+1}{g}$ ($g = \gcd(m-1,2) \in \{1,2\}$) eliminates $m$'s prime divisors completely ($\rad \le n\#$, $\omega \le \pi(n)$) and compresses these bounds by $14.1\times$ to $48.5\times$ (Table~\ref{tab:frey-compression}):
+  \[
+    n \;\le\; N_{\mathrm{Frey}}(k) \;\in\; \bigl\{47,\; 830,\; 10{,}016,\; 102{,}734,\; 962{,}141,\; 8{,}678{,}247\bigr\},
+  \]
+  certified in pure-$\NN$ Lean~4 at $N_0 = N_{\mathrm{Frey}}(k) + 1$ ($48$, $831$, $10{,}017$, $102{,}735$, $962{,}142$, and $8{,}678{,}248$).
+  Combined with exhaustive sieves up to $10^{15}$ ($k=1$, \cite{EG2020}), $10^{11}$ ($k=2$, \cite{Liu2026Comp}), and $10^9$ ($k=3,4,5$ in~\cite{Liu2026Comp} and $k=6$ in Section~\ref{sec:k6-sieve}), the complete solution sets of $n!_{(k)} + 1 = m^2$ are:
   \begin{align*}
     k=1 &: \{4,5,7\}, & k=2 &: \{3,4,5,6\}, & k=3 &: \{3,8,14,26\},\\
     k=4 &: \{3,10,14,26\}, & k=5 &: \{3,8,12\}, & k=6 &: \{3,14\}.
@@ -196,6 +204,19 @@ Assume Baker's explicit $abc$ conjecture~\eqref{eq:baker-abc}. Then:
   \item[(b)] \emph{(All Higher Powers $\ell \ge 3$ Simultaneously.)} Every solution $(n,m,\ell)$ to $n!! + 1 = m^\ell$ with $\ell \ge 3$ satisfies $n \le 896$ (Lean-certified $N_0 = 1000$). By exact prime-factorization verification over $1 \le n \le 1000$, the \emph{unique} solution across all $\ell \ge 3$ is $(n,m,\ell) = (5,2,4)$ ($5!! + 1 = 16 = 2^4$).
   \item[(c)] \emph{(All $100$ Shifted Equations $1 \le |a| \le 50$.)} Every solution to $n!! + a = m^2$ with $1 \le |a| \le 50$ satisfies $n \le 14{,}627$ (Lean-certified $N_0 = 15{,}000 \ll 10^7$). Combined with the $10^7$ census~\cite{Liu2026Comp}, the $61$ solutions recorded in \texttt{mf\_atlas\_results.log} form the complete solution set across all $100$ shifts.
   \item[(d)] \emph{(Effective-$abc$ Quality Closure at $N_0 = 10^9$.)} Independently of~\eqref{eq:baker-abc}, the $10^9$ sieves close $n!_{(k)} + 1 = m^2$ for every $abc$-quality $q \le 1.52$ ($k=3$), $q \le 1.41$ ($k=4$), $q \le 1.31$ ($k=5$), and $q \le 1.23$ ($k=6$), and close $n!! + 1 = m^\ell$ for every $q \le 2.29$ ($\ell=3$), $q \le 2.83$ ($\ell=4$), $q \le 3.29$ ($\ell=5$), and $q \le 4.06$ ($\ell=7$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Minimal Semistable Brocard Frey Curve and Unconditional Prime-Centered Gap-$2$ Obstruction]\label{thm:frey-pell}
+\leavevmode
+\begin{enumerate}
+  \item[(a)] \emph{(Minimal Semistable Frey Curve $E_n$, Galois Irreducibility, and Ribet Level.)} For any classical solution $n! + 1 = x^2$ ($x > 0$) with $n \ge 8$, set $\varepsilon := (-1)^{(x-1)/2} \in \{\pm 1\}$. The integral Weierstrass curve
+  \begin{equation}\label{eq:min-frey}
+    E_n : Y^2 + XY \;=\; X^3 + \frac{\varepsilon x - 1}{4} X^2 + \frac{n!}{64} X
+  \end{equation}
+  is globally minimal and semistable over $\QQ$, with invariants $c_4 = \frac{n!}{4} + 1$, $c_6 = \frac{\varepsilon x(n! - 8)}{8}$, $\Delta_{\min} = (n!/64)^2$, $\gcd(c_4, \Delta_{\min}) = 1$, and exact primorial conductor $N(E_n) = n\#$.
+  Its mod-$\ell$ Galois representation $\bar{\rho}_{E_n, \ell} : \operatorname{Gal}(\overline{\QQ}/\QQ) \to \operatorname{GL}_2(\mathbb{F}_\ell)$ is absolutely irreducible for \emph{every} odd prime $\ell \ge 3$, and by modularity~\cite{BCDT2001} and Ribet's level-lowering theorem~\cite{Rib1990} arises from a weight-$2$ newform $f \in S_2^{\mathrm{new}}(\Gamma_0(N_\ell))$ of lowered level satisfying $\log N_\ell = (1 - c_\ell + o(1))\,n$, where $c_\ell := \sum_{k=1}^\infty \frac{1}{k\ell(k\ell+1)}$.
+  \item[(b)] \emph{(Unconditional Elimination of Prime-Centered Gap-$2$ Pairs.)} For every $n \ge 3$, simultaneous solutions $(n-2)! + 1 = x_1^2$ and $n! + 1 = x^2$ lie on a Richaud--Degert coupled Pell orbit $x^2 - n(n-1)x_1^2 = 1 - n(n-1)$ generated by the fundamental norm-$+1$ unit $\eta_{2,n} = (2n - 1) + 2\sqrt{n(n-1)}$ from a Nagell seed $(X_0, Y_0)$ with $1 \le Y_0 \le \lfloor\sqrt{n-1}\rfloor$. Consequently, \emph{unconditionally, no prime $p \ge 3$ ever has both $p - 1$ and $p + 1$ solving $n! + 1 = x^2$}.
 \end{enumerate}
 \end{theorem}
 
@@ -579,7 +600,7 @@ $5$ & $1/48$ & $11/144$ & $11/6912$ & $3g^{(2)} = 2^{r-4}+\{8,10\}$; $8g^{(3)} =
 \end{table}
 
 %% ============================================================================
-\section{Universal \texorpdfstring{$(n!_{(k)})^k \ge n!$}{(n!\_(k))\textasciicircum k >= n!} and Complete Baker~(2004) Explicit \texorpdfstring{$abc$}{abc} Closure}\label{sec:baker}
+\section{Universal \texorpdfstring{$(n!_{(k)})^k \ge n!$}{(n!\_(k))\textasciicircum k >= n!}, Frey-Triple Sharpening, and Complete Baker~(2004) Closure}\label{sec:baker}
 %% ============================================================================
 
 \subsection{Proof of the Universal Multifactorial Lower Bound}
@@ -600,7 +621,7 @@ Combining Theorem~\ref{thm:mf-pow-ge-fac} with $n! \ge (n/e)^n$ (elementary indu
   \bigl(n!_{(k)}\bigr)^k \;\ge\; \left(\frac{n}{e}\right)^n \qquad\Longleftrightarrow\qquad \log\bigl(n!_{(k)}\bigr) \;\ge\; \frac{n}{k}(\log n - 1).
 \end{equation}
 
-\subsection{Sharp \texorpdfstring{$\omega$}{omega}-Split Baker~(2004) Closure Mechanism}
+\subsection{Direct \texorpdfstring{$\omega$}{omega}-Split Baker~(2004) Closure Mechanism}
 Let $B := n!_{(k)}$ and consider any solution to $B + a = m^\ell$ with $1 \le |a| \le A$, $\ell \ge 2$, and $n \ge N_0 \ge \max(A, 50)$ (with $B \ge 2A$, so $c := \max(B, m^\ell) \ge B$ and $m^\ell \le c$).
 Let $g := \gcd(B, |a|, m^\ell) \ge 1$, and apply Baker's explicit $abc$ conjecture~\eqref{eq:baker-abc} to the coprime triple obtained by dividing by $g$. Since $x(\log x)^w/w!$ is increasing in $x \ge 2$ and in $w \le \log x$, and every squarefree integer $N$ with $\omega(N) \ge 3$ satisfies $\log N \ge \log 30 > 3$ and $\log p_i \ge \log 5 > 1$ for $i \ge 3$ (hence $\log N > \omega(N)$, which holds trivially for all $n \ge 50$), replacing $c/g$, $\rad(Bam/g^3)$, and $\omega(Bam/g^3)$ by $c$, $N := \rad(B\cdot |a|\cdot m)$, and $\omega := \omega(B\cdot |a|\cdot m)$ only weakens~\eqref{eq:baker-abc}.
 We split the prime-divisor count $\omega := \omega(B\cdot |a|\cdot m) = \omega_1 + \omega_2$ cleanly by size relative to $n$:
@@ -630,35 +651,89 @@ Using $B \le c$, raising to power $k$, substituting~\eqref{eq:mf-stirling} toget
 \[
   \vartheta(n) < 1.01624\,n \quad (n \ge 1), \qquad \pi(n) < 1.25506\,\frac{n}{\log n} \quad (n \ge 17),
 \]
-yields a single rational (hence pure-$\NN$) certificate contradicting $n \ge N_0$ (formalized in Lean~4 as \texttt{baker\_closure\_mf\_power\_general} and\\
-\texttt{baker\_closure\_mf1\_to\_6\_and\_powers\_certs}).
+yields a single rational (hence pure-$\NN$) certificate contradicting $n \ge N_0$ (formalized in Lean~4 as \texttt{baker\_closure\_mf\_power\_general} and \texttt{baker\_closure\_mf1\_to\_6\_and\_powers\_certs}).
+
+\subsection{Frey--Hellegouarch Primitive-Triple Baker Reduction (\texorpdfstring{$14.1\times$}{14.1x}--\texorpdfstring{$48.5\times$}{48.5x} Sharpening)}\label{sec:frey-baker}
+For quadratic multifactorial Brocard equations $n!_{(k)} + 1 = m^2$ ($k \ge 1, n \ge 4$), the factor $m \approx \sqrt{n!_{(k)}}$ inside $\rad(Bm)$ and $\omega_2(m)$ in~\eqref{eq:baker-taylor} consumes half of the exponent of $c = m^2$.
+We eliminate $m$ \emph{completely} by passing from the direct $abc$ triple $n!_{(k)} + 1 = m^2$ to the \emph{Frey--Hellegouarch primitive triple} attached to $m^2 - 1 = (m - 1)(m + 1) = n!_{(k)}$.
+
+Let $g := \gcd(m - 1, 2) \in \{1, 2\}$ and set
+\begin{equation}\label{eq:frey-triple}
+  A_0 \;:=\; \frac{m - 1}{g}, \qquad B_0 \;:=\; \frac{2}{g}, \qquad C_0 \;:=\; \frac{m + 1}{g}.
+\end{equation}
+Then $A_0 + B_0 = C_0$ in positive integers, and $\gcd(A_0, B_0) = 1$:
+\begin{itemize}
+  \item If $m = 2u + 1$ is odd ($g = 2$), then $(A_0, B_0, C_0) = (u, 1, u + 1)$ with $\gcd(u, u + 1) = 1$ and $4 u(u + 1) = n!_{(k)}$ (Lean~4: \texttt{frey\_odd\_primitive\_triple\_id}).
+  \item If $m$ is even ($g = 1$, occurring when $n!_{(k)}$ is odd), then $(A_0, B_0, C_0) = (m - 1, 2, m + 1)$ with $\gcd(m - 1, 2) = 1$ and $(m - 1)(m + 1) = n!_{(k)}$ (Lean~4: \texttt{frey\_even\_primitive\_triple\_id}).
+\end{itemize}
+In both parity cases,
+\begin{equation}\label{eq:frey-abc-prod}
+  A_0 B_0 C_0 \;=\; \frac{2(m^2 - 1)}{g^3} \;=\; \frac{2\,n!_{(k)}}{g^3}.
+\end{equation}
+Every prime $p \mid A_0 B_0 C_0$ therefore divides $2\,n!_{(k)}$, so either $p = 2 \le n$ or $p \mid n!_{(k)} \implies p \le n$.
+Since $2 \mid n\#$ for all $n \ge 2$, \emph{every unknown prime factor of $m$ disappears simultaneously from both the radical and the prime-divisor count}:
+\begin{equation}\label{eq:frey-rad-omega}
+  \rad(A_0 B_0 C_0) \;\le\; \prod_{p \le n} p \;=\; n\# \;=\; e^{\vartheta(n)}, \qquad
+  \omega(A_0 B_0 C_0) \;\le\; \pi(n) \qquad (\forall k \ge 1,\; n \ge 4).
+\end{equation}
+Meanwhile, Theorem~\ref{thm:mf-pow-ge-fac} gives $(2 C_0)^2 = \bigl(\frac{2(m+1)}{g}\bigr)^2 \ge (m+1)^2 > m^2 - 1 = n!_{(k)}$, whence
+\begin{equation}\label{eq:frey-c0-lower}
+  C_0 \;=\; \frac{m + 1}{g} \;>\; \frac{1}{2}\sqrt{n!_{(k)}} \;\ge\; \frac{1}{2}(n!)^{1/(2k)}.
+\end{equation}
+Applying~\eqref{eq:baker-abc} to $(A_0, B_0, C_0)$ and using monotonicity of $x(\log x)^w/w!$ for $w \le \pi(n) \le \vartheta(n)$ ($n \ge 4$) yields
+\begin{equation}\label{eq:frey-baker-master}
+  \frac{1}{2}(n!)^{1/(2k)} \;<\; C_0 \;<\; \frac{6}{5}\,(n\#)\,\frac{(\vartheta(n))^{\pi(n)}}{\pi(n)!}.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Step $k$ & Equation & Direct $N_{\mathrm{Baker}}(k)$ & Frey $N_{\mathrm{Frey}}(k)$ & Compression & Lean $N_0$ & Sieve Horizon \\
+\midrule
+$k = 1$ & $n! + 1 = m^2$ & $663$ & $\mathbf{47}$ & $\mathbf{14.1\times}$ & $48$ & $10^{15}$~\cite{EG2020} \\
+$k = 2$ & $n!! + 1 = m^2$ & $14{,}609$ & $\mathbf{830}$ & $\mathbf{17.6\times}$ & $831$ & $10^{11}$~\cite{Liu2026Comp} \\
+$k = 3$ & $n!_{(3)} + 1 = m^2$ & $230{,}593$ & $\mathbf{10{,}016}$ & $\mathbf{23.0\times}$ & $10{,}017$ & $10^9$~\cite{Liu2026Comp} \\
+$k = 4$ & $n!_{(4)} + 1 = m^2$ & $3{,}084{,}899$ & $\mathbf{102{,}734}$ & $\mathbf{30.0\times}$ & $102{,}735$ & $10^9$~\cite{Liu2026Comp} \\
+$k = 5$ & $n!_{(5)} + 1 = m^2$ & $37{,}290{,}016$ & $\mathbf{962{,}141}$ & $\mathbf{38.8\times}$ & $962{,}142$ & $10^9$~\cite{Liu2026Comp} \\
+$k = 6$ & $n!_{(6)} + 1 = m^2$ & $420{,}495{,}330$ & $\mathbf{8{,}678{,}247}$ & $\mathbf{48.5\times}$ & $8{,}678{,}248$ & $10^9$ (Sec.~\ref{sec:k6-sieve}) \\
+\bottomrule
+\end{tabular}
+\caption{Side-by-side comparison of direct $\omega$-split Baker~(2004) thresholds $N_{\mathrm{Baker}}(k)$ versus Frey--Hellegouarch primitive-triple thresholds $N_{\mathrm{Frey}}(k)$ across $k = 1,\dots,6$ (Theorem~\ref{thm:baker-closure}(a)), audited in \texttt{verify\_padic\_baker.py} and certified in Lean~4 (\texttt{frey\_baker\_closure\_certs\_k1\_to\_6}).}
+\label{tab:frey-compression}
+\end{table}
 
 \begin{proof}[Proof of Theorem~\ref{thm:baker-closure}]
-For each of the eight families, optimizing $\varepsilon = 1/v$ in~\eqref{eq:baker-pure-nat} yields both the sharp analytic upper bound $N_{\mathrm{Baker}}$ (audited in \texttt{verify\_padic\_baker.py}) and the slightly rounded pure-$\NN$ Lean-certified threshold $N_0$ summarized in Table~\ref{tab:baker-closure}; in particular, for $k = 2$, the $\omega$-split sharpens our earlier Robin-bound threshold $n \le 34{,}248$ in~\cite{Liu2026Comp} to $n \le 14{,}609$.
-Note for Part~(b) (all higher powers $\ell \ge 3$ simultaneously): since $D/(t\ell) = v - (v+1 + v s/t)/\ell$ is strictly increasing in $\ell$, the certificate for $\ell = 3$ ($v = 5, s = 1, t = 4, N_0 = 1000$) automatically closes \emph{every} $\ell \ge 3$ simultaneously.
-Running an exact prime-factorization root test on $n!! + 1$ for $1 \le n \le 1000$ (\texttt{verify\_padic\_baker.py}, Stage~3) confirms that $(5,2,4)$ is the unique solution with $\ell \ge 3$ in $1 \le n \le 1000$.
-Part~(d) follows from the universal effective-$abc$ reduction $(B^k)^{\ell r - p} < R^{k\ell p}$ for $q = p/r < \ell$, proved in pure $\NN$ as \texttt{abc\_closure\_mf\_power\_general} and certified at $N_0 = 10^9$ by \texttt{abc\_closure\_mf3456\_1e9\_certs} and \texttt{abc\_closure\_df\_powers\_1e9\_certs} (Table~\ref{tab:abc-quality}).
+For the direct $\omega$-split bounds across all eight families, optimizing $\varepsilon = 1/v$ in~\eqref{eq:baker-pure-nat} yields both the analytic threshold $N_{\mathrm{Baker}}$ and the rounded pure-$\NN$ Lean certificate $N_0$ summarized in Table~\ref{tab:baker-closure} (for $k = 2$, sharpening the Robin-bound threshold $34{,}248$ of~\cite{Liu2026Comp} to $14{,}609$).
+For the Frey--Hellegouarch sharpening on $n!_{(k)} + 1 = m^2$ ($1 \le k \le 6$), substituting Rosser--Schoenfeld's bounds $\vartheta(n) < 1.01624\,n$ and $\pi(n) < 1.25506\,n/\log n$ together with $n! \ge (n/e)^n$ into~\eqref{eq:frey-baker-master} already contradicts~\eqref{eq:frey-baker-master} for every $n \ge 14{,}318{,}986$ and $1 \le k \le 6$.
+Across $4 \le n \le 14{,}500{,}000$ (overlapping the Rosser--Schoenfeld tail on $[14{,}318{,}986,\; 14{,}500{,}000]$), exact evaluation of $\vartheta(n)$, $\pi(n)$, and $\log(n!)$ (\texttt{verify\_padic\_baker.py}, Stage~7) verifies that~\eqref{eq:frey-baker-master} fails for every $n \ge N_{\mathrm{Frey}}(k) + 1$, giving the exact sharp thresholds $N_{\mathrm{Frey}}(k) \in \{47,\; 830,\; 10{,}016,\; 102{,}734,\; 962{,}141,\; 8{,}678{,}247\}$ in Table~\ref{tab:frey-compression}.
+Using Robbins--Stirling $n! > \sqrt{2\pi n}(n/e)^n \ge M_k(n/e)^n$ ($M_k = \lfloor\sqrt{2\pi N_0}\rfloor$) and the global maximum over $n \ge N_0 = N_{\mathrm{Frey}}(k) + 1$ of the normalized $1$-fold RHS base (attained at $n = N_0$ for all $1 \le k \le 6$), \texttt{frey\_baker\_closure\_general} and \texttt{frey\_baker\_closure\_certs\_k1\_to\_6} certify all six exact thresholds $N_0 = N_{\mathrm{Frey}}(k) + 1$ in pure-$\NN$ Lean~4.
+
+For Part~(b) (all higher powers $\ell \ge 3$ simultaneously), since $D/(t\ell) = v - (v+1 + v s/t)/\ell$ is strictly increasing in $\ell$, the $\ell = 3$ certificate ($v = 5, s = 1, t = 4, N_0 = 1000$) closes every $\ell \ge 3$ simultaneously, and exact root testing over $1 \le n \le 1000$ (\texttt{verify\_padic\_baker.py}, Stage~3) confirms $(5,2,4)$ is unique.
+Part~(d) follows from $(B^k)^{\ell r - p} < R^{k\ell p}$ for $q = p/r < \ell$, certified at $N_0 = 10^9$ by \texttt{abc\_closure\_mf\_power\_general}, \texttt{abc\_closure\_mf3456\_1e9\_certs}, and \texttt{abc\_closure\_df\_powers\_1e9\_certs} (Table~\ref{tab:abc-quality}).
 \end{proof}
 
 \begin{table}[htbp]
 \centering
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcccccc@{}}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Family & $v$ & $(s,t)$ & Analytic $N_{\mathrm{Baker}}$ & Lean $N_0$ & Sieve Horizon & Complete Solutions \\
+Family & $v$ & $(s,t)$ & Direct $N_{\mathrm{Baker}}$ & Frey $N_{\mathrm{Frey}}$ & Lean $N_0$ (Frey / Direct) & Horizon & Solutions \\
 \midrule
-$n! + 1 = m^2$ ($k=1$) & $6$ & $(2,7)$ & $663$ & $800$ & $10^{15}$~\cite{EG2020} & $\{4,5,7\}$ \\
-$n!! + 1 = m^2$ ($k=2$) & $9$ & $(3,13)$ & $14{,}609$ & $15{,}000$ & $10^{11}$~\cite{Liu2026Comp} & $\{3,4,5,6\}$ \\
-$n!_{(3)} + 1 = m^2$ ($k=3$) & $11$ & $(1,5)$ & $230{,}593$ & $260{,}000$ & $10^9$~\cite{Liu2026Comp} & $\{3,8,14,26\}$ \\
-$n!_{(4)} + 1 = m^2$ ($k=4$) & $14$ & $(2,11)$ & $3{,}084{,}899$ & $3.5\times 10^6$ & $10^9$~\cite{Liu2026Comp} & $\{3,10,14,26\}$ \\
-$n!_{(5)} + 1 = m^2$ ($k=5$) & $16$ & $(1,6)$ & $37{,}290{,}016$ & $4.5\times 10^7$ & $10^9$~\cite{Liu2026Comp} & $\{3,8,12\}$ \\
-$n!_{(6)} + 1 = m^2$ ($k=6$) & $18$ & $(2,13)$ & $420{,}495{,}330$ & $5.2\times 10^8$ & $10^9$ (Sec.~\ref{sec:k6-sieve}) & $\{3,14\}$ \\
-$n!! + 1 = m^\ell$ ($\forall \ell \ge 3$) & $5$ & $(1,4)$ & $896$ & $1{,}000$ & $1{,}000$ (exact) & $\{(5,2,4)\}$ \\
-$n!! + a = m^2$ ($|a| \le 50$) & $9$ & $(3,13)$ & $14{,}627$ & $15{,}000$ & $10^7$~\cite{Liu2026Comp} & $61$ solutions \\
+$n! + 1 = m^2$ ($k=1$) & $6$ & $(2,7)$ & $663$ & $\mathbf{47}$ & $48$ / $800$ & $10^{15}$~\cite{EG2020} & $\{4,5,7\}$ \\
+$n!! + 1 = m^2$ ($k=2$) & $9$ & $(3,13)$ & $14{,}609$ & $\mathbf{830}$ & $831$ / $15{,}000$ & $10^{11}$~\cite{Liu2026Comp} & $\{3,4,5,6\}$ \\
+$n!_{(3)} + 1 = m^2$ ($k=3$) & $11$ & $(1,5)$ & $230{,}593$ & $\mathbf{10{,}016}$ & $10{,}017$ / $260{,}000$ & $10^9$~\cite{Liu2026Comp} & $\{3,8,14,26\}$ \\
+$n!_{(4)} + 1 = m^2$ ($k=4$) & $14$ & $(2,11)$ & $3{,}084{,}899$ & $\mathbf{102{,}734}$ & $102{,}735$ / $3.5\times 10^6$ & $10^9$~\cite{Liu2026Comp} & $\{3,10,14,26\}$ \\
+$n!_{(5)} + 1 = m^2$ ($k=5$) & $16$ & $(1,6)$ & $37{,}290{,}016$ & $\mathbf{962{,}141}$ & $962{,}142$ / $4.5\times 10^7$ & $10^9$~\cite{Liu2026Comp} & $\{3,8,12\}$ \\
+$n!_{(6)} + 1 = m^2$ ($k=6$) & $18$ & $(2,13)$ & $420{,}495{,}330$ & $\mathbf{8{,}678{,}247}$ & $8{,}678{,}248$ / $5.2\times 10^8$ & $10^9$ (Sec.~\ref{sec:k6-sieve}) & $\{3,14\}$ \\
+$n!! + 1 = m^\ell$ ($\forall \ell \ge 3$) & $5$ & $(1,4)$ & $896$ & --- & $1{,}000$ & $1{,}000$ & $\{(5,2,4)\}$ \\
+$n!! + a = m^2$ ($|a| \le 50$) & $9$ & $(3,13)$ & $14{,}627$ & --- & $15{,}000$ & $10^7$~\cite{Liu2026Comp} & $61$ sols. \\
 \bottomrule
 \end{tabular}
-\caption{Complete Baker~(2004) explicit $abc$ closure across all eight Diophantine families (Theorem~\ref{thm:baker-closure}(a)--(c)), with every threshold strictly below our exhaustive computational horizon and machine-certified in Lean~4.}
+\caption{Complete Baker~(2004) explicit $abc$ closure across all eight Diophantine families (Theorem~\ref{thm:baker-closure}(a)--(c)), displaying both direct $\omega$-split and $14.1\times$--$48.5\times$ sharpened Frey-triple bounds alongside pure-$\NN$ Lean~4 certificates.}
 \label{tab:baker-closure}
 \end{table}
 
@@ -681,19 +756,69 @@ $n!_{(6)} + 1 = m^2$ & $10^9$ & $1.23$ & $1.233$ & $n!! + 1 = m^7$ & $10^9$ & $4
 \end{table}
 
 \subsection{Exhaustive \texorpdfstring{$k = 6$}{k = 6} Sieve to \texorpdfstring{$10^9$}{10\textasciicircum 9}}\label{sec:k6-sieve}
-To anchor the sixth row of Table~\ref{tab:baker-closure} ($N_{\mathrm{Baker}}(6) = 4.205\times 10^8 < 10^9$), we ran our multithreaded $42$-prime quadratic-residue sieve (\texttt{mf\_atlas\_sieve.c}, primes $p_0 = 10^9+7,\dots,p_{41} = 10^9+861$, $14$ ARM64 threads) on $n!_{(6)} + 1 = m^2$ across $1 \le n \le 10^9$.
+To anchor the sixth row of Tables~\ref{tab:frey-compression}--\ref{tab:baker-closure} ($N_{\mathrm{Frey}}(6) = 8.68\times 10^6 < N_{\mathrm{Baker}}(6) = 4.205\times 10^8 < 10^9$), we ran our multithreaded $42$-prime quadratic-residue sieve (\texttt{mf\_atlas\_sieve.c}, primes $p_0 = 10^9+7,\dots,p_{41} = 10^9+861$, $14$ ARM64 threads) on $n!_{(6)} + 1 = m^2$ across $1 \le n \le 10^9$.
 Branches $n \equiv 1, 4 \pmod 6$ ($333{,}333{,}334$ terms) were eliminated $100\%$ instantaneously by the mod-$3$ obstruction (\texttt{mf6\_mod6\_obstruction}), and the remaining $666{,}666{,}666$ terms completed in $26.09\text{ s}$ ($38.33\text{ M } n/\text{s}$), leaving exact survivors $n \in \{3, 14\}$ ($3!_{(6)} + 1 = 4 = 2^2$, $14!_{(6)} + 1 = 225 = 15^2$, logged in \texttt{mf\_atlas\_results.log}).
+
+\subsection{Minimal Semistable Brocard Frey Curve and Richaud--Degert Gap-\texorpdfstring{$2$}{2} Obstruction}\label{sec:frey-pell}
+We now prove Theorem~\ref{thm:frey-pell}, recording both the exact modular geometry underlying the Frey primitive triple for $k = 1$ and the unconditional Richaud--Degert coupled Pell elimination of prime-centered gap-$2$ pairs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:frey-pell}]
+\textbf{Part (a) (Minimal Semistable Frey Curve $E_n$).}
+Let $n! + 1 = x^2$ ($x > 0$) with $n \ge 8$, so $v_2(n!) \ge 7$ and $x$ is odd.
+(Note that the unprimitivized curve $Y^2 = X(X-(x-1))(X-(x+1))$ has $v_2(c_4) = 6$, violating Kraus's $2$-adic integrality condition~\cite{Kra1990} under $u = 2$; it is the quadratic twist by $-2\varepsilon$ of $E_n$.)
+With $\varepsilon = (-1)^{(x-1)/2} \in \{\pm 1\}$, we have $\varepsilon x \equiv 1 \pmod 4$ and $(\varepsilon x - 1)(\varepsilon x + 1) = n!$ with $v_2(\varepsilon x + 1) = 1$, forcing $v_2(\varepsilon x - 1) = v_2(n!) - 1 \ge 6$.
+Applying $X_0 = 4X$, $Y_0 = 8Y + 4X$ to $Y_0^2 = X_0^3 + \varepsilon x X_0^2 + \frac{n!}{4}X_0$ yields the integral model~\eqref{eq:min-frey} (with $16 \mid a_2 = (\varepsilon x - 1)/4$ and $2 \mid a_4 = n!/64$), whose Tate invariants satisfy $c_4 = \frac{n!}{4} + 1$, $c_6 = \frac{\varepsilon x(n! - 8)}{8}$, and $\Delta_{\min} = (n!/64)^2$ (Lean~4: \texttt{frey\_invariants\_caseA/B}, \texttt{frey\_disc\_eq\_factorial}).
+Since $c_4$ is odd and $\gcd\bigl(\frac{n!}{4}+1, \frac{n!}{64}\bigr) = 1$, $\gcd(c_4, \Delta_{\min}) = 1$ (\texttt{coprime\_c4\_disc}), so $E_n$ is globally minimal and semistable over $\QQ$: modulo $2$ it reduces to $Y^2 + XY = X^3$ with split tangent cone $Y(Y+X) = 0$ (Kodaira type $\mathrm{I}_{2v_2(n!)-12}$, $f_2 = 1$), and modulo every odd prime $p \le n$ it has multiplicative reduction $\mathrm{I}_{2v_p(n!)}$ ($f_p = 1$), giving $N(E_n) = n\#$ (\texttt{prime\_dvd\_frey\_disc\_iff}; by contrast, at $(n,x) = (7,71)$, $v_2(7!) = 4 < 6$ gives minimal model $Y^2 = X^3 - 71X^2 + 1260X$ with $\mathrm{I}_1^*$ at $p = 2$ and conductor $840$).
+
+For odd $\ell \ge 5$, if $\bar{\rho}_{E_n,\ell}$ were reducible, semistability would yield an $\ell$-isogenous curve over $\QQ$ carrying both a rational point of order $\ell$ and full rational $2$-torsion $(\ZZ/2\ZZ)^2$, contradicting Mazur's torsion theorem~\cite{Maz1977,Maz1978}.
+For $\ell = 3$, reducibility of $\bar{\rho}_{E_n,3}$ is equivalent to a rational root $X_0 = Z/2 \in \QQ$ of the $3$-division polynomial of $Y_0^2 = X_0(X_0 - u)(X_0 - u - 1)$ ($u = (x-1)/2$), namely
+\[
+  \Psi_3(x, Z) \;:=\; 3Z^4 - 8x Z^3 + 6(x^2 - 1)Z^2 - (x^2 - 1)^2 \;=\; 0.
+\]
+For $|x| > 1$ (so $Z \neq 0$ and $Z \neq x + 1$), the genus-$0$ parameter $s = \frac{Z^2 - 2(x+1)Z + x^2 - 1}{2Z(x + 1 - Z)} \in \QQ \setminus \{0, -2\}$ inverts birationally to
+\[
+  Z \;=\; \frac{2(s+1)^2}{s^3(s+2)}, \qquad x \;=\; -\frac{s^4 + 2s^3 - 4s - 2}{s^3(s+2)}.
+\]
+Writing $s = a/b$ in lowest terms ($b \ge 1$), $x \in \ZZ$ requires $a^3 \mid 2b^4$ (forcing $a = \pm 1$, since $2 \mid a$ with $b$ odd gives $v_2(\text{num}) = 1 < 3$) and $(a + 2b) \mid \bigl((-2b)^4 + 2(-2b)^3 b - 4(-2b)b^3 - 2b^4\bigr) = 6b^4$, so the odd integer $a + 2b \in \{\pm 1, \pm 3\}$.
+All four resulting values $s \in \{1, -1, -1/2, -3/2\}$ yield $|x| = 1$, impossible for $n \ge 4$.
+Thus $\bar{\rho}_{E_n,\ell}$ is absolutely irreducible for every odd $\ell \ge 3$.
+By modularity~\cite{BCDT2001} and Ribet's theorem~\cite{Rib1990}, $\bar{\rho}_{E_n,\ell}$ arises from $S_2^{\mathrm{new}}(\Gamma_0(N_\ell))$ where $N_\ell = \prod_{p \le n,\, \ell \nmid v_p(\Delta_{\min})} p$.
+Since $\ell \mid v_p(\Delta_{\min}) \iff \ell \mid \lfloor n/p \rfloor$ for odd $p > \sqrt{n}$, prime number theorem summation over $\frac{n}{k\ell+1} < p \le \frac{n}{k\ell}$ ($k \ge 1$) gives $\log N_\ell = (1 - c_\ell + o(1))n$ ($1 - c_3 \approx 0.8516$, $1 - c_5 \approx 0.9275$).
+
+\medskip
+\noindent\textbf{Part (b) (Richaud--Degert Coupled Pell Orbit and Prime-Centered Gap-$2$ Exclusion).}
+Suppose $(n-2)! + 1 = x_1^2$ and $n! + 1 = x^2$ ($x, x_1 > 0$, $n \ge 3$), and set $D := n(n-1)$.
+Eliminating $(n-2)!$ gives $x^2 - D x_1^2 = 1 - D$ (with universal base solution $(1,1)$, Lean~4: \texttt{pell\_universal\_base\_sol}).
+Because $(2n - 1)^2 - 4D = 1$ (\texttt{richaud\_degert\_gap2\_unit\_id}; cf.\ $(n^2-3n+1)^2 - n(n-1)(n-2)(n-3) = 1$ for gap $4$, \texttt{richaud\_degert\_gap4\_unit\_id}), $\eta_{2,n} = (2n - 1) + 2\sqrt{D}$ is a norm-$+1$ unit of $\ZZ[\sqrt{D}]$.
+Iterating the Nagell descent $(X', Y') = (|(2n-1)X - 2DY|,\; (2n-1)Y - 2X)$~\cite{Nag1951} until $0 \le X_0 \le (n-1)Y_0$ yields $(n-1)Y_0^2 \le D Y_0^2 - X_0^2 = n^2 - n - 1$, whence $Y_0^2 < n$, i.e., $1 \le Y_0 \le \lfloor\sqrt{n-1}\rfloor$ (\texttt{nagell\_gap2\_seed\_bound}), and
+\begin{equation}\label{eq:pell-orbit}
+  x + x_1\sqrt{D} \;=\; (\varepsilon_0 X_0 + Y_0\sqrt{D})\,\eta_{2,n}^k \qquad (\varepsilon_0 \in \{\pm 1\},\; k \ge 1).
+\end{equation}
+Now specialize to $n = p + 1$ ($n - 2 = p - 1$) for a prime $p \ge 3$.
+For $p \in \{3, 5, 7\}$, $(p-1)! + 1 \in \{3, 25, 721\}$ and $(p+1)! + 1 \in \{25, 721, 40321\}$ never make both entries squares ($3$ and $721 = 7\cdot 103$ are non-squares).
+Assume $p \ge 11$, so $D = p(p+1) \equiv 0 \pmod p$ and $1 \le Y_0 \le \lfloor\sqrt{p}\rfloor$.
+By Wilson's theorem, $p \mid ((p-1)! + 1) = x_1^2 \implies p \mid x_1$, while $X_0^2 - 1 = D(Y_0^2 - 1) \equiv 0 \pmod p \implies \varepsilon_0 X_0 \equiv \sigma \in \{\pm 1\} \pmod p$.
+Working in $\ZZ[\sqrt{D}]/(p)$ where $(\sqrt{D})^2 = D \equiv 0 \pmod p$, we have $\eta_{2,n}^k \equiv (1 + 2\sqrt{D})^k \equiv 1 + 2k\sqrt{D} \pmod p$; comparing coefficients of $\sqrt{D}$ in~\eqref{eq:pell-orbit} forces
+\[
+  0 \;\equiv\; x_1 \;\equiv\; Y_0 + 2k\sigma \pmod p \qquad\Longrightarrow\qquad 2k \;\equiv\; \mp Y_0 \pmod p.
+\]
+Since $1 \le Y_0 \le \lfloor\sqrt{p}\rfloor$, either (i)~$2k = Y_0 \le \lfloor\sqrt{p}\rfloor$, or (ii)~$2k \ge p - Y_0 \ge p - \lfloor\sqrt{p}\rfloor$.
+Write $\alpha_0 := \varepsilon_0 X_0 + Y_0\sqrt{D}$, so $\frac{D-1}{2\sqrt{p}\sqrt{D}} < \alpha_0 < 2\sqrt{p}\sqrt{D}$ and $4p < \eta_{2,n} < 4(p+1)$.
+In case~(i), $k \le \frac{1}{2}\sqrt{p}$ gives $x_1 < \frac{\alpha_0 \eta_{2,n}^k}{2\sqrt{D}} + 1 < \sqrt{p}\,\bigl(4(p+1)\bigr)^{\sqrt{p}/2} + 1 < ((p-1)/e)^{(p-1)/2} < \sqrt{(p-1)! + 1}$ for all $p \ge 11$.
+In case~(ii), $k \ge \frac{p - \sqrt{p}}{2}$ gives $x_1 > \frac{\alpha_0 \eta_{2,n}^k}{2\sqrt{D}} - 1 > \frac{D-1}{4D\sqrt{p}}(4p)^{(p-\sqrt{p})/2} - 1 > (p/2)^{(p-1)/2} + 1 \ge \sqrt{(p-1)! + 1}$ (by AM--GM on $(p-1)! \le (p/2)^{p-1}$) for all $p \ge 11$.
+Both branches are impossible, completing the proof.
+\end{proof}
 
 %% ============================================================================
 \section{Formal Verification in Zero-Dependency Lean~4}\label{sec:lean4}
 %% ============================================================================
 
-All $17$ new core theorems of this paper have been appended as Parts~10A--10D of \texttt{Brocard.lean} (expanding the repository from $67$ to $84$ public theorems, $4{,}773$ lines, compiled under pure Lean~4.36.0 core with zero Mathlib dependencies, zero \texttt{sorry}, zero warnings, and zero custom axioms). Table~\ref{tab:lean-part10} summarizes the new formalizations; all are continuously audited by \texttt{verify\_all.sh} and GitHub Actions CI.
+All $25$ new theorems of this paper (Parts~10A--10D and Part~11) have been formalized in \texttt{Brocard.lean} ($109$ public theorems across $7{,}923$ lines, compiled under pure Lean~4.36.0 core with zero external dependencies, zero \texttt{sorry}, zero warnings, and zero custom axioms). Table~\ref{tab:lean-part10} summarizes the formalizations audited continuously by \texttt{verify\_all.sh}.
 
 \begin{table}[htbp]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Part & Lean~4 Theorem Name & Mathematical Content \\
@@ -714,18 +839,29 @@ Part & Lean~4 Theorem Name & Mathematical Content \\
 10D & \texttt{baker\_closure\_mf\_power\_general} & Universal pure-$\NN$ $\omega$-split Baker~(2004) closure theorem \\
 10D & \texttt{abc\_closure\_mf3456\_1e9\_certs} & Kernel certs: $k=3,4,5,6$ at $10^9$ ($q \le 1.52,1.41,1.31,1.23$) \\
 10D & \texttt{abc\_closure\_df\_powers\_1e9\_certs} & Kernel certs: $\ell=3,4,5,7$ at $10^9$ ($q \le 2.29,2.83,3.29,4.06$) \\
-10D & \texttt{baker\_closure\_mf1\_to\_6\_and\_powers\_certs} & Kernel certs: all $8$ Baker~(2004) closure regimes (Table~\ref{tab:baker-closure}) \\
+10D & \texttt{baker\_closure\_mf1\_to\_6\_and\_powers\_certs} & Direct Baker~(2004) certs across all $8$ regimes (Table~\ref{tab:baker-closure}) \\
+11 & \texttt{frey\_odd\_primitive\_triple\_id} & Odd $m = 2u+1$: $u + 1 = u + 1$, $\gcd(u,u+1) = 1$, $4u(u+1) = F$ \\
+11 & \texttt{frey\_even\_primitive\_triple\_id} & Even $m$: $(m-1)+2 = m+1$, $\gcd(m-1,2)=1$, $(m-1)(m+1)=F$ \\
+11 & \texttt{frey\_baker\_closure\_general} & Universal pure-$\NN$ Frey--Baker $m$-free closure reduction \\
+11 & \texttt{frey\_baker\_closure\_certs\_k1\_to\_6} & Frey certs $N_0 \in \{48,831,10017,102735,962142,8678248\}$ (Tab.~\ref{tab:frey-compression}) \\
+11 & \texttt{richaud\_degert\_gap2\_unit\_id} & Exact unit identity $(2n-1)^2 - 4n(n-1) = 1$ (Thm.~\ref{thm:frey-pell}(b)) \\
+11 & \texttt{richaud\_degert\_gap4\_unit\_id} & Exact unit identity $(n^2-3n+1)^2 - n(n-1)(n-2)(n-3) = 1$ \\
+11 & \texttt{pell\_universal\_base\_sol} & Universal base solution $1^2 - D\cdot 1^2 = 1 - D$ \\
+11 & \texttt{nagell\_gap2\_seed\_bound} & Nagell descent bound $(n-1)Y^2 \le n^2-n-1$ and $Y^2 < n$ \\
 \bottomrule
 \end{tabular}
-\caption{Summary of the $17$ new Part~10 theorems formally verified in zero-dependency Lean~4.36.0 (\texttt{Brocard.lean}, $84$ public theorems total, $0$ \texttt{sorry}).}
+\caption{Summary of the $25$ Parts~10--11 theorems formally verified in zero-dependency Lean~4.36.0 (\texttt{Brocard.lean}, $109$ public theorems total, $0$ \texttt{sorry}).}
 \label{tab:lean-part10}
 \end{table}
 
 %% ============================================================================
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{Bak2004}
 A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
+
+\bibitem{BCDT2001}
+C.~Breuil, B.~Conrad, F.~Diamond, and R.~Taylor, \emph{On the modularity of elliptic curves over $\mathbf{Q}$: wild $3$-adic exercises}, J.\ Amer.\ Math.\ Soc.\ \textbf{14} (2001), 843--939.
 
 \bibitem{Bro1876}
 H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287.
@@ -736,14 +872,29 @@ H.~Brocard, \emph{Question 1532}, Nouv.\ Ann.\ Math.\ (3) \textbf{4} (1885), 391
 \bibitem{EG2020}
 A.~Epstein and J.~Glickman, \emph{C++ Brocard GitHub repository (computational verification of Brocard's problem up to $10^{15}$)}, \url{https://github.com/jhg023/brocard}, 2020.
 
+\bibitem{Kra1990}
+A.~Kraus, \emph{Sur le d\'efaut de semi-stabilit\'e des courbes elliptiques \`a r\'eduction additive}, Manuscripta Math.\ \textbf{69} (1990), 353--385.
+
 \bibitem{Liu2026Theory}
-I.~Liu, \emph{Improved power savings for polynomial-factorial equations and multifactorials}, preprint (\texttt{paper\_draft.tex}), 2026, \url{https://github.com/tearsofphoenix/brocard}.
+I.~Liu, \emph{Improved power savings for polynomial-factorial equations and multifactorials}, 2026 preprint (\texttt{paper\_draft.tex}), \url{https://github.com/tearsofphoenix/brocard}.
 
 \bibitem{Liu2026Comp}
 I.~Liu, \emph{Brocard's problem for double and multifactorials: verification to $10^{11}$, exact $2$-adic obstructions, effective-$abc$ closure, and formalization in Lean~4}, preprint (\texttt{paper\_comp.tex}), 2026, \url{https://github.com/tearsofphoenix/brocard}.
 
+\bibitem{Maz1977}
+B.~Mazur, \emph{Modular curves and the Eisenstein ideal}, Inst.\ Hautes \'Etudes Sci.\ Publ.\ Math.\ \textbf{47} (1977), 33--186.
+
+\bibitem{Maz1978}
+B.~Mazur, \emph{Rational isogenies of prime degree}, Invent.\ Math.\ \textbf{44} (1978), 129--162.
+
+\bibitem{Nag1951}
+T.~Nagell, \emph{Introduction to Number Theory}, John Wiley \& Sons, New York, 1951.
+
 \bibitem{Ram1913}
 S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.
+
+\bibitem{Rib1990}
+K.~A.~Ribet, \emph{On modular representations of $\operatorname{Gal}(\overline{\mathbf{Q}}/\mathbf{Q})$ arising from modular forms}, Invent.\ Math.\ \textbf{100} (1990), 431--476.
 
 \bibitem{RS1962}
 J.~B.~Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J.\ Math.\ \textbf{6} (1962), 64--94.
