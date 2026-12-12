@@ -15,15 +15,15 @@ echo "[1/7] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
 python3 verify_pade_m4.py | tail -n 15
 
 echo ""
-echo "[2/7] Unified p-adic Haar & Baker Closure Audit (verify_padic_baker.py)..."
+echo "[2/7] Unified p-adic Haar & Frey-Baker Closure Audit (verify_padic_baker.py)..."
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[3/7] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 101 theorems, 0 external deps)..."
+echo "[3/7] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 109 theorems, 0 external deps)..."
 lake build
 THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-if [ "$THM_COUNT" -ne 101 ]; then
-  echo "ERROR: Expected 101 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
+if [ "$THM_COUNT" -ne 109 ]; then
+  echo "ERROR: Expected 109 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
   exit 1
 fi
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -112,6 +112,14 @@ import Brocard
 #print axioms Brocard.support_restricted_contradiction_ineq
 #print axioms Brocard.support_restricted_rho_lower_bound
 #print axioms Brocard.support_restricted_contradiction_ineq_rat
+#print axioms Brocard.frey_odd_primitive_triple_id
+#print axioms Brocard.frey_even_primitive_triple_id
+#print axioms Brocard.frey_baker_closure_general
+#print axioms Brocard.frey_baker_closure_certs_k1_to_6
+#print axioms Brocard.richaud_degert_gap2_unit_id
+#print axioms Brocard.richaud_degert_gap4_unit_id
+#print axioms Brocard.pell_universal_base_sol
+#print axioms Brocard.nagell_gap2_seed_bound
 EOF
 )"
 echo "$AXIOM_OUT"
