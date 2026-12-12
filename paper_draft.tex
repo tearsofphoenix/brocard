@@ -96,7 +96,7 @@ Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$, and let $s \in \Z \setmin
 \]
 \end{theorem}
 
-By dyadic summation $\sum_{j \ge 0} (N/2^j)^{1-\theta} \ll_\theta N^{1-\theta}$, any bound $\ll N^{1-\theta}$ on dyadic intervals $[N, 2N)$ implies the identical bound $\ll N^{1-\theta}$ on $[1, N]$. Setting $P(x)=x^2-1$ and $s=1$ immediately yields the following bound for Brocard's problem.
+By dyadic summation $\sum_{j \ge 0} (N/2^j)^{1-\theta} \ll_\theta N^{1-\theta}$, any bound $\ll N^{1-\theta}$ on dyadic intervals $[N, 2N)$ implies the identical bound $\ll N^{1-\theta}$ on $[1, N]$. Setting $P(x)=x^2-1$ and $s=1$ yields the following bound for Brocard's problem.
 
 \begin{corollary}\label{cor:brocard}
 The number of positive integers $n \le N$ such that $n! + 1$ is a perfect square is $O(N^{5/6})$.
@@ -168,7 +168,7 @@ while preserving the $(2\mathcal{M})^v$ bound required in Nagata's derivative es
 
 \section{Unified Reduction to Simultaneous Rational Approximation}\label{sec:reduction}
 
-Throughout Sections~\ref{sec:reduction}--\ref{sec:proof-key}, we assume $N$ is sufficiently large depending on all fixed data ($P, s$, or $r, s, a, C_0, \delta, \theta$), and without loss of generality (as in~\cite[Remark~1.3]{BPZ2023}) that $s > 0$, the leading coefficient $a_r$ of $P$ is positive, and we count solutions with $x \in \N$.
+Throughout Sections~\ref{sec:reduction}--\ref{sec:proof-key}, we assume $N$ is sufficiently large depending on all fixed data ($P, s$, or $r, s, a, C_0, \delta, \theta$). For $s \cdot n! = P(x)$, we may assume without loss of generality that $s > 0$, the leading coefficient $a_r$ of $P$ is positive, and $x \in \N$: indeed, $x = 0$ gives at most one solution $n \ge 1$; splitting $x \in \Z \setminus \{0\}$ into $x > 0$ and $x < 0$ (replacing $P(x)$ by $P(-x)$ for the latter) reduces to $x \in \N$; if $s$ and $a_r$ then have opposite signs, $s \cdot n!$ and $P(x)$ have opposite signs for all large $x$, leaving only finitely many solutions; and multiplying both sides by $\operatorname{sgn}(s)$ makes $s > 0$ and $a_r > 0$ (compare~\cite[Remark~1.3]{BPZ2023}).
 
 \begin{definition}[Depressed gap $d$]\label{def:gap}
 For $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ with $r \ge 2$ and $a_r > 0$, let $Q(x) := P(x - \frac{a_{r-1}}{ra_r}) \in \Q[x]$. If $Q(x) = a_r x^r$ is a pure monomial, then clearing denominators yields $s r^r a_r^{r-1} n! = (ra_r x + a_{r-1})^r$, which by the Erd\H{o}s--Selfridge theorem~\cite{ES1975} has at most $2$ solutions $n \ge 1$ (see Section~\ref{sec:extensions}). Otherwise $Q(x) - a_r x^r \not\equiv 0$, and we define the \emph{gap} of $P$ to be the largest integer $d \in \{2, \dots, r\}$ such that $[x^{r-1}]Q = \dots = [x^{r-d+1}]Q = 0$.
@@ -412,18 +412,30 @@ In every regime we obtain a contradiction for all sufficiently large $N$, provin
 
 \section{Weighted-Box Construction of Initial Pad\'e Polynomials}\label{sec:pade-init}
 
-We recall the elementary arithmetic bounds on the Taylor coefficients of $\omega_i(x)$ from~\cite[Lemmas~4.1 and~4.2]{BPZ2023}.
+We begin with self-contained arithmetic bounds on the Taylor coefficients of $\omega_i(x)$ (compare~\cite[Lemmas~4.1 and~4.2]{BPZ2023}); the sharp prime-valuation denominator estimate proved here will also be used directly in Lemma~\ref{lem:rank-angle}.
 
 \begin{lemma}[Taylor coefficients of $\omega_i$]\label{lem:taylor}
 Let $\beta, r \ge 2$ be integers and expand
 \[
 \omega(x) = \prod_{j=1}^{\beta - 1} (1 - jx)^{-1/r} = \sum_{\ell=0}^\infty b_\ell x^\ell.
 \]
-Then for every $\ell \ge 0$, $b_\ell$ is a nonnegative rational number whose denominator divides $r^{2\ell}$, and $0 \le b_\ell \le 2^{\beta} (2\beta)^\ell$.
+Then for every $\ell \ge 0$, $b_\ell$ is a nonnegative rational number whose reduced denominator divides $r^\ell \prod_{p \mid r} p^{v_p(\ell!)} \mid r^{2\ell}$, and $0 \le b_\ell \le 2^{\beta} (2\beta)^\ell$.
 \end{lemma}
 
 \begin{proof}
-Each factor $(1-jx)^{-1/r} = \sum_{k\ge 0} (-1)^k \binom{-1/r}{k} j^k x^k$ has positive coefficients $(-1)^k \binom{-1/r}{k} = \frac{1}{r^k k!}\prod_{t=0}^{k-1}(tr+1) \in (0, 1]$, so $b_\ell \ge 0$. By~\cite[Lemma~4.1]{BPZ2023}, the denominator of $\binom{-1/r}{k}$ divides $r^k \prod_{p\mid r} p^{\lfloor k/(p-1) \rfloor} \mid r^{2k}$, so the denominator of $b_\ell$ divides $r^{2\ell}$. Finally,
+For $|jx| < 1$, $(1-jx)^{-1/r} = \sum_{k\ge 0} (-1)^k \binom{-1/r}{k} j^k x^k$ has positive coefficients
+\[
+(-1)^k \binom{-1/r}{k} = \frac{\prod_{t=0}^{k-1}(tr+1)}{r^k k!} = \prod_{t=0}^{k-1} \frac{tr+1}{(t+1)r} \in (0, 1],
+\]
+so $b_\ell \ge 0$. Fix $k \ge 0$ and let $p$ be a prime. If $p \nmid r$ and $e := v_p(k!) \ge 1$, then $\gcd(r, p^e) = 1$, so there exists $u \in \N$ with $ru \equiv 1 \pmod{p^e}$; hence $tr + 1 \equiv r(u+t) \pmod{p^e}$ for $0 \le t < k$, and
+\[
+\prod_{t=0}^{k-1} (tr + 1) \equiv r^k \prod_{t=0}^{k-1} (u + t) = r^k k! \binom{u + k - 1}{k} \equiv 0 \pmod{p^e},
+\]
+showing that no prime $p \nmid r$ divides the reduced denominator of $\binom{-1/r}{k}$. For every prime $p \mid r$, $\gcd(tr+1, p) = 1$, so $v_p(r^k k!) = k v_p(r) + v_p(k!)$. Thus the reduced denominator of $\binom{-1/r}{k}$ equals $r^k \prod_{p \mid r} p^{v_p(k!)}$. In the expansion
+\[
+b_\ell = \sum_{k_1 + \dots + k_{\beta-1} = \ell} \prod_{j=1}^{\beta-1} (-1)^{k_j} \binom{-1/r}{k_j} j^{k_j},
+\]
+integrality of the multinomial coefficient $\frac{\ell!}{k_1! \cdots k_{\beta-1}!}$ gives $\sum_{j=1}^{\beta-1} v_p(k_j!) \le v_p(\ell!)$ for every prime $p \mid r$, so each summand---and hence $b_\ell$---has reduced denominator dividing $r^\ell \prod_{p \mid r} p^{v_p(\ell!)}$. Since $v_p(\ell!) = \sum_{s \ge 1} \lfloor \ell/p^s \rfloor \le \lfloor \ell/(p-1) \rfloor \le \ell$, this divides $r^\ell \prod_{p \mid r} p^\ell \mid r^{2\ell}$. Finally, as there are $\binom{\ell + \beta - 2}{\beta - 2} \le 2^{\ell + \beta - 2} < 2^{\ell + \beta}$ nonnegative integer tuples $(k_1, \dots, k_{\beta-1})$ summing to $\ell$ and $\prod_{j=1}^{\beta-1} j^{k_j} \le (\beta - 1)^\ell < \beta^\ell$,
 \[
 b_\ell \le \sum_{k_1 + \dots + k_{\beta-1} = \ell} \prod_{j=1}^{\beta-1} j^{k_j} \le \beta^\ell \binom{\ell + \beta - 2}{\beta - 2} \le \beta^\ell 2^{\ell + \beta} = 2^\beta (2\beta)^\ell. \qedhere
 \]
@@ -499,7 +511,7 @@ enforces $r_v = 0$ for all $0 \le v \le \mathcal{O}$. Moreover, for every $0 \le
 \[
 |p_{0,v}| \le \sum_{i=1}^m \sum_{k=0}^v r^{2D} X_0 (2\mathcal{M})^k \cdot 2^{\mathcal{M}} (2\mathcal{M})^{v-k} \le m(D+1) 2^{\mathcal{M}} r^{2D} X_0 (2\mathcal{M})^v,
 \]
-and the same bound holds for $|p_{i,v}|$ ($1 \le i \le m$, where $|p_{i,v}| \le r^{2D} X_0 (2\mathcal{M})^v$) and for every remainder coefficient $r_v = \sum_{i=1}^m \sum_{k=0}^D p_{i,k} b_{i, v-k}$ ($v > \mathcal{O}$). Since $m(D+1) (2m(D+1))^{\frac{m-\varepsilon_0}{\varepsilon_0}} \le 2^D$ for all sufficiently large $D$ depending on $m, \varepsilon_0$, and $2^{\mathcal{M}} (2^{\mathcal{M}})^{\frac{m-\varepsilon_0}{\varepsilon_0}} = 2^{(m/\varepsilon_0)\mathcal{M}} = C_1^{\mathcal{M}}$, we obtain
+and the same bound holds for $|p_{i,v}|$ ($1 \le i \le m$, where $|p_{i,v}| \le r^{2D} X_0 (2\mathcal{M})^v$) and for every remainder coefficient $r_v = \sum_{i=1}^m \sum_{k=0}^D p_{i,k} b_{i, v-k}$ ($v > \mathcal{O}$). Since $m(D+1) (2m(D+1))^{\frac{m-\varepsilon_0}{\varepsilon_0}} \le 2^D$ for all sufficiently large $D$ depending on $m, \varepsilon_0$ (for $m = 4, \varepsilon_0 = 2$, this is $32(D+1)^2 \le 2^D$, which holds for all $D \ge 13$), and $2^{\mathcal{M}} (2^{\mathcal{M}})^{\frac{m-\varepsilon_0}{\varepsilon_0}} = 2^{(m/\varepsilon_0)\mathcal{M}} = C_1^{\mathcal{M}}$, we obtain
 \[
 m(D+1) 2^{\mathcal{M}} r^{2D} X_0 \le C_1^{\mathcal{M}} \cdot \big(2 r^{2 + \gamma^2/\varepsilon_0} (2\mathcal{M})^\alpha\big)^D = C_1^{\mathcal{M}} \cdot \big(C_2 (2\mathcal{M})^\alpha\big)^D,
 \]
@@ -508,33 +520,38 @@ completing the proof.
 
 \section{Support-Restricted Linear Independence and Nonvanishing}\label{sec:indep}
 
-Recall from~\cite{BPZ2023} that $\omega_i'(x) = A_i(x)\omega_i(x)$ where $A_0(x) = 0$ and $A_i(x) = \sum_{j=1}^{\beta_i - 1} \frac{j}{r}\frac{1}{1-jx}$ ($1 \le i \le m$). Setting
+Throughout Sections~\ref{sec:indep}--\ref{sec:proof-key}, for each integer $j \ge 1$ we define $(1 - jx)^{-1/r} := \exp\!\big(-\frac{1}{r}\operatorname{Log}(1 - jx)\big)$ on the slit plane $\C \setminus [1/j, +\infty)$ using the principal logarithm ($\operatorname{Log}(1) = 0$). In particular, each $\omega_i(x) = \prod_{j=1}^{\beta_i - 1} (1 - jx)^{-1/r}$ ($1 \le i \le m$) and $\omega_0(x) \equiv 1$ is holomorphic and nowhere zero on $\C \setminus [1/\mathcal{M}, +\infty) \supset \{|x| < 1/\mathcal{M}\}$, and satisfies $\omega_i'(x) = A_i(x)\omega_i(x)$ where $A_0(x) := 0$ and $A_i(x) := \sum_{j=1}^{\beta_i - 1} \frac{j/r}{1 - jx}$ ($1 \le i \le m$). Setting
 \begin{equation}\label{eq:T-def}
 T(x) := r \prod_{j=1}^{\mathcal{M}} (1 - jx) \in \Z[x],
 \end{equation}
-we have $T(x) A_i(x) \in \Z[x]$ and $\deg(T) = \mathcal{M}$, $\deg(TA_i) \le \mathcal{M}$ for all $0 \le i \le m$.
+we have $\deg(T) = \mathcal{M}$, and since $\beta_i - 1 < \mathcal{M}$ for all $1 \le i \le m$,
+\[
+T(x) A_i(x) = \sum_{j=1}^{\beta_i - 1} j \prod_{\substack{1 \le t \le \mathcal{M} \\ t \neq j}} (1 - tx) \in \Z[x], \qquad \deg(T A_i) \le \mathcal{M} - 1 < \mathcal{M}.
+\]
 
 \begin{lemma}[Linear independence of $\omega_0, \dots, \omega_m$ for arbitrary $m$]\label{lem:lin-indep}
-Let $r \ge 2$ and $2 \le \beta_1 < \beta_2 < \dots < \beta_m$. If $U_0, U_1, \dots, U_m \in \C(x)$ satisfy
+Let $r \ge 2$ and $2 \le \beta_1 < \beta_2 < \dots < \beta_m$ be integers. If $U_0, U_1, \dots, U_m \in \C(x)$ satisfy
 \[
 \sum_{i=0}^m U_i(x) \omega_i(x) = 0
 \]
-identically on a neighborhood of $x = 0$, then $U_0 = U_1 = \dots = U_m = 0$.
+identically on an open neighborhood of $x = 0$, then $U_0 = U_1 = \dots = U_m = 0$.
 \end{lemma}
 
 \begin{proof}
-Clearing denominators, we may assume $U_0, U_1, \dots, U_m \in \C[x]$ are polynomials. Suppose for contradiction that not all $U_i$ vanish, and let $k \in \{0, 1, \dots, m\}$ be the largest index with $U_k \not\equiv 0$; clearly $k \ge 1$ since $\omega_0 = 1$. Consider the point $x_0 := \frac{1}{\beta_k - 1}$. Every branch point of $\omega_0, \dots, \omega_k$ lies in $\{\frac{1}{j} : 1 \le j \le \beta_k - 1\}$, and every branch point other than $x_0$ satisfies $\frac{1}{j} \ge \frac{1}{\beta_k - 2} > x_0$. Thus $\omega_0, \dots, \omega_{k-1}$ and $\tilde{\omega}_k(x) := \prod_{j=1}^{\beta_k - 2} (1 - jx)^{-1/r}$ extend holomorphically to a neighborhood of the closed segment $[0, x_0]$, and in particular to a disk $|x - x_0| < 2\delta$ (with $0 < 2\delta < \frac{1}{\beta_k - 2} - x_0$ if $\beta_k \ge 3$, and $2\delta = 1/2$ if $\beta_k = 2$). Analytically continuing the identity
+Multiplying by a nonzero common denominator in $\C[x]$ (whose zeros are isolated, so the cleared relation holds on the full neighborhood of $0$ by continuity), we may assume $U_0, U_1, \dots, U_m \in \C[x]$. Suppose for contradiction that not all $U_i$ vanish, and let $k \in \{0, 1, \dots, m\}$ be the largest index with $U_k \not\equiv 0$; clearly $k \ge 1$ since $\omega_0 \equiv 1$. Set $x_0 := \frac{1}{\beta_k - 1} \in (0, 1]$ and $\tilde{\omega}_k(x) := \prod_{j=1}^{\beta_k - 2} (1 - jx)^{-1/r}$ (an empty product equal to $1$ if $\beta_k = 2$), so that $\omega_k(x) = (1 - (\beta_k - 1)x)^{-1/r} \tilde{\omega}_k(x)$ near $0$.
+
+Every factor $(1 - jx)^{-1/r}$ occurring in $\omega_0, \dots, \omega_{k-1}$ or $\tilde{\omega}_k$ has $1 \le j \le \beta_k - 2$ (since $\beta_{k-1} - 1 \le \beta_k - 2$ for $k \ge 2$). If $\beta_k = 2$ (forcing $k = 1$), no such factors occur, so $\omega_0 \equiv \tilde{\omega}_1 \equiv 1$ are entire and we set $\delta := 1/4$. If $\beta_k \ge 3$, every such $j$ satisfies $\frac{1}{j} \ge \frac{1}{\beta_k - 2} > x_0$, and we choose $0 < \delta < \frac{1}{2}\min\!\big(x_0,\, \frac{1}{\beta_k - 2} - x_0\big)$. In either case, $\omega_0, \dots, \omega_{k-1}$ and $\tilde{\omega}_k$ are single-valued holomorphic functions on $V := \{x \in \C : \operatorname{dist}(x, [0, x_0]) < 2\delta\}$ (in particular on the disk $D(x_0, 2\delta) := \{|x - x_0| < 2\delta\}$), with $\tilde{\omega}_k$ nowhere zero on $V$. On $[0, x_0)$, $1 - (\beta_k - 1)x > 0$, so the identity
 \[
 U_k(x) (1 - (\beta_k - 1)x)^{-1/r} \tilde{\omega}_k(x) = -\sum_{i=0}^{k-1} U_i(x) \omega_i(x)
 \]
-from $0$ along $[0, x_0 - \delta]$ and then counterclockwise around the circle $|x - x_0| = \delta$ leaves the right-hand side invariant (since it is holomorphic on $|x - x_0| < 2\delta$), while multiplying the left-hand side by $e^{-2\pi i/r} \neq 1$. Subtracting yields $(e^{-2\pi i/r} - 1) U_k(x)\omega_k(x) = 0$, contradicting $U_k \not\equiv 0$.
+extends analytically from $0$ along $[0, x_0 - \delta]$ to an open neighborhood of $x_* := x_0 - \delta \in D(x_0, 2\delta)$. Continuing both sides counterclockwise along the circle $\gamma(t) = x_0 - \delta e^{it}$ ($0 \le t \le 2\pi$) leaves the right-hand side and $U_k(x)\tilde{\omega}_k(x)$ unchanged (as they are single-valued holomorphic on $D(x_0, 2\delta)$), whereas $1 - (\beta_k - 1)\gamma(t) = (\beta_k - 1)\delta e^{it}$ winds once counterclockwise around $0$, multiplying $(1 - (\beta_k - 1)x)^{-1/r}$ by $e^{-2\pi i/r} \neq 1$ (since $r \ge 2$). Subtracting the two determinations on a neighborhood of $x_*$ yields $(e^{-2\pi i/r} - 1) U_k(x) (1 - (\beta_k - 1)x)^{-1/r} \tilde{\omega}_k(x) = 0$; since $(1 - (\beta_k - 1)x)^{-1/r} \tilde{\omega}_k(x) \neq 0$ near $x_*$, $U_k$ vanishes near $x_*$, contradicting $U_k \not\equiv 0$.
 \end{proof}
 
-Given the initial Pad\'e polynomials $P_0, \dots, P_m$ from Lemma~\ref{lem:initial-pade}, define for every $k \ge 0$ and $0 \le i \le m$:
+Given the initial Pad\'e polynomials $P_0, \dots, P_m \in \Z[x]$ from Lemma~\ref{lem:initial-pade}, define for every $k \ge 0$ and $0 \le i \le m$:
 \[
 P_i^{[k]} := \left(T \left(\frac{d}{dx} + A_i\right)\right)^k P_i, \qquad R^{[k]} := \left(T \frac{d}{dx}\right)^k R.
 \]
-By induction (cf.~\cite[Lemma~5.2]{BPZ2023}), for every $k \ge 0$: (i) $P_i^{[k]} \in \Z[x]$, (ii) $\deg(P_i^{[k]}) \le D + k\mathcal{M}$, (iii) $P_i \equiv 0 \implies P_i^{[k]} \equiv 0$, and (iv) $R^{[k]}(x) = \sum_{i=0}^m P_i^{[k]}(x)\omega_i(x)$.
+We check by induction on $k \ge 0$ (compare~\cite[Lemma~5.2]{BPZ2023}) that: (i)~$P_i^{[k]} \in \Z[x]$, (ii)~$\deg(P_i^{[k]}) \le D + k\mathcal{M}$, (iii)~$P_i \equiv 0 \implies P_i^{[k]} \equiv 0$, and (iv)~$R^{[k]}(x) = \sum_{i=0}^m P_i^{[k]}(x)\omega_i(x)$ on $\{|x| < 1/\mathcal{M}\}$. Indeed, $k = 0$ holds by definition of $P_i$ and $R$; assuming (i)--(iv) for $k$, the recurrence $P_i^{[k+1]} = T (P_i^{[k]})' + (T A_i) P_i^{[k]}$ together with $T, T A_i \in \Z[x]$ and $\deg(T), \deg(T A_i) \le \mathcal{M}$ gives (i)--(iii) for $k+1$, while differentiating $R^{[k]} = \sum_{i=0}^m P_i^{[k]}\omega_i$ via $(P_i^{[k]}\omega_i)' = \big((P_i^{[k]})' + A_i P_i^{[k]}\big)\omega_i$ and multiplying by $T$ gives $(T\frac{d}{dx})(P_i^{[k]}\omega_i) = P_i^{[k+1]}\omega_i$ and hence (iv).
 
 Let
 \[
@@ -553,11 +570,13 @@ The polynomial $\widetilde{\Delta}_S(x)$ is not identically zero, and
 \end{lemma}
 
 \begin{proof}
-The degree bound follows from $\deg(P_{i_s}^{[k]}) \le D + k\mathcal{M}$. If $q = 1$, then $\widetilde{\Delta}_S = P_{i_1} \not\equiv 0$ by definition of $S$. Suppose $q \ge 2$ and assume for contradiction that $\widetilde{\Delta}_S \equiv 0$. Since row $k = 0$ is nonzero, there exist $\mu \in \{1, \dots, q-1\}$ and polynomials $B_0, \dots, B_\mu \in \Z[x]$ with $B_\mu \not\equiv 0$ such that $\sum_{k=0}^\mu B_k(x) P_{i_s}^{[k]}(x) = 0$ for all $1 \le s \le q$. Since $(T\frac{d}{dx})^k (P_{i_s}\omega_{i_s}) = P_{i_s}^{[k]}\omega_{i_s}$, each of the $q$ holomorphic functions $P_{i_s}\omega_{i_s}$ on $\{|x| < 1/\mathcal{M}\}$ solves the homogeneous linear differential equation
+Each permutation summand of $\widetilde{\Delta}_S$ has degree $\le \sum_{k=0}^{q-1} (D + k\mathcal{M}) = qD + \frac{q(q-1)}{2}\mathcal{M}$. If $q = 1$, then $\widetilde{\Delta}_S = P_{i_1} \not\equiv 0$ by definition of $S$. Suppose $q \ge 2$ and assume for contradiction that $\widetilde{\Delta}_S \equiv 0$. Then the $q$ row vectors $\mathbf{v}_k := (P_{i_1}^{[k]}, \dots, P_{i_q}^{[k]}) \in \Z[x]^q \subset \Q(x)^q$ ($0 \le k \le q-1$) are linearly dependent over the field $\Q(x)$. Because $\mathbf{v}_0 = (P_{i_1}, \dots, P_{i_q}) \neq \mathbf{0}$, there exists a least index $\mu \in \{1, \dots, q-1\}$ such that $\mathbf{v}_0, \dots, \mathbf{v}_\mu$ are $\Q(x)$-linearly dependent; by minimality of $\mu$, $\mathbf{v}_\mu$ lies in the $\Q(x)$-span of $\mathbf{v}_0, \dots, \mathbf{v}_{\mu-1}$, and clearing denominators yields polynomials $B_0, \dots, B_\mu \in \Z[x]$ with $B_\mu \not\equiv 0$ such that $\sum_{k=0}^\mu B_k(x) P_{i_s}^{[k]}(x) = 0$ for all $1 \le s \le q$.
+
+By induction on $k \ge 1$, $(T(x)\frac{d}{dx})^k y = T(x)^k y^{(k)} + \sum_{t=1}^{k-1} E_{k,t}(x) y^{(t)}$ with $E_{k,t} \in \Z[x]$. Since $(T\frac{d}{dx})^k (P_{i_s}\omega_{i_s}) = P_{i_s}^{[k]}\omega_{i_s}$, each of the $q$ functions $y_s := P_{i_s}\omega_{i_s}$ ($1 \le s \le q$), which is holomorphic on the open disk $D_0 := \{|x| < 1/\mathcal{M}\}$, solves the order-$\mu$ homogeneous linear differential equation
 \[
-\sum_{k=0}^\mu B_k(x)\left(T(x)\frac{d}{dx}\right)^k y = \sum_{j=0}^\mu C_j(x) y^{(\mu-j)} = 0,
+\sum_{k=0}^\mu B_k(x)\left(T(x)\frac{d}{dx}\right)^k y = \sum_{j=0}^\mu C_j(x) y^{(\mu-j)} = 0
 \]
-where $C_0 = B_\mu T^\mu \not\equiv 0$. On a small disk $U \subset \{|x| < 1/\mathcal{M}\}$ avoiding the zeros of $C_0$, the solution space has $\C$-dimension $\mu < q$, so there exist constants $c_1, \dots, c_q \in \C$, not all zero, such that $\sum_{s=1}^q c_s P_{i_s}(x)\omega_{i_s}(x) = 0$ on $U$. Since each $P_{i_s}\omega_{i_s}$ is holomorphic on the connected disk $\{|x| < 1/\mathcal{M}\}$, the identity theorem extends this relation to all of $\{|x| < 1/\mathcal{M}\}$ (in particular, to a neighborhood of $x = 0$). By Lemma~\ref{lem:lin-indep}, $c_s P_{i_s} \equiv 0$ for every $1 \le s \le q$. Since $P_{i_s} \not\equiv 0$ for all $i_s \in S$, we get $c_1 = \dots = c_q = 0$, a contradiction.
+on $D_0$, where $C_j \in \Z[x]$ and $C_0(x) = B_\mu(x) T(x)^\mu \not\equiv 0$ (as $B_\mu \not\equiv 0$ and $T(0) = r \neq 0$). Choose $x_* \in D_0$ with $C_0(x_*) \neq 0$ and an open disk $U \subset D_0$ centered at $x_*$ on which $C_0$ is nowhere zero. For any holomorphic solution $y$ on $U$, differentiating $y^{(\mu)} = -\sum_{j=1}^\mu (C_j/C_0) y^{(\mu-j)}$ repeatedly at $x_*$ expresses every Taylor coefficient $y^{(n)}(x_*)/n!$ ($n \ge \mu$) uniquely in terms of $(y(x_*), y'(x_*), \dots, y^{(\mu-1)}(x_*)) \in \C^\mu$, so the evaluation map into $\C^\mu$ is injective (and an isomorphism by Cauchy's linear existence-and-uniqueness theorem). Thus the solution space on $U$ has $\C$-dimension $\mu < q$, whence there exist $c_1, \dots, c_q \in \C$, not all zero, such that $\sum_{s=1}^q c_s P_{i_s}(x)\omega_{i_s}(x) = 0$ on $U$. Because $\sum_{s=1}^q c_s P_{i_s}\omega_{i_s}$ is holomorphic on the connected open disk $D_0$, the identity theorem extends this relation to all of $D_0$ (including a neighborhood of $0$). Lemma~\ref{lem:lin-indep} gives $c_s P_{i_s} \equiv 0$ for all $1 \le s \le q$; since $P_{i_s} \not\equiv 0$ for $i_s \in S$, we obtain $c_1 = \dots = c_q = 0$, a contradiction.
 \end{proof}
 
 \begin{lemma}[Full rank $q$ on the active support]\label{lem:rank-square}
@@ -569,27 +588,33 @@ has rank $q$.
 \end{lemma}
 
 \begin{proof}
-By Cramer's rule applied to $R^{[\ell]} = \sum_{s=1}^q P_{i_s}^{[\ell]} \omega_{i_s}$ ($0 \le \ell \le q-1$), for every $1 \le t \le q$ we have
+Note first that $a \in \Z_{\ge 0}$ is finite by Lemma~\ref{lem:det-nonzero}. Let $\widetilde{\Delta}_{t,\ell} \in \Z[x]$ denote the $(\ell, t)$-cofactor of $(P_{i_s}^{[k]})_{0 \le k \le q-1,\, 1 \le s \le q}$, so that $\sum_{\ell=0}^{q-1} \widetilde{\Delta}_{t,\ell}(x) P_{i_s}^{[\ell]}(x) = \delta_{t,s} \widetilde{\Delta}_S(x)$ for all $1 \le t, s \le q$. Summing over $s$ against $\omega_{i_s}(x)$ gives, for every $1 \le t \le q$,
 \[
-\widetilde{\Delta}_S(x) \omega_{i_t}(x) = \sum_{\ell=0}^{q-1} \widetilde{\Delta}_{t,\ell}(x) R^{[\ell]}(x),
+\widetilde{\Delta}_S(x) \omega_{i_t}(x) = \sum_{\ell=0}^{q-1} \widetilde{\Delta}_{t,\ell}(x) R^{[\ell]}(x) \qquad (|x| < 1/\mathcal{M}).
 \]
-where $\widetilde{\Delta}_{t,\ell} \in \Z[x]$ is the corresponding cofactor. We prove by induction on $J \ge 0$ that there exist polynomials $Q_{J,t,j} \in \Z[x]$ ($0 \le j \le J-1$) and $M_{J,t,\ell} \in \Z[x]$ ($0 \le \ell \le J+q-1$) such that on $\{|x| < 1/\mathcal{M}\}$,
+We prove by induction on $J \ge 0$ that there exist polynomials $Q_{J,t,j} \in \Z[x]$ ($0 \le j \le J-1$) and $M_{J,t,\ell} \in \Z[x]$ ($0 \le \ell \le J+q-1$) such that on $\{|x| < 1/\mathcal{M}\}$,
 \[
 T(x)^J \widetilde{\Delta}_S^{(J)}(x) \omega_{i_t}(x) + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) Q_{J,t,j}(x) \omega_{i_t}(x) = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) R^{[\ell]}(x).
 \]
-The base case $J = 0$ is Cramer's identity above with $M_{0,t,\ell} := \widetilde{\Delta}_{t,\ell}$ (and empty sum on the left). Assuming the identity for $J$, apply $\mathcal{D} := T\frac{d}{dx}$ to both sides. On the right-hand side, $\mathcal{D}(M_{J,t,\ell} R^{[\ell]}) = (T M'_{J,t,\ell}) R^{[\ell]} + M_{J,t,\ell} R^{[\ell+1]}$ preserves the form with $M_{J+1,t,\ell} := T M'_{J,t,\ell} + M_{J,t,\ell-1} \in \Z[x]$ (where $M_{J,t,-1} := M_{J,t,J+q} := 0$). On the left-hand side, using $\mathcal{D}(\omega_{i_t}) = (T A_{i_t})\omega_{i_t}$ and $T, T', T A_{i_t} \in \Z[x]$, we obtain
+The base case $J = 0$ holds with $M_{0,t,\ell} := \widetilde{\Delta}_{t,\ell}$ (and empty sum on the left). Assuming the identity for $J$, apply $\mathcal{D} := T\frac{d}{dx}$ to both sides. On the right-hand side, $\mathcal{D}(M_{J,t,\ell} R^{[\ell]}) = (T M'_{J,t,\ell}) R^{[\ell]} + M_{J,t,\ell} R^{[\ell+1]}$ yields $\sum_{\ell=0}^{J+q} M_{J+1,t,\ell} R^{[\ell]}$ with $M_{J+1,t,\ell} := T M'_{J,t,\ell} + M_{J,t,\ell-1} \in \Z[x]$ (setting $M_{J,t,-1} := M_{J,t,J+q} := 0$). On the left-hand side, using $\mathcal{D}(\omega_{i_t}) = (T A_{i_t})\omega_{i_t}$ and $T, T', T A_{i_t} \in \Z[x]$, we obtain
 \[
 \mathcal{D}\!\left(T^J \widetilde{\Delta}_S^{(J)} \omega_{i_t}\right) = T^{J+1} \widetilde{\Delta}_S^{(J+1)} \omega_{i_t} + \widetilde{\Delta}_S^{(J)}\big(J T^J T' + T^J(T A_{i_t})\big)\omega_{i_t},
 \]
 and for each $0 \le j \le J-1$,
 \[
-\mathcal{D}\!\left(\widetilde{\Delta}_S^{(j)} Q_{J,t,j} \omega_{i_t}\right) = \widetilde{\Delta}_S^{(j+1)}(T Q_{J,t,j})\omega_{i_t} + \widetilde{\Delta}_S^{(j)}\big(T Q'_{J,t,j} + (T A_{i_t})Q_{J,t,j}\big)\omega_{i_t};
+\mathcal{D}\!\left(\widetilde{\Delta}_S^{(j)} Q_{J,t,j} \omega_{i_t}\right) = \widetilde{\Delta}_S^{(j+1)}(T Q_{J,t,j})\omega_{i_t} + \widetilde{\Delta}_S^{(j)}\big(T Q'_{J,t,j} + (T A_{i_t})Q_{J,t,j}\big)\omega_{i_t}.
 \]
-collecting coefficients of $\widetilde{\Delta}_S^{(j)}$ ($0 \le j \le J$) completes the induction. Substituting $R^{[\ell]} = \sum_{s=1}^q P_{i_s}^{[\ell]} \omega_{i_s}$ and applying Lemma~\ref{lem:lin-indep}, the coefficients of $\omega_{i_1}, \dots, \omega_{i_q}$ match identically in $\Z[x]$, giving the polynomial identity in independent variables $y_1, \dots, y_q$:
+Setting $Q_{J,t,-1} := 0$, $Q_{J+1,t,j} := T Q_{J,t,j-1} + T Q'_{J,t,j} + (T A_{i_t}) Q_{J,t,j} \in \Z[x]$ ($0 \le j \le J-1$), and $Q_{J+1,t,J} := T Q_{J,t,J-1} + J T^J T' + T^J(T A_{i_t}) \in \Z[x]$ completes the induction.
+
+Substituting $R^{[\ell]} = \sum_{s=1}^q P_{i_s}^{[\ell]} \omega_{i_s}$ moves every term onto $\omega_{i_1}, \dots, \omega_{i_q}$; by Lemma~\ref{lem:lin-indep} (taking $U_i \equiv 0$ for $i \notin S$), the coefficient of each $\omega_{i_s}$ ($1 \le s \le q$) vanishes identically in $\Z[x]$, i.e.,
+\[
+\delta_{t,s}\!\left(T(x)^J \widetilde{\Delta}_S^{(J)}(x) + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) Q_{J,t,j}(x)\right) = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) P_{i_s}^{[\ell]}(x) \qquad (1 \le s \le q).
+\]
+Multiplying by independent variables $y_s$ and summing over $1 \le s \le q$ gives
 \[
 T(x)^J \widetilde{\Delta}_S^{(J)}(x) y_t + \sum_{j=0}^{J-1} \widetilde{\Delta}_S^{(j)}(x) Q_{J,t,j}(x) y_t = \sum_{\ell=0}^{J+q-1} M_{J,t,\ell}(x) \sum_{s=1}^q P_{i_s}^{[\ell]}(x) y_s.
 \]
-Evaluating at $x = \alpha$ with $J = a$ kills all terms with $j < a$, while $T(\alpha)^a \widetilde{\Delta}_S^{(a)}(\alpha) \neq 0$. Thus every coordinate $y_t$ ($1 \le t \le q$) is a linear combination of the $a+q$ linear forms $\sum_{s=1}^q P_{i_s}^{[\ell]}(\alpha) y_s$ ($0 \le \ell \le a+q-1$), so the matrix has full rank $q$.
+Evaluating at $x = \alpha$ with $J = a$ kills all terms with $0 \le j < a$, while $T(\alpha) \neq 0$ and $\widetilde{\Delta}_S^{(a)}(\alpha) \neq 0$ give $T(\alpha)^a \widetilde{\Delta}_S^{(a)}(\alpha) \neq 0$. Thus every coordinate $y_t$ ($1 \le t \le q$) is a $\C$-linear combination of the $a+q$ linear forms $\sum_{s=1}^q P_{i_s}^{[\ell]}(\alpha) y_s$ ($0 \le \ell \le a+q-1$), so $(P_{i_s}^{[\ell]}(\alpha))$ has rank $q$.
 \end{proof}
 
 \section{Alternate Pad\'e Polynomials and Proof of Proposition~\ref{prop:good-rationals}}\label{sec:proof-key}
@@ -598,13 +623,13 @@ For $k \ge 0$ and $0 \le i \le m$, define Nagata's alternate Pad\'e polynomials 
 \[
 P_i^{\langle k \rangle}(x) := \frac{T(x)^k}{k!} \left(\frac{d}{dx} + A_i(x)\right)^k P_i(x), \qquad R^{\langle k \rangle}(x) := \frac{T(x)^k}{k!} R^{(k)}(x).
 \]
-By~\cite[Lemmas~6.1--6.3]{BPZ2023} (whose lower-triangular transition matrix $M(x)$ with $\det M(\alpha) = \prod_{j=0}^{a+q-1} j! \neq 0$ depends only on $T$, not on $A_i$ or $P_i$), we immediately obtain:
+We establish their integrality, rank transfer, and evaluation bounds directly (compare~\cite[Lemmas~6.1--6.4]{BPZ2023} in the full-support $m=2$ case).
 
 \begin{lemma}[Properties and full rank of $P_{i_s}^{\langle k \rangle}$]\label{lem:rank-angle}
-Let $\alpha = 1/n_0$ with $n_0 \in [N, 2N)$ (so $T(\alpha) \neq 0$), and $a = \ord_{x=\alpha} \widetilde{\Delta}_S(x)$. Then:
+Assume $4\mathcal{M} \le N/2$, let $n_0 \in [N, 2N)$ with $N \le \mathcal{N}$, set $\alpha := 1/n_0$ (so $T(\alpha) \neq 0$), and let $a := \ord_{x=\alpha} \widetilde{\Delta}_S(x)$. Then:
 \begin{enumerate}
-\item $P_i^{\langle k \rangle} \in \Q[x]$ has $\deg(P_i^{\langle k \rangle}) \le D + k\mathcal{M}$, coefficients with denominators dividing $r^k$, and $P_i^{\langle k \rangle}(1/n_0)$ has denominator dividing $r^k n_0^{D + k\mathcal{M}}$.
-\item $R^{\langle k \rangle}(x) = \sum_{s=1}^q P_{i_s}^{\langle k \rangle}(x) \omega_{i_s}(x)$.
+\item $P_i^{\langle k \rangle} \in \Q[x]$ satisfies $\deg(P_i^{\langle k \rangle}) \le D + k\mathcal{M}$ and $r^k P_i^{\langle k \rangle}(x) \in \Z[x]$; consequently, $P_i^{\langle k \rangle}(1/n_0)$ has denominator dividing $r^k n_0^{D + k\mathcal{M}}$.
+\item $R^{\langle k \rangle}(x) = \sum_{s=1}^q P_{i_s}^{\langle k \rangle}(x) \omega_{i_s}(x)$ on $\{|x| < 1/\mathcal{M}\}$.
 \item The $(a+q)\times q$ matrix $(P_{i_s}^{\langle k \rangle}(\alpha))_{0 \le k \le a+q-1,\, 1\le s\le q}$ has full rank $q$.
 \item With $B_0 := C_1^{\mathcal{M}} (C_2 (2\mathcal{M})^\alpha)^D$ from Lemma~\ref{lem:initial-pade}, for every $k \ge 0$ and $0 \le i \le m$,
 \[
@@ -614,19 +639,33 @@ Let $\alpha = 1/n_0$ with $n_0 \in [N, 2N)$ (so $T(\alpha) \neq 0$), and $a = \o
 \end{lemma}
 
 \begin{proof}
-Items (1)--(3) follow verbatim from~\cite[Lemmas~6.1--6.4]{BPZ2023} combined with Lemma~\ref{lem:rank-square}. For item~(4), Leibniz's rule gives
+Write $\mathcal{L}_i := \frac{d}{dx} + A_i(x)$. Since $(f\omega_i)' = (\mathcal{L}_i f)\omega_i$, induction on $k \ge 0$ yields $(P_i\omega_i)^{(k)} = (\mathcal{L}_i^k P_i)\omega_i$ on $\{|x| < 1/\mathcal{M}\}$. In particular, $P_i \equiv 0 \implies P_i^{\langle k \rangle} \equiv 0$, so differentiating $R = \sum_{i=0}^m P_i\omega_i$ $k$ times and multiplying by $T(x)^k / k!$ proves item~(2).
+
+For item~(1), expanding $(P_i\omega_i)^{(k)}$ by Leibniz's rule and dividing by $k!\,\omega_i(x)$ gives
+\begin{equation}\label{eq:P-angle-leibniz}
+P_i^{\langle k \rangle}(x) = \sum_{\ell=0}^k \left(\frac{T(x)^{k-\ell}}{(k-\ell)!} P_i^{(k-\ell)}(x)\right) G_{i,\ell}(x), \qquad G_{i,\ell}(x) := \frac{T(x)^\ell}{\ell!} \frac{\omega_i^{(\ell)}(x)}{\omega_i(x)}.
+\end{equation}
+Since $P_i \in \Z[x]$ has degree $\le D$, $\frac{1}{(k-\ell)!} P_i^{(k-\ell)}(x) = \sum_{v=k-\ell}^D p_{i,v} \binom{v}{k-\ell} x^{v-(k-\ell)} \in \Z[x]$ vanishes for $k - \ell > D$ and has degree $\le D - (k-\ell)$ for $k - \ell \le D$. For $i = 0$ ($\omega_0 \equiv 1$), $G_{0,0} = 1$ and $G_{0,\ell} = 0$ ($\ell \ge 1$). For $1 \le i \le m$, applying the multinomial Leibniz rule to $\omega_i(x) = \prod_{j=1}^{\beta_i - 1} (1 - jx)^{-1/r}$ and multiplying by $T(x)^\ell = r^\ell \prod_{j=1}^{\mathcal{M}} (1 - jx)^\ell$ (recalling $\beta_i - 1 < \mathcal{M}$) yields
+\begin{equation}\label{eq:G-multinomial}
+G_{i,\ell}(x) = \sum_{n_1 + \dots + n_{\beta_i - 1} = \ell} \left(\prod_{j=1}^{\beta_i - 1} (-1)^{n_j} r^{n_j} \binom{-1/r}{n_j} j^{n_j} (1 - jx)^{\ell - n_j}\right) \prod_{j=\beta_i}^{\mathcal{M}} (1 - jx)^\ell.
+\end{equation}
+Since $0 \le n_j \le \ell$, every summand is a polynomial in $\Q[x]$ of degree $(\beta_i - 1)\ell - \ell + (\mathcal{M} - \beta_i + 1)\ell = \ell\mathcal{M} - \ell \le \ell\mathcal{M}$, whence $P_i^{\langle k \rangle} \in \Q[x]$ has degree $\le D + k\mathcal{M}$. By the proof of Lemma~\ref{lem:taylor}, $r^{n_j}\binom{-1/r}{n_j}$ has reduced denominator $\prod_{p \mid r} p^{v_p(n_j!)}$. Because $\frac{\ell!}{n_1!\cdots n_{\beta_i - 1}!} \in \Z$ whenever $n_1 + \dots + n_{\beta_i - 1} = \ell$, we have $\sum_{j=1}^{\beta_i - 1} v_p(n_j!) \le v_p(\ell!) \le v_p(k!) \le \lfloor k/(p-1) \rfloor \le k \le k v_p(r)$ for every prime $p \mid r$ and $0 \le \ell \le k$. Thus $\prod_{p \mid r} p^{v_p(k!)} \mid r^k$, so $r^k G_{i,\ell}(x) \in \Z[x]$ and $r^k P_i^{\langle k \rangle}(x) \in \Z[x]$. Evaluating at $x = 1/n_0$ gives $r^k n_0^{D + k\mathcal{M}} P_i^{\langle k \rangle}(1/n_0) \in \Z$, proving item~(1).
+
+For item~(3), observe that $\mathcal{L}_i(T^\ell g) = \ell T^{\ell-1} T' g + T^\ell \mathcal{L}_i(g)$ with coefficients independent of $A_i$. By induction on $k \ge 0$, there exist polynomials $c_{k,\ell}(x) \in \Z[x]$ ($0 \le \ell \le k$), depending only on $T$ and satisfying $c_{k,k}(x) \equiv 1$, such that $(T\mathcal{L}_i)^k = \sum_{\ell=0}^k c_{k,\ell}(x) T(x)^\ell \mathcal{L}_i^\ell$: indeed, $c_{0,0} := 1$, and applying $T\mathcal{L}_i$ gives the step $k \to k+1$ with $c_{k+1,\ell} := T c'_{k,\ell} + \ell T' c_{k,\ell} + c_{k,\ell-1} \in \Z[x]$ ($c_{k,-1} := c_{k,k+1} := 0$). Applying this operator identity to $P_{i_s}$ at $x = \alpha$ gives
 \[
-P_i^{\langle k \rangle}(1/n_0) = \sum_{\ell=0}^k \frac{T(1/n_0)^{k-\ell}}{(k-\ell)!} P_i^{(k-\ell)}(1/n_0) \cdot \frac{T(1/n_0)^\ell}{\ell!} \frac{\omega_i^{(\ell)}(1/n_0)}{\omega_i(1/n_0)}.
+P_{i_s}^{[k]}(\alpha) = \sum_{\ell=0}^k \big(\ell!\, c_{k,\ell}(\alpha)\big) P_{i_s}^{\langle \ell \rangle}(\alpha) \qquad (0 \le k \le a+q-1,\; 1 \le s \le q).
 \]
-By Lemma~\ref{lem:initial-pade}(2), $|p_{i,v}| \le B_0 (2\mathcal{M})^v$, so using $\binom{v}{k-\ell} \le 2^v$, $n_0 \in [N, 2N)$, and $4\mathcal{M}/N \le 1/2$,
+Since the $(a+q)\times(a+q)$ transition matrix $M(\alpha) := (\ell!\, c_{k,\ell}(\alpha))_{0 \le k,\ell \le a+q-1}$ is lower-triangular with $\det M(\alpha) = \prod_{\ell=0}^{a+q-1} \ell! \neq 0$, full rank $q$ transfers from Lemma~\ref{lem:rank-square} to $(P_{i_s}^{\langle \ell \rangle}(\alpha))$.
+
+For item~(4), since $4\mathcal{M} \le N/2$ and $n_0 \in [N, 2N)$, every $1 \le j \le \mathcal{M}$ satisfies $0 < j/n_0 \le \mathcal{M}/N \le 1/8 < 1$, so $0 < 1 - j/n_0 < 1$ and $0 < T(1/n_0) < r$. In~\eqref{eq:G-multinomial} at $x = 1/n_0$, $0 < (-1)^{n_j}\binom{-1/r}{n_j} \le 1$, $j^{n_j} \le \mathcal{M}^{n_j}$, and $0 < (1 - j/n_0)^{\ell - n_j} \le 1$, whence for all $1 \le i \le m$ (and trivially for $i = 0$, as $G_{0,0} = 1 \le 2^{\mathcal{M}}$ and $G_{0,\ell} = 0$ for $\ell \ge 1$),
 \[
-\frac{|P_i^{(k-\ell)}(1/n_0)|}{(k-\ell)!} \le n_0^{k-\ell} B_0 \sum_{v=k-\ell}^D \left(\frac{4\mathcal{M}}{n_0}\right)^v \le 2 (2N)^{k-\ell} B_0.
+|G_{i,\ell}(1/n_0)| \le r^\ell \sum_{n_1 + \dots + n_{\beta_i - 1} = \ell} \mathcal{M}^\ell = (r\mathcal{M})^\ell \binom{\ell + \beta_i - 2}{\beta_i - 2} \le (r\mathcal{M})^\ell 2^{\ell + \mathcal{M}} = 2^{\mathcal{M}} (2r\mathcal{M})^\ell,
 \]
-Meanwhile $0 < T(1/n_0) < r$, and for $1 \le i \le m$ (as in~\cite[Lemma~6.4]{BPZ2023}, noting $0 < 1 - j/n_0 < 1$ for $1 \le j \le \mathcal{M}$) as well as trivially for $i = 0$ ($\omega_0 \equiv 1$),
+using $\beta_i - 2 < \mathcal{M}$. Meanwhile, by Lemma~\ref{lem:initial-pade}(2), $|p_{i,v}| \le B_0 (2\mathcal{M})^v$, so $\binom{v}{k-\ell} \le 2^v$, $4\mathcal{M}/n_0 \le 4\mathcal{M}/N \le 1/2$, $0 < T(1/n_0) < r$, and $n_0 < 2N$ yield
 \[
-\frac{T(1/n_0)^\ell}{\ell!} \frac{|\omega_i^{(\ell)}(1/n_0)|}{|\omega_i(1/n_0)|} \le 2^{\mathcal{M}} (2r\mathcal{M})^\ell.
+\left|\frac{T(1/n_0)^{k-\ell}}{(k-\ell)!} P_i^{(k-\ell)}(1/n_0)\right| \le r^{k-\ell} n_0^{k-\ell} B_0 \sum_{v=k-\ell}^D \left(\frac{4\mathcal{M}}{n_0}\right)^v \le 2 (2rN)^{k-\ell} B_0.
 \]
-Using $\mathcal{M} < N \le \mathcal{N}$ and $2(k+1) 2^k \le 4^{k+1}$ for every $k \ge 0$ (indeed $k+1 \le 2^k$ for $k \ge 1$, and $2 \le 4$ for $k=0$), summing over $0 \le \ell \le k$ gives
+Substituting both bounds into~\eqref{eq:P-angle-leibniz}, using $\mathcal{M} < N \le \mathcal{N}$ and $2(k+1) 2^k \le 4^{k+1}$ for every $k \ge 0$ (as $k+1 \le 2^k$ for $k \ge 1$, and $2 \le 4$ for $k=0$), and summing over $0 \le \ell \le k$ gives
 \[
 |P_i^{\langle k \rangle}(1/n_0)| \le 2(k+1) (2rN)^k \cdot 2^{\mathcal{M}} B_0 \le (4r\mathcal{N})^{k+1} 2^{\mathcal{M}} B_0. \qedhere
 \]
@@ -713,7 +752,7 @@ To adapt Sections~\ref{sec:reduction}--\ref{sec:proof-key} to $|s\cdot n!_{(k)} 
 \[
 \frac{n!_{(k)}}{(n - \beta_i)!_{(k)}} = \prod_{j=0}^{\tilde{\beta}_i - 1} (n - kj) = n^{\tilde{\beta}_i} \prod_{j=1}^{\tilde{\beta}_i - 1} \left(1 - \frac{kj}{n}\right).
 \]
-Setting $p_i := n^{\tilde{\beta}_i / r} x_i \in \N$ and $\omega_i^{(k)}(z) := \prod_{j=1}^{\tilde{\beta}_i - 1}(1 - kjz)^{-1/r}$ ($1 \le i \le m$, $\omega_0^{(k)} \equiv 1$), Lemma~\ref{lem:simul-approx} holds verbatim since $n^{\tilde{\beta}_i/r} \le (2N)^{\mathcal{M}/(kr)} = x^{o(1)}$.
+Setting $p_i := n^{\tilde{\beta}_i / r} x_i \in \N$ and $\omega_i^{(k)}(z) := \prod_{j=1}^{\tilde{\beta}_i - 1}(1 - kjz)^{-1/r}$ ($1 \le i \le m$, $\omega_0^{(k)} \equiv 1$), the proof of Lemma~\ref{lem:simul-approx} applies with $\tilde{\beta}_i$ in place of $\beta_i$ since $n^{\tilde{\beta}_i/r} \le (2N)^{\mathcal{M}/(kr)} = x^{o(1)}$.
 \item \emph{Taylor bounds, differential operator, and linear independence:} Because $kj \le k\tilde{\beta}_i = \beta_i \le \mathcal{M}$ and there are $\tilde{\beta}_i - 1 < \mathcal{M}$ factors, the Taylor coefficients $b_{i,\ell}^{(k)}$ of $\omega_i^{(k)}$ satisfy the \emph{exact same} bounds of Lemma~\ref{lem:taylor}: $r^{2\ell} b_{i,\ell}^{(k)} \in \Z_{\ge 0}$ and $0 \le b_{i,\ell}^{(k)} \le 2^{\mathcal{M}} (2\mathcal{M})^\ell$. Hence Lemma~\ref{lem:initial-pade} applies without change. Define
 \[
 T_k(z) := r \prod_{j=1}^{\widetilde{\mathcal{M}}} (1 - kjz) \in \Z[z],
