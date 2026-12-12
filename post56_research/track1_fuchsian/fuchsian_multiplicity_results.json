@@ -1,0 +1,3600 @@
+{
+  "regime_i_maximal": [
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 1,
+      "O_max": 2,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 3,
+      "ord_0": 2,
+      "ord_0_theory": 2,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-3"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 2,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 5,
+      "ord_0": 4,
+      "ord_0_theory": 4,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-5"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 3,
+      "O_max": 6,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 7,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-7"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 4,
+      "O_max": 8,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 9,
+      "ord_0": 8,
+      "ord_0_theory": 8,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-9"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 5,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 11,
+      "ord_0": 10,
+      "ord_0_theory": 10,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-11"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 6,
+      "O_max": 12,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 13,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-13"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 7,
+      "O_max": 14,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 15,
+      "ord_0": 14,
+      "ord_0_theory": 14,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-15"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        2
+      ],
+      "M": 2,
+      "D": 8,
+      "O_max": 16,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 17,
+      "ord_0": 16,
+      "ord_0_theory": 16,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 0,
+      "theory_deg_Delta_ord": 0,
+      "max_ord_mult": 0,
+      "factorization": "-17"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 1,
+      "O_max": 2,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 5,
+      "ord_0": 2,
+      "ord_0_theory": 2,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "2 * (72*x**2 - 61*x + 9)"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 2,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 7,
+      "ord_0": 4,
+      "ord_0_theory": 4,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "6 * (18*x**2 + 11*x - 15)"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 3,
+      "O_max": 6,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 9,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "6 * (261*x**2 - 205*x + 21)"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 4,
+      "O_max": 8,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 11,
+      "ord_0": 8,
+      "ord_0_theory": 8,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "10 * (153*x**2 - 61*x - 27)"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 6,
+      "O_max": 12,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 15,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "14 * (396*x**2 - 205*x - 39)"
+    },
+    {
+      "r": 2,
+      "m": 1,
+      "betas": [
+        0,
+        4
+      ],
+      "M": 4,
+      "D": 8,
+      "O_max": 16,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 19,
+      "ord_0": 16,
+      "ord_0_theory": 16,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 2,
+      "theory_deg_Delta_ord": 2,
+      "max_ord_mult": 1,
+      "factorization": "18 * (747*x**2 - 421*x - 51)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 1,
+      "O_max": 2,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 4,
+      "ord_0": 2,
+      "ord_0_theory": 2,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "2 * (8*x - 9)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 2,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 6,
+      "ord_0": 4,
+      "ord_0_theory": 4,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "2 * (16*x - 15)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 3,
+      "O_max": 6,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 8,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "10 * (20*x - 21)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 4,
+      "O_max": 8,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 10,
+      "ord_0": 8,
+      "ord_0_theory": 8,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "10 * (28*x - 27)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 5,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 12,
+      "ord_0": 10,
+      "ord_0_theory": 10,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "140 * (32*x - 33)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 6,
+      "O_max": 12,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 14,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "140 * (40*x - 39)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 7,
+      "O_max": 14,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 16,
+      "ord_0": 14,
+      "ord_0_theory": 14,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "154 * (44*x - 45)"
+    },
+    {
+      "r": 3,
+      "m": 1,
+      "betas": [
+        0,
+        3
+      ],
+      "M": 3,
+      "D": 8,
+      "O_max": 16,
+      "null_dim": 1,
+      "q": 2,
+      "deg_tilde_Delta": 18,
+      "ord_0": 16,
+      "ord_0_theory": 16,
+      "sum_ej_actual": 1,
+      "sum_ej_theory": 1,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 1,
+      "theory_deg_Delta_ord": 1,
+      "max_ord_mult": 1,
+      "factorization": "154 * (52*x - 51)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 1,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 12,
+      "ord_0": 3,
+      "ord_0_theory": 3,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "16 * (3625358256*x**3 - 5766210372*x**2 + 2955867715*x - 490236455)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 2,
+      "O_max": 7,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 15,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "672 * (4936859129135232*x**3 + 1729197515988696*x**2 - 7939245696998425*x + 3229641619034357)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 3,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 18,
+      "ord_0": 9,
+      "ord_0_theory": 9,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "5760 * (57781229187662183251735488828*x**3 + 230242215866573858349957171825*x**2 - 367733382364600219059285011599*x + 128534772482803264301834421399)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 4,
+      "O_max": 13,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 21,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "864000 * (4064104755505508783983472071445649093396*x**3 + 37719961616259537223285627700949732904731*x**2 - 54447211166213060563264054594204710590397*x + 18504668334020633338578161016164690997157)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 5,
+      "O_max": 16,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 24,
+      "ord_0": 15,
+      "ord_0_theory": 15,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "230400 * (4544136432038655261193066417508011206788960342637858072*x**3 + 73767391053870058139932166511425531421079080418455929322*x**2 - 103150296725576720221600174225024024971303117093135515447*x + 34709945827542784924345762898411215005897002108141081323)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 6,
+      "O_max": 19,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 27,
+      "ord_0": 18,
+      "ord_0_theory": 18,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "51200 * (175023415008547585257805512710923566393830545094974266716505135419873784792*x**3 + 4347724976120758993687166653085530235681379044153790616528482197497487689290*x**2 - 5998362363215630559889729070647522876252717515992230255941968587051183696577*x + 2009313367770069538184701818475731311823641557664806005492170642345750858893)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 7,
+      "O_max": 22,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 30,
+      "ord_0": 21,
+      "ord_0_theory": 21,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "614400 * (32707497535385704197842871340165450261187213934637846861978858349220704868949829481019695737298412164*x**3 + 1148131907729941376645062239163511536383371281382390918156853173926031985262795627077205649487781085439*x**2 - 1573674845123258341859893820703241064603412634332984113538671422122699908247650686459676160691561772071*x + 525896655244921777226666918403066709739498309811624734521266226279112558686284250886171009206432012607)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "M": 4,
+      "D": 8,
+      "O_max": 25,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 33,
+      "ord_0": 24,
+      "ord_0_theory": 24,
+      "sum_ej_actual": 6,
+      "sum_ej_theory": 6,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 3,
+      "theory_deg_Delta_ord": 3,
+      "max_ord_mult": 1,
+      "factorization": "49152 * (241623237336824187482994159118751246803291098488656063827474329284047603962808381464953841287827676147464915773843481585924*x**3 + 11361154632217627412250020101383402345028905141334750035108517614086966891698571083203916360958045269351439808859007804258463*x**2 - 15518279422642657338138959868253025574383544247374498381538196701999467141542615423622867639611898547385438392724184951820855*x + 5178942463712821261934482342361288502494849775463686623314545380493764472926316615896484756216948969468084182548350161243375)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        6
+      ],
+      "M": 6,
+      "D": 1,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 18,
+      "ord_0": 3,
+      "ord_0_theory": 3,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "-80 * (2090490153522336000*x**7 - 5800546273090195440*x**6 + 6434525508119273304*x**5 - 3759933471233924898*x**4 + 1260476049300663205*x**3 - 243618769386320801*x**2 + 25208064848407235*x - 1078942450274845)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        6
+      ],
+      "M": 6,
+      "D": 2,
+      "O_max": 7,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 21,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "288 * (23947282199872179672178181472000*x**7 - 284254257699066186785002495057680*x**6 + 620310113372567029979188954700328*x**5 - 585086558482572825230372979007902*x**4 + 289364293985788344381236138112731*x**3 - 78499046064762170051657028787159*x**2 + 11066895762666262088793079081933*x - 633957310283277858983174213627)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        6
+      ],
+      "M": 6,
+      "D": 3,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 24,
+      "ord_0": 9,
+      "ord_0_theory": 9,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "-31104 * (2221075835577865953371255168694640854444233424358320000*x**7 - 2824261847372456706249754625679832338093078552528460200*x**6 - 35129305317144021193089033242148855549507255627503520*x**5 + 1703787980739283450980789994731079847013051515082605127*x**4 - 1076308376217465725704190603965453023415723998729912669*x**3 + 287219646916735358259322482160727969155192172557668612*x**2 - 34572452491575652319338359489128378236822390772120761*x + 1436954695123290138096396216545706589461845745504395)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        6
+      ],
+      "M": 6,
+      "D": 4,
+      "O_max": 13,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 27,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "-62208 * (55879650617407769006140958796080541747003307421460293748163874169265919259120000*x**7 + 18677067751983364121725192188731433537331304076030108615234239296278450196366200*x**6 - 198079551277227649609431067387110581454373269327260234825806243504621067122703520*x**5 + 219973349689314385338920494968310894815528709472477579031275952334544049535926235*x**4 - 110362223275127655657868470497949401652286556366264034201925405985335671677615113*x**3 + 28881913355740290343640060838396882135453427277972182214918807917064775460454724*x**2 - 3826790327764109621203764610548947268093153199943860774985739819570615283333525*x + 202070038878388077718594131751201774866141598493087644092140751427267288990143)"
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        6
+      ],
+      "M": 6,
+      "D": 6,
+      "O_max": 19,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 33,
+      "ord_0": 18,
+      "ord_0_theory": 18,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "-201553920 * (80644827603365892586439850998485088897046392548971354069907235731755416363346784690165086041784044434330489522232507498505059189384493805583641728000*x**7 + 348159748249256512381361975845697152482684958673374074832352631782917619818385190013291361248286556986903106364613444640682044912372379562468709198080*x**6 - 1012953324173294292160320693530972128296633112407889854198825019311794140461734361728396793788331362616241796475585286831283169630600711549104132305928*x**5 + 982052180043040084821950178144597599108810200067365255337871274781262176868050186609800068680777684077912517901617899757975361437034805501485427907340*x**4 - 473213020742735024831036622563601356656783424842612561763815953546663973606673301346105105708639930744441390944956697014261740943247249192852135283593*x**3 + 122700693829610499818306276666596432024605380172138199692307507063186105071305596659545646274123131301235743758455603034948515701280907888438966386355*x**2 - 16383681932472250892835015123903756683546844889000290337251091578807896940727963593666060806127500081790826902751284665213879003793637273120859829963*x + 884036380569386740660216060043163455170371148923675274068278023310317934308048717009270921133264651636312730676164370473993855814008060173476294461)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 1,
+      "O_max": 4,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 18,
+      "ord_0": 3,
+      "ord_0_theory": 3,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "320 * (41134639266000*x**7 - 133928533070220*x**6 + 180922439081018*x**5 - 128611798007394*x**4 + 51958624797829*x**3 - 12001455384498*x**2 + 1477396277145*x - 75215383920)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 2,
+      "O_max": 7,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 21,
+      "ord_0": 6,
+      "ord_0_theory": 6,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "128 * (508144621686457608648000*x**7 - 1280516371643255333219760*x**6 + 900970794263497065231104*x**5 + 163412405012673068837127*x**4 - 475503333241829526467564*x**3 + 224726997221914384257678*x**2 - 44376254912744671584276*x + 3240111685739112004779)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 3,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 24,
+      "ord_0": 9,
+      "ord_0_theory": 9,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "5120 * (385138569933420456149202380780341580985000*x**7 - 326209566607870464802819696038801547917270*x**6 - 1400644308257731943740977313515992511894223*x**5 + 2783010316457154380946856776327505427877255*x**4 - 2050844160236829643737066326652970558212266*x**3 + 737933418914460721572990244620441223343736*x**2 - 129831684034454378407321619435613586557999*x + 8934025685449394371038503620544703927927)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 4,
+      "O_max": 13,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 27,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "2048 * (79633162925564866871130714803548542147762000329018983251420000*x**7 + 115083699344267800628539177761311681237861849240279726331978600*x**6 - 913349374170741107579400221520238353728303964027259993992239240*x**5 + 1386996320842883343677214089689482367010397453898041304306457010*x**4 - 941980799404234954655167827022542302299569544894963763800168246*x**3 + 325771926499454811263584607285052082664660137232986332784710951*x**2 - 55922200649288772428468843572923700557024665033162235204824034*x + 3779079692830113750702235734326635111952452664464991870827239)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 6,
+      "O_max": 19,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 33,
+      "ord_0": 18,
+      "ord_0_theory": 18,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "81920 * (15822807814868597204042370194082635490970283126078430195365209499056221625985607215595691964064945153931444717611492138000*x**7 + 136458169149223974852974251300404009335050695493562469111077354473007127343635389797660370017611542697115098759179971593540*x**6 - 561056104478262017565144886908512087227789358420539923303303593275958748621955972293246379078135140675511784157082176520166*x**5 + 766460602360652859999904048002441486588356150338163615207712249104930778701881160042547466834125586714975809321753393778344*x**4 - 500643126497118297576883422573481635715496097739069088904941741458007946117319758955931665473905717196627801671638913267233*x**3 + 169934500044141540360571882673334792161230887765622762941508123766436386634085862118526001380823891960066207797290605500635*x**2 - 28870559756545518494432191706387914639550954939085402393087250500477419662056511015788808405609039488523076509318543559463*x + 1938906710382558321225087301651223524588607746060940150883745158147587363761300768133623083447530750438221873117813139535)"
+    },
+    {
+      "r": 3,
+      "m": 2,
+      "betas": [
+        0,
+        3,
+        6
+      ],
+      "M": 6,
+      "D": 8,
+      "O_max": 25,
+      "null_dim": 1,
+      "q": 3,
+      "deg_tilde_Delta": 39,
+      "ord_0": 24,
+      "ord_0_theory": 24,
+      "sum_ej_actual": 8,
+      "sum_ej_theory": 8,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 7,
+      "theory_deg_Delta_ord": 7,
+      "max_ord_mult": 1,
+      "factorization": "2097152 * (7683225997961502611679152250158166613997620430525317236732420737662120420212840277647713157485821741029095634235011698852122720252294885618825267905213811996794472563888692472760085474334572448000*x**7 + 145932837454022407234269269201514803776516953778153548484237377924013396310688746132392013070230634469223639691716757858819243233509885746732632451907559509023260253241446849581696157463959157515840*x**6 - 537614839293353407598373650468009263518235249017138947280140518983879777864150359369061105977764921004267174754268375720043049733401418669334741507795499415277137118411147350736284353752291483572376*x**5 + 714263616283334193990603624401908732458863997279777238299468545055930386727838975523264700358152896556437112252847884524754035387248089078659657756845314330946589961211673757050350865325150930366930*x**4 - 461304649662786155555038021761456047789655865268253141246836984314310318350242296108310001670603175159601785571286553711357924807581521635110894647747140138548240036862737650751614515894948503446303*x**3 + 155711262394206882799939371314203176575443624430205586085640843859384428101255981344007326081902299616244001893496411888880976722894400384386987001548264984501069716809959114471342671867596825340145*x**2 - 26373398742264683425938337285548924026711332908427794744284659925632860084675373050466633638537721437429572728285337628054359951640818444164962921994058434254038205860593721986315601833434243152391*x + 1768108315237306784630404242852465778698303080507821277503093542311965503423546313358098966910665610948951028390810248480088594880002043226511772727306997675821317499504431672584174868328707777875)"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 1,
+      "O_max": 6,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 34,
+      "ord_0": 4,
+      "ord_0_theory": 4,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 2,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 38,
+      "ord_0": 8,
+      "ord_0_theory": 8,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 3,
+      "O_max": 14,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 42,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 4,
+      "O_max": 18,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 46,
+      "ord_0": 16,
+      "ord_0_theory": 16,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 5,
+      "O_max": 22,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 50,
+      "ord_0": 20,
+      "ord_0_theory": 20,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 6,
+      "O_max": 26,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 54,
+      "ord_0": 24,
+      "ord_0_theory": 24,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 7,
+      "O_max": 30,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 58,
+      "ord_0": 28,
+      "ord_0_theory": 28,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "M": 6,
+      "D": 8,
+      "O_max": 34,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 62,
+      "ord_0": 32,
+      "ord_0_theory": 32,
+      "sum_ej_actual": 19,
+      "sum_ej_theory": 19,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 11,
+      "theory_deg_Delta_ord": 11,
+      "max_ord_mult": 1,
+      "factorization": "[deg 11]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 1,
+      "O_max": 6,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 52,
+      "ord_0": 4,
+      "ord_0_theory": 4,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 2,
+      "O_max": 10,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 56,
+      "ord_0": 8,
+      "ord_0_theory": 8,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 3,
+      "O_max": 14,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 60,
+      "ord_0": 12,
+      "ord_0_theory": 12,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 4,
+      "O_max": 18,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 64,
+      "ord_0": 16,
+      "ord_0_theory": 16,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 5,
+      "O_max": 22,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 68,
+      "ord_0": 20,
+      "ord_0_theory": 20,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 3,
+      "m": 3,
+      "betas": [
+        0,
+        3,
+        6,
+        9
+      ],
+      "M": 9,
+      "D": 6,
+      "O_max": 26,
+      "null_dim": 1,
+      "q": 4,
+      "deg_tilde_Delta": 72,
+      "ord_0": 24,
+      "ord_0_theory": 24,
+      "sum_ej_actual": 27,
+      "sum_ej_theory": 27,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 21,
+      "theory_deg_Delta_ord": 21,
+      "max_ord_mult": 1,
+      "factorization": "[deg 21]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 1,
+      "O_max": 8,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 75,
+      "ord_0": 5,
+      "ord_0_theory": 5,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 2,
+      "O_max": 13,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 80,
+      "ord_0": 10,
+      "ord_0_theory": 10,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 3,
+      "O_max": 18,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 85,
+      "ord_0": 15,
+      "ord_0_theory": 15,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 4,
+      "O_max": 23,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 90,
+      "ord_0": 20,
+      "ord_0_theory": 20,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 5,
+      "O_max": 28,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 95,
+      "ord_0": 25,
+      "ord_0_theory": 25,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 6,
+      "O_max": 33,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 100,
+      "ord_0": 30,
+      "ord_0_theory": 30,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 7,
+      "O_max": 38,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 105,
+      "ord_0": 35,
+      "ord_0_theory": 35,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "M": 8,
+      "D": 8,
+      "O_max": 43,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 110,
+      "ord_0": 40,
+      "ord_0_theory": 40,
+      "sum_ej_actual": 44,
+      "sum_ej_theory": 44,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 26,
+      "theory_deg_Delta_ord": 26,
+      "max_ord_mult": 1,
+      "factorization": "[deg 26]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "M": 10,
+      "D": 1,
+      "O_max": 8,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 95,
+      "ord_0": 5,
+      "ord_0_theory": 5,
+      "sum_ej_actual": 56,
+      "sum_ej_theory": 56,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 34,
+      "theory_deg_Delta_ord": 34,
+      "max_ord_mult": 1,
+      "factorization": "[deg 34]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "M": 10,
+      "D": 2,
+      "O_max": 13,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 100,
+      "ord_0": 10,
+      "ord_0_theory": 10,
+      "sum_ej_actual": 56,
+      "sum_ej_theory": 56,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 34,
+      "theory_deg_Delta_ord": 34,
+      "max_ord_mult": 1,
+      "factorization": "[deg 34]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "M": 10,
+      "D": 3,
+      "O_max": 18,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 105,
+      "ord_0": 15,
+      "ord_0_theory": 15,
+      "sum_ej_actual": 56,
+      "sum_ej_theory": 56,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 34,
+      "theory_deg_Delta_ord": 34,
+      "max_ord_mult": 1,
+      "factorization": "[deg 34]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "M": 10,
+      "D": 4,
+      "O_max": 23,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 110,
+      "ord_0": 20,
+      "ord_0_theory": 20,
+      "sum_ej_actual": 56,
+      "sum_ej_theory": 56,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 34,
+      "theory_deg_Delta_ord": 34,
+      "max_ord_mult": 1,
+      "factorization": "[deg 34]^1"
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "M": 10,
+      "D": 5,
+      "O_max": 28,
+      "null_dim": 1,
+      "q": 5,
+      "deg_tilde_Delta": 115,
+      "ord_0": 25,
+      "ord_0_theory": 25,
+      "sum_ej_actual": 56,
+      "sum_ej_theory": 56,
+      "ej_all_exact": true,
+      "deg_Delta_ord": 34,
+      "theory_deg_Delta_ord": 34,
+      "max_ord_mult": 1,
+      "factorization": "[deg 34]^1"
+    }
+  ],
+  "regime_ii_siegel_lll": [
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 2,
+      "O": 4,
+      "d_null": 4,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.0,
+          "ord_0": 5,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 4,
+          "th_deg_Delta_ord": 6,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 4]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.625,
+          "ord_0": 4,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 4,
+          "th_deg_Delta_ord": 6,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 4]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.625,
+          "ord_0": 4,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 5,
+          "th_deg_Delta_ord": 6,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 5]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 3,
+      "O": 6,
+      "d_null": 5,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 0.6562,
+          "ord_0": 7,
+          "ord_0_lb": 5,
+          "deg_Delta_ord": 5,
+          "th_deg_Delta_ord": 7,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 5]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 2.0,
+          "ord_0": 5,
+          "ord_0_lb": 5,
+          "deg_Delta_ord": 7,
+          "th_deg_Delta_ord": 7,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 7]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 2.0,
+          "ord_0": 6,
+          "ord_0_lb": 5,
+          "deg_Delta_ord": 6,
+          "th_deg_Delta_ord": 7,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 6]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 4,
+      "O": 8,
+      "d_null": 6,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.0,
+          "ord_0": 9,
+          "ord_0_lb": 7,
+          "deg_Delta_ord": 6,
+          "th_deg_Delta_ord": 8,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 6]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.3438,
+          "ord_0": 10,
+          "ord_0_lb": 7,
+          "deg_Delta_ord": 5,
+          "th_deg_Delta_ord": 8,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 5]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 4.0,
+          "ord_0": 9,
+          "ord_0_lb": 7,
+          "deg_Delta_ord": 6,
+          "th_deg_Delta_ord": 8,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 6]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 5,
+      "O": 10,
+      "d_null": 7,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 2.0,
+          "ord_0": 12,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 6,
+          "th_deg_Delta_ord": 9,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 6]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 1.75,
+          "ord_0": 12,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 6,
+          "th_deg_Delta_ord": 9,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 6]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 2.5,
+          "ord_0": 11,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 7,
+          "th_deg_Delta_ord": 9,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 7]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 6,
+      "O": 12,
+      "d_null": 8,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.418,
+          "ord_0": 14,
+          "ord_0_lb": 11,
+          "deg_Delta_ord": 7,
+          "th_deg_Delta_ord": 10,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 7]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.75,
+          "ord_0": 14,
+          "ord_0_lb": 11,
+          "deg_Delta_ord": 7,
+          "th_deg_Delta_ord": 10,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 7]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 5.9648,
+          "ord_0": 14,
+          "ord_0_lb": 11,
+          "deg_Delta_ord": 7,
+          "th_deg_Delta_ord": 10,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 7]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 7,
+      "O": 14,
+      "d_null": 9,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 4.1836,
+          "ord_0": 16,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 8,
+          "th_deg_Delta_ord": 11,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 8]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.793,
+          "ord_0": 16,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 8,
+          "th_deg_Delta_ord": 11,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 8]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.2949,
+          "ord_0": 16,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 8,
+          "th_deg_Delta_ord": 11,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 8]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 2,
+      "betas": [
+        0,
+        2,
+        4
+      ],
+      "gamma": "2/1",
+      "D": 8,
+      "O": 16,
+      "d_null": 10,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.5938,
+          "ord_0": 20,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 5,
+          "th_deg_Delta_ord": 12,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 5]^1"
+        },
+        {
+          "ell": 2,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 3.6875,
+          "ord_0": 19,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 8,
+          "th_deg_Delta_ord": 12,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 8]^1"
+        },
+        {
+          "ell": 3,
+          "q": 3,
+          "S": [
+            0,
+            1,
+            2
+          ],
+          "weighted_norm": 8.0,
+          "ord_0": 18,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 9,
+          "th_deg_Delta_ord": 12,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 9]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "gamma": "5/2",
+      "D": 2,
+      "O": 5,
+      "d_null": 6,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 1.3333,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 16,
+          "th_deg_Delta_ord": 16,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 16]^1"
+        },
+        {
+          "ell": 2,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 2.5833,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 16,
+          "th_deg_Delta_ord": 16,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 16]^1"
+        },
+        {
+          "ell": 3,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 2.25,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 16,
+          "th_deg_Delta_ord": 16,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 16]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "gamma": "5/2",
+      "D": 4,
+      "O": 10,
+      "d_null": 9,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 8.9861,
+          "ord_0": 8,
+          "ord_0_lb": 8,
+          "deg_Delta_ord": 19,
+          "th_deg_Delta_ord": 19,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 19]^1"
+        },
+        {
+          "ell": 2,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 8.0,
+          "ord_0": 8,
+          "ord_0_lb": 8,
+          "deg_Delta_ord": 19,
+          "th_deg_Delta_ord": 19,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 19]^1"
+        },
+        {
+          "ell": 3,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 9.2292,
+          "ord_0": 8,
+          "ord_0_lb": 8,
+          "deg_Delta_ord": 19,
+          "th_deg_Delta_ord": 19,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 19]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "gamma": "5/2",
+      "D": 6,
+      "O": 15,
+      "d_null": 12,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 32.1667,
+          "ord_0": 14,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 21,
+          "th_deg_Delta_ord": 22,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 21]^1"
+        },
+        {
+          "ell": 2,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 28.6551,
+          "ord_0": 13,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 22,
+          "th_deg_Delta_ord": 22,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 22]^1"
+        },
+        {
+          "ell": 3,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 40.5,
+          "ord_0": 14,
+          "ord_0_lb": 13,
+          "deg_Delta_ord": 21,
+          "th_deg_Delta_ord": 22,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 21]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 3,
+      "betas": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "gamma": "5/2",
+      "D": 8,
+      "O": 20,
+      "d_null": 15,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 168.8762,
+          "ord_0": 19,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 24,
+          "th_deg_Delta_ord": 25,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 24]^1"
+        },
+        {
+          "ell": 2,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 229.2778,
+          "ord_0": 19,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 24,
+          "th_deg_Delta_ord": 25,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 24]^1"
+        },
+        {
+          "ell": 3,
+          "q": 4,
+          "S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weighted_norm": 296.0,
+          "ord_0": 19,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 24,
+          "th_deg_Delta_ord": 25,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 24]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 2,
+      "O": 6,
+      "d_null": 8,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 5.1875,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 33,
+          "th_deg_Delta_ord": 33,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 33]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 4.0,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 33,
+          "th_deg_Delta_ord": 33,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 33]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 7.125,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 33,
+          "th_deg_Delta_ord": 33,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 33]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 3,
+      "O": 9,
+      "d_null": 10,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 8.0,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 35,
+          "th_deg_Delta_ord": 35,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 35]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 17.625,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 35,
+          "th_deg_Delta_ord": 35,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 35]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 24.1875,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 35,
+          "th_deg_Delta_ord": 35,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 35]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 4,
+      "O": 12,
+      "d_null": 12,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 55.3438,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 37,
+          "th_deg_Delta_ord": 37,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 37]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 47.1875,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 37,
+          "th_deg_Delta_ord": 37,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 37]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 62.0,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 37,
+          "th_deg_Delta_ord": 37,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 37]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 5,
+      "O": 15,
+      "d_null": 14,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 131.625,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 39,
+          "th_deg_Delta_ord": 39,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 39]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 134.2891,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 39,
+          "th_deg_Delta_ord": 39,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 39]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 214.2656,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 39,
+          "th_deg_Delta_ord": 39,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 39]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 6,
+      "O": 18,
+      "d_null": 16,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 604.1797,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 41,
+          "th_deg_Delta_ord": 41,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 41]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 783.2104,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 41,
+          "th_deg_Delta_ord": 41,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 41]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 628.9633,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 41,
+          "th_deg_Delta_ord": 41,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 41]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 7,
+      "O": 21,
+      "d_null": 18,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 1225.6943,
+          "ord_0": 18,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 43,
+          "th_deg_Delta_ord": 43,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 43]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 1969.0959,
+          "ord_0": 18,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 43,
+          "th_deg_Delta_ord": 43,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 43]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 2329.0,
+          "ord_0": 18,
+          "ord_0_lb": 18,
+          "deg_Delta_ord": 43,
+          "th_deg_Delta_ord": 43,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 43]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 2,
+      "m": 4,
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "gamma": "3/1",
+      "D": 8,
+      "O": 24,
+      "d_null": 20,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 6879.375,
+          "ord_0": 21,
+          "ord_0_lb": 21,
+          "deg_Delta_ord": 45,
+          "th_deg_Delta_ord": 45,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 45]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 8185.6406,
+          "ord_0": 21,
+          "ord_0_lb": 21,
+          "deg_Delta_ord": 45,
+          "th_deg_Delta_ord": 45,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 45]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 10379.8423,
+          "ord_0": 21,
+          "ord_0_lb": 21,
+          "deg_Delta_ord": 45,
+          "th_deg_Delta_ord": 45,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 45]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 3,
+      "m": 4,
+      "betas": [
+        0,
+        3,
+        6,
+        9,
+        12
+      ],
+      "gamma": "3/1",
+      "D": 2,
+      "O": 6,
+      "d_null": 8,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 3.5,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 53,
+          "th_deg_Delta_ord": 53,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 53]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 3.4583,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 52,
+          "th_deg_Delta_ord": 53,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 52]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 4.0,
+          "ord_0": 3,
+          "ord_0_lb": 3,
+          "deg_Delta_ord": 53,
+          "th_deg_Delta_ord": 53,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 53]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 3,
+      "m": 4,
+      "betas": [
+        0,
+        3,
+        6,
+        9,
+        12
+      ],
+      "gamma": "3/1",
+      "D": 3,
+      "O": 9,
+      "d_null": 10,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 15.0,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 55,
+          "th_deg_Delta_ord": 55,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 55]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 15.0,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 55,
+          "th_deg_Delta_ord": 55,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 55]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 17.0,
+          "ord_0": 6,
+          "ord_0_lb": 6,
+          "deg_Delta_ord": 55,
+          "th_deg_Delta_ord": 55,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 55]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 3,
+      "m": 4,
+      "betas": [
+        0,
+        3,
+        6,
+        9,
+        12
+      ],
+      "gamma": "3/1",
+      "D": 4,
+      "O": 12,
+      "d_null": 12,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 53.625,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 57,
+          "th_deg_Delta_ord": 57,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 57]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 42.3351,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 57,
+          "th_deg_Delta_ord": 57,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 56]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 38.0,
+          "ord_0": 9,
+          "ord_0_lb": 9,
+          "deg_Delta_ord": 57,
+          "th_deg_Delta_ord": 57,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 57]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 3,
+      "m": 4,
+      "betas": [
+        0,
+        3,
+        6,
+        9,
+        12
+      ],
+      "gamma": "3/1",
+      "D": 5,
+      "O": 15,
+      "d_null": 14,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 115.0,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 59,
+          "th_deg_Delta_ord": 59,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 59]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 170.0117,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 59,
+          "th_deg_Delta_ord": 59,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 59]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 146.974,
+          "ord_0": 12,
+          "ord_0_lb": 12,
+          "deg_Delta_ord": 59,
+          "th_deg_Delta_ord": 59,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 59]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    },
+    {
+      "r": 3,
+      "m": 4,
+      "betas": [
+        0,
+        3,
+        6,
+        9,
+        12
+      ],
+      "gamma": "3/1",
+      "D": 6,
+      "O": 18,
+      "d_null": 16,
+      "lll12_Qx_independent": true,
+      "lll_tuples": [
+        {
+          "ell": 1,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 481.4462,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 61,
+          "th_deg_Delta_ord": 61,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 61]^1"
+        },
+        {
+          "ell": 2,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 486.0,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 61,
+          "th_deg_Delta_ord": 61,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 61]^1"
+        },
+        {
+          "ell": 3,
+          "q": 5,
+          "S": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "weighted_norm": 658.8281,
+          "ord_0": 15,
+          "ord_0_lb": 15,
+          "deg_Delta_ord": 61,
+          "th_deg_Delta_ord": 61,
+          "max_ord_mult": 1,
+          "sqf_profile": "[deg 61]^1"
+        }
+      ],
+      "deg_gcd_12": 0,
+      "deg_gcd_123": 0
+    }
+  ],
+  "adversarial_two_point_and_column": [
+    {
+      "D": 2,
+      "O": 6,
+      "d_null": 8,
+      "n0": 11,
+      "two_point_O_alpha": 6,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 33,
+      "ord_at_1_over_n0": 3,
+      "theory_lb_2D_minus_1": 3,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 2
+    },
+    {
+      "D": 3,
+      "O": 9,
+      "d_null": 10,
+      "n0": 11,
+      "two_point_O_alpha": 8,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 35,
+      "ord_at_1_over_n0": 5,
+      "theory_lb_2D_minus_1": 5,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 4
+    },
+    {
+      "D": 4,
+      "O": 12,
+      "d_null": 12,
+      "n0": 11,
+      "two_point_O_alpha": 10,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 37,
+      "ord_at_1_over_n0": 7,
+      "theory_lb_2D_minus_1": 7,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 6
+    },
+    {
+      "D": 5,
+      "O": 15,
+      "d_null": 14,
+      "n0": 11,
+      "two_point_O_alpha": 12,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 39,
+      "ord_at_1_over_n0": 9,
+      "theory_lb_2D_minus_1": 9,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 8
+    },
+    {
+      "D": 6,
+      "O": 18,
+      "d_null": 16,
+      "n0": 11,
+      "two_point_O_alpha": 14,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 41,
+      "ord_at_1_over_n0": 11,
+      "theory_lb_2D_minus_1": 11,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 10
+    },
+    {
+      "D": 7,
+      "O": 21,
+      "d_null": 18,
+      "n0": 11,
+      "two_point_O_alpha": 16,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 43,
+      "ord_at_1_over_n0": 13,
+      "theory_lb_2D_minus_1": 13,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 12
+    },
+    {
+      "D": 8,
+      "O": 24,
+      "d_null": 20,
+      "n0": 11,
+      "two_point_O_alpha": 18,
+      "is_primitive_gcd_1": true,
+      "num_Pi_nonzero_at_alpha": 5,
+      "q": 5,
+      "deg_Delta_ord": 45,
+      "ord_at_1_over_n0": 15,
+      "theory_lb_2D_minus_1": 15,
+      "pair_Qx_independent": true,
+      "pair_common_ord_at_1_over_n0": 14
+    }
+  ],
+  "mahler_and_hn_skew": [
+    {
+      "label": "skewed_betas",
+      "betas": [
+        0,
+        2,
+        4,
+        6,
+        16
+      ],
+      "M": 16,
+      "D": 6,
+      "O": 18,
+      "mahler_degrees": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "sum_mahler_degrees": 19,
+      "expected_O_plus_1": 19,
+      "lll_weighted_norms": [
+        76802.0,
+        99456.2949,
+        124225.0,
+        99812.5625,
+        115686.2383,
+        115596.0,
+        118746.0625,
+        53221.8472,
+        87334.5684,
+        89800.0,
+        136328.3211,
+        124794.8507,
+        119872.0904,
+        124657.8336,
+        118559.0349,
+        199481.4549
+      ],
+      "ratio_max_over_min_norm": 3.75,
+      "first_half_supports": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "last_vec_support": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "label": "balanced_betas",
+      "betas": [
+        0,
+        10,
+        12,
+        14,
+        16
+      ],
+      "M": 16,
+      "D": 6,
+      "O": 18,
+      "mahler_degrees": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "sum_mahler_degrees": 19,
+      "expected_O_plus_1": 19,
+      "lll_weighted_norms": [
+        94587.0156,
+        85754.4375,
+        98040.375,
+        85281.8134,
+        98167.0,
+        77798.4375,
+        145120.0,
+        139072.0,
+        140700.7812,
+        94587.502,
+        131307.1641,
+        90821.4375,
+        128196.0,
+        101599.9718,
+        107120.7188,
+        149195.3125
+      ],
+      "ratio_max_over_min_norm": 1.92,
+      "first_half_supports": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "last_vec_support": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}

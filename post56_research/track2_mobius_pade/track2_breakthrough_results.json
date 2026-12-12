@@ -1,0 +1,46 @@
+{
+  "quadratic_jet_r_ge_3_kappa2": {
+    "theta_exact_sup": "1 - 3/sqrt(14) = 0.1982162743",
+    "exponent_exact_inf": "3/sqrt(14) = 0.8017837257",
+    "explicit_log_free_exponent": "401/500 = 0.802 (theta = 99/500 = 0.198)",
+    "tau": "173/125",
+    "alpha": 0.553277922077922,
+    "term1_margin": 0.00021897142857142858,
+    "chi_jet_with_deltas": 0.9998054444368496
+  },
+  "kummer_d12_and_near_power": {
+    "d12_log_free_N_2_3": {
+      "gamma": "49/20",
+      "alpha": "801/1240",
+      "theta": "1/3",
+      "chi_with_deltas": 2.9320329292563776,
+      "threshold": 3.0
+    },
+    "near_power_r2_multilinear_jet": [
+      {
+        "delta": 0.1,
+        "saving": 0.04099635260565948,
+        "ratio_over_delta": 0.4099635260565948,
+        "cfg": "(22, 3, 0.041, 0.04167)"
+      },
+      {
+        "delta": 0.05,
+        "saving": 0.023809523809523808,
+        "ratio_over_delta": 0.47619047619047616,
+        "cfg": "(40, 4, 0.0243, 0.02381)"
+      },
+      {
+        "delta": 0.02,
+        "saving": 0.011111111111111112,
+        "ratio_over_delta": 0.5555555555555556,
+        "cfg": "(88, 7, 0.01118, 0.01111)"
+      },
+      {
+        "delta": 0.01,
+        "saving": 0.006097560975609756,
+        "ratio_over_delta": 0.6097560975609756,
+        "cfg": "(162, 10, 0.00622, 0.0061)"
+      }
+    ]
+  }
+}
