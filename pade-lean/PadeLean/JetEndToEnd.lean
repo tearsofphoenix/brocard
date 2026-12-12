@@ -1280,4 +1280,83 @@ theorem sparse_poly_factorial_k1_end_to_end
     (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
   exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
 
+/-- **`k = 2` Double-Shift Triple Combinatorial Counting Lemma
+(`k2_triple_repulsion_to_dyadic_bound`)**:
+If every `r`-divisible shift pair `(β_1, β_2) ∈ [r, ℳ]^2` (`ℳ = ⌊N^θ⌋`, `θ ∈ (0, 1)`) admits at
+most `A₀ N / ℳ^3` admissible triples `(n - β_2, n - β_1, n)` in each of the `K₀` subintervals of
+`[N, 2N)`, then `# (S N) ≤ C · N^{1 - θ}` for all `N ≥ 1`. -/
+theorem k2_triple_repulsion_to_dyadic_bound
+    (r K₀ A₀ N₀ : ℕ) (hr : 1 ≤ r) (hK₀ : 1 ≤ K₀) (hA₀ : 1 ≤ A₀)
+    {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (S : ℕ → Finset ℕ)
+    (hS_sub : ∀ N : ℕ, S N ⊆ Finset.Ico N (2 * N))
+    (hrep2 : ∀ (N : ℕ), N₀ ≤ N →
+      let M : ℕ := Nat.floor ((N : ℝ) ^ θ)
+      2 * r ≤ M →
+      ∀ (b : Fin K₀) (β : Fin 2 → ℕ),
+        StrictMono β →
+        (∀ i : Fin 2, r ∣ β i ∧ r ≤ β i ∧ β i ≤ M) →
+        let H : ℕ := (N + K₀ - 1) / K₀
+        let N_cal : ℕ := N + (b : ℕ) * H
+        ∀ A_fib : Finset ℕ,
+          (∀ n ∈ A_fib, N_cal ≤ n ∧ n < N_cal + H ∧ n ∈ S N ∧ ∀ i : Fin 2, n - β i ∈ S N) →
+          (A_fib.card : ℝ) ≤ ((A₀ : ℝ) * (N : ℝ)) / ((M : ℝ) ^ 3)) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((S N).card : ℝ) ≤ C_bound * (N : ℝ) ^ (1 - θ) :=
+  general_k_shift_repulsion_to_dyadic_bound 2 r K₀ A₀ N₀ (by omega) hr hK₀ hA₀ hθ0 hθ1 S hS_sub
+    hrep2
+
+/-- **End-to-End Double-Shift (`k = 2, L = μ₀ = 2`) Sparse Depressed `d ≥ 3 → O(N^{3/4})`
+Pipeline (`sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end`, Theorem 1.2(i))**:
+Chains `monic_tschirnhaus_depression` (for EVERY polynomial `P ∈ ℤ[X]` of depressed gap `d ≥ 3`
+and degree `r ≥ d`), `k2_triple_repulsion_to_dyadic_bound` (at `θ = 1 / 4`), and
+`dyadic_to_cumulative_rpow` (at `γ = 3 / 4`) to prove both the dyadic `[N, 2N)` and cumulative
+`[1, N]` **`O(N^{3/4})`** counting bounds (`< N^{4/5}`). -/
+theorem sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end
+    (P : Polynomial ℤ) {d : ℕ} (hd3 : 3 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0)
+    (hrep_k2 : ∀ (s_eff : ℕ), 1 ≤ s_eff → ∀ (C_eff : ℝ), 0 < C_eff →
+      ∃ (K₀ A₀ N₀ : ℕ), 1 ≤ K₀ ∧ 1 ≤ A₀ ∧
+        ∀ (N : ℕ), N₀ ≤ N →
+          let M : ℕ := Nat.floor ((N : ℝ) ^ ((1 : ℝ) / 4))
+          2 * P.natDegree ≤ M →
+          ∀ (b : Fin K₀) (β : Fin 2 → ℕ),
+            StrictMono β →
+            (∀ i : Fin 2, P.natDegree ∣ β i ∧ P.natDegree ≤ β i ∧ β i ≤ M) →
+            let H : ℕ := (N + K₀ - 1) / K₀
+            let N_cal : ℕ := N + (b : ℕ) * H
+            ∀ A_fib : Finset ℕ,
+              (∀ n ∈ A_fib, N_cal ≤ n ∧ n < N_cal + H ∧
+                n ∈ depressedGapSolutions P.natDegree s_eff 1 d C_eff N ∧
+                ∀ i : Fin 2, n - β i ∈ depressedGapSolutions P.natDegree s_eff 1 d C_eff N) →
+              (A_fib.card : ℝ) ≤ ((A₀ : ℝ) * (N : ℝ)) / ((M : ℝ) ^ 3)) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((3 : ℝ) / 4)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((3 : ℝ) / 4)) := by
+  have hd2 : 2 ≤ d := by omega
+  have hdyad :
+      ∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+        ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((3 : ℝ) / 4) := by
+    refine monic_tschirnhaus_depression P hd2 hdr hgap s hs
+      (by norm_num : (0 : ℝ) ≤ (3 : ℝ) / 4) ?_
+    intro s_eff hs_eff C_eff hC_eff
+    obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ := hrep_k2 s_eff hs_eff C_eff hC_eff
+    obtain ⟨C_b, hCb_pos, hCb⟩ :=
+      k2_triple_repulsion_to_dyadic_bound P.natDegree K₀ A₀ N₀ (by omega) hK₀ hA₀
+        (θ := (1 : ℝ) / 4) (by norm_num) (by norm_num)
+        (fun N => depressedGapSolutions P.natDegree s_eff 1 d C_eff N)
+        (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep
+    have hexp : (1 : ℝ) - (1 : ℝ) / 4 = (3 : ℝ) / 4 := by norm_num
+    rw [hexp] at hCb
+    exact ⟨C_b, hCb_pos, hCb⟩
+  obtain ⟨C_dyad, hC_pos, hC_dyad⟩ := hdyad
+  have hcum := dyadic_to_cumulative_rpow
+    (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)
+    (by norm_num : (0 : ℝ) < (3 : ℝ) / 4) hC_pos
+    (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
+  exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
+
 end PadeLean

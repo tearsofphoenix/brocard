@@ -4,7 +4,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25089816.svg)](https://doi.org/10.5281/zenodo.25089816)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Four referee-audited AMS-LaTeX research manuscripts (**79 pages total**, 0 warnings, 0 overfull hboxes), exact Python standard-library verification suites, dual-track zero-`sorry` **Lean 4.36.0** formalization (**444 machine-verified public theorems**: **124** in standalone zero-dependency `Brocard.lean` + **320** across 15 modules in Mathlib-backed `pade-lean/`), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
+Four referee-audited AMS-LaTeX research manuscripts (**82 pages total**, 0 warnings, 0 overfull hboxes), exact Python standard-library verification suites, dual-track zero-`sorry` **Lean 4.36.0** formalization (**454 machine-verified public theorems**: **128** in standalone zero-dependency `Brocard.lean` + **326** across 15 modules in Mathlib-backed `pade-lean/`), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
 
 ## Summary of Main Results
 
@@ -13,9 +13,9 @@ Four referee-audited AMS-LaTeX research manuscripts (**79 pages total**, 0 warni
 | General $s \cdot n! = P(x)$ ($r \ge 2, d=2$) | $N^{33/34}$ (BPZ 2023) | **$O_{P,s}(N^{5/6})$ (log-free, pure differential-algebraic)** | `paper_draft.tex` Thm 1.1 (`pade-lean` Mod 13) |
 | **General $r \ge 3$ ($d=2$, zero sparsity)** | $N^{5/6}$ | **$O_{P,s}(N^{401/500})$ ($\ll N^{3/\sqrt{14}+\varepsilon} \approx N^{0.8018}$)** | `paper_jet_kummer.tex` Thm 1.1(i) (`pade-lean` Mod 14–15) |
 | **General $r \ge 4$ ($d=2$, zero sparsity)** | $N^{5/6}$ | **Exact log-free $O_{P,s}(N^{4/5}) = O_{P,s}(N^{0.8000})$** | `paper_jet_kummer.tex` Thm 1.1(ii) (`pade-lean` Mod 14–15) |
-| **Non-sparse $d=2$ repeated-root (e.g. $x^3(x+1)=n!$)** | Open (BH 2006) / $N^{4/5}$ | **$O_{P,s}(N^{663/1000})$ ($r=4$), $O_{P,s}(N^{153/200})$ ($r=5$), $O_{P,s}(N^{651/1000})$ ($r=6$)** | `post56_research/below_4_5/` Thm C.2 (Féjer–Vaaler Dual Large Sieve) |
-| **Sparse depressed ($d=3, \forall r \ge 3$)** | $N^{4/5}$ | **Exact log-free $O_{P,s}(N^{3/4}) = O_{P,s}(N^{0.7500})$** | `post56_research/below_4_5/` ($k=2, L=2, \mu_0=2$) |
-| **Sparse depressed ($d=6, 7, \ge 8$)** | $N^{3/4}$ ($d \le 16$) | **$d=6: O(N^{92/125})$, $d=7: O(N^{17/25})$ ($O(N^{2/3})$ for $r \ge 10$), $\forall d \ge 8: O(N^{2/3})$** | `paper_jet_kummer.tex` Thm 1.2 (`pade-lean` Mod 14–15) |
+| **Non-sparse $d=2$ repeated-factor (e.g. $x^3(x+1)=n!$)** | Open (BH 2006) / $N^{4/5}$ | **$O_{P,s}(N^{663/1000})$ ($r=4$), $O_{P,s}(N^{153/200})$ ($r=5$), $O_{P,s}(N^{651/1000})$ ($r=6$)** | `paper_jet_kummer.tex` Thm 1.5 (Féjer–Vaaler Dual Large Sieve) |
+| **Sparse depressed ($d \ge 3, \forall r \ge 3$)** | $N^{4/5}$ | **Exact log-free $O_{P,s}(N^{3/4}) = O_{P,s}(N^{0.7500})$** | `paper_jet_kummer.tex` Thm 1.2(i) (`pade-lean` Mod 14–15) |
+| **Sparse depressed ($d=5, 6, 7, \ge 8$)** | $N^{3/4}$ ($d \le 16$) | **$d=5, r \ge 17: O(N^{749/1000})$, $d=6: O(N^{92/125})$, $d=7: O(N^{17/25})$ ($N^{2/3}$ at $r \ge 10$), $\forall d \ge 8: O(N^{2/3})$** | `paper_jet_kummer.tex` Thm 1.2(ii)–(v) (`pade-lean` Mod 14–15) |
 | **Near-power factorials ($\forall r \ge 2, \delta \to 0^+$)** | $N^{1-(\sqrt{2}-1)\delta}$ | **$N^{1-(1-o(1))\delta}$ (multilinear squarefree Jet-Padé)** | `paper_jet_kummer.tex` Thm 1.3 |
 | **Universal $N^{4/5}$ ceiling & $X_0(24)$ $4$-torsion** | none | **$\sup \theta_{\mathrm{Mink}}(2,L)=1-\sqrt{2/3}<1/5$; $X_0(24)$ $4$-torsion linear vs $\Theta(D^2)$ Néron–Tate height** | `paper_jet_kummer.tex` Thm 1.4(d)–(f) (`Brocard.lean` Part 12) |
 | **Semistable Frey curve $E_n$ ($N(E_n)=n\#$) & closures** | $n \le 663$ (direct Baker) | **$\deg\phi_{n,\mathrm{opt}} \gg \frac{(n\#)\sqrt{n!}}{\vartheta(n)\log(64n!)}$; closes at $n \le 47$ (Frey–Baker), $n \le 34$ (Frey–Murty), $n \le 19$ (Lang–Waldschmidt)** | `paper_padic_baker.tex` Thms 1.7, 1.9 (`Brocard.lean` Parts 11–12) |
@@ -24,14 +24,14 @@ Four referee-audited AMS-LaTeX research manuscripts (**79 pages total**, 0 warni
 
 ## One-Click End-to-End Verification
 
-Run the complete 8-stage verification pipeline (pure Python standard-library audits `verify_pade_m4.py`, `verify_jet_kummer.py`, & `verify_padic_baker.py` + pure Lean 4.36.0 build & `#print axioms` across all 124 theorems in `Brocard.lean` + `df_brocard_sieve_v2` & `mf_atlas_sieve` self-tests + 3-pass `pdflatex` zero-warning builds of all 4 papers):
+Run the complete 8-stage verification pipeline (pure Python standard-library audits `verify_pade_m4.py`, `verify_jet_kummer.py` [5/5 stages], & `verify_padic_baker.py` [10/10 stages] + pure Lean 4.36.0 build & `#print axioms` across all 128 theorems in `Brocard.lean` + `df_brocard_sieve_v2` & `mf_atlas_sieve` self-tests + 3-pass `pdflatex` zero-warning builds of all 4 papers):
 
 ```bash
 chmod +x verify_all.sh
 ./verify_all.sh
 ```
 
-To build the companion 15-module Mathlib `v4.36.0` package `pade-lean/` (**320 public theorems / 383 declarations**, 0 `sorry`):
+To build the companion 15-module Mathlib `v4.36.0` package `pade-lean/` (**326 public theorems**, 0 `sorry`):
 
 ```bash
 cd pade-lean && lake build
@@ -40,9 +40,9 @@ cd pade-lean && lake build
 ## Four-Paper Manuscript Matrix & Dual-Track Lean 4 Formalization
 
 - `paper_draft.tex` / `paper_draft.pdf` (**21 pp.**) — *Improved Power Savings for Polynomial-Factorial Equations and Multifactorials* (pure formal power-series differential-algebraic proof of Theorem 1.1 $O_{P,s}(N^{5/6})$ and Theorems 1.2–1.5, 0 warnings, 0 overfull hboxes).
-- `paper_jet_kummer.tex` / `paper_jet_kummer.pdf` (**23 pp.**) — *Multivariate Jet-Padé and Kummer Power Approximants for Polynomial-Factorial Equations* ($O_{P,s}(N^{401/500})$ for $r \ge 3$, exact log-free $O_{P,s}(N^{4/5})$ for $r \ge 4$, hybrid single-shift Kummer Jet-Padé $d = 6 \to N^{92/125}$, $d = 7 \to N^{17/25}$, $d \ge 8 \to N^{2/3}$, universal $N^{4/5}$ ceiling, and $X_0(24)$ $4$-torsion vs. Néron–Tate height dichotomy).
+- `paper_jet_kummer.tex` / `paper_jet_kummer.pdf` (**26 pp.**) — *Multivariate Jet-Padé and Kummer Power Approximants for Polynomial-Factorial Equations* ($O_{P,s}(N^{401/500})$ for $r \ge 3$, exact log-free $O_{P,s}(N^{4/5})$ for $r \ge 4$, Theorem 1.5 Féjer–Vaaler dual large-sieve $O_{P,s}(N^{663/1000})$ on $s\cdot n! = c L_1(x)^3 L_2(x)$ & 11-type quartic classification, hybrid double/single-shift Kummer Jet-Padé $d \ge 3 \to N^{3/4}$, $d = 5, r \ge 17 \to N^{749/1000}$, $d = 6 \to N^{92/125}$, $d = 7 \to N^{17/25}$ / $N^{2/3}$ ($r \ge 10$), $d \ge 8 \to N^{2/3}$, universal $N^{4/5}$ ceiling, and $X_0(24)$ $4$-torsion vs. Néron–Tate height dichotomy).
 - `paper_padic_baker.tex` / `paper_padic_baker.pdf` (**26 pp.**) — *Unified $p$-adic Haar Obstruction Theory and Complete Baker Explicit $abc$ Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations* (minimal semistable Frey curve $E_n$, unit-discriminant AGM periods & $\frac{1}{4}\log(n!)$ Faltings height, $4/6/8$ $2$-power isogeny graph, super-exponential modular-degree lower bound, Frey–Murty $n \le 34$ / Frey–Baker $n \le 47$ / Lang–Waldschmidt $n \le 19$ closures, and unconditional gap-2 / gap-4 large-prime-divisor exclusions).
 - `paper_comp.tex` / `paper_comp.pdf` (**9 pp.**) — *Brocard's Problem for Double and Multifactorials: Verification to $10^{11}$, Exact $2$-adic Obstructions, Effective-$abc$ Closure, and Formalization in Lean 4*.
-- `Brocard.lean` (**124 public theorems / 327 declarations**, 8,203 lines, **zero external dependencies**, 0 `sorry`, 0 custom axioms) — Parts 1–12 covering $2$-adic & odd-prime lifting, weighted-box Siegel core, primitive Frey-triple Baker certificates ($k=1..6$), Richaud–Degert fundamental units, modular Pell linearized powers, $X_0(24)$ $4$-torsion Pell identity, and explicit $n=35$ Frey–Murty & $n=26$ Waldschmidt closure certificates.
-- `pade-lean/` (**15 modules, 320 public theorems / 383 declarations**, 12,011 lines, Lean & Mathlib `v4.36.0`, 0 `sorry`, 0 custom axioms) — complete assumption-free end-to-end formalization of `paper_draft.tex` (`Theorem11Main.lean`, `Theorems12To15.lean`) and `paper_jet_kummer.tex` (`JetKummerBreakthrough.lean`, `JetEndToEnd.lean`).
+- `Brocard.lean` (**128 public theorems**, 8,295 lines, **zero external dependencies**, 0 `sorry`, 0 custom axioms) — Parts 1–12 covering $2$-adic & odd-prime lifting, weighted-box Siegel core, primitive Frey-triple Baker certificates ($k=1..6$), Richaud–Degert fundamental units, modular Pell linearized powers, $X_0(24)$ $4$-torsion Pell identity, Frey–Murty / Waldschmidt closure certificates, and below-$4/5$ hybrid Kummer & Féjer–Vaaler certificates.
+- `pade-lean/` (**15 modules, 326 public theorems**, Lean & Mathlib `v4.36.0`, 0 `sorry`, 0 custom axioms) — complete assumption-free end-to-end formalization of `paper_draft.tex` (`Theorem11Main.lean`, `Theorems12To15.lean`) and `paper_jet_kummer.tex` (`JetKummerBreakthrough.lean` [49 theorems], `JetEndToEnd.lean` [28 theorems]).
 - `post56_research/` — Reproducible frontier research suites (`frontier1_stewart_yu/`, `frontier2_frey_modular/`, `below_4_5/`, `track1_fuchsian/`, `track2_mobius_pade/`, `track3_frey_padic/`).

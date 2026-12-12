@@ -1630,4 +1630,167 @@ theorem hybrid_kummer_jet_d_ge_8_delta_2000_closure {d : ℕ} (hd : 8 ≤ d) :
     dsimp [U, D0, w0, alpha, theta, dC, dI]; norm_num
   exact ⟨by norm_num, ht1, ht2⟩
 
+/-- **Double-Shift (`k = 2, L = 2, μ₀ = 2`) Hybrid Multivariate Jet-Padé Log-Free `O(N^{3/4})`
+Closure for ALL `d ≥ 3` (`hybrid_k2_jet_d3_logfree_3_4_closure`, Theorem 1.2(i))**:
+Certifies at `w = (51/25, 51/50)`, `T = (1, 2, 3)`, `θ = 1/4`, `δ_C = δ_I = 1/500`:
+`ε₀ = 48/25`, `α = 101/1600`, `D₀ > 0`, Tier-1 decay `< 1`, and Top-Tier `< 1` across every
+depressed gap `d ≥ 3` (`1 - θ = 3/4 < 4/5`). -/
+theorem hybrid_k2_jet_d3_logfree_3_4_closure {d : ℕ} (hd : 3 ≤ d) :
+    let L : ℝ := 2
+    let w0 : ℝ := 51 / 25
+    let w1 : ℝ := 51 / 50
+    let eps0 : ℝ := 6 - (w0 + 2 * w1)
+    let alpha : ℝ := (w0 ^ 2 + 2 * w1 ^ 2 - 6) / (2 * eps0)
+    let theta : ℝ := 1 / 4
+    let dC : ℝ := 1 / 500
+    let dI : ℝ := 1 / 500
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 48 / 25 ∧
+    alpha = 101 / 1600 ∧
+    0 < D0 ∧
+    (1 + dI) * (L / ((d : ℝ) - L)) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / (2 * (d : ℝ) - L)) * (U / D0) < 1 ∧
+    (1 - theta = (3 : ℝ) / 4 ∧ (3 : ℝ) / 4 < 4 / 5) := by
+  have hdR : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_sub1_pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith only [hdR]
+  have hd_sub2_pos : (0 : ℝ) < 2 * (d : ℝ) - 2 := by linarith only [hdR]
+  have hdiv1_le : (2 : ℝ) / ((d : ℝ) - 2) ≤ 2 :=
+    (div_le_iff₀ hd_sub1_pos).mpr (by linarith only [hdR])
+  have hdiv2_le : (2 : ℝ) / (2 * (d : ℝ) - 2) ≤ (1 : ℝ) / 2 := by
+    rw [div_le_div_iff₀ hd_sub2_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith only [hdR]
+  let w0 : ℝ := 51 / 25
+  let w1 : ℝ := 51 / 50
+  let eps0 : ℝ := 6 - (w0 + 2 * w1)
+  let alpha : ℝ := (w0 ^ 2 + 2 * w1 ^ 2 - 6) / (2 * eps0)
+  let theta : ℝ := 1 / 4
+  let dC : ℝ := 1 / 500
+  let dI : ℝ := 1 / 500
+  let U : ℝ := 1 + dC + alpha * theta
+  let D0 : ℝ := (1 - theta) * w0 - U
+  have hc1_nn : (0 : ℝ) ≤ (U - (1 - theta) * w1) / D0 := by
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC]; norm_num
+  have hc2_nn : (0 : ℝ) ≤ U / D0 := by
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC]; norm_num
+  have ht1 : (1 + dI) * ((2 : ℝ) / ((d : ℝ) - 2)) * ((U - (1 - theta) * w1) / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv1_le (by dsimp [dI]; norm_num)) hc1_nn) ?_
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC, dI]; norm_num
+  have ht2 : (1 + dI) * ((2 : ℝ) / (2 * (d : ℝ) - 2)) * (U / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv2_le (by dsimp [dI]; norm_num)) hc2_nn) ?_
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC, dI]; norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, ht1, ht2, ?_⟩
+  norm_num
+
+/-- **Unlocked-Degree (`L = 9 > d - 1, μ₀ = 4`) Single-Shift (`k = 1`) Hybrid Jet-Padé Log-Free
+`O(N^{2/3})` Closure at `d = 7, r ≥ 10` (`unlocked_k1_jet_d7_r10_logfree_2_3_closure`,
+Theorem 1.2(iv))**:
+Certifies `w = (9/4, 17/10, 6/5, 1)`, `θ = 1/3`, `δ_C = δ_I = 1/5000`, including the unlocked
+`L - d = 2 > 0` Tier-1 strict dominance condition `(1 - θ) w₁ - U > (1 + δ_I) (2 / 9) D₀`. -/
+theorem unlocked_k1_jet_d7_r10_logfree_2_3_closure :
+    let w0 : ℝ := 9 / 4
+    let w1 : ℝ := 17 / 10
+    let w2 : ℝ := 6 / 5
+    let w3 : ℝ := 1
+    let eps0 : ℝ := 10 - (w0 + w1 + w2 + w3)
+    let alpha : ℝ := (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2 - 10) / (2 * eps0)
+    let theta : ℝ := 1 / 3
+    let dC : ℝ := 1 / 5000
+    let dI : ℝ := 1 / 5000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 77 / 20 ∧
+    alpha = 157 / 3080 ∧
+    0 < D0 ∧
+    (1 + dI) * (2 / 9) * D0 < (1 - theta) * w1 - U ∧
+    (1 + dI) * ((U - (1 - theta) * w2) / D0) < 5 / 9 ∧
+    (1 + dI) * ((U - (1 - theta) * w3) / D0) < 12 / 9 ∧
+    (1 + dI) * (U / D0) < 19 / 9 := by
+  norm_num
+
+/-- **Unlocked-Degree (`L = 16, μ₀ = 8`) Single-Shift (`k = 1`) Hybrid Jet-Padé Log-Free
+`O(N^{749/1000})` Closure Breaking `N^{3/4}` at `d = 5, r ≥ 17`
+(`unlocked_k1_jet_d5_r17_logfree_749_1000_closure`, Theorem 1.2(ii))**:
+Certifies all 3 unlocked positive-gap tiers (`j = 1, 2, 3`), all 4 decaying intermediate tiers
+(`j = 4, 5, 6, 7`), and the top tier `j = 8` (`(1 + δ_I)(U / D₀) < 3 / 2`) at `θ = 251 / 1000`. -/
+theorem unlocked_k1_jet_d5_r17_logfree_749_1000_closure :
+    let w0 : ℝ := 24033 / 10000
+    let w1 : ℝ := 21027 / 10000
+    let w2 : ℝ := 18017 / 10000
+    let w3 : ℝ := 15007 / 10000
+    let w4 : ℝ := 5999 / 5000
+    let eps0 : ℝ := 17 - (w0 + w1 + w2 + w3 + w4 + 1 + 1 + 1)
+    let alpha : ℝ := (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2 + w4 ^ 2 + 3 - 17) / (2 * eps0)
+    let theta : ℝ := 251 / 1000
+    let dC : ℝ := 1 / 20000
+    let dI : ℝ := 1 / 20000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 24959 / 5000 ∧
+    alpha = 3918677 / 12479500 ∧
+    0 < D0 ∧
+    (1 + dI) * (11 / 16) * D0 < (1 - theta) * w1 - U ∧
+    (1 + dI) * (6 / 16) * D0 < (1 - theta) * w2 - U ∧
+    (1 + dI) * (1 / 16) * D0 < (1 - theta) * w3 - U ∧
+    (1 + dI) * ((U - (1 - theta) * w4) / D0) < 4 / 16 ∧
+    (1 + dI) * ((U - (1 - theta) * 1) / D0) < 9 / 16 ∧
+    (1 + dI) * (U / D0) < 3 / 2 ∧
+    (1 - theta = (749 : ℝ) / 1000 ∧ (749 : ℝ) / 1000 < 3 / 4) := by
+  norm_num
+
+/-- **Theorem 1.5 Féjer–Vaaler Dual Large-Sieve Transcendental `Real.log` Closure for
+`s · n! = c L₁(x)³ L₂(x)` (`fejer_vaaler_x3_x_plus_1_663_1000_closure`)**:
+Proves in exact `Real.log` arithmetic (via `(1 + 113 / 25600) ^ 256 ≤ exp(113 / 100)`) that at
+`α = β = 169 / 500` and `θ_rat = 337 / 1000`,
+`B₃(α, β) = α + (1 - α - β)/3 + (2/3)*(β/2 - (1/4)*log(1 - 2*β)) < 747 / 1000 < 3 / 4`,
+certifying the unconditional log-free `O_{P,s}(N^{663/1000})` bound (`< N^{2/3} < N^{4/5}`)
+on Berend and Harmse's open quartic family `x³(x + 1) = n!`. -/
+theorem fejer_vaaler_x3_x_plus_1_663_1000_closure :
+    let α : ℝ := 169 / 500
+    let β : ℝ := 169 / 500
+    let θ_rat : ℝ := 337 / 1000
+    let B3 : ℝ := α + (1 - α - β) / 3 + (2 / 3) * (β / 2 - (1 / 4) * Real.log (1 - 2 * β))
+    0 < α ∧ α < 1 / 2 ∧ θ_rat < α ∧
+    B3 < 747 / 1000 ∧ (747 : ℝ) / 1000 < 3 / 4 ∧
+    (1 - θ_rat = (663 : ℝ) / 1000 ∧ (663 : ℝ) / 1000 < 2 / 3) := by
+  have hsq_exp : ∀ {a c x y : ℝ}, 0 ≤ a → c ≤ a * a → 2 * x = y → a ≤ Real.exp x → c ≤ Real.exp y := by
+    intro a c x y ha hc hxy hax
+    have hmul : a * a ≤ Real.exp x * Real.exp x := mul_le_mul hax hax ha (le_of_lt (Real.exp_pos x))
+    rw [← Real.exp_add, ← two_mul, hxy] at hmul
+    exact le_trans hc hmul
+  have hs0 : (25713 : ℝ) / 25600 ≤ Real.exp (113 / 25600) := by
+    have h := Real.add_one_le_exp ((113 : ℝ) / 25600)
+    linarith only [h]
+  have hs1 : (1008847 : ℝ) / 1000000 ≤ Real.exp (113 / 12800) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs0
+  have hs2 : (1017772 : ℝ) / 1000000 ≤ Real.exp (113 / 6400) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs1
+  have hs3 : (1035859 : ℝ) / 1000000 ≤ Real.exp (113 / 3200) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs2
+  have hs4 : (1073003 : ℝ) / 1000000 ≤ Real.exp (113 / 1600) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs3
+  have hs5 : (1151335 : ℝ) / 1000000 ≤ Real.exp (113 / 800) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs4
+  have hs6 : (1325572 : ℝ) / 1000000 ≤ Real.exp (113 / 400) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs5
+  have hs7 : (1757141 : ℝ) / 1000000 ≤ Real.exp (113 / 200) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs6
+  have hs8 : (3087544 : ℝ) / 1000000 ≤ Real.exp (113 / 100) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs7
+  have hexp_gt : (250 : ℝ) / 81 < Real.exp (113 / 100) :=
+    lt_of_lt_of_le (by norm_num : (250 : ℝ) / 81 < 3087544 / 1000000) hs8
+  have hlog_inv : -Real.log (1 - 2 * ((169 : ℝ) / 500)) = Real.log ((250 : ℝ) / 81) := by
+    have harg : (1 : ℝ) - 2 * ((169 : ℝ) / 500) = ((250 : ℝ) / 81)⁻¹ := by norm_num
+    rw [harg, Real.log_inv, neg_neg]
+  have hlog_lt : Real.log ((250 : ℝ) / 81) < (113 : ℝ) / 100 :=
+    (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 250 / 81)).mpr hexp_gt
+  have hneg_log : -Real.log (1 - 2 * ((169 : ℝ) / 500)) < (113 : ℝ) / 100 := by
+    rwa [hlog_inv]
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_, by norm_num, by norm_num, by norm_num⟩
+  linarith only [hneg_log]
+
 end PadeLean

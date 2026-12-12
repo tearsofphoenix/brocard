@@ -32,12 +32,12 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: "[4/6] Build & Axiom-Audit Brocard.lean (124 Theorems, 0 sorry)"
+      - name: "[4/6] Build & Axiom-Audit Brocard.lean (128 Theorems, 0 sorry)"
         run: |
           lake build
           THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-          if [ "$THM_COUNT" -ne 124 ]; then
-            echo "ERROR: Expected 124 public theorems in Brocard.lean, found ${THM_COUNT}!"
+          if [ "$THM_COUNT" -ne 128 ]; then
+            echo "ERROR: Expected 128 public theorems in Brocard.lean, found ${THM_COUNT}!"
             exit 1
           fi
           AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -129,6 +129,10 @@ jobs:
           #print axioms Brocard.frey_murty_mod_degree_closure_cert_35
           #print axioms Brocard.waldschmidt_conj14_25_closure_cert_26
           #print axioms Brocard.waldschmidt_conj14_25_brocard_exclusion
+          #print axioms Brocard.hybrid_k2_jet_d3_exact_3_4_cert
+          #print axioms Brocard.unlocked_k1_jet_d7_r10_exact_2_3_cert
+          #print axioms Brocard.unlocked_k1_jet_d5_r17_749_1000_cert
+          #print axioms Brocard.fejer_vaaler_x3_x_plus_1_663_1000_cert
           EOF
           )"
           echo "$AXIOM_OUT"
