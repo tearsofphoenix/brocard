@@ -4,26 +4,30 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-export PATH="$HOME/.elan/bin:/Library/TeX/texbin:$PATH"
+export PATH="$HOME/.elan/bin:/Library/TeX/texbin:/opt/homebrew/bin:$PATH"
 
 echo "========================================================================"
 echo "  Brocard & Polynomial-Factorial Research: End-to-End Verification"
 echo "========================================================================"
 
 echo ""
-echo "[1/7] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
+echo "[1/8] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
 python3 verify_pade_m4.py | tail -n 15
 
 echo ""
-echo "[2/7] Unified p-adic Haar & Frey-Baker Closure Audit (verify_padic_baker.py)..."
+echo "[2/8] Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)..."
+python3 verify_jet_kummer.py | tail -n 12
+
+echo ""
+echo "[3/8] Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)..."
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[3/7] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 109 theorems, 0 external deps)..."
+echo "[4/8] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 124 theorems, 0 external deps)..."
 lake build
 THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-if [ "$THM_COUNT" -ne 109 ]; then
-  echo "ERROR: Expected 109 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
+if [ "$THM_COUNT" -ne 124 ]; then
+  echo "ERROR: Expected 124 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
   exit 1
 fi
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -120,6 +124,21 @@ import Brocard
 #print axioms Brocard.richaud_degert_gap4_unit_id
 #print axioms Brocard.pell_universal_base_sol
 #print axioms Brocard.nagell_gap2_seed_bound
+#print axioms Brocard.frey_weierstrass_completing_square_id
+#print axioms Brocard.frey_two_torsion_unit_disc_id
+#print axioms Brocard.elliptic_X0_24_four_torsion_pell_id
+#print axioms Brocard.chebyshev_genus0_pell_id
+#print axioms Brocard.isogeny_leaf_even_sq_sandwich
+#print axioms Brocard.isogeny_quartic_pythagorean_id
+#print axioms Brocard.gap2_fundamental_unit_v1_impossible
+#print axioms Brocard.gap2_fundamental_unit_v2_no_neg1
+#print axioms Brocard.gap4_fundamental_unit_no_norm_neg1
+#print axioms Brocard.pell_mod_p_linearized_pow
+#print axioms Brocard.pell_mod_p_neg_linearized_pow
+#print axioms Brocard.gap4_seed_quadric_identities
+#print axioms Brocard.frey_murty_mod_degree_closure_cert_35
+#print axioms Brocard.waldschmidt_conj14_25_closure_cert_26
+#print axioms Brocard.waldschmidt_conj14_25_brocard_exclusion
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -130,7 +149,7 @@ fi
 echo "[PASS] Zero sorryAx, zero custom axioms across all ${THM_COUNT} theorems."
 
 echo ""
-echo "[4/7] Double-Factorial Sieve v2 Self-Test (df_brocard_sieve_v2.c, N = 10^7)..."
+echo "[5/8] Double-Factorial Sieve v2 Self-Test (df_brocard_sieve_v2.c, N = 10^7)..."
 clang -O3 -mcpu=native -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
 DF2_OUT="$(./df_brocard_sieve_v2 10000000 14 14 28)"
 echo "$DF2_OUT"
@@ -139,7 +158,7 @@ echo "$DF2_OUT" | grep -q "Odd  survivors (2): 3 5"
 echo "[PASS] Double-factorial sieve v2 exact survivors {3, 4, 5, 6} verified."
 
 echo ""
-echo "[5/7] Variant Atlas Sieve Self-Test (mf_atlas_sieve.c: k=3,4,5,6, powers, shifts)..."
+echo "[6/8] Variant Atlas Sieve Self-Test (mf_atlas_sieve.c: k=3,4,5,6, powers, shifts)..."
 clang -O3 -mcpu=native -pthread mf_atlas_sieve.c -o mf_atlas_sieve -lm
 MF3_OUT="$(./mf_atlas_sieve mf 3 1000000 14)"
 echo "$MF3_OUT" | grep -q "Survivors (4): 3 8 14 26"
@@ -156,7 +175,7 @@ echo "$OFF_OUT" | grep -q "Total survivors=61"
 echo "[PASS] Multifactorial (k=3..6), higher-power, & shifted atlas self-tests verified."
 
 echo ""
-echo "[6/7] Classic Brocard Sieve Check (brocard_v2.c)..."
+echo "[7/8] Classic Brocard Sieve Check (brocard_v2.c)..."
 if [ -f brocard_v2.c ]; then
   clang -O3 -mcpu=native -pthread brocard_v2.c -o brocard_v2 -lm
   echo "[PASS] brocard_v2.c compiled cleanly."
@@ -165,8 +184,8 @@ else
 fi
 
 echo ""
-echo "[7/7] LaTeX Clean Build Audit (paper_draft.tex, paper_comp.tex, paper_padic_baker.tex)..."
-for DOC in paper_draft paper_comp paper_padic_baker; do
+echo "[8/8] LaTeX Clean Build Audit (paper_draft.tex, paper_jet_kummer.tex, paper_padic_baker.tex, paper_comp.tex)..."
+for DOC in paper_draft paper_jet_kummer paper_padic_baker paper_comp; do
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
@@ -176,11 +195,11 @@ for DOC in paper_draft paper_comp paper_padic_baker; do
     grep -a -E "Warning|Error|Overfull|^!" "${DOC}.log" >&2
     exit 1
   fi
-  rm -f "${DOC}.aux" "${DOC}.log" "${DOC}.out"
+  rm -f "${DOC}.aux" "${DOC}.log" "${DOC}.out" "${DOC}.toc"
 done
-echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes in all 3 papers."
+echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes in all 4 papers."
 
 echo ""
 echo "========================================================================"
-echo "  ALL 7 END-TO-END VERIFICATION STAGES PASSED!"
+echo "  ALL 8 END-TO-END VERIFICATION STAGES PASSED!"
 echo "========================================================================"

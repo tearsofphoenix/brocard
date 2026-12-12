@@ -1,6 +1,6 @@
 {
-  "title": "Brocard's Problem and Polynomial-Factorial Diophantine Equations: N^(5/6) Pade Bounds, 10^11 Verification, Unified p-adic Haar Obstruction Theory, Complete Baker Explicit abc Closure, and 84-Theorem Pure Lean 4 Formalization",
-  "description": "<p>Research manuscripts, exact rational Python verification suites, zero-dependency Lean 4.36.0 formalization (<strong>84 machine-verified theorems</strong>, 0 <code>sorry</code>, 0 custom axioms, 0 Mathlib dependencies), and high-performance ARM64 modular sieves for polynomial-factorial equations <em>s&middot;n! = P(x)</em>, <em>k</em>-fold multifactorials <em>s&middot;n!<sub>(k)</sub> = P(x)</em>, and generalized Brocard&ndash;Ramanujan equations (<em>n! + 1 = m<sup>2</sup></em>, <em>n!<sub>(k)</sub> + 1 = m<sup>2</sup></em>, <em>n!! + 1 = m<sup>&ell;</sup></em>, and <em>n!! + a = m<sup>2</sup></em>).</p><ul><li><strong>Paper 1 (<code>paper_draft.pdf</code>, 23 pp.)</strong>: Unconditional <em>N<sup>5/6</sup></em>, <em>N<sup>4/5</sup></em>, <em>N<sup>3/4</sup></em>, and <em>N<sup>1/&radic;2+o(1)</sup></em> Pad&eacute; bounds; BPZ Q2 coefficient uniformity and Q5 arbitrary-&delta; linear savings; <em>k</em>-fold multifactorials; 8-way quantitative barrier audit; semistable Frey-curve <em>abc</em>/Szpiro reductions.</li><li><strong>Paper 2 (<code>paper_comp.pdf</code>, 9 pp.)</strong>: Exhaustive verification of <em>n!! + 1 = m<sup>2</sup></em> to 10<sup>11</sup> (10<sup>6</sup>&times; prior record), exact arbitrary-<em>r</em> 43/48 2-adic Gauss&ndash;Wilson obstruction, variant atlas, effective-<em>abc</em>/Baker/Szpiro closure, and Lean 4 Parts 1&ndash;9 (67 theorems).</li><li><strong>Paper 3 (<code>paper_padic_baker.pdf</code>, 14 pp.)</strong>: Unified <em>p</em>-adic Haar obstruction theory (<em>k=2</em> all-branch pushforward, 16-entry shift table, higher powers, <em>k=4</em> exact 23/24, universal odd-prime <em>p&ge;5</em> Teichm&uuml;ller&ndash;Fermat-quotient lifting with perfect-square discriminant, <em>p=3</em> &amp; <em>k=6</em> higher-order block-cube lifting &amp; 99.92% CRT), universal inequality <em>(n!<sub>(k)</sub>)<sup>k</sup> &ge; n!</em>, complete Baker (2004) explicit <em>abc</em> closure across all 8 Diophantine families, and Lean 4 Part 10 (total 84 theorems).</li></ul>",
+  "title": "Brocard's Problem and Polynomial-Factorial Diophantine Equations: Post-5/6 Jet-Pade O(N^(4/5)) and O(N^(2/3)) Breakthroughs, Semistable Frey Modular Geometry, 10^11 Verification, and 444-Theorem Lean 4 Formalization",
+  "description": "<p>Four referee-audited AMS-LaTeX research manuscripts (79 pages total), pure Python standard-library verification suites, dual-track zero-<code>sorry</code> Lean 4.36.0 formalization (<strong>444 machine-verified public theorems</strong>: <strong>124</strong> in standalone zero-dependency <code>Brocard.lean</code> + <strong>320</strong> across 15 modules in Mathlib-backed <code>pade-lean/</code>), and ARM64 modular sieves for polynomial-factorial equations <em>s&middot;n! = P(x)</em> and generalized Brocard&ndash;Ramanujan equations.</p><ul><li><strong>Paper 1 (<code>paper_draft.pdf</code>, 21 pp.)</strong>: Pure formal power-series differential-algebraic proof of unconditional <em>O<sub>P,s</sub>(N<sup>5/6</sup>)</em>, BPZ Q2 &amp; Q5, and <em>k</em>-fold multifactorials.</li><li><strong>Paper 2 (<code>paper_jet_kummer.pdf</code>, 23 pp.)</strong>: Multivariate Jet-Pad&eacute; &amp; Kummer Power breakthroughs breaking <em>N<sup>5/6</sup></em> for all <em>r &ge; 3</em> (<em>O(N<sup>401/500</sup>)</em>), attaining exact log-free <em>O<sub>P,s</sub>(N<sup>4/5</sup>)</em> for all <em>r &ge; 4</em>, hybrid single-shift bounds (<em>d=6 &rarr; N<sup>92/125</sup></em>, <em>d=7 &rarr; N<sup>17/25</sup></em>, <em>d &ge; 8 &rarr; N<sup>2/3</sup></em>), universal <em>N<sup>4/5</sup></em> ceiling, and <em>X<sub>0</sub>(24)</em> 4-torsion vs. N&eacute;ron&ndash;Tate height dichotomy.</li><li><strong>Paper 3 (<code>paper_padic_baker.pdf</code>, 26 pp.)</strong>: Unified <em>p</em>-adic Haar obstruction theory, minimal semistable Frey curve <em>E<sub>n</sub></em> (conductor <em>n#</em>, AGM periods, Faltings height, 4/6/8 2-power isogeny graph, super-exponential modular-degree lower bound), Frey&ndash;Murty (<em>n &le; 34</em>) / Frey&ndash;Baker (<em>n &le; 47</em>) / Lang&ndash;Waldschmidt (<em>n &le; 19</em>) closures, and unconditional gap-2 &amp; gap-4 exclusions.</li><li><strong>Paper 4 (<code>paper_comp.pdf</code>, 9 pp.)</strong>: Exhaustive verification of <em>n!! + 1 = m<sup>2</sup></em> to 10<sup>11</sup> and multifactorial/power/shifted variant atlas to 10<sup>9</sup>.</li></ul>",
   "upload_type": "software",
   "license": "mit",
   "language": "eng",
@@ -12,15 +12,15 @@
   "keywords": [
     "Brocard's problem",
     "polynomial-factorial equations",
+    "multivariate Jet-Pade approximation",
+    "Kummer extensions",
     "Pade approximation",
     "double factorial",
     "multifactorial",
     "p-adic Haar measure",
-    "Teichmuller lift",
-    "Fermat quotient",
-    "Baker explicit abc conjecture",
-    "abc conjecture",
     "Frey curve",
+    "modular degree",
+    "Baker explicit abc conjecture",
     "Lean 4",
     "formal verification"
   ]
