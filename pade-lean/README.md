@@ -9,7 +9,7 @@ core algebraic, differential-operator, and parameter-closure theorems of the pos
 Power Padé** ($O(N^{2/3})$ for $d \ge 12$) breakthroughs.
 
 **Status: 14 modules (+ root `PadeLean.lean`), 281 machine-checked theorems (337 total declarations, 10,298 lines), zero `sorry` (`sorryAx`), zero custom axioms.**
-Running `#print axioms` across all 337 declarations reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Running `#print axioms` across all 337 declarations reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`). Modules 1–2 (`WeightedSiegel.lean` and `SupportRestricted.lean`) also provide an independent Mathlib cross-check of the zero-dependency combinatorics and determinant proofs in `../Brocard.lean`.
 
 ## Top-Level End-to-End Main Theorems
 
