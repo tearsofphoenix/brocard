@@ -9,15 +9,15 @@
 | General $s \cdot n! = P(x)$, $\deg P \ge 2$ | $O_{P,s}(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.theorem_1_1_main`, `PadeLean.proposition_2_1_kappa2_end_to_end` |
 | Brocard $n! + 1 = x^2$ | $O(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.corollary_1_2_brocard` |
 | General $\deg P \ge 4$ (incl. $x^r + c = n!$, $r \ge 4$) | $O_{P,s}(N^{4/5})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.poly_factorial_r_ge_4_bound_4_5`, `PadeLean.cubic_jet_repulsion_r_ge_4` |
+| Sparse depressed / pure-power $x^d + c = n!$, $d \ge 3$ ($\deg P \ge d$) | $O_{P,s}(N^{3/4})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4`, `PadeLean.hybrid_k2_d_ge_3_dyadic_3_4`, `PadeLean.k2_jet_repulsion_d_ge_3` |
 | Sparse depressed / pure-power $x^d + c = n!$, $d \ge 7$ (and $d \ge 8$, $\deg P \ge d$) | $O_{P,s}(N^{2/3})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3`, `PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3`, `PadeLean.k1_kummer_repulsion_d_ge_7`, `PadeLean.k1_kummer_repulsion_d_ge_8` |
 | Shift-window wide/narrow repulsion lower barriers & $r = 2$ Kummer power collapse | $\ge N^{1/2}$ (Erdős–Turán Sidon), $\ge N^{2/3}$ (Nagata coupling), $r = 2$ linear dependence | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.wide_narrow_sum_ge_sqrt`, `PadeLean.shift_repulsion_sqrt_lower_barrier`, `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`, `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` |
 | Brocard $n! + 1 = x^2$ finiteness under weak $abc$ (Overholt 1993) | `Set.Finite {n \| ∃ x, n! + 1 = x^2}` | **Lean 4 Conditional (`Lean 有條件：顯式命題假設 PadeLean.ABC`)** | `PadeLean.overholt_abc_brocard_finite` |
-| Sparse depressed / pure-power $x^d + c = n!$, $d \ge 3$ ($\deg P \ge d$) | $O_{P,s}(N^{3/4})$ | **Lean 4 Conditional (`Lean 有條件：hrep_k2`)** | `PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end` |
 | Cubic / general $\deg P \ge 3$ ($x^3 + c = n!$, $r = 3$) | $O_{P,s}(N^{401/500})$ | **Lean 4 Conditional (`Lean 有條件：hrep3 / hrep_r3`)** | `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` |
 | Sparse depressed $d = 6$ ($k = 1$) | $O_{P,s}(N^{92/125})$ | **Lean 4 Conditional (`Lean 有條件：hrep1`)** | `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` |
 | High-degree $k = 3$ sparse ($O(N^{541/1000})$), $d = 5$ ($O(N^{749/1000})$), near-power, multifactorial, Féjer–Vaaler ($O(N^{663/1000})$), & $O(1)$ gap criteria | Analytic counting & splitting bounds | **Paper Only (`僅紙面`)** | Not formalized end-to-end in Lean; parameter/algebraic ingredients only in `Theorems12To15.lean` and `JetKummerBreakthrough.lean` |
 
-All 13 flagship theorems audited in CI (`AxiomAudit.lean`, `N_OK = 13`) depend solely on the standard Lean kernel axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, `axiom`, `opaque`, `implemented_by`, `native_decide`, or `unsafe` anywhere in `pade-lean/`.
+All 15 flagship theorems audited in CI (`AxiomAudit.lean`, `N_OK = 15`) depend solely on the standard Lean kernel axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, `axiom`, `opaque`, `implemented_by`, `native_decide`, or `unsafe` anywhere in `pade-lean/`.
 
 ## 2. Flagship Theorem Signatures by Category
 
@@ -41,6 +41,17 @@ theorem poly_factorial_r_ge_4_bound_4_5
     ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 1 ≤ N →
       ((polyFactorialSolutions P s N).card : ℝ) ≤ C * (N : ℝ) ^ ((4 : ℝ) / 5)
 
+-- Unconditional dyadic & cumulative O(N^{3/4}) for sparse depressed 3 ≤ d ≤ deg P (PadeLean/JetEndToEnd.lean)
+theorem sparse_poly_factorial_d_ge_3_bound_3_4
+    (P : Polynomial ℤ) {d : ℕ} (hd3 : 3 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((3 : ℝ) / 4)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((3 : ℝ) / 4))
+
 -- Unconditional dyadic & cumulative O(N^{2/3}) for sparse depressed 7 ≤ d ≤ deg P (PadeLean/JetEndToEnd.lean)
 theorem sparse_poly_factorial_d_ge_7_bound_2_3
     (P : Polynomial ℤ) {d : ℕ} (hd7 : 7 ≤ d) (hdr : d ≤ P.natDegree)
@@ -63,10 +74,10 @@ theorem sparse_poly_factorial_d_ge_7_bound_2_3
 ### C. Conditional Theorems (`Lean 有條件`, Explicit Hypothesis Required)
 
 - `PadeLean.overholt_abc_brocard_finite` (`PadeLean/OverholtAbc.lean`): `PadeLean.ABC → {n : ℕ | ∃ x : ℕ, n ! + 1 = x ^ 2}.Finite`, formalizing **Overholt (1993)** with `def ABC : Prop` as an explicit proposition argument (never an `axiom`).
-- `PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end` (`PadeLean/JetEndToEnd.lean`): requires explicit triple-repulsion hypothesis `hrep_k2`.
-- `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit 3-shift repulsion hypothesis `hrep3`.
+- `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit 3-shift repulsion hypothesis `hrep3` ($r = 3$).
+- `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit single-shift repulsion hypothesis `hrep1` ($d = 6$). (Note: the `hrep_k2` hypothesis of `sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end` is now discharged unconditionally by `k2_jet_repulsion_d_ge_3` in `sparse_poly_factorial_d_ge_3_bound_3_4`.)
 
-## 3. Module Map (24 Modules + Root `PadeLean.lean`)
+## 3. Module Map (26 Modules + Root `PadeLean.lean`)
 
 | Module | Role & Scope Classification |
 | :--- | :--- |
@@ -91,7 +102,9 @@ theorem sparse_poly_factorial_d_ge_7_bound_2_3
 | `PadeLean/CubicJetRepulsion.lean` | **Unconditional End-to-End Repulsion**: `cubic_jet_repulsion_r_ge_4` ($r \ge 4, \theta = 1/5$) |
 | `PadeLean/K1PartialTierSiegel.lean` | 4-stage Partial-Tier Elimination ($k = 1, L = 6, q = 7, \alpha = 0$) initial construction for $r \ge 7$ |
 | `PadeLean/K1KummerRepulsion.lean` | **Unconditional End-to-End Repulsion**: `k1_kummer_repulsion_d_ge_7` and `k1_kummer_repulsion_d_ge_8` ($\theta = 1/3$) |
-| `PadeLean/JetEndToEnd.lean` | **Unconditional End-to-End** (`poly_factorial_r_ge_4_bound_4_5`, `sparse_poly_factorial_d_ge_7_bound_2_3`, `sparse_poly_factorial_d_ge_8_bound_2_3`) + **Conditional Reductions** (`sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end`, `quadratic_jet_dyadic_401_500_of_repulsion`) |
+| `PadeLean/K2JetSiegel.lean` | Signed weighted-box initial Double-Shift Jet-Padé construction ($k = 2, L = \mu_0 = 2, q = 6, \alpha = 101/1600$) for $r \ge 3$ |
+| `PadeLean/K2JetRepulsion.lean` | **Unconditional End-to-End Repulsion**: `k2_jet_repulsion_d_ge_3` ($3 \le d \le r, \theta = 1/4$) |
+| `PadeLean/JetEndToEnd.lean` | **Unconditional End-to-End** (`poly_factorial_r_ge_4_bound_4_5`, `sparse_poly_factorial_d_ge_3_bound_3_4`, `hybrid_k2_d_ge_3_dyadic_3_4`, `sparse_poly_factorial_d_ge_7_bound_2_3`, `sparse_poly_factorial_d_ge_8_bound_2_3`) + **Conditional Reductions** (`quadratic_jet_dyadic_401_500_of_repulsion`, `hybrid_kummer_d6_dyadic_92_125_of_repulsion`) |
 | `PadeLean/RepulsionBarriers.lean` | **Unconditional End-to-End Barriers**: wide/narrow $\ge N^{1/2}$ & $\ge N^{2/3}$ lower bounds, Erdős–Turán Sidon witness sets, and $r = 2$ Kummer power collapse (`BARRIERS.md`) |
 | `PadeLean/OverholtAbc.lean` | **Conditional Formalization**: Overholt (1993) `overholt_abc_brocard_finite` (`ABC → Set.Finite`) |
 

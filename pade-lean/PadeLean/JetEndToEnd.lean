@@ -2,6 +2,7 @@ import PadeLean.Theorem11Main
 import PadeLean.JetKummerBreakthrough
 import PadeLean.CubicJetRepulsion
 import PadeLean.K1KummerRepulsion
+import PadeLean.K2JetRepulsion
 
 namespace PadeLean
 
@@ -1417,5 +1418,43 @@ theorem sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end
     (by norm_num : (0 : ℝ) < (3 : ℝ) / 4) hC_pos
     (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
   exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
+
+/-- **Unconditional Log-Free Dyadic `O(N^{3/4})` Bound on `depressedGapSolutions` for `3 ≤ d ≤ r`**:
+Eliminates the double-shift repulsion hypothesis for `d ≥ 3` via `k2_jet_repulsion_d_ge_3` and
+`k2_triple_repulsion_to_dyadic_bound` at `θ = 1 / 4`. -/
+theorem hybrid_k2_d_ge_3_dyadic_3_4
+    (r d s_eff : ℕ) (hd3 : 3 ≤ d) (hdr : d ≤ r) (hs_eff : 1 ≤ s_eff)
+    (C_eff : ℝ) (hC_eff : 0 < C_eff) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((depressedGapSolutions r s_eff 1 d C_eff N).card : ℝ) ≤
+        C_bound * (N : ℝ) ^ ((3 : ℝ) / 4) := by
+  obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ :=
+    k2_jet_repulsion_d_ge_3 r d hd3 hdr s_eff hs_eff C_eff hC_eff
+  obtain ⟨C_bound, hC_pos, hC⟩ :=
+    k2_triple_repulsion_to_dyadic_bound r K₀ A₀ N₀ (by omega) hK₀ hA₀
+      (θ := (1 : ℝ) / 4) (by norm_num) (by norm_num)
+      (fun N => depressedGapSolutions r s_eff 1 d C_eff N)
+      (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep
+  have hexp : (1 : ℝ) - (1 : ℝ) / 4 = (3 : ℝ) / 4 := by norm_num
+  rw [hexp] at hC
+  exact ⟨C_bound, hC_pos, hC⟩
+
+/-- **Unconditional Log-Free `O(N^{3/4})` Sparse Polynomial-Factorial Bound for `3 ≤ d ≤ deg P`
+(`thm:kummer-sparse`(i), `paper_jet_kummer.tex`)**:
+Wires `k2_jet_repulsion_d_ge_3` directly into `sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end`
+with zero extra hypotheses, establishing both the dyadic `[N, 2N)` and cumulative `[1, N]`
+`O(N^{3/4})` counting bounds for `s * n! = P(x)` whenever
+`(tschirnhausRemainder P).natDegree ≤ P.natDegree - d` (`3 ≤ d ≤ P.natDegree`). -/
+theorem sparse_poly_factorial_d_ge_3_bound_3_4
+    (P : Polynomial ℤ) {d : ℕ} (hd3 : 3 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((3 : ℝ) / 4)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((3 : ℝ) / 4)) :=
+  sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end P hd3 hdr hgap s hs
+    (k2_jet_repulsion_d_ge_3 P.natDegree d hd3 hdr)
 
 end PadeLean

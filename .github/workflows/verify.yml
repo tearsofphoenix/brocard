@@ -2,7 +2,7 @@ name: End-to-End Mathematical & Formal Verification
 
 on:
   push:
-    branches: [ main, gemini/analytic-verification, gemini/k1-repulsion-n23 ]
+    branches: [ main, gemini/analytic-verification, gemini/k1-repulsion-n23, gemini/k2-repulsion-n34 ]
   pull_request:
     branches: [ main ]
 
@@ -55,7 +55,7 @@ jobs:
           lean_files = sorted(Path('.').glob('*.lean')) + sorted(
               p for p in Path('pade-lean').rglob('*.lean') if '.lake' not in p.parts
           )
-          assert len(lean_files) >= 25, f"Expected >= 25 Lean files, found {len(lean_files)}"
+          assert len(lean_files) >= 28, f"Expected >= 28 Lean files, found {len(lean_files)}"
           bad = []
           for p in lean_files:
               cleaned = strip_lean_comments(p.read_text(encoding='utf-8'))
@@ -80,8 +80,9 @@ jobs:
       - name: "[4/8] Run Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)"
         run: python3 verify_padic_baker.py
 
-      - name: "[5/8] Run k=1 Partial-Tier Kummer O(N^{2/3}) & Prime-Power Partition Audits (verify_k1_n23.py & verify_brocard_partition.py --verify-c)"
+      - name: "[5/8] Run k=2 O(N^{3/4}), k=1 O(N^{2/3}) & Prime-Power Partition Audits (verify_k2_n34.py, verify_k1_n23.py & verify_brocard_partition.py --verify-c)"
         run: |
+          python3 verify_k2_n34.py
           python3 verify_k1_n23.py
           gcc -O3 -Wall -Wextra -o partition_mitm partition_mitm.c
           python3 verify_brocard_partition.py --verify-c
@@ -238,7 +239,7 @@ jobs:
           args: -pdf -interaction=nonstopmode
 
   pade-lean:
-    name: "pade-lean: build + 13-theorem axiom audit (End-to-End, Barriers & Overholt)"
+    name: "pade-lean: build + 15-theorem axiom audit (End-to-End, Barriers & Overholt)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -263,7 +264,7 @@ jobs:
             exit 1
           fi
 
-      - name: Axiom audit across 13 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
+      - name: Axiom audit across 15 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
         working-directory: pade-lean
         run: |
           cat > AxiomAudit.lean <<'LEAN'
@@ -277,6 +278,8 @@ jobs:
           #print axioms PadeLean.k1_kummer_repulsion_d_ge_8
           #print axioms PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3
           #print axioms PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3
+          #print axioms PadeLean.k2_jet_repulsion_d_ge_3
+          #print axioms PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4
           #print axioms PadeLean.wide_narrow_sum_ge_sqrt
           #print axioms PadeLean.shift_repulsion_sqrt_lower_barrier
           #print axioms PadeLean.r2_quadratic_jet_10_monomials_lin_dep
@@ -286,7 +289,7 @@ jobs:
           rm -f AxiomAudit.lean
           echo "$OUT"
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-          if [ "$N_OK" -ne 13 ]; then
-            echo "ERROR: expected N_OK=13 clean 3-axiom declarations, got N_OK=${N_OK}"
+          if [ "$N_OK" -ne 15 ]; then
+            echo "ERROR: expected N_OK=15 clean 3-axiom declarations, got N_OK=${N_OK}"
             exit 1
           fi
