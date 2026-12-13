@@ -1,5 +1,6 @@
 import PadeLean.Theorem11Main
 import PadeLean.JetKummerBreakthrough
+import PadeLean.CubicJetRepulsion
 
 namespace PadeLean
 
@@ -1233,6 +1234,17 @@ theorem poly_factorial_r_ge_4_bound_4_5_end_to_end
     (by norm_num : (0 : ℝ) < (4 : ℝ) / 5) hC_pos
     (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
   exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
+
+/-- **Unconditional Log-Free `O(N^{4/5})` Polynomial-Factorial Bound for `deg P ≥ 4`
+(`thm:general-r3`(ii), `paper_jet_kummer.tex` lines 581–644)**:
+Wires `cubic_jet_repulsion_r_ge_4` directly into `poly_factorial_r_ge_4_bound_4_5_end_to_end`
+with zero extra hypotheses. -/
+theorem poly_factorial_r_ge_4_bound_4_5
+    (P : Polynomial ℤ) (hdeg4 : 4 ≤ P.natDegree) (s : ℤ) (hs : s ≠ 0) :
+    ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C * (N : ℝ) ^ ((4 : ℝ) / 5) :=
+  (poly_factorial_r_ge_4_bound_4_5_end_to_end P hdeg4 s hs
+    (cubic_jet_repulsion_r_ge_4 P.natDegree hdeg4)).1
 
 /-- **End-to-End Hybrid Single-Shift Kummer Jet-Padé Sparse Depressed Pipeline (`d ≥ 6`)**:
 Chains `monic_tschirnhaus_depression` (for arbitrary sparse depressed gap `d ≥ 6`) with

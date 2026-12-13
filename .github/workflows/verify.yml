@@ -210,11 +210,13 @@ jobs:
           #print axioms PadeLean.theorem_1_1_main
           #print axioms PadeLean.corollary_1_2_brocard
           #print axioms PadeLean.proposition_2_1_kappa2_end_to_end
+          #print axioms PadeLean.cubic_jet_repulsion_r_ge_4
+          #print axioms PadeLean.poly_factorial_r_ge_4_bound_4_5
           LEAN
           OUT="$(lake env lean AxiomAudit.lean)"
           echo "$OUT"
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-          if [ "$N_OK" -ne 3 ]; then
+          if [ "$N_OK" -ne 5 ]; then
             echo "ERROR: unexpected axioms in the Theorem 1.1 chain"
             exit 1
           fi
