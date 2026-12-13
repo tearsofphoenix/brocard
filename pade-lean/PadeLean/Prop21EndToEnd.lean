@@ -1591,4 +1591,188 @@ theorem proposition_2_1_kappa2_end_to_end
       _ ≤ C_bound * (N : ℝ) ^ ((5 : ℝ) / 6) :=
           mul_le_mul hN_le_C h1_le_N56 zero_le_one (le_of_lt hC_bound_pos)
 
+/-! ## General Gap-`d` Depressed Solutions and Simultaneous Rational Approximation (`2 ≤ d ≤ r`) -/
+
+/-- General gap-`d` depressed solution set
+`{N ≤ n < 2N : ∃ x ≥ 1, |s * n! - a * x^r| ≤ C₀ * x^{r - d}}`
+(coinciding identically with `depressedSolutions r s a C₀ N` when `d = 2`). -/
+noncomputable def depressedGapSolutions (r s a d : ℕ) (C₀ : ℝ) (N : ℕ) : Finset ℕ :=
+  open Classical in
+  (Finset.Ico N (2 * N)).filter fun n =>
+    ∃ x : ℕ, 1 ≤ x ∧
+      |(s : ℝ) * (Nat.factorial n : ℝ) - (a : ℝ) * (x : ℝ) ^ r| ≤ C₀ * (x : ℝ) ^ (r - d)
+
+theorem depressedGapSolutions_two_eq (r s a : ℕ) (C₀ : ℝ) (N : ℕ) :
+    depressedGapSolutions r s a 2 C₀ N = depressedSolutions r s a C₀ N :=
+  rfl
+
+theorem depressedGapSolutions_subset_Ico (r s a d : ℕ) (C₀ : ℝ) (N : ℕ) :
+    depressedGapSolutions r s a d C₀ N ⊆ Finset.Ico N (2 * N) := by
+  classical
+  exact Finset.filter_subset _ _
+
+/-- Monotonicity in gap `d`: for `2 ≤ d`, `depressedGapSolutions r s a d C₀ N ⊆ depressedSolutions r s a C₀ N`
+(since `x^{r - d} ≤ x^{r - 2}` for `x ≥ 1`). -/
+theorem depressedGapSolutions_subset_depressedSolutions
+    {r s a d : ℕ} (hd2 : 2 ≤ d) (C₀ : ℝ) (N : ℕ) :
+    depressedGapSolutions r s a d C₀ N ⊆ depressedSolutions r s a C₀ N := by
+  classical
+  intro n hn
+  simp only [depressedGapSolutions, depressedSolutions, Finset.mem_filter] at hn ⊢
+  rcases hn with ⟨hn_Ico, x, hx1, hx_ineq⟩
+  refine ⟨hn_Ico, x, hx1, ?_⟩
+  have hx1R : (1 : ℝ) ≤ (x : ℝ) := by exact_mod_cast hx1
+  have hpow_le : (x : ℝ) ^ (r - d) ≤ (x : ℝ) ^ (r - 2) :=
+    pow_le_pow_right₀ hx1R (by omega : r - d ≤ r - 2)
+  rcases le_or_gt 0 C₀ with hC_nn | hC_neg
+  · exact hx_ineq.trans (mul_le_mul_of_nonneg_left hpow_le hC_nn)
+  · exfalso
+    have hx_pos : (0 : ℝ) < (x : ℝ) ^ (r - d) := pow_pos (by linarith only [hx1R]) (r - d)
+    have hneg : C₀ * (x : ℝ) ^ (r - d) < 0 := mul_neg_of_neg_of_pos hC_neg hx_pos
+    have hnn : (0 : ℝ) ≤ |(s : ℝ) * (Nat.factorial n : ℝ) - (a : ℝ) * (x : ℝ) ^ r| :=
+      abs_nonneg _
+    linarith only [hx_ineq, hneg, hnn]
+
+/-- **Gap-`d` Simultaneous Rational Approximation (`2 ≤ d ≤ r`)**:
+Generalizes `lemma23_simultaneous_approx` from gap `2` to arbitrary depressed gap `2 ≤ d ≤ r`:
+if `n₀` and `n₀ - β` (`r ∣ β`, `r ≤ β ≤ M`, `n₀ < 4 * N`) have gap-`d` depressed witnesses
+`x₀` and `x_i` with `x_i ≤ x₀`, then `p_i = n₀^{β / r} * x_i ≥ 1` satisfies
+`|omegaReal r (β - 1) (1 / n₀) - p_i / x₀| ≤ (2 * C₀ / a) * (4 * N)^M / x₀^d`. -/
+theorem lemma23_simultaneous_approx_gap_d
+    {r s a d N M n₀ β x₀ x_i : ℕ}
+    (hd2 : 2 ≤ d) (hdr : d ≤ r) (hs : 1 ≤ s) (ha : 1 ≤ a)
+    {C₀ : ℝ} (hC₀ : 0 < C₀)
+    (hdvd : r ∣ β) (_hβ_low : r ≤ β) (hβ_high : β ≤ M)
+    (hβn : β ≤ n₀) (hn_high : n₀ < 4 * N)
+    (hx₀1 : 1 ≤ x₀) (hxi1 : 1 ≤ x_i) (hxi_le_x₀ : x_i ≤ x₀)
+    (hdep₀ : |(s : ℝ) * (Nat.factorial n₀ : ℝ) - (a : ℝ) * (x₀ : ℝ) ^ r| ≤
+      C₀ * (x₀ : ℝ) ^ (r - d))
+    (hdepi : |(s : ℝ) * (Nat.factorial (n₀ - β) : ℝ) - (a : ℝ) * (x_i : ℝ) ^ r| ≤
+      C₀ * (x_i : ℝ) ^ (r - d)) :
+    let p_i : ℕ := n₀ ^ (β / r) * x_i
+    1 ≤ p_i ∧
+    |omegaReal r (β - 1) (1 / (n₀ : ℝ)) - (p_i : ℝ) / (x₀ : ℝ)| ≤
+      (2 * C₀ / (a : ℝ)) * (4 * (N : ℝ)) ^ M / (x₀ : ℝ) ^ d := by
+  intro p_i
+  have hr1 : 1 ≤ r := by omega
+  have hn₀1 : 1 ≤ n₀ := by omega
+  have hβ1 : 1 ≤ β := by
+    rcases hdvd with ⟨k, rfl⟩
+    have : 1 ≤ k := by
+      rcases k with _ | k'
+      · simp at _hβ_low; omega
+      · omega
+    exact Nat.mul_pos hr1 this
+  have hp_pos : 1 ≤ p_i := Nat.mul_pos (Nat.one_le_pow _ n₀ hn₀1) hxi1
+  refine ⟨hp_pos, ?_⟩
+  have hn₀_pos : (0 : ℝ) < (n₀ : ℝ) := Nat.cast_pos.mpr hn₀1
+  have hx₀_pos : (0 : ℝ) < (x₀ : ℝ) := Nat.cast_pos.mpr hx₀1
+  have ha_pos : (0 : ℝ) < (a : ℝ) := Nat.cast_pos.mpr ha
+  have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr hs
+  have hBx : ((β - 1 : ℕ) : ℝ) * (1 / (n₀ : ℝ)) < 1 := by
+    rw [mul_one_div, div_lt_one hn₀_pos]
+    have : β - 1 < n₀ := by omega
+    exact_mod_cast this
+  have homega_ge1 : 1 ≤ omegaReal r (β - 1) (1 / (n₀ : ℝ)) :=
+    one_le_omegaReal hr1 (β - 1) (by positivity) hBx
+  have homega_pow_ge1 : 1 ≤ (omegaReal r (β - 1) (1 / (n₀ : ℝ))) ^ (r - 1) :=
+    one_le_pow₀ homega_ge1
+  have hsep := lemma23_root_separation_bound hr1 (lt_of_lt_of_le zero_lt_one homega_ge1)
+    (by positivity : (0 : ℝ) ≤ (p_i : ℝ) / (x₀ : ℝ))
+  have homega_r := omegaReal_one_div_pow_r_eq_factorial_ratio hr1 hβ1 hβn
+  have hp_pow : ((p_i : ℝ) / (x₀ : ℝ)) ^ r = (n₀ : ℝ) ^ β * (x_i : ℝ) ^ r / (x₀ : ℝ) ^ r := by
+    dsimp [p_i]
+    rw [div_pow]
+    push_cast
+    rw [mul_pow, ← pow_mul, Nat.div_mul_cancel hdvd]
+  set U_i : ℝ := (s : ℝ) * (Nat.factorial (n₀ - β) : ℝ)
+  set U₀ : ℝ := (s : ℝ) * (Nat.factorial n₀ : ℝ)
+  set V_i : ℝ := (a : ℝ) * (x_i : ℝ) ^ r
+  set V₀ : ℝ := (a : ℝ) * (x₀ : ℝ) ^ r
+  have hU₀_pos : 0 < U₀ := mul_pos hs_pos (Nat.cast_pos.mpr (Nat.factorial_pos n₀))
+  have hV₀_pos : 0 < V₀ := mul_pos ha_pos (pow_pos hx₀_pos r)
+  have hUi_div_le1 : |U_i / U₀| ≤ 1 := by
+    have hUi_nonneg : 0 ≤ U_i := by dsimp [U_i]; positivity
+    have hUi_le_U0 : U_i ≤ U₀ := by
+      dsimp [U_i, U₀]
+      refine mul_le_mul_of_nonneg_left ?_ (le_of_lt hs_pos)
+      exact_mod_cast Nat.factorial_le (by omega : n₀ - β ≤ n₀)
+    rw [abs_of_nonneg (div_nonneg hUi_nonneg (le_of_lt hU₀_pos)), div_le_one hU₀_pos]
+    exact hUi_le_U0
+  have hratio_id :
+      (n₀ : ℝ) ^ β * (Nat.factorial (n₀ - β) : ℝ) / (Nat.factorial n₀ : ℝ) -
+          (n₀ : ℝ) ^ β * (x_i : ℝ) ^ r / (x₀ : ℝ) ^ r =
+        (n₀ : ℝ) ^ β * ((U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀)) := by
+    have h1 : (Nat.factorial (n₀ - β) : ℝ) / (Nat.factorial n₀ : ℝ) = U_i / U₀ := by
+      dsimp [U_i, U₀]
+      rw [mul_div_mul_left _ _ (ne_of_gt hs_pos)]
+    have h2 : (x_i : ℝ) ^ r / (x₀ : ℝ) ^ r = V_i / V₀ := by
+      dsimp [V_i, V₀]
+      rw [mul_div_mul_left _ _ (ne_of_gt ha_pos)]
+    calc (n₀ : ℝ) ^ β * (Nat.factorial (n₀ - β) : ℝ) / (Nat.factorial n₀ : ℝ) -
+            (n₀ : ℝ) ^ β * (x_i : ℝ) ^ r / (x₀ : ℝ) ^ r
+        = (n₀ : ℝ) ^ β *
+            ((Nat.factorial (n₀ - β) : ℝ) / (Nat.factorial n₀ : ℝ) -
+              (x_i : ℝ) ^ r / (x₀ : ℝ) ^ r) := by ring
+      _ = (n₀ : ℝ) ^ β * (U_i / U₀ - V_i / V₀) := by rw [h1, h2]
+      _ = (n₀ : ℝ) ^ β * ((U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀)) := by
+          congr 1
+          field_simp [ne_of_gt hU₀_pos, ne_of_gt hV₀_pos]
+          ring
+  have hxi_rd_le : (x_i : ℝ) ^ (r - d) ≤ (x₀ : ℝ) ^ (r - d) :=
+    pow_le_pow_left₀ (by positivity) (by exact_mod_cast hxi_le_x₀) (r - d)
+  have hinner_abs :
+      |(U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀)| ≤
+        (2 * C₀ / (a : ℝ)) / (x₀ : ℝ) ^ d := by
+    have hterm1 : |(U_i - V_i) / V₀| ≤ C₀ * (x₀ : ℝ) ^ (r - d) / V₀ := by
+      rw [abs_div, abs_of_pos hV₀_pos]
+      refine div_le_div_of_nonneg_right ?_ (le_of_lt hV₀_pos)
+      exact hdepi.trans (mul_le_mul_of_nonneg_left hxi_rd_le (le_of_lt hC₀))
+    have hterm2 : |(U_i / U₀) * ((V₀ - U₀) / V₀)| ≤ C₀ * (x₀ : ℝ) ^ (r - d) / V₀ := by
+      have habs_V0 : |(V₀ - U₀) / V₀| = |U₀ - V₀| / V₀ := by
+        rw [abs_div, abs_of_pos hV₀_pos, abs_sub_comm]
+      rw [abs_mul, habs_V0]
+      calc |U_i / U₀| * (|U₀ - V₀| / V₀)
+          ≤ 1 * (|U₀ - V₀| / V₀) :=
+            mul_le_mul_of_nonneg_right hUi_div_le1 (by positivity)
+        _ = |U₀ - V₀| / V₀ := one_mul _
+        _ ≤ C₀ * (x₀ : ℝ) ^ (r - d) / V₀ :=
+            div_le_div_of_nonneg_right hdep₀ (le_of_lt hV₀_pos)
+    have hsimpl :
+        2 * (C₀ * (x₀ : ℝ) ^ (r - d) / V₀) = (2 * C₀ / (a : ℝ)) / (x₀ : ℝ) ^ d := by
+      have hv0_split : V₀ = (a : ℝ) * (x₀ : ℝ) ^ (r - d) * (x₀ : ℝ) ^ d := by
+        dsimp [V₀]
+        conv_lhs => rw [← Nat.sub_add_cancel hdr, pow_add]
+        ring
+      rw [hv0_split]
+      have hrd_ne : (x₀ : ℝ) ^ (r - d) ≠ 0 := pow_ne_zero _ (ne_of_gt hx₀_pos)
+      have hxd_ne : (x₀ : ℝ) ^ d ≠ 0 := pow_ne_zero _ (ne_of_gt hx₀_pos)
+      field_simp [ne_of_gt ha_pos, hrd_ne, hxd_ne]
+    calc |(U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀)|
+        ≤ |(U_i - V_i) / V₀| + |(U_i / U₀) * ((V₀ - U₀) / V₀)| := abs_add_le _ _
+      _ ≤ C₀ * (x₀ : ℝ) ^ (r - d) / V₀ + C₀ * (x₀ : ℝ) ^ (r - d) / V₀ :=
+          add_le_add hterm1 hterm2
+      _ = 2 * (C₀ * (x₀ : ℝ) ^ (r - d) / V₀) := by ring
+      _ = (2 * C₀ / (a : ℝ)) / (x₀ : ℝ) ^ d := hsimpl
+  have hn₀_pow_le : (n₀ : ℝ) ^ β ≤ (4 * (N : ℝ)) ^ M := by
+    have hn_le_4N : (n₀ : ℝ) ≤ 4 * (N : ℝ) := by
+      exact_mod_cast (le_of_lt hn_high)
+    have h4N1 : (1 : ℝ) ≤ 4 * (N : ℝ) := by
+      have : 1 ≤ 4 * N := by omega
+      exact_mod_cast this
+    calc (n₀ : ℝ) ^ β ≤ (4 * (N : ℝ)) ^ β := pow_le_pow_left₀ (by positivity) hn_le_4N β
+      _ ≤ (4 * (N : ℝ)) ^ M := pow_le_pow_right₀ h4N1 hβ_high
+  calc |omegaReal r (β - 1) (1 / (n₀ : ℝ)) - (p_i : ℝ) / (x₀ : ℝ)|
+      ≤ |omegaReal r (β - 1) (1 / (n₀ : ℝ)) - (p_i : ℝ) / (x₀ : ℝ)| *
+          (omegaReal r (β - 1) (1 / (n₀ : ℝ))) ^ (r - 1) :=
+        le_mul_of_one_le_right (abs_nonneg _) homega_pow_ge1
+    _ ≤ |(omegaReal r (β - 1) (1 / (n₀ : ℝ))) ^ r - ((p_i : ℝ) / (x₀ : ℝ)) ^ r| := hsep
+    _ = |(n₀ : ℝ) ^ β * ((U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀))| := by
+        rw [homega_r, hp_pow, hratio_id]
+    _ = (n₀ : ℝ) ^ β * |(U_i - V_i) / V₀ + (U_i / U₀) * ((V₀ - U₀) / V₀)| := by
+        rw [abs_mul, abs_of_nonneg (by positivity)]
+    _ ≤ (4 * (N : ℝ)) ^ M * ((2 * C₀ / (a : ℝ)) / (x₀ : ℝ) ^ d) :=
+        mul_le_mul hn₀_pow_le hinner_abs (abs_nonneg _) (by positivity)
+    _ = (2 * C₀ / (a : ℝ)) * (4 * (N : ℝ)) ^ M / (x₀ : ℝ) ^ d := by ring
+
 end PadeLean

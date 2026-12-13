@@ -2,7 +2,7 @@ name: End-to-End Mathematical & Formal Verification
 
 on:
   push:
-    branches: [ main, gemini/analytic-verification ]
+    branches: [ main, gemini/analytic-verification, gemini/k1-repulsion-n23 ]
   pull_request:
     branches: [ main ]
 
@@ -18,21 +18,81 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: "[1/6] Run Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)"
+      - name: "[1/8] Forbidden-Token Scan Across All Lean Files (Brocard.lean & pade-lean)"
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          def strip_lean_comments(src: str) -> str:
+              out = []
+              i, n, depth, in_str = 0, len(src), 0, False
+              while i < n:
+                  if depth == 0 and not in_str and src[i:i+2] == '--':
+                      while i < n and src[i] != '\n':
+                          i += 1
+                      continue
+                  if not in_str and src[i:i+2] == '/-':
+                      depth += 1
+                      i += 2
+                      continue
+                  if depth > 0 and src[i:i+2] == '-/':
+                      depth -= 1
+                      i += 2
+                      continue
+                  if depth == 0:
+                      if src[i] == '"' and (i == 0 or src[i-1] != '\\'):
+                          in_str = not in_str
+                          out.append(' ')
+                      elif not in_str:
+                          out.append(src[i])
+                  elif src[i] == '\n':
+                      out.append('\n')
+                  i += 1
+              return ''.join(out)
+
+          forbidden = re.compile(r'\b(sorry|sorryAx|axiom|opaque|implemented_by|native_decide|unsafe)\b')
+          lean_files = sorted(Path('.').glob('*.lean')) + sorted(
+              p for p in Path('pade-lean').rglob('*.lean') if '.lake' not in p.parts
+          )
+          assert len(lean_files) >= 25, f"Expected >= 25 Lean files, found {len(lean_files)}"
+          bad = []
+          for p in lean_files:
+              cleaned = strip_lean_comments(p.read_text(encoding='utf-8'))
+              for lineno, line in enumerate(cleaned.splitlines(), 1):
+                  m = forbidden.search(line)
+                  if m:
+                      bad.append(f"{p}:{lineno}: forbidden token '{m.group(1)}' in: {line.strip()}")
+          if bad:
+              print("ERROR: Forbidden tokens found in Lean sources:", file=sys.stderr)
+              for b in bad:
+                  print("  " + b, file=sys.stderr)
+              sys.exit(1)
+          print(f"[PASS] Scanned {len(lean_files)} Lean files: 0 forbidden tokens.")
+          PY
+
+      - name: "[2/8] Run Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)"
         run: python3 verify_pade_m4.py
 
-      - name: "[2/6] Run Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)"
+      - name: "[3/8] Run Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)"
         run: python3 verify_jet_kummer.py
 
-      - name: "[3/6] Run Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)"
+      - name: "[4/8] Run Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)"
         run: python3 verify_padic_baker.py
+
+      - name: "[5/8] Run k=1 Partial-Tier Kummer O(N^{2/3}) & Prime-Power Partition Audits (verify_k1_n23.py & verify_brocard_partition.py --verify-c)"
+        run: |
+          python3 verify_k1_n23.py
+          gcc -O3 -Wall -Wextra -o partition_mitm partition_mitm.c
+          python3 verify_brocard_partition.py --verify-c
+          rm -f partition_mitm
 
       - name: Install Elan & Pure Lean 4.36.0 (Zero Mathlib Dependencies for Brocard.lean)
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: "[4/6] Build & Axiom-Audit Brocard.lean (131 Theorems, 0 sorry)"
+      - name: "[6/8] Build & Axiom-Audit Brocard.lean (131 Theorems, 0 sorry)"
         run: |
           lake build
           THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
@@ -144,7 +204,7 @@ jobs:
             exit 1
           fi
 
-      - name: "[5/6] Compile & Self-Test C Sieves"
+      - name: "[7/8] Compile & Self-Test C Sieves"
         run: |
           gcc -O3 -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
           DF2_OUT="$(./df_brocard_sieve_v2 1000000 4 14 28)"
@@ -164,8 +224,9 @@ jobs:
           OFF_OUT="$(./mf_atlas_sieve offset 50 100000 4)"
           echo "$OFF_OUT" | grep -q "Total survivors=61"
           gcc -O3 -pthread brocard_v2.c -o brocard_v2 -lm
+          rm -f df_brocard_sieve_v2 mf_atlas_sieve brocard_v2
 
-      - name: "[6/6] Clean LaTeX Build Audit (All 4 Manuscripts)"
+      - name: "[8/8] Clean LaTeX Build Audit (All 4 Manuscripts)"
         uses: xu-cheng/latex-action@v3
         with:
           root_file: |
@@ -177,7 +238,7 @@ jobs:
           args: -pdf -interaction=nonstopmode
 
   pade-lean:
-    name: "pade-lean: build + axiom audit of Theorem 1.1 / Corollary 1.2"
+    name: "pade-lean: build + 13-theorem axiom audit (End-to-End, Barriers & Overholt)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -193,7 +254,7 @@ jobs:
         working-directory: pade-lean
         run: lake exe cache get
 
-      - name: Build pade-lean (fails on any error)
+      - name: Build pade-lean (fails on any error or sorry)
         working-directory: pade-lean
         run: |
           lake build 2>&1 | tee build.log
@@ -202,7 +263,7 @@ jobs:
             exit 1
           fi
 
-      - name: Axiom audit (only propext, Classical.choice, Quot.sound allowed)
+      - name: Axiom audit across 13 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
         working-directory: pade-lean
         run: |
           cat > AxiomAudit.lean <<'LEAN'
@@ -212,11 +273,20 @@ jobs:
           #print axioms PadeLean.proposition_2_1_kappa2_end_to_end
           #print axioms PadeLean.cubic_jet_repulsion_r_ge_4
           #print axioms PadeLean.poly_factorial_r_ge_4_bound_4_5
+          #print axioms PadeLean.k1_kummer_repulsion_d_ge_7
+          #print axioms PadeLean.k1_kummer_repulsion_d_ge_8
+          #print axioms PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3
+          #print axioms PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3
+          #print axioms PadeLean.wide_narrow_sum_ge_sqrt
+          #print axioms PadeLean.shift_repulsion_sqrt_lower_barrier
+          #print axioms PadeLean.r2_quadratic_jet_10_monomials_lin_dep
+          #print axioms PadeLean.overholt_abc_brocard_finite
           LEAN
           OUT="$(lake env lean AxiomAudit.lean)"
+          rm -f AxiomAudit.lean
           echo "$OUT"
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-          if [ "$N_OK" -ne 5 ]; then
-            echo "ERROR: unexpected axioms in the Theorem 1.1 chain"
+          if [ "$N_OK" -ne 13 ]; then
+            echo "ERROR: expected N_OK=13 clean 3-axiom declarations, got N_OK=${N_OK}"
             exit 1
           fi

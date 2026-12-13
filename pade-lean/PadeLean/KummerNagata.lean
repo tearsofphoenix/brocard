@@ -826,12 +826,11 @@ private theorem coeff_polyToPS_mul_eq_sum_range_deg {D : ℕ}
         Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hP_deg hgt)
       simp [h0]
 
-/-- **Lemma 2.5(b) Divided-Power Evaluation Remainder Bound
-(`eq:leibniz-eval-bound`, `paper_jet_kummer.tex` lines 391–394, 416)**:
-If `ord_0 R_{|ν|, ν} ≥ ⌊w D⌋ + 1` (`w ≥ 1`), then at `z = 1 / n₀` (`M ≤ N / 8`,
+/-- **Lemma 2.5(b) Divided-Power Evaluation Remainder Bound (`0 ≤ w` Extension)**:
+If `ord_0 R_{|ν|, ν} ≥ ⌊w D⌋ + 1` (`w ≥ 0`), then at `z = 1 / n₀` (`M ≤ N / 8`,
 `N ≤ N_cal ≤ n₀ < 2 * N_cal`),
 `|(1 / ν!) (∂_Y^ν F^{⟨u⟩})(1 / n₀, ω(1 / n₀))| ≤ 2^{L + 1} q (D + 1) (2 r N_cal)^u 2^{L M} B₀ (4 M / N_cal)^{w D}`. -/
-theorem kummer_leibniz_divided_eval_bound {r M D N N_cal n₀ k q L u : ℕ} {B₀ w : ℝ}
+theorem kummer_leibniz_divided_eval_bound_nonneg {r M D N N_cal n₀ k q L u : ℕ} {B₀ w : ℝ}
     (hr : 1 ≤ r) (hM : 1 ≤ M) (hMN : 8 * M ≤ N)
     (hN_cal : N ≤ N_cal) (hn₀_low : N_cal ≤ n₀) (hn₀_high : n₀ < 2 * N_cal)
     (B : Fin k → ℕ) (hBM : ∀ i : Fin k, B i ≤ M)
@@ -840,7 +839,7 @@ theorem kummer_leibniz_divided_eval_bound {r M D N N_cal n₀ k q L u : ℕ} {B�
     (hB₀ : 0 ≤ B₀)
     (hP_coeff : ∀ (s : Fin q), ∀ v ≤ D, |(((P s).coeff v : ℤ) : ℝ)| ≤ B₀ * (2 * (M : ℝ)) ^ v)
     (ν : Fin k → ℕ) (hνL : ∑ i : Fin k, ν i ≤ L)
-    (hw : 1 ≤ w)
+    (hw : 0 ≤ w)
     (hord : ∀ m < Nat.floor (w * (D : ℝ)) + 1,
       PowerSeries.coeff m (kummerJetSeries r B E P ν) = 0) :
     |kummerDividedPartial E
@@ -1201,5 +1200,33 @@ theorem kummer_leibniz_divided_eval_bound {r M D N N_cal n₀ k q L u : ℕ} {B�
         dsimp [C_G, q_ratio]
         rw [pow_succ', ← mul_pow]
         ring
+
+/-- **Lemma 2.5(b) Divided-Power Evaluation Remainder Bound
+(`eq:leibniz-eval-bound`, `paper_jet_kummer.tex` lines 391–394, 416)**:
+If `ord_0 R_{|ν|, ν} ≥ ⌊w D⌋ + 1` (`w ≥ 1`), then at `z = 1 / n₀` (`M ≤ N / 8`,
+`N ≤ N_cal ≤ n₀ < 2 * N_cal`),
+`|(1 / ν!) (∂_Y^ν F^{⟨u⟩})(1 / n₀, ω(1 / n₀))| ≤ 2^{L + 1} q (D + 1) (2 r N_cal)^u 2^{L M} B₀ (4 M / N_cal)^{w D}`. -/
+theorem kummer_leibniz_divided_eval_bound {r M D N N_cal n₀ k q L u : ℕ} {B₀ w : ℝ}
+    (hr : 1 ≤ r) (hM : 1 ≤ M) (hMN : 8 * M ≤ N)
+    (hN_cal : N ≤ N_cal) (hn₀_low : N_cal ≤ n₀) (hn₀_high : n₀ < 2 * N_cal)
+    (B : Fin k → ℕ) (hBM : ∀ i : Fin k, B i ≤ M)
+    (E : Fin q → (Fin k → ℕ)) (hEL : ∀ s : Fin q, ∑ i : Fin k, E s i ≤ L)
+    (P : Fin q → Polynomial ℤ) (hP_deg : ∀ s : Fin q, (P s).natDegree ≤ D)
+    (hB₀ : 0 ≤ B₀)
+    (hP_coeff : ∀ (s : Fin q), ∀ v ≤ D, |(((P s).coeff v : ℤ) : ℝ)| ≤ B₀ * (2 * (M : ℝ)) ^ v)
+    (ν : Fin k → ℕ) (hνL : ∑ i : Fin k, ν i ≤ L)
+    (hw : 1 ≤ w)
+    (hord : ∀ m < Nat.floor (w * (D : ℝ)) + 1,
+      PowerSeries.coeff m (kummerJetSeries r B E P ν) = 0) :
+    |kummerDividedPartial E
+        (fun s =>
+          (((padeAngle (polyT r M) (kummerPolyTA B M (E s)) (P s) u).eval
+            (1 / (n₀ : ℚ)) : ℚ) : ℝ))
+        ν (kummerRealVec r B (1 / (n₀ : ℝ)))| ≤
+      (2 : ℝ) ^ (L + 1) * (q : ℝ) * ((D + 1 : ℕ) : ℝ) *
+        (2 * (r : ℝ) * (N_cal : ℝ)) ^ u * (2 : ℝ) ^ (L * M) * B₀ *
+        ((4 * (M : ℝ)) / (N_cal : ℝ)) ^ (w * (D : ℝ)) :=
+  kummer_leibniz_divided_eval_bound_nonneg (u := u) hr hM hMN hN_cal hn₀_low hn₀_high
+    B hBM E hEL P hP_deg hB₀ hP_coeff ν hνL (le_trans zero_le_one hw) hord
 
 end PadeLean

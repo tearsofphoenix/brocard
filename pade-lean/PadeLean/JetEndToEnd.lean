@@ -1,6 +1,7 @@
 import PadeLean.Theorem11Main
 import PadeLean.JetKummerBreakthrough
 import PadeLean.CubicJetRepulsion
+import PadeLean.K1KummerRepulsion
 
 namespace PadeLean
 
@@ -915,22 +916,6 @@ theorem hybrid_kummer_d_ge_8_dyadic_2_3_of_repulsion
 
 /-! ## Section 4: Direct Connection to `PadeLean.Theorem11Main` (`pure_shifted_power_no_large_solutions` & `monic_tschirnhaus_depression`) -/
 
-/-- General gap-`d` depressed solution set
-`{N ≤ n < 2N : ∃ x ≥ 1, |s * n! - a * x^r| ≤ C₀ * x^{r - d}}`
-(coinciding identically with `depressedSolutions r s a C₀ N` when `d = 2`). -/
-noncomputable def depressedGapSolutions (r s a d : ℕ) (C₀ : ℝ) (N : ℕ) : Finset ℕ :=
-  (Finset.Ico N (2 * N)).filter (fun n =>
-    ∃ x : ℕ, 1 ≤ x ∧ |(s : ℝ) * (n.factorial : ℝ) - (a : ℝ) * (x : ℝ) ^ r| ≤
-      C₀ * (x : ℝ) ^ (r - d))
-
-theorem depressedGapSolutions_two_eq (r s a : ℕ) (C₀ : ℝ) (N : ℕ) :
-    depressedGapSolutions r s a 2 C₀ N = depressedSolutions r s a C₀ N :=
-  rfl
-
-theorem depressedGapSolutions_subset_Ico (r s a d : ℕ) (C₀ : ℝ) (N : ℕ) :
-    depressedGapSolutions r s a d C₀ N ⊆ Finset.Ico N (2 * N) :=
-  Finset.filter_subset _ _
-
 /-- **Pure Shifted-Power Degenerate Finiteness (`pure_shifted_power_no_large_solutions`)**:
 Directly connects `tschirnhaus_depression_eval_id`, `monomial_factorial_no_solution_of_gt`,
 and `shifted_monomial_factorial_no_solution_of_gt` from `PadeLean.Theorem11Main`:
@@ -1291,6 +1276,68 @@ theorem sparse_poly_factorial_k1_end_to_end
     h1mθ_pos hC_pos
     (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
   exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
+
+/-- **Unconditional Log-Free Dyadic `O(N^{2/3})` Bound on `depressedGapSolutions` for `7 ≤ d ≤ r`**:
+Eliminates the repulsion hypothesis for `d ≥ 7` via `k1_kummer_repulsion_d_ge_7` and
+`k1_pair_repulsion_to_dyadic_bound` at `θ = 1 / 3`. -/
+theorem hybrid_kummer_d_ge_7_dyadic_2_3
+    (r d s_eff : ℕ) (hd7 : 7 ≤ d) (hdr : d ≤ r) (hs_eff : 1 ≤ s_eff)
+    (C_eff : ℝ) (hC_eff : 0 < C_eff) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((depressedGapSolutions r s_eff 1 d C_eff N).card : ℝ) ≤
+        C_bound * (N : ℝ) ^ ((2 : ℝ) / 3) := by
+  obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ :=
+    k1_kummer_repulsion_d_ge_7 r d hd7 hdr s_eff hs_eff C_eff hC_eff
+  obtain ⟨C_bound, hC_pos, hC⟩ :=
+    k1_pair_repulsion_to_dyadic_bound r K₀ A₀ N₀ (by omega) hK₀ hA₀
+      (θ := (1 : ℝ) / 3) (by norm_num) (by norm_num)
+      (fun N => depressedGapSolutions r s_eff 1 d C_eff N)
+      (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep
+  have hexp : (1 : ℝ) - (1 : ℝ) / 3 = (2 : ℝ) / 3 := by norm_num
+  rw [hexp] at hC
+  exact ⟨C_bound, hC_pos, hC⟩
+
+/-- **Unconditional Log-Free Dyadic `O(N^{2/3})` Bound on `depressedGapSolutions` for `8 ≤ d ≤ r`**:
+Immediate specialization of `hybrid_kummer_d_ge_7_dyadic_2_3`. -/
+theorem hybrid_kummer_d_ge_8_dyadic_2_3
+    (r d s_eff : ℕ) (hd8 : 8 ≤ d) (hdr : d ≤ r) (hs_eff : 1 ≤ s_eff)
+    (C_eff : ℝ) (hC_eff : 0 < C_eff) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((depressedGapSolutions r s_eff 1 d C_eff N).card : ℝ) ≤
+        C_bound * (N : ℝ) ^ ((2 : ℝ) / 3) :=
+  hybrid_kummer_d_ge_7_dyadic_2_3 r d s_eff (by omega) hdr hs_eff C_eff hC_eff
+
+/-- **Unconditional Log-Free `O(N^{2/3})` Sparse Polynomial-Factorial Bound for `7 ≤ d ≤ deg P`**:
+Establishes both the dyadic `[N, 2N)` and cumulative `[1, N]` `O(N^{2/3})` counting bounds for
+`s * n! = P(x)` whenever `(tschirnhausRemainder P).natDegree ≤ P.natDegree - d` (`7 ≤ d ≤ P.natDegree`),
+instantiating `sparse_poly_factorial_k1_end_to_end` with `θ = 1 / 3` and `k1_kummer_repulsion_d_ge_7`. -/
+theorem sparse_poly_factorial_d_ge_7_bound_2_3
+    (P : Polynomial ℤ) {d : ℕ} (hd7 : 7 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((2 : ℝ) / 3)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((2 : ℝ) / 3)) := by
+  have h := sparse_poly_factorial_k1_end_to_end P (by omega : 6 ≤ d) hdr hgap s hs
+    (θ := (1 : ℝ) / 3) (by norm_num) (by norm_num)
+    (k1_kummer_repulsion_d_ge_7 P.natDegree d hd7 hdr)
+  have hexp : (1 : ℝ) - (1 : ℝ) / 3 = (2 : ℝ) / 3 := by norm_num
+  rwa [hexp] at h
+
+/-- **Unconditional Log-Free `O(N^{2/3})` Sparse Polynomial-Factorial Bound for `8 ≤ d ≤ deg P`**:
+Immediate specialization of `sparse_poly_factorial_d_ge_7_bound_2_3`. -/
+theorem sparse_poly_factorial_d_ge_8_bound_2_3
+    (P : Polynomial ℤ) {d : ℕ} (hd8 : 8 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((2 : ℝ) / 3)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((2 : ℝ) / 3)) :=
+  sparse_poly_factorial_d_ge_7_bound_2_3 P (by omega) hdr hgap s hs
 
 /-- **`k = 2` Double-Shift Triple Combinatorial Counting Lemma
 (`k2_triple_repulsion_to_dyadic_bound`)**:

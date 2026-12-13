@@ -4,57 +4,98 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25089816.svg)](https://doi.org/10.5281/zenodo.25089816)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Four AMS-LaTeX research manuscripts (not yet peer-reviewed; **83 pages total**, 0 warnings, 0 overfull hboxes), exact Python standard-library verification suites, dual-track zero-`sorry` **Lean 4.36.0** formalization (**460 machine-verified public theorems**: **131** in standalone zero-dependency `Brocard.lean` + **329** across 15 modules in Mathlib-backed `pade-lean/`), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
+Research manuscripts, Lean 4 (`v4.36.0`) formalizations (`pade-lean/` with Mathlib `v4.36.0`, plus zero-dependency `Brocard.lean`), deterministic Python standard-library audit scripts, C modular/Meet-in-the-Middle sieves, and technical barrier notes on polynomial-factorial Diophantine equations $s \cdot n! = P(x)$, multifactorials $s \cdot n!_{(k)} = P(x)$, and Brocard's equation $n! + 1 = x^2$.
 
-## Summary of Main Results
+> **Governance & Peer-Review Note**: None of the manuscripts in this repository has been peer-reviewed. "Verified" or "audited" refers strictly to Lean 4 kernel type-checking or deterministic Python/C script execution, not refereeing. Finiteness (`O(1)`) of Brocard's equation $n! + 1 = x^2$ remains an **open problem** unconditionally; every bound in this repository is categorized below under mandatory three-tier status labels: **`Lean 端到端` (`Lean 4 End-to-End`)**, **`Lean 有條件` (`Lean 4 Conditional`, explicit hypothesis listed)**, or **`僅紙面` (`Paper Only`)**.
 
-| Problem / Regime | Prior Best | This Work | Reference |
+## 1. Unconditional Lean 4 End-to-End Theorems (`Lean 端到端` / `Lean 4 End-to-End`)
+
+Every theorem below is proved end-to-end in `pade-lean/` (`Lean 4.36.0` + `Mathlib v4.36.0`) with **zero** unproved repulsion hypotheses, **zero** `sorry` / custom axioms, all fractional exponents verified as `(p / q : ℝ)` under `set_option pp.numericTypes true`, and `#print axioms` reporting solely `[propext, Classical.choice, Quot.sound]` (enforced in CI by `.github/workflows/verify.yml`):
+
+- **General Polynomial-Factorial $O_{P,s}(N^{5/6})$ (`deg P ≥ 2`) & Brocard $O(N^{5/6})$**:
+  - `PadeLean.theorem_1_1_main` (`pade-lean/PadeLean/Theorem11Main.lean`): for every $P \in \mathbb{Z}[X]$ with $\deg P \ge 2$ and every $s \in \mathbb{Z} \setminus \{0\}$, $\#\{N \le n < 2N : \exists x \in \mathbb{Z},\; s \cdot n! = P(x)\} \le C \cdot N^{5/6}$ (closed via 5-tuple linear Padé repulsion `PadeLean.proposition_2_1_kappa2_end_to_end`).
+  - `PadeLean.corollary_1_2_brocard` (`pade-lean/PadeLean/Theorem11Main.lean`): unconditional dyadic/cumulative $O(N^{5/6})$ upper bound for Brocard's equation $n! + 1 = x^2$.
+- **General Degree-$r \ge 4$ Polynomial-Factorial $O_{P,s}(N^{4/5})$ (including pure-power $x^r + c = n!$, $r \ge 4$)**:
+  - `PadeLean.poly_factorial_r_ge_4_bound_4_5` (`pade-lean/PadeLean/JetEndToEnd.lean`): for every $P \in \mathbb{Z}[X]$ with $\deg P \ge 4$ (zero sparsity assumption) and every $s \in \mathbb{Z} \setminus \{0\}$, $\#\{N \le n < 2N : \exists x \in \mathbb{Z},\; s \cdot n! = P(x)\} \le C \cdot N^{4/5}$, eliminating the repulsion hypothesis via 20-monomial cubic multivariate Jet-Padé repulsion `PadeLean.cubic_jet_repulsion_r_ge_4` (`pade-lean/PadeLean/CubicJetRepulsion.lean`).
+- **Sparse Depressed / Pure-Power $O_{P,s}(N^{2/3})$ for $d \ge 7$ (and $d \ge 8$, $\deg P \ge d$)**:
+  - `PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3` & `PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3` (`pade-lean/PadeLean/JetEndToEnd.lean`): for every $P \in \mathbb{Z}[X]$ whose Tschirnhaus depressed remainder has degree $\le \deg P - d$ with $7 \le d \le \deg P$ (respectively $8 \le d \le \deg P$, including $P(x) = x^d + c$) and every $s \in \mathbb{Z} \setminus \{0\}$, both dyadic $[N, 2N)$ and cumulative $[1, N]$ solution counts are $\le C \cdot N^{2/3}$, proved unconditionally via single-shift ($k = 1, L = 6$) Partial-Tier Elimination Kummer repulsion `PadeLean.k1_kummer_repulsion_d_ge_7` and `PadeLean.k1_kummer_repulsion_d_ge_8` (`pade-lean/PadeLean/K1PartialTierSiegel.lean`, `pade-lean/PadeLean/K1KummerRepulsion.lean`).
+- **Methodological Shift-Window Barriers & $r = 2$ Kummer Power Collapse (`BARRIERS.md`)**:
+  - `PadeLean.wide_narrow_sum_ge_sqrt` & `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds` (`pade-lean/PadeLean/RepulsionBarriers.lean`): for any $k \ge 1, N \ge 1, M > 0$, $\frac{N}{M} + M^k R_{\max} \ge N^{1/2}$ whenever $R_{\max} \ge 1$, and $\ge N^{2/3}$ whenever Nagata $T(z)^a$ denominator inflation enforces $R_{\max} \ge M$.
+  - `PadeLean.shift_repulsion_sqrt_lower_barrier` (`pade-lean/PadeLean/RepulsionBarriers.lean`): for every $r \ge 1$ and $N \ge 72 r$, an explicit Erdős–Turán modular-parabola Sidon subset $S \subseteq [N, 2N)$ inside a single residue class $\bmod r$ satisfies $|S| \ge \frac{1}{4\sqrt{2r}} N^{1/2}$ while maintaining per-shift fiber size $\le 1$ across all $k \ge 1$ and all shift tuples without window restriction.
+  - `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` (`pade-lean/PadeLean/RepulsionBarriers.lean`): at $r = 2$, the 10 quadratic Jet-Padé Kummer monomials ($k = 3, L = 2$) are $\mathbb{Q}[X]$-linearly dependent for every positive shift triple (collapsing non-squarefree Kummer powers onto $\{0,1\}^k$).
+
+## 2. Complete Three-Tier Formalization Scope Table
+
+Every counting bound, conditional finiteness statement, and structural threshold across the repository is classified below under one of the three governance tiers:
+
+| Equation / Regime | Bound / Conclusion | Three-Tier Status | Exact Lean Identifier / Manuscript Reference |
 | :--- | :--- | :--- | :--- |
-| General $s \cdot n! = P(x)$ ($r \ge 2, d=2$) | $N^{33/34}$ (BPZ 2023) | **$O_{P,s}(N^{5/6})$ (log-free, pure differential-algebraic)** | `paper_draft.tex` Thm 1.1 (`pade-lean` Mod 13) |
-| **General $r \ge 3$ ($d=2$, zero sparsity)** | $N^{5/6}$ | **$O_{P,s}(N^{401/500})$ ($\ll N^{3/\sqrt{14}+\varepsilon} \approx N^{0.8018}$)** | `paper_jet_kummer.tex` Thm 1.1(i) (`pade-lean` Mod 14–15) |
-| **General $r \ge 4$ ($d=2$, zero sparsity)** | $N^{5/6}$ | **Exact log-free $O_{P,s}(N^{4/5}) = O_{P,s}(N^{0.8000})$** | `paper_jet_kummer.tex` Thm 1.1(ii) (`pade-lean` Mod 14–15) |
-| **Non-sparse $d=2$ repeated-factor & non-monic Type $(2,1,1)$** | Open (BH 2006) / $N^{4/5}$ | **$c L_1^3 L_2 \to O(N^{663/1000})$, $r=5 \to O(N^{153/200})$, $r=6 \to O(N^{651/1000})$; $\mathcal{C}_{\mathbb{Z}_p}(Q_2)>0 \implies O_{P,s}(1)$** | `paper_jet_kummer.tex` Thm 1.5 & Prop 7.1(d) |
-| **Sparse depressed ($d \ge 3, \forall r \ge 3$)** | $N^{4/5}$ | **Exact log-free $O_{P,s}(N^{3/4}) = O_{P,s}(N^{0.7500})$** | `paper_jet_kummer.tex` Thm 1.2(i) (`pade-lean` Mod 14–15) |
-| **Sparse depressed ($d=5, 6, 7, \ge 8$)** | $N^{3/4}$ ($d \le 16$) | **$d=5, r \ge 17: O(N^{749/1000})$, $d=6: O(N^{92/125})$, $d=7: O(N^{17/25})$ ($N^{2/3}$ at $r \ge 10$), $\forall d \ge 8: O(N^{2/3})$** | `paper_jet_kummer.tex` Thm 1.2(ii)–(v) (`pade-lean` Mod 14–15) |
-| **Near-power factorials ($\forall r \ge 2, \delta \to 0^+$)** | $N^{1-(\sqrt{2}-1)\delta}$ | **$N^{1-(1-o(1))\delta}$ (multilinear squarefree Jet-Padé)** | `paper_jet_kummer.tex` Thm 1.3 |
-| **Universal $N^{4/5}$ ceiling, 2D $(z,\widetilde{W})$ & $X_0(24)$ $4$-torsion** | none | **$\sup \theta_{\mathrm{Mink}}(2,L)=1-\sqrt{2/3}<1/5$; 2D Siegel $G$-function & Lauricella duality; $X_0(24)$ $4$-torsion vs $\Theta(D^2)$ height** | `paper_jet_kummer.tex` Thm 1.4(d)–(f) & Rem 7.2 |
-| **Semistable Frey curve $E_n$ ($N(E_n)=n\#$) & closures** | $n \le 663$ (direct Baker) | **$\deg\phi_{n,\mathrm{opt}} \gg \frac{(n\#)\sqrt{n!}}{\vartheta(n)\log(64n!)}$; closes at $n \le 47$ (Frey–Baker), $n \le 34$ (Frey–Murty), $n \le 19$ (Lang–Waldschmidt)** | `paper_padic_baker.tex` Thms 1.7, 1.9 (`Brocard.lean` Parts 11–12) |
-| **Unconditional gap-2 & gap-4 Brocard exclusions** | none | **Rules out all $(p-1,p+1)$, proves $(5,7)$ unique $(2p-1,2p+1)$ pair, log-free $O(N^{3/4})$ pairs** | `paper_padic_baker.tex` Thm 1.8 (`Brocard.lean` Parts 11–12) |
-| **$n!! + 1 = m^2$ & Unified $p$-adic Haar / Baker Atlas** | $n < 10^5$ | **$10^{11}$ verification ($10^6\times$ record), exact $2$-adic & odd-prime Teichmüller–Fermat lifting, $k=1..6$ closure** | `paper_comp.tex` Thms 1.1–1.4, `paper_padic_baker.tex` Thms 1.1–1.6 |
+| General $s \cdot n! = P(x)$, $\deg P \ge 2$ | $O_{P,s}(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.theorem_1_1_main`, `PadeLean.proposition_2_1_kappa2_end_to_end` |
+| Brocard $n! + 1 = x^2$ | $O(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.corollary_1_2_brocard` |
+| General $\deg P \ge 4$ (incl. $x^r + c = n!$, $r \ge 4$) | $O_{P,s}(N^{4/5})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.poly_factorial_r_ge_4_bound_4_5`, `PadeLean.cubic_jet_repulsion_r_ge_4` |
+| Sparse depressed / pure-power $x^d + c = n!$, $d \ge 7$ (and $d \ge 8$) | $O_{P,s}(N^{2/3})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3`, `PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3`, `PadeLean.k1_kummer_repulsion_d_ge_7` |
+| Shift-window wide/narrow barriers & $r = 2$ Kummer collapse | $\ge N^{1/2}$ (Sidon), $\ge N^{2/3}$ (Nagata), $r=2$ rank $\le 2^k$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.wide_narrow_sum_ge_sqrt`, `PadeLean.shift_repulsion_sqrt_lower_barrier`, `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`, `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` |
+| Brocard $n! + 1 = x^2$ finiteness under weak $abc$ (Overholt 1993) | `Set.Finite {n \| ∃ x, n! + 1 = x^2}` | **Lean 4 Conditional (`Lean 有條件：顯式命題假設 PadeLean.ABC`)** | `PadeLean.overholt_abc_brocard_finite` (`pade-lean/PadeLean/OverholtAbc.lean`) |
+| Sparse depressed / pure-power $x^d + c = n!$, $d \ge 3$ ($\deg P \ge d$) | $O_{P,s}(N^{3/4})$ | **Lean 4 Conditional (`Lean 有條件：hrep_k2`)** | `PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end` |
+| Cubic / general $\deg P \ge 3$ ($x^3 + c = n!$, $r = 3$) | $O_{P,s}(N^{401/500})$ | **Lean 4 Conditional (`Lean 有條件：hrep3 / hrep_r3`)** | `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` |
+| Sparse depressed $d = 6$ ($k = 1$) | $O_{P,s}(N^{92/125})$ | **Lean 4 Conditional (`Lean 有條件：hrep1`)** | `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` |
+| Baker (2004) explicit $abc$ threshold on $n! + 1 = x^2$ (and $k = 1..6$) | $n \le 47$ (factored Frey triple $\frac{x-1}{2}+1=\frac{x+1}{2}$) vs. $n \le 663$ (direct unfactored $1+n!=x^2$) | **Lean 4 Conditional / Algebraic Certificates (`Lean 有條件：顯式 Baker 2004 abc 假設 + 純 ℕ 憑證 N_0 = 48 / 800`)** | `Brocard.frey_baker_closure_certs_k1_to_6` ($N_0 = 48$), `Brocard.baker_closure_mf1_to_6_and_powers_certs` ($N_0 = 800$), combined with Epstein–Glickman (2020) $n \le 10^{15}$ verification |
+| Frey–Murty ($n \le 34$) & Lang–Waldschmidt ($n \le 19$ / $25$) thresholds | Conditional thresholds on $n! + 1 = x^2$ | **Lean 4 Conditional / Algebraic Certificates (`Lean 有條件：顯式模次數 / 線性形式猜想假設 + 純 ℕ 憑證`)** | `Brocard.frey_murty_mod_degree_closure_cert_35`, `Brocard.waldschmidt_conj14_25_closure_cert_26`, `paper_padic_baker.tex` Thms 1.7, 1.9 |
+| Sparse $d = 5, r \ge 17$ ($O(N^{749/1000})$) & high-degree $d \ge 11, k = 3$ ($O(N^{541/1000})$) | $O_{P,s}(N^{749/1000})$, $O_{P,s}(N^{541/1000})$ | **Paper Only (`僅紙面`)** | `paper_jet_kummer.tex` Thm 1.2 / Track 1 notes (parameter arithmetic only in Lean) |
+| Near-power factorials ($\forall r \ge 2, \delta \to 0^+$) & multifactorials ($s \cdot n!_{(k)} = P(x)$) | $N^{1-(1-o(1))\delta}$, multifactorial power savings | **Paper Only (`僅紙面`)** | `paper_draft.tex` Thms 1.3–1.6, `paper_jet_kummer.tex` Thm 1.3 (algebraic ingredients in `Theorems12To15.lean`) |
+| Repeated-factor $d = 2$ Féjer–Vaaler sieve ($c L_1^3 L_2$) & $O_{P,s}(1)$ prime-splitting / gap criteria | $O_{P,s}(N^{663/1000})$, conditional/splitting $O_{P,s}(1)$ criteria | **Paper Only (`僅紙面`)** | `paper_jet_kummer.tex` Thm 1.5 & Prop 7.1 (parameter cert in `Brocard.fejer_vaaler_x3_x_plus_1_663_1000_cert`) |
+| $X_0(24)$ $4$-torsion vs. Néron–Tate $\Theta(D^2)$ height, gap-2/gap-4 exclusions, $p$-adic Haar measures | Structural dualities, prime-divisor exclusions, local Haar densities | **Paper Only (`僅紙面`)** (with local algebraic identities in `Brocard.lean`) | `paper_jet_kummer.tex` Thm 1.4, `paper_padic_baker.tex` Thms 1.1–1.5 & 1.8, `paper_comp.tex` Thms 1.1–1.4 |
 
-## Formalization scope (what Lean actually proves)
+## 3. Algebraic, Combinatorial & Numerical Certificates and Exploratory Research Notes
 
-| Result | Lean status |
-|---|---|
-| **Theorem 1.1** (`N^{5/6}`, every `P`, `deg P ≥ 2`) and **Corollary 1.2** (Brocard) | **Proved end-to-end, unconditionally**: `PadeLean.theorem_1_1_main`, `PadeLean.corollary_1_2_brocard`. `#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`. CI checks this on every push. |
-| Theorems 1.3–1.6 of `paper_draft.tex` (gap, near-power, uniform, multifactorial) | **Ingredients only** (`Theorems12To15.lean`). No end-to-end counting theorem; the bounds themselves are paper proofs. |
-| `paper_jet_kummer.tex` bounds (`N^{401/500}`, `N^{4/5}`, `N^{3/4}`, `N^{2/3}`, …) | **Conditional in Lean.** `JetEndToEnd.lean` proves the reduction *from* a repulsion bound (hypotheses `hrep_*`) to the counting bound. The repulsion bounds themselves are paper proofs, not formalized. A clean `#print axioms` does not make these results unconditional. |
-| abc / Szpiro / Baker "closures" (`Brocard.lean`, `paper_padic_baker.tex`, `paper_comp.tex`) | **Conditional**: the conjectural inequality is taken as a hypothesis. |
+Separate from the end-to-end asymptotic theorems in `pade-lean/`, the repository maintains standalone algebraic/numerical verification certificates and exploratory technical notes:
 
-None of the manuscripts has been refereed. "Audited" in this repository means machine or AI checks, not peer review.
+- **Standalone Zero-Dependency Algebraic & Threshold Certificates (`Brocard.lean`)**:
+  - 131 pure Lean `4.36.0` theorems (zero external dependencies, zero `sorry`, zero custom axioms) verifying finite algebraic identities, $2$-adic and odd-prime Teichmüller–Fermat lifting congruences, weighted-box pigeonhole arithmetic, Richaud–Degert / Pell identities, and pure-`ℕ` threshold inequalities (`N_0 = 48` for factored Frey–Baker and `N_0 = 800` for unfactored direct Baker on $n! + 1 = x^2$). These certificates verify arithmetic steps and conditional cutoffs; they do not constitute unconditional finiteness proofs.
+- **Deterministic Python Standard-Library & C Verification Suites**:
+  - `verify_pade_m4.py` — symbolic and exact rational audit for 5-tuple linear Padé ($m = 4$, $O(N^{5/6})$).
+  - `verify_jet_kummer.py` & `verify_cubic_jet.py` — parameter, Wronskian, and finite-$N$ tier-decay audits for multivariate and hybrid Kummer Jet-Padé.
+  - `verify_k1_n23.py` — exact `fractions.Fraction` audit of 4-stage Partial-Tier Elimination ($k = 1, L = 6, \alpha = 0$) and 7-tier finite-$N$ Taylor bounds for $d \ge 7 \implies O(N^{2/3})$.
+  - `verify_padic_baker.py` — 10-stage pure-stdlib audit of $p$-adic Haar measures, Frey–Baker vs. direct Baker thresholds, AGM periods, and modular-degree bounds.
+  - `verify_brocard_partition.py` & `partition_mitm.c` — 80-digit `Decimal` and 128-bit fixed-point Horowitz–Sahni Meet-in-the-Middle verification for coprime prime-power partitions of $n!$.
+  - `df_brocard_sieve_v2.c`, `mf_atlas_sieve.c`, `brocard_v2.c` — C modular sieves for double-factorial and multifactorial equations.
+- **Exploratory Technical Notes (Not Manuscripts)**:
+  - `BARRIERS.md` (paired with `pade-lean/PadeLean/RepulsionBarriers.lean`): proves that any shift-window $M = \lfloor N^\theta \rfloor$ wide/narrow tuple repulsion method is bounded below by $\Omega(N^{1/2})$ (Erdős–Turán Sidon sets) and $\Omega(N^{2/3})$ under Nagata denominator coupling, and exhibits explicit $r = 2$ Kummer power collapse counterexamples.
+  - `BROCARD_PARTITION_STUDY.md` (paired with `verify_brocard_partition.py` and `partition_mitm.c`): formulates $(x - 1)(x + 1) = n!$ as a $\pi(n)$-dimensional coprime prime-power partition problem, computes exact global minima $\min |\log(B/A)|$ for $4 \le n \le 172$ and exact $2$-adic subset-product congruences $\bmod 2^{v_2(n!)-2}$ for $4 \le n \le 130$ alongside Borgs–Chayes–Pittel / Karmarkar–Karp scaling to $n \le 10^4$, and reports a candid **`"無進展"` (no progress)** conclusion on unconditional algebraic dimension reduction of $\pi(n)$.
 
-## One-Click End-to-End Verification
+## 4. Attribution of Prior Work
 
-Run the complete 8-stage verification pipeline (pure Python standard-library audits `verify_pade_m4.py`, `verify_jet_kummer.py` [5/5 stages incl. 5(d)], & `verify_padic_baker.py` [10/10 stages] + pure Lean 4.36.0 build & `#print axioms` across all 131 theorems in `Brocard.lean` + `df_brocard_sieve_v2` & `mf_atlas_sieve` self-tests + 3-pass `pdflatex` zero-warning builds of all 4 papers):
+External results used or referenced in this repository are due to their respective authors:
+
+- **$n \le 10^{15}$ computational verification of $n! + 1 = x^2$**: **Epstein–Glickman (2020)** (confirming only Brown's solutions $n \in \{4, 5, 7\}$ up to $10^{15}$).
+- **$O(N^{33/34})$ unconditional polynomial-factorial upper bound**: **Bui–Pratt–Zaharescu (2023)**.
+- **Conditional $abc \implies$ finiteness of $n! + 1 = x^2$**: **Overholt (1993)** (generalized to arbitrary $P(x) = n!$ under $abc$ by **Luca (2002)**).
+- **Explicit $abc$ conjecture formulation**: **Baker (2004)**.
+- **$n < 10^5$ computational verification of $n!! + 1 = m^2$**: **Terzić (2026)**.
+- **Classical modular-parabola Sidon lower-barrier construction**: **Erdős–Turán (1941)**.
+
+## 5. Manuscripts & Reproducible Verification
+
+### Manuscripts (Frozen Pending External Feedback; Not Peer-Reviewed)
+
+- `paper_draft.tex` / `paper_draft.pdf` (21 pp.) — *Improved Power Savings for Polynomial-Factorial Equations and Multifactorials*.
+- `paper_jet_kummer.tex` / `paper_jet_kummer.pdf` (27 pp.) — *Multivariate Jet-Padé and Kummer Power Approximants for Polynomial-Factorial Equations*.
+- `paper_padic_baker.tex` / `paper_padic_baker.pdf` (26 pp.) — *Unified $p$-adic Haar Obstruction Theory, Minimal Semistable Frey Modular Geometry, Three-Framework Finiteness Closures, and Unconditional Gap-$2$/Gap-$4$ Exclusions for Brocard Equations*.
+- `paper_comp.tex` / `paper_comp.pdf` (9 pp.) — *Brocard's Problem for Double and Multifactorials: Verification to $10^{11}$, Exact $2$-adic Obstructions, Effective-$abc$ Closure, and Formalization in Lean 4*.
+
+### End-to-End Verification Commands
+
+Run the full Python, C, `Brocard.lean`, and LaTeX verification script:
 
 ```bash
 chmod +x verify_all.sh
 ./verify_all.sh
 ```
 
-To build the companion 15-module Mathlib `v4.36.0` package `pade-lean/` (**329 public theorems**, 0 `sorry`):
+Build and axiom-audit the Mathlib-backed `pade-lean/` formalization:
 
 ```bash
-cd pade-lean && lake build
+cd pade-lean
+lake exe cache get   # optional: fetch precompiled Mathlib v4.36.0 .oleans
+lake build
 ```
-
-## Four-Paper Manuscript Matrix & Dual-Track Lean 4 Formalization
-
-- `paper_draft.tex` / `paper_draft.pdf` (**21 pp.**) — *Improved Power Savings for Polynomial-Factorial Equations and Multifactorials* (pure formal power-series differential-algebraic proof of Theorem 1.1 $O_{P,s}(N^{5/6})$ and Theorems 1.2–1.5, 0 warnings, 0 overfull hboxes).
-- `paper_jet_kummer.tex` / `paper_jet_kummer.pdf` (**27 pp.**) — *Multivariate Jet-Padé and Kummer Power Approximants for Polynomial-Factorial Equations* ($O_{P,s}(N^{401/500})$ for $r \ge 3$, exact log-free $O_{P,s}(N^{4/5})$ for $r \ge 4$, Theorem 1.5 Féjer–Vaaler dual large-sieve $O_{P,s}(N^{663/1000})$ on $s\cdot n! = c L_1(x)^3 L_2(x)$, Proposition 7.1(d) Integral $\mathbb{Z}_p$-Pollack–Shapiro $O_{P,s}(1)$ criterion & 11-type quartic classification, Remark 7.2 bivariate $(z, \widetilde{W})$ Siegel $G$-function / Lauricella $F_D^{(m)}$ / Rédei–Rademacher dualities, hybrid double/single-shift Kummer Jet-Padé $d \ge 3 \to N^{3/4}$, $d = 5, r \ge 17 \to N^{749/1000}$, $d = 6 \to N^{92/125}$, $d = 7 \to N^{17/25}$ / $N^{2/3}$ ($r \ge 10$), $d \ge 8 \to N^{2/3}$, universal $N^{4/5}$ ceiling, and $X_0(24)$ $4$-torsion vs. Néron–Tate height dichotomy).
-- `paper_padic_baker.tex` / `paper_padic_baker.pdf` (**26 pp.**) — *Unified $p$-adic Haar Obstruction Theory and Complete Baker Explicit $abc$ Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations* (minimal semistable Frey curve $E_n$, unit-discriminant AGM periods & $\frac{1}{4}\log(n!)$ Faltings height, $4/6/8$ $2$-power isogeny graph, super-exponential modular-degree lower bound, Frey–Murty $n \le 34$ / Frey–Baker $n \le 47$ / Lang–Waldschmidt $n \le 19$ closures, and unconditional gap-2 / gap-4 large-prime-divisor exclusions).
-- `paper_comp.tex` / `paper_comp.pdf` (**9 pp.**) — *Brocard's Problem for Double and Multifactorials: Verification to $10^{11}$, Exact $2$-adic Obstructions, Effective-$abc$ Closure, and Formalization in Lean 4*.
-- `Brocard.lean` (**131 public theorems**, 8,334 lines, **zero external dependencies**, 0 `sorry`, 0 custom axioms) — Parts 1–12 covering $2$-adic & odd-prime lifting, weighted-box Siegel core, primitive Frey-triple Baker certificates ($k=1..6$), Richaud–Degert fundamental units, modular Pell linearized powers, $X_0(24)$ $4$-torsion Pell identity, Frey–Murty / Waldschmidt closure certificates, below-$4/5$ hybrid Kummer & Féjer–Vaaler certificates, non-monic $\mathbb{Z}_p$-root obstruction, completed-square quartic subalgebra, and $[p/q]$-Padé effective gap conservation.
-- `pade-lean/` (**15 modules, 329 public theorems**, Lean & Mathlib `v4.36.0`, 0 `sorry`, 0 custom axioms) — unconditional end-to-end formalization of **Theorem 1.1 and Corollary 1.2** (`Theorem11Main.lean`). Ingredients of Theorems 1.2–1.5 (`Theorems12To15.lean`). For `paper_jet_kummer.tex`, a formalization of the reduction from the (unformalized) repulsion bounds to the counting bounds (`JetKummerBreakthrough.lean`, `JetEndToEnd.lean`). See *Formalization scope* below.
-- `ARXIV_METADATA.md` & `SUBMISSION_GUIDE.md` — Ready-to-paste arXiv submission metadata, MSC 2020 classes, archive filenames, and SHA-256 checksums for all 4 standalone `.tar.gz` bundles.
-- `post56_research/` — Reproducible frontier research suites (`frontier1_stewart_yu/`, `frontier2_frey_modular/`, `below_4_5/`, `track1_fuchsian/`, `track2_mobius_pade/`, `track3_frey_padic/`).
