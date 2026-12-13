@@ -30,7 +30,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   ```
 - **Comments**:
   ```text
-  21 pages, 2 tables. Pure formal power-series differential-algebraic proof; Theorem 1.1 and Corollary 1.2 are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only); Theorems 1.2-1.5 are not formalized end-to-end. Python audit available at https://github.com/tearsofphoenix/brocard
+  21 pages, 2 tables. Pure formal power-series differential-algebraic proof; Theorem 1.1 and Corollary 1.2 are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only); Theorems 1.3-1.6 are not formalized end-to-end. Python audit available at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text
