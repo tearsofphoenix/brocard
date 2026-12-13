@@ -1,0 +1,753 @@
+{
+  "project": "Ultimate Frontier Direction 2: Minimal Semistable Primorial-Conductor Frey Curve E_n",
+  "date": "2026-12-12",
+  "status": "ALL_CHECKS_PASSED",
+  "theorem_F2_1_torsion_invariants": {
+    "c4": "n!/4 + 1",
+    "c6": "eps*x*(n! - 8)/8",
+    "Delta_min": "(n!/64)^2",
+    "j_En": "64*n! + 768 + 3072/n! + 4096/(n!)^2",
+    "quadratic_discriminant": 1,
+    "roots": [
+      "0",
+      "(-eps*x - 1)/8",
+      "(-eps*x + 1)/8"
+    ]
+  },
+  "theorem_F2_1_agm_periods": {
+    "max_quadrature_vs_agm_error": "1.7516e-46",
+    "Pi_short_formula": "2*sqrt(2)*pi / AGM(sqrt(x+1), sqrt(x-1))",
+    "Pi_long_formula": "2*sqrt(2)*pi / AGM(sqrt(x+1), sqrt(2)) = (2*sqrt(2)*log(8*(x+1))/sqrt(x+1))*(1 + O(1/x))",
+    "branch_rule": "eps=+1 => (omega_1, |omega_2|)=(Pi_short, Pi_long); eps=-1 => (omega_1, |omega_2|)=(Pi_long, Pi_short)",
+    "samples": [
+      {
+        "x": 127,
+        "eps": -1,
+        "omega_1": "1.737723728748409755888593315061",
+        "abs_omega_2": "0.7884933856079065710622015266144",
+        "Area_C_mod_Lambda": "1.3701836661320290951844895910482",
+        "quad_abs_err": "1.7516e-46"
+      },
+      {
+        "x": 129,
+        "eps": 1,
+        "omega_1": "0.78235687720051918418978631529036",
+        "abs_omega_2": "1.7280911161206673034628864015295",
+        "Area_C_mod_Lambda": "1.3519839691261250475033685891468",
+        "quad_abs_err": "8.7581e-47"
+      },
+      {
+        "x": 191,
+        "eps": -1,
+        "omega_1": "1.5004986445330332558489856778846",
+        "abs_omega_2": "0.6429547582702015142241331171153",
+        "Area_C_mod_Lambda": "0.96475274328050142586442151823895",
+        "quad_abs_err": "1.7516e-46"
+      },
+      {
+        "x": 449,
+        "eps": 1,
+        "omega_1": "0.41934560876881562377139094301731",
+        "abs_omega_2": "1.0927442346391118434565401618651",
+        "Area_C_mod_Lambda": "0.45823749630335185695094361348244",
+        "quad_abs_err": "1.7516e-46"
+      },
+      {
+        "x": 511,
+        "eps": -1,
+        "omega_1": "1.0404935919500123856961614899421",
+        "abs_omega_2": "0.39308342182917664558238380305233",
+        "Area_C_mod_Lambda": "0.40900078151504191588489551784632",
+        "quad_abs_err": "1.7516e-46"
+      },
+      {
+        "x": 167041,
+        "eps": 1,
+        "omega_1": "0.021741190707641360908382165182705",
+        "abs_omega_2": "0.097615767013340178367587365981178",
+        "Area_C_mod_Lambda": "0.0021222830067097155679592105236268",
+        "quad_abs_err": "1.0948e-47"
+      },
+      {
+        "x": 1279999,
+        "eps": -1,
+        "omega_1": "0.04035454425431439616451372358665",
+        "abs_omega_2": "0.0078539847019387553209686127817826",
+        "Area_C_mod_Lambda": "0.00031694397322709576386414486387386",
+        "quad_abs_err": "4.3791e-47"
+      },
+      {
+        "x": 1280001,
+        "eps": 1,
+        "omega_1": "0.0078539785660156037725520215923547",
+        "abs_omega_2": "0.040354516633587486811628049189816",
+        "Area_C_mod_Lambda": "0.00031694350868211627980333164911825",
+        "quad_abs_err": "0.0"
+      }
+    ]
+  },
+  "theorem_F2_1_faltings_height": {
+    "leading_coefficient_of_log_n_factorial": "1/4 (verified: log|Delta_min| = +2 log(n!) - 12 log 2, -log|Delta(tau)| = +log(64 n!) + O(1/n!), sum/12 = (3/12) log(n!) = (1/4) log(n!))",
+    "lmfdb_calibration": [
+      {
+        "label": "11a1",
+        "h_Fal_Deligne": "-0.30800984111840306468901426145949",
+        "lmfdb_abs_err": "5.128e-31"
+      },
+      {
+        "label": "14a1",
+        "h_Fal_Deligne": "-0.48277875419094304282545632435466",
+        "lmfdb_abs_err": "4.663e-30"
+      },
+      {
+        "label": "840j1",
+        "h_Fal_Deligne": "-0.057811156135465903359630221544333",
+        "lmfdb_abs_err": "6.673e-31"
+      },
+      {
+        "label": "840j2",
+        "h_Fal_Deligne": "0.28876243414450675134898583918476",
+        "lmfdb_abs_err": "5.244e-30"
+      }
+    ],
+    "En_modular_checks": [
+      {
+        "x": 129,
+        "h_Fal_Deligne": "-0.15078656019762138724314612939187301",
+        "h_Fal_Silverman": "0.76815197300705135453718360701374463",
+        "area_vs_q_expansion_err": "8.7581e-47",
+        "asym_quarter_log_nfact": "-0.15078950423625924438166722395369728",
+        "asym_residual": "2.94404e-6"
+      },
+      {
+        "x": 1279999,
+        "h_Fal_Deligne": "4.0283927701579930477889335141782803",
+        "h_Fal_Silverman": "4.9473313033626657895692632505838979",
+        "area_vs_q_expansion_err": "0.0",
+        "asym_quarter_log_nfact": "4.0283927701579584456220526676336499",
+        "asym_residual": "3.46022e-14"
+      },
+      {
+        "x": 1280001,
+        "h_Fal_Deligne": "4.0283935030088423577899922947590651",
+        "h_Fal_Silverman": "4.9473320362135150995703220311646828",
+        "area_vs_q_expansion_err": "0.0",
+        "asym_quarter_log_nfact": "4.028393503008807755730899914902915",
+        "asym_residual": "3.46021e-14"
+      }
+    ]
+  },
+  "theorem_F2_2_isogeny_graph": {
+    "possible_class_sizes": [
+      4,
+      6,
+      8
+    ],
+    "max_cyclic_isogeny_degree": [
+      4,
+      8,
+      16
+    ],
+    "fermat_obstruction_beyond_8": "2*z*(z^2 + 1) = u^2 has no integer solution z >= 2",
+    "manin_constant_optimal": 1,
+    "covolume_ratio_set": [
+      0.125,
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0,
+      8.0
+    ],
+    "brocard_n7_x71_curve": {
+      "equation": "Y^2 = X^3 - 71*X^2 + 1260*X",
+      "reduced_minimal_ainvs": [
+        0,
+        1,
+        0,
+        -420,
+        3168
+      ],
+      "lmfdb_label": "840.j4",
+      "cremona_label": "840j2",
+      "conductor": 840,
+      "Delta_min": 25401600,
+      "modular_degree": 256,
+      "optimal_curve_lmfdb": "840.j5",
+      "optimal_curve_cremona": "840j1",
+      "optimal_curve_ainvs": [
+        0,
+        1,
+        0,
+        -15,
+        90
+      ],
+      "optimal_modular_degree": 128,
+      "isogeny_class_size": 6,
+      "regime_match": "Regime II ((71+1)/2 = 36 = 6^2)"
+    },
+    "regime_tests": [
+      {
+        "regime": "Regime_I_eps+1",
+        "num_curves": 4,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 2.0
+          }
+        ]
+      },
+      {
+        "regime": "Regime_I_eps-1",
+        "num_curves": 4,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          }
+        ]
+      },
+      {
+        "regime": "Regime_II_eps-1",
+        "num_curves": 6,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(+,a)",
+            "tree_dist_from_En": 2,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.25
+          },
+          {
+            "curve": "E_n^(+,b)",
+            "tree_dist_from_En": 2,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.25
+          }
+        ]
+      },
+      {
+        "regime": "Regime_II_eps+1",
+        "num_curves": 6,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+,a)",
+            "tree_dist_from_En": 2,
+            "scale_u": 8,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 4.0
+          },
+          {
+            "curve": "E_n^(+,b)",
+            "tree_dist_from_En": 2,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          }
+        ]
+      },
+      {
+        "regime": "Regime_III_eps-1",
+        "num_curves": 8,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(+,a)",
+            "tree_dist_from_En": 2,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.25
+          },
+          {
+            "curve": "E_n^(+,b)",
+            "tree_dist_from_En": 2,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.25
+          },
+          {
+            "curve": "E_n^(+,b1)",
+            "tree_dist_from_En": 3,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.125
+          },
+          {
+            "curve": "E_n^(+,b2)",
+            "tree_dist_from_En": 3,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.125
+          }
+        ]
+      },
+      {
+        "regime": "Regime_III_eps+1",
+        "num_curves": 8,
+        "curves": [
+          {
+            "curve": "E_n",
+            "tree_dist_from_En": 0,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(1)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(-)",
+            "tree_dist_from_En": 1,
+            "scale_u": 2,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 0.5
+          },
+          {
+            "curve": "E_n^(+)",
+            "tree_dist_from_En": 1,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+,a)",
+            "tree_dist_from_En": 2,
+            "scale_u": 4,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 1.0
+          },
+          {
+            "curve": "E_n^(+,b)",
+            "tree_dist_from_En": 2,
+            "scale_u": 8,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 4.0
+          },
+          {
+            "curve": "E_n^(+,b1)",
+            "tree_dist_from_En": 3,
+            "scale_u": 8,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "-",
+            "lattice": "rhombic (1 real component)",
+            "Area_over_Area_En": 2.0
+          },
+          {
+            "curve": "E_n^(+,b2)",
+            "tree_dist_from_En": 3,
+            "scale_u": 16,
+            "gcd_c4_Delta": 1,
+            "sign_Delta": "+",
+            "lattice": "rectangular (2 real components)",
+            "Area_over_Area_En": 8.0
+          }
+        ]
+      }
+    ]
+  },
+  "theorem_F2_3_zagier_watkins_calibration": {
+    "zagier_formula": "deg(phi_E) * Area(C/Lambda(E)) = c(E)^2 * 4 * pi^2 * ||f_E||_Pet^2",
+    "wedge_variant": "deg(phi_E) * |int_{E(C)} omega_min ^ bar(omega_min)| = c(E)^2 * 8 * pi^2 * ||f_E||_Pet^2",
+    "shimura_watkins_squarefree": "deg(phi_E) = (c(E)^2 * N / (2 * pi * Area(C/Lambda(E)))) * L_mot(Sym^2 f_E, 1)",
+    "calibration_curves": [
+      {
+        "label": "11a1",
+        "N": 11,
+        "true_deg": 1,
+        "Area_C_mod_Lambda": "1.8515436234559593177080067118252",
+        "L_mot_Sym2_at_1": "1.0575992445909578493475116523232",
+        "Petersson_norm_sq": "0.046900147873495187822968625776585",
+        "deg_computed": "1.0",
+        "abs_err": "7.671e-36"
+      },
+      {
+        "label": "14a1",
+        "N": 14,
+        "true_deg": 1,
+        "Area_C_mod_Lambda": "2.6262514055820161864978549688736",
+        "L_mot_Sym2_at_1": "1.178658874608047223134860772471",
+        "Petersson_norm_sq": "0.066523725238980789663504897873297",
+        "deg_computed": "1.0",
+        "abs_err": "4.952e-36"
+      },
+      {
+        "label": "15a1",
+        "N": 15,
+        "true_deg": 1,
+        "Area_C_mod_Lambda": "2.2357017126175291017667427821122",
+        "L_mot_Sym2_at_1": "0.9364885434636464771260345323792",
+        "Petersson_norm_sq": "0.056630985948402432705985515897636",
+        "deg_computed": "1.0",
+        "abs_err": "1.964e-36"
+      },
+      {
+        "label": "37a1",
+        "N": 37,
+        "true_deg": 2,
+        "Area_C_mod_Lambda": "7.3381327407895767390707210033323",
+        "L_mot_Sym2_at_1": "2.4922620442736506784760338217536",
+        "Petersson_norm_sq": "0.37175414751069605027503584863606",
+        "deg_computed": "1.9999999999999999999999999999999991",
+        "abs_err": "8.951e-34"
+      }
+    ],
+    "brocard_840j_petersson_norm_sq": "3.6396897458954301854235642088688",
+    "watkins_ghl_zero_free_delta": "0.0404082057734575",
+    "watkins_L1_constant_verified": "0.0335423662"
+  },
+  "theorem_F2_3_modular_degree_closure_and_gap": {
+    "closure_thresholds": [
+      {
+        "conjecture_model": "Frey-Murty N^2 (C_deg = 1, universal <=8x)",
+        "alpha": 2.0,
+        "C_deg": 1.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 34,
+        "zero_solutions_for_n_ge": 35,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Frey-Murty N^2 (C_deg = 1, generic <=2x)",
+        "alpha": 2.0,
+        "C_deg": 1.0,
+        "area_ratio_cap": 2,
+        "N_mod_max_n": 33,
+        "zero_solutions_for_n_ge": 34,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Frey-Murty 100*N^2 (C_deg = 100, universal)",
+        "alpha": 2.0,
+        "C_deg": 100.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 38,
+        "zero_solutions_for_n_ge": 39,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Frey-Murty 10^6*N^2 (C_deg = 10^6, universal)",
+        "alpha": 2.0,
+        "C_deg": 1000000.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 49,
+        "zero_solutions_for_n_ge": 50,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Watkins bound N^(7/3) (C_deg = 1, universal)",
+        "alpha": 2.333333,
+        "C_deg": 1.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 49,
+        "zero_solutions_for_n_ge": 50,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Watkins bound 100*N^(7/3) (C_deg = 100, univ.)",
+        "alpha": 2.333333,
+        "C_deg": 100.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 54,
+        "zero_solutions_for_n_ge": 55,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Cubic bound N^3 (C_deg = 1, universal)",
+        "alpha": 3.0,
+        "C_deg": 1.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 122,
+        "zero_solutions_for_n_ge": 123,
+        "below_1e15_sieve": true
+      },
+      {
+        "conjecture_model": "Quartic bound N^4 (C_deg = 1, universal)",
+        "alpha": 4.0,
+        "C_deg": 1.0,
+        "area_ratio_cap": 8,
+        "N_mod_max_n": 898,
+        "zero_solutions_for_n_ge": 899,
+        "below_1e15_sieve": true
+      }
+    ],
+    "max_polynomial_exponent_closed_at_1e15": 17.7675,
+    "growth_and_unconditional_gap_table": [
+      {
+        "n": 8,
+        "log10_N_primorial": 2.322,
+        "log10_uncond_lower_bound": -1.856,
+        "log10_Frey_Murty_N2": 4.644,
+        "log10_Watkins_N7_3": 5.419,
+        "log10_Pasten_2024_uncond_upper_bound": "509.108",
+        "log10_vonKanel_2014_uncond_upper_bound": "1303.8"
+      },
+      {
+        "n": 15,
+        "log10_N_primorial": 4.478,
+        "log10_uncond_lower_bound": 3.434,
+        "log10_Frey_Murty_N2": 8.955,
+        "log10_Watkins_N7_3": 10.448,
+        "log10_Pasten_2024_uncond_upper_bound": "35584.2",
+        "log10_vonKanel_2014_uncond_upper_bound": "693143.0"
+      },
+      {
+        "n": 25,
+        "log10_N_primorial": 8.348,
+        "log10_uncond_lower_bound": 13.283,
+        "log10_Frey_Murty_N2": 16.697,
+        "log10_Watkins_N7_3": 19.48,
+        "log10_Pasten_2024_uncond_upper_bound": "3.65448e+8",
+        "log10_vonKanel_2014_uncond_upper_bound": "1.79014e+10"
+      },
+      {
+        "n": 34,
+        "log10_N_primorial": 11.302,
+        "log10_uncond_lower_bound": 22.572,
+        "log10_Frey_Murty_N2": 22.604,
+        "log10_Watkins_N7_3": 26.372,
+        "log10_Pasten_2024_uncond_upper_bound": "4.20747e+11",
+        "log10_vonKanel_2014_uncond_upper_bound": "2.94958e+13"
+      },
+      {
+        "n": 35,
+        "log10_N_primorial": 11.302,
+        "log10_uncond_lower_bound": 23.327,
+        "log10_Frey_Murty_N2": 22.604,
+        "log10_Watkins_N7_3": 26.372,
+        "log10_Pasten_2024_uncond_upper_bound": "4.20747e+11",
+        "log10_vonKanel_2014_uncond_upper_bound": "2.94958e+13"
+      },
+      {
+        "n": 49,
+        "log10_N_primorial": 17.789,
+        "log10_uncond_lower_bound": 40.813,
+        "log10_Frey_Murty_N2": 35.578,
+        "log10_Watkins_N7_3": 41.507,
+        "log10_Pasten_2024_uncond_upper_bound": "1.89359e+18",
+        "log10_vonKanel_2014_uncond_upper_bound": "2.24015e+20"
+      },
+      {
+        "n": 50,
+        "log10_N_primorial": 17.789,
+        "log10_uncond_lower_bound": 41.651,
+        "log10_Frey_Murty_N2": 35.578,
+        "log10_Watkins_N7_3": 41.507,
+        "log10_Pasten_2024_uncond_upper_bound": "1.89359e+18",
+        "log10_vonKanel_2014_uncond_upper_bound": "2.24015e+20"
+      },
+      {
+        "n": 100,
+        "log10_N_primorial": 36.363,
+        "log10_uncond_lower_bound": 106.276,
+        "log10_Frey_Murty_N2": 72.726,
+        "log10_Watkins_N7_3": 84.846,
+        "log10_Pasten_2024_uncond_upper_bound": "1.32981e+37",
+        "log10_vonKanel_2014_uncond_upper_bound": "3.50976e+39"
+      }
+    ]
+  }
+}

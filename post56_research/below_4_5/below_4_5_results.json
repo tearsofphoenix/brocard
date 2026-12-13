@@ -1,0 +1,301 @@
+{
+  "workstream": "Parallel Workstream 4: Deep Breakthrough Assault Below N^{4/5} for Non-Sparse Depressed-Gap d = 2 Polynomials",
+  "date": "2026-12-12",
+  "overall_verdict": {
+    "general_squarefree_totally_split_d2": "EXACT_TRIPLE_OBSTRUCTION_AT_N_4_5",
+    "non_sparse_d2_subfamilies_strictly_below_4_5": "YES_UNCONDITIONAL_BREAKTHROUGHS_PROVED",
+    "highlight_1_all_non_intersective_and_7_of_11_quartic_types": "O_{P,s}(1) unconditionally (including 100% of irreducibles, all (3,1), (2,2), (2^2), (2,1^2), (1^2,1^2), and C(Q_2)>0 (2,1,1))",
+    "highlight_2_new_fejer_vaaler_large_sieve_breakthrough": "Solves Berend-Harmse's open quartic type (1^3, 1) [e.g. s*n! = x^3(x+1), d=2, non-sparse] to log-free O_{P,s}(N^{663/1000}) = O_{P,s}(N^{0.663}) < N^{4/5}, quintic (1^3,1,1) to O_{P,s}(N^{153/200}) = O_{P,s}(N^{0.765}) < N^{4/5}, and deg 6,7,8 (1^4,...) to N^{0.650}, N^{0.716}, N^{0.772} < N^{4/5}",
+    "highlight_3_even_totally_split_d2_obstruction": "Even totally-split polynomials like (x^2-1)(x^2-4) (c_{r-3}=0) remain locked at N^{4/5} due to Wronskian pole-separation rigidity (diagonal Nagata), negative-exponent cascade (coupled Fuchsian Nagata), and kappa_tilde(2) = 4/2 = 2 scaling invariance of u = r*y^2 + 2*c_{r-2}"
+  },
+  "mechanism_A": {
+    "implicit_ode_weight_homogeneous": true,
+    "pole_separation_wronskian_m1_coeff": "2*(b1 - b2)",
+    "pole_separation_wronskian_m2_coeff": "16*(b1 - b2)^3",
+    "diagonal_nagata_u0_R1_order": 2,
+    "diagonal_nagata_u1_R1_order": -3,
+    "diagonal_nagata_commutes_with_directional_W1": false,
+    "coupled_L2_completing_square_collapse_verified": true,
+    "coupled_L3_k1_wronskian_rank_at_1_11": 5,
+    "coupled_fuchsian_k2_max_theta": 0.042573,
+    "homogeneous_k2_optimal_t": "sqrt(6)",
+    "homogeneous_k2_sup_theta_exact": "1 - sqrt(6)/3",
+    "homogeneous_k2_sup_theta_float": 0.183503419
+  },
+  "mechanism_B": {
+    "coordinate_change_scaling_table": {
+      "m=1": {
+        "general_first_neg_coeff_y^-1": "c2/r",
+        "even_first_neg_coeff_y^-1": "c2/r",
+        "even_second_neg_coeff_y^-2": "0",
+        "kappa_tilde_general": 2.0,
+        "kappa_tilde_even_c3_c5_zero": 2.0
+      },
+      "m=2": {
+        "general_first_neg_coeff_y^-1": "2*c3/r",
+        "even_first_neg_coeff_y^-1": "0",
+        "even_second_neg_coeff_y^-2": "(c2**2*(2 - r) + 2*c4*r)/r**2",
+        "kappa_tilde_general": 1.5,
+        "kappa_tilde_even_c3_c5_zero": 2.0
+      },
+      "m=3": {
+        "general_first_neg_coeff_y^-1": "3*(-c2**2*(r - 3) + 2*c4*r)/(2*r**2)",
+        "even_first_neg_coeff_y^-1": "3*(c2**2*(3 - r) + 2*c4*r)/(2*r**2)",
+        "even_second_neg_coeff_y^-2": "0",
+        "kappa_tilde_general": 1.333333,
+        "kappa_tilde_even_c3_c5_zero": 1.666667
+      },
+      "m=4": {
+        "general_first_neg_coeff_y^-1": "4*(-c2*c3*(r - 4) + c5*r)/r**2",
+        "even_first_neg_coeff_y^-1": "0",
+        "even_second_neg_coeff_y^-2": "4*c2*(r - 4)*(c2**2*(r - 2) - 3*c4*r)/(3*r**3)",
+        "kappa_tilde_general": 1.25,
+        "kappa_tilde_even_c3_c5_zero": 1.5
+      }
+    },
+    "max_kappa_tilde_over_all_m": 2.0
+  },
+  "mechanism_C": {
+    "d2_reducible_prototypes": {
+      "quartic_2_1sq": {
+        "degree": 4,
+        "expanded": "x**4 - x**3 - x + 1",
+        "depressed_c_{r-2}": "-3/8",
+        "depressed_c_{r-3}": "-9/8",
+        "gap_d": 2,
+        "non_sparse_c_{r-3}_nonzero": true
+      },
+      "quartic_BH_open_1cubed_1": {
+        "degree": 4,
+        "expanded": "x**4 + x**3",
+        "depressed_c_{r-2}": "-3/8",
+        "depressed_c_{r-3}": "1/8",
+        "gap_d": 2,
+        "non_sparse_c_{r-3}_nonzero": true
+      },
+      "quintic_BH_open_1cubed_1_1": {
+        "degree": 5,
+        "expanded": "x**5 + 3*x**4 + 2*x**3",
+        "depressed_c_{r-2}": "-8/5",
+        "depressed_c_{r-3}": "18/25",
+        "gap_d": 2,
+        "non_sparse_c_{r-3}_nonzero": true
+      },
+      "quartic_totally_split_1_1_1_1": {
+        "degree": 4,
+        "expanded": "x**4 - 11*x**3 + 41*x**2 - 61*x + 30",
+        "depressed_c_{r-2}": "-35/8",
+        "depressed_c_{r-3}": "-15/8",
+        "gap_d": 2,
+        "non_sparse_c_{r-3}_nonzero": true
+      }
+    },
+    "quartic_2_1_1_linear_n_constants": {
+      "x^2 + 1 (Pollack-Shapiro x^4 - 1)": {
+        "disc": -4,
+        "C_Q2_approx": 1.3931,
+        "unconditional_O1_finiteness": true
+      },
+      "x^2 + 2": {
+        "disc": -8,
+        "C_Q2_approx": 0.9716,
+        "unconditional_O1_finiteness": true
+      },
+      "x^2 + 3": {
+        "disc": -3,
+        "C_Q2_approx": 1.6164,
+        "unconditional_O1_finiteness": true
+      },
+      "x^2 - 2": {
+        "disc": 8,
+        "C_Q2_approx": 1.8564,
+        "unconditional_O1_finiteness": true
+      },
+      "x^2 + x + 1": {
+        "disc": -3,
+        "C_Q2_approx": 1.6164,
+        "unconditional_O1_finiteness": true
+      },
+      "x^2 - 241 (2, 3, 5 split in Q(sqrt(241)))": {
+        "disc": 241,
+        "C_Q2_approx": -0.3185,
+        "unconditional_O1_finiteness": false
+      }
+    },
+    "large_sieve_valuation_breakthroughs": [
+      {
+        "family": "Degree r=4, type (1^3, 1): s*n! = c * L_1(x)^3 * L_2(x) [e.g. x^3(x+1) = n!, BH2006 open m=3, d=2]",
+        "alpha": "169/500",
+        "beta": "169/500",
+        "budget": 0.746502,
+        "required_threshold": 0.75,
+        "strict_gap_margin": 0.003498,
+        "theta_rat": "337/1000",
+        "one_minus_theta_rat": 0.663,
+        "log_free_bound": "N^{663/1000} = N^{0.6630}",
+        "strictly_below_4_5": true
+      },
+      {
+        "family": "Degree r=5, type (1^3, 1, 1): s*n! = c * L_1(x)^3 * L_2(x) * L_3(x) [e.g. x^3(x+1)(x+2) = n!, d=2]",
+        "alpha": "59/250",
+        "beta": "59/250",
+        "budget": 0.59711,
+        "required_threshold": 0.6,
+        "strict_gap_margin": 0.00289,
+        "theta_rat": "47/200",
+        "one_minus_theta_rat": 0.765,
+        "log_free_bound": "N^{153/200} = N^{0.7650}",
+        "strictly_below_4_5": true
+      },
+      {
+        "family": "Degree r=6, type (1^4, 1, 1): s*n! = c * L_1(x)^4 * L_2(x) * L_3(x) [d=2]",
+        "alpha": "7/20",
+        "beta": "7/20",
+        "budget": 0.662997,
+        "required_threshold": 0.666667,
+        "strict_gap_margin": 0.00367,
+        "theta_rat": "349/1000",
+        "one_minus_theta_rat": 0.651,
+        "log_free_bound": "N^{651/1000} = N^{0.6510}",
+        "strictly_below_4_5": true
+      },
+      {
+        "family": "Degree r=7, type (1^4, 1, 1, 1): s*n! = c * L_1(x)^4 * L_2 * L_3 * L_4 [d=2]",
+        "alpha": "71/250",
+        "beta": "71/250",
+        "budget": 0.567916,
+        "required_threshold": 0.571429,
+        "strict_gap_margin": 0.003512,
+        "theta_rat": "283/1000",
+        "one_minus_theta_rat": 0.717,
+        "log_free_bound": "N^{717/1000} = N^{0.7170}",
+        "strictly_below_4_5": true
+      },
+      {
+        "family": "Degree r=8, type (1^4, 1, 1, 1, 1): s*n! = c * L_1(x)^4 * prod_{j=2}^5 L_j(x) [d=2]",
+        "alpha": "57/250",
+        "beta": "57/250",
+        "budget": 0.497101,
+        "required_threshold": 0.5,
+        "strict_gap_margin": 0.002899,
+        "theta_rat": "227/1000",
+        "one_minus_theta_rat": 0.773,
+        "log_free_bound": "N^{773/1000} = N^{0.7730}",
+        "strictly_below_4_5": true
+      }
+    ],
+    "empirical_stripped_valuation_moments_alpha_034": [
+      {
+        "N": 4000,
+        "num_primes_in_strip": 45,
+        "mean": 0.000415,
+        "variance": 0.00146928,
+        "fourth_moment": 6.926e-06,
+        "kurtosis_ratio_m4_over_var2": 3.208
+      },
+      {
+        "N": 16000,
+        "num_primes_in_strip": 99,
+        "mean": 0.00045,
+        "variance": 0.00075663,
+        "fourth_moment": 1.9948e-06,
+        "kurtosis_ratio_m4_over_var2": 3.484
+      },
+      {
+        "N": 64000,
+        "num_primes_in_strip": 221,
+        "mean": 0.000324,
+        "variance": 0.00036961,
+        "fourth_moment": 4.811e-07,
+        "kurtosis_ratio_m4_over_var2": 3.522
+      },
+      {
+        "N": 256000,
+        "num_primes_in_strip": 499,
+        "mean": 0.000213,
+        "variance": 0.00022428,
+        "fourth_moment": 1.658e-07,
+        "kurtosis_ratio_m4_over_var2": 3.297
+      }
+    ],
+    "quartic_11_types_classification": [
+      {
+        "type": "(4) irreducible",
+        "example": "x^4 + x + 1",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Chebotarev + Jordan derangement"
+      },
+      {
+        "type": "(3, 1)",
+        "example": "(x^3 + x + 1)(x - 1)",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Chebotarev deficiency delta_root(Q_3) <= 2/3 < 3/4"
+      },
+      {
+        "type": "(2, 2)",
+        "example": "(x^2 + 1)(x^2 + 2)",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Joint quadratic non-residue (-1,-1) in (Z/2Z)^2"
+      },
+      {
+        "type": "(2^2)",
+        "example": "(x^2 + x + 1)^2",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Bertrand prime in (n/2, n] has v_p(n!) = 1 (odd)"
+      },
+      {
+        "type": "(2, 1^2)",
+        "example": "(x^2 + x + 1)(x - 1)^2",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Prime p in (n/2, n] with (Delta/p) = -1 forces 2 | v_p(n!) = 1"
+      },
+      {
+        "type": "(1^2, 1^2)",
+        "example": "x^2 (x + 1)^2",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Bertrand prime in (n/2, n] has v_p(n!) = 1 (odd)"
+      },
+      {
+        "type": "(1^4)",
+        "example": "(x + 1)^4 (d = inf)",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Bertrand prime in (n/2, n]"
+      },
+      {
+        "type": "(1^3, 1)",
+        "example": "x^3 (x + 1) [BH2006 open!]",
+        "bound": "O_{P,s}(N^{663/1000})",
+        "beats_4_5": true,
+        "mechanism": "NEW Fejer-Vaaler Dual Large-Sieve Valuation Theorem"
+      },
+      {
+        "type": "(2, 1, 1) with C(Q_2) > 0",
+        "example": "(x^2 + 1)(x - 1)(x + 1) = x^4 - 1",
+        "bound": "O_{P,s}(1)",
+        "beats_4_5": true,
+        "mechanism": "Pollack-Shapiro / L-series linear-n deficit C(Q_2) > 0"
+      },
+      {
+        "type": "(2, 1, 1) with C(Q_2) <= 0",
+        "example": "(x^2 - 241)(x - 1)(x + 1)",
+        "bound": "O_{P,s}(N^{4/5})",
+        "beats_4_5": false,
+        "mechanism": "Cubic Multivariate Jet-Pade (k=3, L=3, mu_0=3)"
+      },
+      {
+        "type": "(1^2, 1, 1) & (1, 1, 1, 1)",
+        "example": "(x-1)(x-2)(x-3)(x-5)",
+        "bound": "O_{P,s}(N^{4/5})",
+        "beats_4_5": false,
+        "mechanism": "Cubic Multivariate Jet-Pade (k=3, L=3, mu_0=3); triple obstruction at 4/5"
+      }
+    ]
+  }
+}

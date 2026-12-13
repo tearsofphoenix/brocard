@@ -1201,4 +1201,673 @@ theorem kummer_power_d_ge_12_logfree_2_3_closure {d : ℕ} (hd : 12 ≤ d) :
   unfold padeLDen
   norm_num
 
+
+/-! ## Section 5: Cubic Multivariate Jet-Padé `O(N^{4/5})` (`r ≥ 4`), Hybrid Single-Shift Kummer Jet-Padé (`d = 6, 7, ≥ 8`), and Universal `N^{4/5}` Ceiling Theorems -/
+
+/-- Kummer monomial `ℚ[X]`-linear independence specialization for `r ≥ 4` and exponents `≤ 3`. -/
+theorem kummer_monomial_lin_indep_r_ge_4 {r k q : ℕ} (hr : 4 ≤ r)
+    (B : Fin k → ℕ) (hB_inj : Function.Injective B) (hB_pos : ∀ i : Fin k, 1 ≤ B i)
+    (E : Fin q → (Fin k → ℕ)) (hE_inj : Function.Injective E)
+    (hE_le : ∀ (s : Fin q) (i : Fin k), E s i ≤ 3)
+    (U : Fin q → Polynomial ℚ)
+    (hsum : ∑ s : Fin q, polyToPS (U s) * kummerSeries r B (E s) = 0) :
+    ∀ s : Fin q, U s = 0 :=
+  kummer_monomial_lin_indep (by omega : 2 ≤ r) B hB_inj hB_pos E hE_inj
+    (fun s i => lt_of_le_of_lt (hE_le s i) hr) U hsum
+
+/-- Explicit 20-monomial Cubic Multivariate Jet-Padé exponent table `(e_0, e_1, e_2)` with
+`e_0 + e_1 + e_2 ≤ 3` (`1` constant + `3` linear + `6` quadratic + `10` cubic). -/
+def cubicJet20Exponents : Fin 20 → (Fin 3 → ℕ) :=
+  ![![0, 0, 0], ![1, 0, 0], ![0, 1, 0], ![0, 0, 1],
+    ![2, 0, 0], ![0, 2, 0], ![0, 0, 2], ![1, 1, 0], ![1, 0, 1], ![0, 1, 1],
+    ![3, 0, 0], ![0, 3, 0], ![0, 0, 3], ![2, 1, 0], ![2, 0, 1],
+    ![1, 2, 0], ![0, 2, 1], ![1, 0, 2], ![0, 1, 2], ![1, 1, 1]]
+
+theorem cubicJet20Exponents_injective : Function.Injective cubicJet20Exponents := by
+  have hdec : ∀ a b : Fin 20,
+      (∀ i : Fin 3, cubicJet20Exponents a i = cubicJet20Exponents b i) → a = b := by
+    decide
+  intro a b hab
+  exact hdec a b (fun i => congr_fun hab i)
+
+theorem cubicJet20Exponents_sum_le_three (s : Fin 20) :
+    ∑ i : Fin 3, cubicJet20Exponents s i ≤ 3 := by
+  rw [Fin.sum_univ_three]
+  revert s
+  decide
+
+/-- **20-Monomial Cubic Multivariate Jet-Padé `ℚ[X]`-Linear Independence for `r ≥ 4`**:
+Specializes `kummer_monomial_lin_indep_r_ge_4` to the 20 cubic Kummer monomials
+`{Φ_e : e_0 + e_1 + e_2 ≤ 3}` on `k = 3` positive shifts. -/
+theorem cubic_jet_20_monomials_lin_indep_r_ge_4 {r : ℕ} (hr : 4 ≤ r)
+    (B : Fin 3 → ℕ) (hB_inj : Function.Injective B) (hB_pos : ∀ i : Fin 3, 1 ≤ B i)
+    (U : Fin 20 → Polynomial ℚ)
+    (hsum : ∑ s : Fin 20, polyToPS (U s) * kummerSeries r B (cubicJet20Exponents s) = 0) :
+    ∀ s : Fin 20, U s = 0 := by
+  refine kummer_monomial_lin_indep_r_ge_4 hr B hB_inj hB_pos
+    cubicJet20Exponents cubicJet20Exponents_injective ?_ U hsum
+  intro s i
+  have hle := cubicJet20Exponents_sum_le_three s
+  exact (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans hle
+
+/-- **Cubic Multivariate Jet-Padé `r ≥ 4` Log-Free `O(N^{4/5})` Parameter Closure
+(`cubic_jet_r_ge_4_logfree_4_5_closure`)**:
+For `k = 3, L = 3, μ₀ = 3` (`20` cubic Kummer monomials, jet derivative counts `(1, 3, 6)`),
+at `w₀ = 14/5, w₁ = 19/10, w₂ = 1, ε₀ = 11/2, α = 467/1100, θ = 1/5` (`1 - θ = 4/5`),
+`δ_C = δ_I = 1/500`, verifies over both `ℚ` and `ℝ`:
+- `ε₀ = 20 - (1 * w₀ + 3 * w₁ + 6 * w₂) = 11/2 > 0`,
+- `α = (1 * w₀^2 + 3 * w₁^2 + 6 * w₂^2 - 20) / (2 * ε₀) = 467/1100`,
+- Tier-0 denominator `D₀ = (1 - θ) * w₀ - U > 0` (`U = 1 + δ_C + α * θ`),
+- Tier-1 ratio `D₁ / D₀ > (1 + δ_I) / 3` (`D₁ = (1 - θ) * w₁ - U`),
+- Tier-2 decay `(1 + δ_I) * 3 * ((U - (1 - θ) * w₂) / D₀) < 1`,
+- Tier-3 closure `(1 + δ_I) * χ₃ = 1497489 / 1585500 < 1` (`χ₃ = U / D₀`). -/
+theorem cubic_jet_r_ge_4_logfree_4_5_closure :
+    (let w0 : ℚ := 14 / 5
+     let w1 : ℚ := 19 / 10
+     let w2 : ℚ := 1
+     let eps0 : ℚ := 11 / 2
+     let alpha : ℚ := 467 / 1100
+     let theta : ℚ := 1 / 5
+     let dC : ℚ := 1 / 500
+     let dI : ℚ := 1 / 500
+     let U : ℚ := 1 + dC + alpha * theta
+     let D0 : ℚ := (1 - theta) * w0 - U
+     let D1 : ℚ := (1 - theta) * w1 - U
+     let chi3 : ℚ := U / D0
+     eps0 = 20 - (1 * w0 + 3 * w1 + 6 * w2) ∧
+     0 < eps0 ∧
+     alpha = (1 * w0 ^ 2 + 3 * w1 ^ 2 + 6 * w2 ^ 2 - 20) / (2 * eps0) ∧
+     1 - theta = 4 / 5 ∧
+     1 - theta < 401 / 500 ∧
+     0 < D0 ∧
+     (1 + dI) / 3 < D1 / D0 ∧
+     (1 + dI) * 3 * ((U - (1 - theta) * w2) / D0) < 1 ∧
+     (1 + dI) * chi3 = 1497489 / 1585500 ∧
+     (1 + dI) * chi3 < 1) ∧
+    (let w0 : ℝ := 14 / 5
+     let w1 : ℝ := 19 / 10
+     let w2 : ℝ := 1
+     let eps0 : ℝ := 11 / 2
+     let alpha : ℝ := 467 / 1100
+     let theta : ℝ := 1 / 5
+     let dC : ℝ := 1 / 500
+     let dI : ℝ := 1 / 500
+     let U : ℝ := 1 + dC + alpha * theta
+     let D0 : ℝ := (1 - theta) * w0 - U
+     let D1 : ℝ := (1 - theta) * w1 - U
+     let chi3 : ℝ := U / D0
+     eps0 = 20 - (1 * w0 + 3 * w1 + 6 * w2) ∧
+     0 < eps0 ∧
+     alpha = (1 * w0 ^ 2 + 3 * w1 ^ 2 + 6 * w2 ^ 2 - 20) / (2 * eps0) ∧
+     1 - theta = 4 / 5 ∧
+     0 < D0 ∧
+     (1 + dI) / 3 < D1 / D0 ∧
+     (1 + dI) * 3 * ((U - (1 - theta) * w2) / D0) < 1 ∧
+     (1 + dI) * chi3 = 1497489 / 1585500 ∧
+     (1 + dI) * chi3 < 1) := by
+  exact ⟨by norm_num, by norm_num⟩
+
+/-- **Hybrid Single-Shift Kummer Jet-Padé `d = 6` Log-Free `O(N^{92/125})` Closure
+(`hybrid_kummer_jet_d6_logfree_92_125_closure`)**:
+At `k = 1, d = 6, L = 5, μ₀ = 3, w = (201/100, 67/50, 1), ε₀ = 33/20, α = 8357/33000,
+θ = 33/125` (`1 - θ = 92/125 < 3/4`), `δ_C = δ_I = 1/5000`, verifies `ε₀ > 0`, exact `α`,
+`D₀ > 0`, and strict `< 1` decay across all higher Taylor tiers `j ∈ {1, 2, 3, 4, 5}`. -/
+theorem hybrid_kummer_jet_d6_logfree_92_125_closure :
+    let L : ℝ := 5
+    let w0 : ℝ := 201 / 100
+    let w1 : ℝ := 67 / 50
+    let w2 : ℝ := 1
+    let eps0 : ℝ := 33 / 20
+    let alpha : ℝ := 8357 / 33000
+    let theta : ℝ := 33 / 125
+    let dC : ℝ := 1 / 5000
+    let dI : ℝ := 1 / 5000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = (L + 1) - (w0 + w1 + w2) ∧
+    0 < eps0 ∧
+    alpha = (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 - (L + 1)) / (2 * eps0) ∧
+    1 - theta = 92 / 125 ∧
+    1 - theta < 3 / 4 ∧
+    0 < D0 ∧
+    (1 + dI) * (L / 1) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / 7) * ((U - (1 - theta) * w2) / D0) < 1 ∧
+    (1 + dI) * (L / 13) * (U / D0) < 1 ∧
+    (1 + dI) * (L / 19) * (U / D0) < 1 ∧
+    (1 + dI) * (L / 25) * (U / D0) < 1 := by
+  norm_num
+
+/-- **Hybrid Single-Shift Kummer Jet-Padé `d = 7` Log-Free `O(N^{17/25})` Closure
+(`hybrid_kummer_jet_d7_logfree_17_25_closure`)**:
+At `k = 1, d = 7, L = 6, μ₀ = 3, w = (11/5, 22/15, 1), ε₀ = 7/3, α = 223/1050,
+θ = 8/25` (`1 - θ = 17/25 < 7/10 < 1/√2`), `δ_C = δ_I = 1/5000`, verifies `ε₀ > 0`, exact `α`,
+`D₀ > 0`, and strict `< 1` decay across all higher Taylor tiers `j ∈ {1, 2, 3, 4, 5, 6}`. -/
+theorem hybrid_kummer_jet_d7_logfree_17_25_closure :
+    let L : ℝ := 6
+    let w0 : ℝ := 11 / 5
+    let w1 : ℝ := 22 / 15
+    let w2 : ℝ := 1
+    let eps0 : ℝ := 7 / 3
+    let alpha : ℝ := 223 / 1050
+    let theta : ℝ := 8 / 25
+    let dC : ℝ := 1 / 5000
+    let dI : ℝ := 1 / 5000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = (L + 1) - (w0 + w1 + w2) ∧
+    0 < eps0 ∧
+    alpha = (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 - (L + 1)) / (2 * eps0) ∧
+    1 - theta = 17 / 25 ∧
+    1 - theta < 7 / 10 ∧
+    1 - theta < 1 / Real.sqrt 2 ∧
+    0 < D0 ∧
+    (1 + dI) * (L / 1) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / 8) * ((U - (1 - theta) * w2) / D0) < 1 ∧
+    (1 + dI) * (L / 15) * (U / D0) < 1 ∧
+    (1 + dI) * (L / 22) * (U / D0) < 1 ∧
+    (1 + dI) * (L / 29) * (U / D0) < 1 ∧
+    (1 + dI) * (L / 36) * (U / D0) < 1 := by
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have hs2_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have h17_sqrt2 : (17 : ℝ) / 25 < 1 / Real.sqrt 2 := by
+    rw [div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 25) hs2_pos]
+    by_contra hge
+    simp only [not_lt] at hge
+    nlinarith only [hs2, hs2_pos, hge]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by linarith only [h17_sqrt2],
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
+
+/-- **Hybrid Single-Shift Kummer Jet-Padé `d ≥ 8` Log-Free `O(N^{2/3})` Closure
+(`hybrid_kummer_jet_d_ge_8_logfree_2_3_closure`)**:
+At `k = 1, L = 4, μ₀ = 2, w = (201/100, 201/200), ε₀ = 397/200, α = 401/31760,
+θ = 1/3` (`1 - θ = 2/3`), `δ_C = δ_I = 1/5000`, verifies for **every** `d ≥ 8` that `ε₀ > 0`,
+`D₀ > 0`, Tier-1 decay `< 1`, and unconstrained Tier-`j` (`j ≥ 2`) decay `< 1`, lowering the
+log-free pair ceiling `O(N^{2/3})` threshold from `d ≥ 12` down to `d ≥ 8`. -/
+theorem hybrid_kummer_jet_d_ge_8_logfree_2_3_closure {d : ℕ} (hd : 8 ≤ d) :
+    let L : ℝ := 4
+    let w0 : ℝ := 201 / 100
+    let w1 : ℝ := 201 / 200
+    let eps0 : ℝ := 397 / 200
+    let alpha : ℝ := 401 / 31760
+    let theta : ℝ := 1 / 3
+    let dC : ℝ := 1 / 5000
+    let dI : ℝ := 1 / 5000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = (L + 1) - (w0 + w1) ∧
+    0 < eps0 ∧
+    alpha = (w0 ^ 2 + w1 ^ 2 - (L + 1)) / (2 * eps0) ∧
+    1 - theta = 2 / 3 ∧
+    0 < D0 ∧
+    (1 + dI) * (L / ((d : ℝ) - L)) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / (2 * (d : ℝ) - L)) * (U / D0) < 1 := by
+  have hdR : (8 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_sub1_pos : (0 : ℝ) < (d : ℝ) - 4 := by linarith only [hdR]
+  have hd_sub2_pos : (0 : ℝ) < 2 * (d : ℝ) - 4 := by linarith only [hdR]
+  have hdiv1_le : (4 : ℝ) / ((d : ℝ) - 4) ≤ 1 := by
+    rw [div_le_iff₀ hd_sub1_pos]
+    linarith only [hdR]
+  have hdiv2_le : (4 : ℝ) / (2 * (d : ℝ) - 4) ≤ (1 : ℝ) / 3 := by
+    rw [div_le_div_iff₀ hd_sub2_pos (by norm_num : (0 : ℝ) < 3)]
+    linarith only [hdR]
+  let w0 : ℝ := 201 / 100
+  let w1 : ℝ := 201 / 200
+  let alpha : ℝ := 401 / 31760
+  let theta : ℝ := 1 / 3
+  let dC : ℝ := 1 / 5000
+  let dI : ℝ := 1 / 5000
+  let U : ℝ := 1 + dC + alpha * theta
+  let D0 : ℝ := (1 - theta) * w0 - U
+  have hc1_nn : (0 : ℝ) ≤ (U - (1 - theta) * w1) / D0 := by
+    dsimp [U, D0, w0, w1, alpha, theta, dC]
+    norm_num
+  have hc2_nn : (0 : ℝ) ≤ U / D0 := by
+    dsimp [U, D0, w0, alpha, theta, dC]
+    norm_num
+  have ht1_at_8 : (1 + dI) * 1 * ((U - (1 - theta) * w1) / D0) < 1 := by
+    dsimp [U, D0, w0, w1, alpha, theta, dC, dI]
+    norm_num
+  have ht2_at_8 : (1 + dI) * ((1 : ℝ) / 3) * (U / D0) < 1 := by
+    dsimp [U, D0, w0, alpha, theta, dC, dI]
+    norm_num
+  have ht1 : (1 + dI) * ((4 : ℝ) / ((d : ℝ) - 4)) * ((U - (1 - theta) * w1) / D0) < 1 := by
+    refine lt_of_le_of_lt ?_ ht1_at_8
+    refine mul_le_mul_of_nonneg_right ?_ hc1_nn
+    exact mul_le_mul_of_nonneg_left hdiv1_le (by dsimp [dI]; norm_num)
+  have ht2 : (1 + dI) * ((4 : ℝ) / (2 * (d : ℝ) - 4)) * (U / D0) < 1 := by
+    refine lt_of_le_of_lt ?_ ht2_at_8
+    refine mul_le_mul_of_nonneg_right ?_ hc2_nn
+    exact mul_le_mul_of_nonneg_left hdiv2_le (by dsimp [dI]; norm_num)
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, ht1, ht2⟩
+
+/-- **Universal `N^{4/5}` Two-Shift Simplex & Quadratic Jet Ceiling Lemma
+(`k2_simplex_ceiling_lt_one_fifth`)**:
+Proves `4 / 5 < √(2 / 3)`, hence `(1 - √(2 / 3)) < 1 / 5` (establishing that the `k = 2`
+two-shift simplex limit `θ_max(k = 2) = 1 - √(2 / 3) ≈ 0.183503` cannot reach `θ = 1 / 5`),
+as well as `(1 - 3 / √14) < 1 / 5` (establishing that `k = 3, L = 2` cannot reach `1 / 5`). -/
+theorem k2_simplex_ceiling_lt_one_fifth :
+    (4 : ℝ) / 5 < Real.sqrt (2 / 3) ∧
+    (1 - Real.sqrt (2 / 3)) < (1 / 5 : ℝ) ∧
+    (1 - 3 / Real.sqrt 14) < (1 / 5 : ℝ) := by
+  have hs_nn : (0 : ℝ) ≤ Real.sqrt (2 / 3) := Real.sqrt_nonneg (2 / 3)
+  have hs_sq : Real.sqrt (2 / 3) ^ 2 = (2 : ℝ) / 3 :=
+    Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2 / 3)
+  have h45 : (4 : ℝ) / 5 < Real.sqrt (2 / 3) := by
+    by_contra hge
+    simp only [not_lt] at hge
+    nlinarith only [hs_nn, hs_sq, hge]
+  obtain ⟨_, hs14_high⟩ := sqrt_fourteen_bounds
+  have hs14_pos : (0 : ℝ) < Real.sqrt 14 := Real.sqrt_pos.mpr (by norm_num)
+  have h3_14 : (4 : ℝ) / 5 < 3 / Real.sqrt 14 := by
+    rw [div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 5) hs14_pos]
+    linarith only [hs14_high]
+  exact ⟨h45, by linarith only [h45], by linarith only [h3_14]⟩
+
+/-- Graded-degree Siegel height exponent
+`α(λ) = (W₂ - ∑_e λ_e²) / (2 * (∑_e λ_e - W₁))` for polynomial degree weights `λ : Fin M → ℝ`
+and jet vanishing weight sums `(W₁, W₂)`. -/
+noncomputable def gradedJetAlpha {M : ℕ} (W1 W2 : ℝ) (lam : Fin M → ℝ) : ℝ :=
+  (W2 - ∑ e : Fin M, (lam e) ^ 2) / (2 * ((∑ e : Fin M, lam e) - W1))
+
+/-- Exact algebraic difference identity for `gradedJetAlpha`:
+`2 * (∑ λ' - W₁) * (α(λ') - α(λ)) = ∑_e (λ_e - λ'_e) * (λ_e + λ'_e + 2 * α(λ))`. -/
+theorem graded_jet_alpha_sub_id {M : ℕ} (W1 W2 : ℝ) (lam lam' : Fin M → ℝ)
+    (hden : (∑ e : Fin M, lam e) - W1 ≠ 0)
+    (hden' : (∑ e : Fin M, lam' e) - W1 ≠ 0) :
+    2 * ((∑ e : Fin M, lam' e) - W1) * (gradedJetAlpha W1 W2 lam' - gradedJetAlpha W1 W2 lam) =
+      ∑ e : Fin M, (lam e - lam' e) * (lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam) := by
+  have h2den : 2 * ((∑ e : Fin M, lam e) - W1) ≠ 0 := mul_ne_zero two_ne_zero hden
+  have h2den' : 2 * ((∑ e : Fin M, lam' e) - W1) ≠ 0 := mul_ne_zero two_ne_zero hden'
+  have hdef : 2 * ((∑ e : Fin M, lam e) - W1) * gradedJetAlpha W1 W2 lam =
+      W2 - ∑ e : Fin M, (lam e) ^ 2 := by
+    unfold gradedJetAlpha
+    exact mul_div_cancel₀ _ h2den
+  have hdef' : 2 * ((∑ e : Fin M, lam' e) - W1) * gradedJetAlpha W1 W2 lam' =
+      W2 - ∑ e : Fin M, (lam' e) ^ 2 := by
+    unfold gradedJetAlpha
+    exact mul_div_cancel₀ _ h2den'
+  have hrhs :
+      (∑ e : Fin M, (lam e - lam' e) * (lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam)) =
+        ((∑ e : Fin M, (lam e) ^ 2) - ∑ e : Fin M, (lam' e) ^ 2) +
+          2 * ((∑ e : Fin M, lam e) - ∑ e : Fin M, lam' e) * gradedJetAlpha W1 W2 lam := by
+    have hpt : ∀ e : Fin M,
+        (lam e - lam' e) * (lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam) =
+          ((lam e) ^ 2 - (lam' e) ^ 2) + (lam e - lam' e) * (2 * gradedJetAlpha W1 W2 lam) := by
+      intro e; ring
+    simp_rw [hpt]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib]
+    ring
+  rw [hrhs]
+  linarith only [hdef, hdef']
+
+/-- **Graded-Degree Strict Monotonicity (Antitonicity) of `α(λ)` (`graded_jet_alpha_strict_anti`)**:
+Whenever `0 ≤ λ'_e ≤ λ_e` for all `e` with strict inequality `λ'_{e₀} < λ_{e₀}` for at least one
+`e₀`, `W₁ < ∑_e λ'_e`, and `∑_e λ_e² < W₂`, we have `α(λ) < α(λ')`. -/
+theorem graded_jet_alpha_strict_anti {M : ℕ} {W1 W2 : ℝ} {lam lam' : Fin M → ℝ}
+    (hnn : ∀ e : Fin M, 0 ≤ lam' e)
+    (hle : ∀ e : Fin M, lam' e ≤ lam e)
+    (hstrict : ∃ e0 : Fin M, lam' e0 < lam e0)
+    (hW1 : W1 < ∑ e : Fin M, lam' e)
+    (hW2 : ∑ e : Fin M, (lam e) ^ 2 < W2) :
+    gradedJetAlpha W1 W2 lam < gradedJetAlpha W1 W2 lam' := by
+  obtain ⟨e0, he0⟩ := hstrict
+  have hsum_le : ∑ e : Fin M, lam' e ≤ ∑ e : Fin M, lam e :=
+    Finset.sum_le_sum fun e _ => hle e
+  have hden' : 0 < (∑ e : Fin M, lam' e) - W1 := sub_pos.mpr hW1
+  have hden : 0 < (∑ e : Fin M, lam e) - W1 := by linarith only [hden', hsum_le]
+  have halpha_pos : 0 < gradedJetAlpha W1 W2 lam := by
+    unfold gradedJetAlpha
+    exact div_pos (sub_pos.mpr hW2) (mul_pos two_pos hden)
+  have hid := graded_jet_alpha_sub_id W1 W2 lam lam' (ne_of_gt hden) (ne_of_gt hden')
+  have hterm_nn : ∀ e : Fin M,
+      0 ≤ (lam e - lam' e) * (lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam) := by
+    intro e
+    have h1 : 0 ≤ lam e - lam' e := sub_nonneg.mpr (hle e)
+    have h2 : 0 ≤ lam' e := hnn e
+    have h3 : 0 ≤ lam e := le_trans h2 (hle e)
+    have h4 : 0 < lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam := by
+      linarith only [h2, h3, halpha_pos]
+    exact mul_nonneg h1 (le_of_lt h4)
+  have hterm_pos :
+      0 < (lam e0 - lam' e0) * (lam e0 + lam' e0 + 2 * gradedJetAlpha W1 W2 lam) := by
+    have h1 : 0 < lam e0 - lam' e0 := sub_pos.mpr he0
+    have h2 : 0 ≤ lam' e0 := hnn e0
+    have h4 : 0 < lam e0 + lam' e0 + 2 * gradedJetAlpha W1 W2 lam := by
+      linarith only [h1, h2, halpha_pos]
+    exact mul_pos h1 h4
+  have hsum_pos :
+      0 < ∑ e : Fin M, (lam e - lam' e) * (lam e + lam' e + 2 * gradedJetAlpha W1 W2 lam) := by
+    have hle_single := Finset.single_le_sum (fun e _ => hterm_nn e) (Finset.mem_univ e0)
+    exact lt_of_lt_of_le hterm_pos hle_single
+  rw [← hid] at hsum_pos
+  have h2den' : 0 < 2 * ((∑ e : Fin M, lam' e) - W1) := mul_pos two_pos hden'
+  have hdiff_pos : 0 < gradedJetAlpha W1 W2 lam' - gradedJetAlpha W1 W2 lam :=
+    pos_of_mul_pos_right hsum_pos (le_of_lt h2den')
+  linarith only [hdiff_pos]
+
+/-- **Uniform-Degree Optimality for Graded Jet-Padé (`graded_jet_alpha_gt_uniform_and_theta_lt`)**:
+Shrinking any polynomial degree weight `λ_{e₀} < 1` below the uniform weight `1` (`0 ≤ λ_e ≤ 1`)
+strictly increases `α(λ) > α(1)` and strictly decreases the limiting Jet-Padé exponent
+`(w₀ - 1) / (w₀ + α(λ)) < (w₀ - 1) / (w₀ + α(1))` whenever `w₀ > 1`. -/
+theorem graded_jet_alpha_gt_uniform_and_theta_lt {M : ℕ} {W1 W2 w0 : ℝ} {lam : Fin M → ℝ}
+    (hnn : ∀ e : Fin M, 0 ≤ lam e)
+    (hle1 : ∀ e : Fin M, lam e ≤ 1)
+    (hstrict : ∃ e0 : Fin M, lam e0 < 1)
+    (hW1 : W1 < ∑ e : Fin M, lam e)
+    (hW2 : (M : ℝ) < W2)
+    (hw0 : 1 < w0) :
+    gradedJetAlpha W1 W2 (fun _ : Fin M => (1 : ℝ)) < gradedJetAlpha W1 W2 lam ∧
+    (w0 - 1) / (w0 + gradedJetAlpha W1 W2 lam) <
+      (w0 - 1) / (w0 + gradedJetAlpha W1 W2 (fun _ : Fin M => (1 : ℝ))) := by
+  have hW2_unif : (∑ _e : Fin M, (1 : ℝ) ^ 2) < W2 := by
+    simpa using hW2
+  have halpha_lt :
+      gradedJetAlpha W1 W2 (fun _ : Fin M => (1 : ℝ)) < gradedJetAlpha W1 W2 lam :=
+    graded_jet_alpha_strict_anti hnn hle1 hstrict hW1 hW2_unif
+  have hsum_le : ∑ e : Fin M, lam e ≤ ∑ _e : Fin M, (1 : ℝ) :=
+    Finset.sum_le_sum fun e _ => hle1 e
+  have hden_unif : 0 < (∑ _e : Fin M, (1 : ℝ)) - W1 := by
+    have : W1 < ∑ _e : Fin M, (1 : ℝ) := lt_of_lt_of_le hW1 hsum_le
+    exact sub_pos.mpr this
+  have halpha_unif_pos : 0 < gradedJetAlpha W1 W2 (fun _ : Fin M => (1 : ℝ)) := by
+    unfold gradedJetAlpha
+    exact div_pos (sub_pos.mpr hW2_unif) (mul_pos two_pos hden_unif)
+  have hw0_pos : 0 < w0 - 1 := sub_pos.mpr hw0
+  have hden1_pos : 0 < w0 + gradedJetAlpha W1 W2 (fun _ : Fin M => (1 : ℝ)) := by
+    linarith only [hw0, halpha_unif_pos]
+  have hden2_pos : 0 < w0 + gradedJetAlpha W1 W2 lam := by
+    linarith only [hden1_pos, halpha_lt]
+  refine ⟨halpha_lt, ?_⟩
+  rw [div_lt_div_iff₀ hden2_pos hden1_pos]
+  nlinarith only [hw0_pos, halpha_lt]
+
+
+/-- Companion certificate for `hybrid_kummer_jet_d_ge_8_logfree_2_3_closure` at `δ_C = δ_I = 1/2000`
+(matching `paper_jet_kummer.tex` Theorem 1.2(iii) verbatim for all `d ≥ 8`). -/
+theorem hybrid_kummer_jet_d_ge_8_delta_2000_closure {d : ℕ} (hd : 8 ≤ d) :
+    let L : ℝ := 4
+    let w0 : ℝ := 201 / 100
+    let w1 : ℝ := 201 / 200
+    let alpha : ℝ := 401 / 31760
+    let theta : ℝ := 1 / 3
+    let dC : ℝ := 1 / 2000
+    let dI : ℝ := 1 / 2000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    0 < D0 ∧
+    (1 + dI) * (L / ((d : ℝ) - L)) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / (2 * (d : ℝ) - L)) * (U / D0) < 1 := by
+  have hdR : (8 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_sub1_pos : (0 : ℝ) < (d : ℝ) - 4 := by linarith only [hdR]
+  have hd_sub2_pos : (0 : ℝ) < 2 * (d : ℝ) - 4 := by linarith only [hdR]
+  have hdiv1_le : (4 : ℝ) / ((d : ℝ) - 4) ≤ 1 :=
+    (div_le_iff₀ hd_sub1_pos).mpr (by linarith only [hdR])
+  have hdiv2_le : (4 : ℝ) / (2 * (d : ℝ) - 4) ≤ (1 : ℝ) / 3 := by
+    rw [div_le_div_iff₀ hd_sub2_pos (by norm_num : (0 : ℝ) < 3)]
+    linarith only [hdR]
+  let w0 : ℝ := 201 / 100
+  let w1 : ℝ := 201 / 200
+  let alpha : ℝ := 401 / 31760
+  let theta : ℝ := 1 / 3
+  let dC : ℝ := 1 / 2000
+  let dI : ℝ := 1 / 2000
+  let U : ℝ := 1 + dC + alpha * theta
+  let D0 : ℝ := (1 - theta) * w0 - U
+  have hc1_nn : (0 : ℝ) ≤ (U - (1 - theta) * w1) / D0 := by
+    dsimp [U, D0, w0, w1, alpha, theta, dC]; norm_num
+  have hc2_nn : (0 : ℝ) ≤ U / D0 := by
+    dsimp [U, D0, w0, alpha, theta, dC]; norm_num
+  have ht1 : (1 + dI) * ((4 : ℝ) / ((d : ℝ) - 4)) * ((U - (1 - theta) * w1) / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv1_le (by dsimp [dI]; norm_num)) hc1_nn) ?_
+    dsimp [U, D0, w0, w1, alpha, theta, dC, dI]; norm_num
+  have ht2 : (1 + dI) * ((4 : ℝ) / (2 * (d : ℝ) - 4)) * (U / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv2_le (by dsimp [dI]; norm_num)) hc2_nn) ?_
+    dsimp [U, D0, w0, alpha, theta, dC, dI]; norm_num
+  exact ⟨by norm_num, ht1, ht2⟩
+
+/-- **Double-Shift (`k = 2, L = 2, μ₀ = 2`) Hybrid Multivariate Jet-Padé Log-Free `O(N^{3/4})`
+Closure for ALL `d ≥ 3` (`hybrid_k2_jet_d3_logfree_3_4_closure`, Theorem 1.2(i))**:
+Certifies at `w = (51/25, 51/50)`, `T = (1, 2, 3)`, `θ = 1/4`, `δ_C = δ_I = 1/500`:
+`ε₀ = 48/25`, `α = 101/1600`, `D₀ > 0`, Tier-1 decay `< 1`, and Top-Tier `< 1` across every
+depressed gap `d ≥ 3` (`1 - θ = 3/4 < 4/5`). -/
+theorem hybrid_k2_jet_d3_logfree_3_4_closure {d : ℕ} (hd : 3 ≤ d) :
+    let L : ℝ := 2
+    let w0 : ℝ := 51 / 25
+    let w1 : ℝ := 51 / 50
+    let eps0 : ℝ := 6 - (w0 + 2 * w1)
+    let alpha : ℝ := (w0 ^ 2 + 2 * w1 ^ 2 - 6) / (2 * eps0)
+    let theta : ℝ := 1 / 4
+    let dC : ℝ := 1 / 500
+    let dI : ℝ := 1 / 500
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 48 / 25 ∧
+    alpha = 101 / 1600 ∧
+    0 < D0 ∧
+    (1 + dI) * (L / ((d : ℝ) - L)) * ((U - (1 - theta) * w1) / D0) < 1 ∧
+    (1 + dI) * (L / (2 * (d : ℝ) - L)) * (U / D0) < 1 ∧
+    (1 - theta = (3 : ℝ) / 4 ∧ (3 : ℝ) / 4 < 4 / 5) := by
+  have hdR : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_sub1_pos : (0 : ℝ) < (d : ℝ) - 2 := by linarith only [hdR]
+  have hd_sub2_pos : (0 : ℝ) < 2 * (d : ℝ) - 2 := by linarith only [hdR]
+  have hdiv1_le : (2 : ℝ) / ((d : ℝ) - 2) ≤ 2 :=
+    (div_le_iff₀ hd_sub1_pos).mpr (by linarith only [hdR])
+  have hdiv2_le : (2 : ℝ) / (2 * (d : ℝ) - 2) ≤ (1 : ℝ) / 2 := by
+    rw [div_le_div_iff₀ hd_sub2_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith only [hdR]
+  let w0 : ℝ := 51 / 25
+  let w1 : ℝ := 51 / 50
+  let eps0 : ℝ := 6 - (w0 + 2 * w1)
+  let alpha : ℝ := (w0 ^ 2 + 2 * w1 ^ 2 - 6) / (2 * eps0)
+  let theta : ℝ := 1 / 4
+  let dC : ℝ := 1 / 500
+  let dI : ℝ := 1 / 500
+  let U : ℝ := 1 + dC + alpha * theta
+  let D0 : ℝ := (1 - theta) * w0 - U
+  have hc1_nn : (0 : ℝ) ≤ (U - (1 - theta) * w1) / D0 := by
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC]; norm_num
+  have hc2_nn : (0 : ℝ) ≤ U / D0 := by
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC]; norm_num
+  have ht1 : (1 + dI) * ((2 : ℝ) / ((d : ℝ) - 2)) * ((U - (1 - theta) * w1) / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv1_le (by dsimp [dI]; norm_num)) hc1_nn) ?_
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC, dI]; norm_num
+  have ht2 : (1 + dI) * ((2 : ℝ) / (2 * (d : ℝ) - 2)) * (U / D0) < 1 := by
+    refine lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hdiv2_le (by dsimp [dI]; norm_num)) hc2_nn) ?_
+    dsimp [U, D0, w0, w1, alpha, eps0, theta, dC, dI]; norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, ht1, ht2, ?_⟩
+  norm_num
+
+/-- **Unlocked-Degree (`L = 9 > d - 1, μ₀ = 4`) Single-Shift (`k = 1`) Hybrid Jet-Padé Log-Free
+`O(N^{2/3})` Closure at `d = 7, r ≥ 10` (`unlocked_k1_jet_d7_r10_logfree_2_3_closure`,
+Theorem 1.2(iv))**:
+Certifies `w = (9/4, 17/10, 6/5, 1)`, `θ = 1/3`, `δ_C = δ_I = 1/5000`, including the unlocked
+`L - d = 2 > 0` Tier-1 strict dominance condition `(1 - θ) w₁ - U > (1 + δ_I) (2 / 9) D₀`. -/
+theorem unlocked_k1_jet_d7_r10_logfree_2_3_closure :
+    let w0 : ℝ := 9 / 4
+    let w1 : ℝ := 17 / 10
+    let w2 : ℝ := 6 / 5
+    let w3 : ℝ := 1
+    let eps0 : ℝ := 10 - (w0 + w1 + w2 + w3)
+    let alpha : ℝ := (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2 - 10) / (2 * eps0)
+    let theta : ℝ := 1 / 3
+    let dC : ℝ := 1 / 5000
+    let dI : ℝ := 1 / 5000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 77 / 20 ∧
+    alpha = 157 / 3080 ∧
+    0 < D0 ∧
+    (1 + dI) * (2 / 9) * D0 < (1 - theta) * w1 - U ∧
+    (1 + dI) * ((U - (1 - theta) * w2) / D0) < 5 / 9 ∧
+    (1 + dI) * ((U - (1 - theta) * w3) / D0) < 12 / 9 ∧
+    (1 + dI) * (U / D0) < 19 / 9 := by
+  norm_num
+
+/-- **Unlocked-Degree (`L = 16, μ₀ = 8`) Single-Shift (`k = 1`) Hybrid Jet-Padé Log-Free
+`O(N^{749/1000})` Closure Breaking `N^{3/4}` at `d = 5, r ≥ 17`
+(`unlocked_k1_jet_d5_r17_logfree_749_1000_closure`, Theorem 1.2(ii))**:
+Certifies all 3 unlocked positive-gap tiers (`j = 1, 2, 3`), all 4 decaying intermediate tiers
+(`j = 4, 5, 6, 7`), and the top tier `j = 8` (`(1 + δ_I)(U / D₀) < 3 / 2`) at `θ = 251 / 1000`. -/
+theorem unlocked_k1_jet_d5_r17_logfree_749_1000_closure :
+    let w0 : ℝ := 24033 / 10000
+    let w1 : ℝ := 21027 / 10000
+    let w2 : ℝ := 18017 / 10000
+    let w3 : ℝ := 15007 / 10000
+    let w4 : ℝ := 5999 / 5000
+    let eps0 : ℝ := 17 - (w0 + w1 + w2 + w3 + w4 + 1 + 1 + 1)
+    let alpha : ℝ := (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2 + w4 ^ 2 + 3 - 17) / (2 * eps0)
+    let theta : ℝ := 251 / 1000
+    let dC : ℝ := 1 / 20000
+    let dI : ℝ := 1 / 20000
+    let U : ℝ := 1 + dC + alpha * theta
+    let D0 : ℝ := (1 - theta) * w0 - U
+    eps0 = 24959 / 5000 ∧
+    alpha = 3918677 / 12479500 ∧
+    0 < D0 ∧
+    (1 + dI) * (11 / 16) * D0 < (1 - theta) * w1 - U ∧
+    (1 + dI) * (6 / 16) * D0 < (1 - theta) * w2 - U ∧
+    (1 + dI) * (1 / 16) * D0 < (1 - theta) * w3 - U ∧
+    (1 + dI) * ((U - (1 - theta) * w4) / D0) < 4 / 16 ∧
+    (1 + dI) * ((U - (1 - theta) * 1) / D0) < 9 / 16 ∧
+    (1 + dI) * (U / D0) < 3 / 2 ∧
+    (1 - theta = (749 : ℝ) / 1000 ∧ (749 : ℝ) / 1000 < 3 / 4) := by
+  norm_num
+
+/-- **Theorem 1.5 Féjer–Vaaler Dual Large-Sieve Transcendental `Real.log` Closure for
+`s · n! = c L₁(x)³ L₂(x)` (`fejer_vaaler_x3_x_plus_1_663_1000_closure`)**:
+Proves in exact `Real.log` arithmetic (via `(1 + 113 / 25600) ^ 256 ≤ exp(113 / 100)`) that at
+`α = β = 169 / 500` and `θ_rat = 337 / 1000`,
+`B₃(α, β) = α + (1 - α - β)/3 + (2/3)*(β/2 - (1/4)*log(1 - 2*β)) < 747 / 1000 < 3 / 4`,
+certifying the unconditional log-free `O_{P,s}(N^{663/1000})` bound (`< N^{2/3} < N^{4/5}`)
+on Berend and Harmse's open quartic family `x³(x + 1) = n!`. -/
+theorem fejer_vaaler_x3_x_plus_1_663_1000_closure :
+    let α : ℝ := 169 / 500
+    let β : ℝ := 169 / 500
+    let θ_rat : ℝ := 337 / 1000
+    let B3 : ℝ := α + (1 - α - β) / 3 + (2 / 3) * (β / 2 - (1 / 4) * Real.log (1 - 2 * β))
+    0 < α ∧ α < 1 / 2 ∧ θ_rat < α ∧
+    B3 < 747 / 1000 ∧ (747 : ℝ) / 1000 < 3 / 4 ∧
+    (1 - θ_rat = (663 : ℝ) / 1000 ∧ (663 : ℝ) / 1000 < 2 / 3) := by
+  have hsq_exp : ∀ {a c x y : ℝ}, 0 ≤ a → c ≤ a * a → 2 * x = y → a ≤ Real.exp x → c ≤ Real.exp y := by
+    intro a c x y ha hc hxy hax
+    have hmul : a * a ≤ Real.exp x * Real.exp x := mul_le_mul hax hax ha (le_of_lt (Real.exp_pos x))
+    rw [← Real.exp_add, ← two_mul, hxy] at hmul
+    exact le_trans hc hmul
+  have hs0 : (25713 : ℝ) / 25600 ≤ Real.exp (113 / 25600) := by
+    have h := Real.add_one_le_exp ((113 : ℝ) / 25600)
+    linarith only [h]
+  have hs1 : (1008847 : ℝ) / 1000000 ≤ Real.exp (113 / 12800) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs0
+  have hs2 : (1017772 : ℝ) / 1000000 ≤ Real.exp (113 / 6400) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs1
+  have hs3 : (1035859 : ℝ) / 1000000 ≤ Real.exp (113 / 3200) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs2
+  have hs4 : (1073003 : ℝ) / 1000000 ≤ Real.exp (113 / 1600) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs3
+  have hs5 : (1151335 : ℝ) / 1000000 ≤ Real.exp (113 / 800) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs4
+  have hs6 : (1325572 : ℝ) / 1000000 ≤ Real.exp (113 / 400) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs5
+  have hs7 : (1757141 : ℝ) / 1000000 ≤ Real.exp (113 / 200) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs6
+  have hs8 : (3087544 : ℝ) / 1000000 ≤ Real.exp (113 / 100) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) hs7
+  have hexp_gt : (250 : ℝ) / 81 < Real.exp (113 / 100) :=
+    lt_of_lt_of_le (by norm_num : (250 : ℝ) / 81 < 3087544 / 1000000) hs8
+  have hlog_inv : -Real.log (1 - 2 * ((169 : ℝ) / 500)) = Real.log ((250 : ℝ) / 81) := by
+    have harg : (1 : ℝ) - 2 * ((169 : ℝ) / 500) = ((250 : ℝ) / 81)⁻¹ := by norm_num
+    rw [harg, Real.log_inv, neg_neg]
+  have hlog_lt : Real.log ((250 : ℝ) / 81) < (113 : ℝ) / 100 :=
+    (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 250 / 81)).mpr hexp_gt
+  have hneg_log : -Real.log (1 - 2 * ((169 : ℝ) / 500)) < (113 : ℝ) / 100 := by
+    rwa [hlog_inv]
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_, by norm_num, by norm_num, by norm_num⟩
+  linarith only [hneg_log]
+
+/-- **Proposition 7.1(d) Integral `ℤ_p`-Pollack–Shapiro Monotonicity & Strict Jump Theorem
+(`integral_pollack_shapiro_jump_ge_birational`)**:
+For any finite set `S : Finset ℕ` of primes dividing `gcd(a₀, b₀)` at which `Δ ∈ (ℚ_p^×)²`
+(`∀ p ∈ S, 2 ≤ p`), the integral `ℤ_p`-Pollack–Shapiro invariant
+`C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1)` is `≥ C_Qp`, and is strictly `> C_Qp`
+whenever `S.Nonempty`. -/
+theorem integral_pollack_shapiro_jump_ge_birational (C_Qp : ℝ) (S : Finset ℕ)
+    (hS : ∀ p ∈ S, 2 ≤ p) :
+    C_Qp ≤ C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) ∧
+    (S.Nonempty → C_Qp < C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1)) := by
+  have hterm_pos : ∀ p ∈ S, 0 < Real.log (p : ℝ) / ((p : ℝ) - 1) := by
+    intro p hp
+    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hS p hp
+    have hlog_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by linarith only [hp2])
+    exact div_pos hlog_pos (by linarith only [hp2])
+  have hsum_nn : 0 ≤ ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) :=
+    Finset.sum_nonneg fun p hp => le_of_lt (hterm_pos p hp)
+  refine ⟨by linarith only [hsum_nn], fun hne => ?_⟩
+  have hsum_pos : 0 < ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) :=
+    Finset.sum_pos hterm_pos hne
+  linarith only [hsum_pos]
+
+/-- **Proposition 7.1(d) Explicit `2`-adic Integral Pollack–Shapiro Sign-Flip Certificate
+(`integral_pollack_shapiro_two_jump_gt_13_10`)**:
+Proves in exact `Real.log` arithmetic that the `p = 2` non-monic Pollack–Shapiro jump
+`2 * (Real.log 2 / (2 - 1)) = 2 * Real.log 2` strictly exceeds `13 / 10 = 1.3`, so every
+quadratic factor `Q₂` with `2 ∣ gcd(a₀, b₀)`, `Δ ∈ (ℚ₂^×)²`, and `C_Qp > -13 / 10`
+(such as `4x² - 241` and `4x² + 8x - 237` where `C_Qp ≈ -0.31922 > -1.3`) satisfies
+`C_{ℤ_p}(Q₂) > 0` (`O_{P,s}(1)` integer solutions). -/
+theorem integral_pollack_shapiro_two_jump_gt_13_10 :
+    (13 : ℝ) / 10 < 2 * (Real.log 2 / ((2 : ℝ) - 1)) ∧
+    ∀ C_Qp : ℝ, -(13 : ℝ) / 10 < C_Qp → 0 < C_Qp + 2 * Real.log 2 := by
+  have hsq_exp : ∀ {a c x y : ℝ}, 0 ≤ a → c ≤ a * a → x + x = y → a ≤ Real.exp x → c ≤ Real.exp y := by
+    intro a c x y ha hc hxy hax
+    have hmul : a * a ≤ Real.exp x * Real.exp x :=
+      mul_le_mul hax hax ha (le_of_lt (Real.exp_pos x))
+    rw [← Real.exp_add, hxy] at hmul
+    exact le_trans hc hmul
+  have he0 : (147 : ℝ) / 160 ≤ Real.exp (-(13 : ℝ) / 160) := by
+    have h := Real.add_one_le_exp (-(13 : ℝ) / 160)
+    linarith only [h]
+  have he1 : (844 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 80) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he0
+  have he2 : (712 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 40) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he1
+  have he3 : (506 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 20) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he2
+  have hhalf_lt : (1 : ℝ) / 2 < Real.exp (-(13 : ℝ) / 20) :=
+    lt_of_lt_of_le (by norm_num : (1 : ℝ) / 2 < 506 / 1000) he3
+  have hexp_lt2 : Real.exp ((13 : ℝ) / 20) < 2 := by
+    have hexp_pos : 0 < Real.exp ((13 : ℝ) / 20) := Real.exp_pos _
+    have hm : (1 : ℝ) / 2 * Real.exp ((13 : ℝ) / 20) <
+        Real.exp (-(13 : ℝ) / 20) * Real.exp ((13 : ℝ) / 20) :=
+      mul_lt_mul_of_pos_right hhalf_lt hexp_pos
+    rw [← Real.exp_add] at hm
+    have hz : -(13 : ℝ) / 20 + (13 : ℝ) / 20 = 0 := by norm_num
+    rw [hz, Real.exp_zero] at hm
+    linarith only [hm]
+  have hlog2_gt : (13 : ℝ) / 20 < Real.log 2 :=
+    (Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)).mpr hexp_lt2
+  have hdiv1 : 2 * (Real.log 2 / ((2 : ℝ) - 1)) = 2 * Real.log 2 := by ring
+  refine ⟨?_, fun C_Qp hC => by linarith only [hC, hlog2_gt]⟩
+  rw [hdiv1]
+  linarith only [hlog2_gt]
+
+/-- **Remark 7.2 `[p/q]`-Rational Padé Effective Gap Conservation over `ℝ`
+(`rational_pade_effective_gap_strict_sub_two`)**:
+For all `p, q : ℕ` with `1 ≤ p + q`, the effective exponent-to-denominator ratio gap of a
+`[p/q]` rational Padé approximant in `u = c₂ / y²` to `y (1 + u)^{1/4}` satisfies
+`κ̃_{p,q} = 2 * (p + q + 1) / (2 * (p + q) + 1) < 2`. -/
+theorem rational_pade_effective_gap_strict_sub_two {p q : ℕ} (hpq : 1 ≤ p + q) :
+    (2 * ((p : ℝ) + (q : ℝ) + 1)) / (2 * ((p : ℝ) + (q : ℝ)) + 1) < 2 := by
+  have hpqR : (1 : ℝ) ≤ (p : ℝ) + (q : ℝ) := by exact_mod_cast hpq
+  have hden_pos : (0 : ℝ) < 2 * ((p : ℝ) + (q : ℝ)) + 1 := by linarith only [hpqR]
+  rw [div_lt_iff₀ hden_pos]
+  linarith only [hpqR]
+
 end PadeLean

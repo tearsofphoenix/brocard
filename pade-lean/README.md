@@ -1,15 +1,21 @@
-# pade-lean: Complete 14-Module Lean 4 Formalization of `Theorems 1.1–1.5`, `Corollary 1.2`, and Post-`5/6` Jet-Padé / Kummer Breakthroughs
+# pade-lean: Complete 15-Module Lean 4 Formalization of `Theorems 1.1–1.5`, `Corollary 1.2`, and Post-`5/6` Multivariate Jet-Padé (`O(N^{4/5})`) / Hybrid Kummer (`d ≥ 6`) Breakthroughs
 
 This is a self-contained Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`) formalization proving the complete
 unconditional polynomial-factorial $O(N^{5/6})$ counting theorem (**Theorem 1.1**, **Corollary 1.2**,
 and **Proposition 2.1** in `paper_draft.tex`), the sparse depressed, near-power, and $k$-fold
 multifactorial regimes (**Theorems 1.2–1.5**, **Lemma 2.4**, and **Table 1 Rows 2–5**), and the
-core algebraic, differential-operator, and parameter-closure theorems of the post-$N^{5/6}$
-**Quadratic Multivariate Jet-Padé** ($O(N^{401/500})$ for $r \ge 3$) and **Single-Shift Kummer
-Power Padé** ($O(N^{2/3})$ for $d \ge 12$) breakthroughs.
+complete algebraic, differential-operator, parameter-closure, Liouville Taylor-contradiction, and
+end-to-end dyadic/cumulative counting pipeline of the post-$N^{5/6}$ breakthroughs (`paper_jet_kummer.tex`):
+- **Quadratic Multivariate Jet-Padé** ($k = 3, L = \mu_0 = 2$, $10$ Kummer monomials): log-free
+  $O(N^{401/500})$ and limiting exponent $3 / \sqrt{14}$ for all $\deg P = r \ge 3$;
+- **Cubic Multivariate Jet-Padé** ($k = 3, L = \mu_0 = 3$, $20$ Kummer monomials): exact log-free
+  **$O(N^{4/5})$** for all $\deg P = r \ge 4$, paired with the universal $N^{4/5}$ ceiling theorems
+  ($1 - \sqrt{2/3} < 1/5$ for $k = 2$ and coordinatewise strict antitonicity of $\alpha(\boldsymbol{\lambda})$);
+- **Hybrid Single-Shift Kummer Jet-Padé** ($k = 1$): log-free $O(N^{92/125})$ at $d = 6$,
+  $O(N^{17/25})$ ($< N^{1/\sqrt{2}}$) at $d = 7$, and exact log-free **$O(N^{2/3})$** for all $d \ge 8$.
 
-**Status: 14 modules (+ root `PadeLean.lean`), 281 machine-checked theorems (337 total declarations, 10,298 lines), zero `sorry` (`sorryAx`), zero custom axioms.**
-Running `#print axioms` across all 337 declarations reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`). Modules 1–2 (`WeightedSiegel.lean` and `SupportRestricted.lean`) also provide an independent Mathlib cross-check of the zero-dependency combinatorics and determinant proofs in `../Brocard.lean`.
+**Status: 15 modules (+ root `PadeLean.lean`), 320 machine-checked theorems (383 total declarations, 12,011 lines), zero `sorry` (`sorryAx`), zero custom axioms.**
+Running `#print axioms` across all 320 theorems reports only standard Lean kernel axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Top-Level End-to-End Main Theorems
 
@@ -33,9 +39,13 @@ theorem kummer_monomial_lin_indep {r k q : ℕ} (hr : 2 ≤ r)
     (U : Fin q → Polynomial ℚ)
     (hsum : ∑ s : Fin q, polyToPS (U s) * kummerSeries r B (E s) = 0) :
     ∀ s : Fin q, U s = 0
+
+-- End-to-end Cubic Multivariate Jet-Padé O(N^{4/5}) dyadic & cumulative pipeline for deg P ≥ 4 (PadeLean/JetEndToEnd.lean)
+theorem poly_factorial_r_ge_4_bound_4_5_end_to_end
+    (P : Polynomial ℤ) (hdeg4 : 4 ≤ P.natDegree) (s : ℤ) (hs : s ≠ 0) ...
 ```
 
-## Module & Theorem Map (14 Modules)
+## Module & Theorem Map (15 Modules)
 
 | # | Module | Lines | Thms / Decls | Paper / Breakthrough Reference | Key Machine-Checked Theorems |
 |---|---|---:|---:|---|---|
@@ -52,7 +62,8 @@ theorem kummer_monomial_lin_indep {r k q : ℕ} (hr : 2 ≤ r)
 | 11 | `PadeLean/Prop21EndToEnd.lean` | 1594 | 12 / 13 | End-to-end Lemma 2.3, Prop. 2.2 & Prop. 2.1 ($\kappa = 2$) | `pow_self_le_exp_mul_factorial`, `depressed_witness_properties`, `lemma23_simultaneous_approx`, `prop22_asymptotic_contradiction_m4`, `proposition_2_1_kappa2_end_to_end` |
 | 12 | `PadeLean/Theorem11Main.lean` | 756 | 19 / 23 | Full `Theorem 1.1`, `Corollary 1.2` & Bertrand closure | `monomial_factorial_no_solution_of_gt`, `tschirnhaus_depression_eval_id`, `theorem_1_1_main`, `theorem_1_1_poly_factorial_cumulative`, `corollary_1_2_brocard` |
 | 13 | `PadeLean/Theorems12To15.lean` | 901 | 36 / 52 | `Theorems 1.2–1.5`, Lemma 2.4 & Table 1 Rows 2–5 | `lemma24_alpha_eq`, `lemma24_L0_pos`, `lemma24_L0_gt_one`, `lemma24_chi0_lt`, `lemma24_linear_saving_lower_bound`, `table1_row2_closure`, `table1_row3_closure`, `table1_row4_d17_closure`, `table1_row4_theta_max_lower_bound`, `multifactorial_one_eq_factorial`, `multifactorial_quotient_telescoping`, `omegaMultifacReal_pow_r_bridge`, `factorial_le_multifactorial_pow`, `multifactorial_mod_kr_pigeonhole_tuple`, `linear_independent_omegaMultifacSeries` |
-| 14 | `PadeLean/JetKummerBreakthrough.lean` | 1204 | 32 / 40 | Post-$5/6$ Möbius contiguity, Quadratic Jet-Padé & Kummer Power Padé | `mobius_contiguity_rpow_identity`, `kummer_monomial_lin_indep`, `kummer_monomial_lin_indep_r_ge_3`, `quadratic_jet_10_monomials_lin_indep_r_ge_3`, `single_shift_kummer_power_lin_indep`, `jet_nagata_partial_commutation`, `jet_nagata_partial_commutation_kummer`, `quadratic_jet_r_ge_3_logfree_401_500_closure`, `kummer_power_d_ge_12_logfree_2_3_closure` |
+| 14 | `PadeLean/JetKummerBreakthrough.lean` | 1633 | 45 / 55 | Post-$5/6$ Möbius contiguity, Quadratic & Cubic ($O(N^{4/5})$) Jet-Padé, Hybrid Kummer ($d = 6, 7, \ge 8$), & Universal $N^{4/5}$ Ceiling | `mobius_contiguity_rpow_identity`, `kummer_monomial_lin_indep`, `quadratic_jet_10_monomials_lin_indep_r_ge_3`, `cubic_jet_20_monomials_lin_indep_r_ge_4`, `single_shift_kummer_power_lin_indep`, `jet_nagata_partial_commutation_kummer`, `quadratic_jet_r_ge_3_logfree_401_500_closure`, `cubic_jet_r_ge_4_logfree_4_5_closure`, `hybrid_kummer_jet_d6_logfree_92_125_closure`, `hybrid_kummer_jet_d7_logfree_17_25_closure`, `hybrid_kummer_jet_d_ge_8_logfree_2_3_closure`, `hybrid_kummer_jet_d_ge_8_delta_2000_closure`, `k2_simplex_ceiling_lt_one_fifth`, `graded_jet_alpha_strict_anti`, `graded_jet_alpha_gt_uniform_and_theta_lt` |
+| 15 | `PadeLean/JetEndToEnd.lean` | 1283 | 26 / 31 | Multivariate Taylor Liouville contradictions, $k$-shift & $k=1$ repulsion-to-dyadic counting, & Tschirnhaus/Bertrand bridges | `quadratic_jet_exact_taylor_id`, `cubic_jet_exact_taylor_id`, `jet_deg2_liouville_contradiction`, `jet_deg3_liouville_contradiction`, `jet_degL_liouville_contradiction`, `k_shift_repulsion_to_dyadic_bound`, `k1_pair_repulsion_to_dyadic_bound`, `dyadic_to_cumulative_rpow`, `quadratic_jet_dyadic_401_500_of_repulsion`, `cubic_jet_dyadic_4_5_of_repulsion`, `hybrid_kummer_d6_dyadic_92_125_of_repulsion`, `hybrid_kummer_d7_dyadic_17_25_of_repulsion`, `hybrid_kummer_d_ge_8_dyadic_2_3_of_repulsion`, `pure_shifted_power_no_large_solutions`, `monic_tschirnhaus_depression`, `poly_factorial_r_ge_4_bound_4_5_end_to_end`, `sparse_poly_factorial_k1_end_to_end` |
 
 ## Build & Verify
 

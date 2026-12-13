@@ -2,7 +2,7 @@ name: End-to-End Mathematical & Formal Verification
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, gemini/analytic-verification ]
   pull_request:
     branches: [ main ]
 
@@ -18,26 +18,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install SymPy
-        run: pip install sympy
-
-      - name: "[1/5] Run Exact Symbolic & Rational Audit Suite (9/9)"
+      - name: "[1/6] Run Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)"
         run: python3 verify_pade_m4.py
 
-      - name: "[2/5] Run Unified p-adic Haar & Baker Closure Audit (6/6)"
+      - name: "[2/6] Run Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)"
+        run: python3 verify_jet_kummer.py
+
+      - name: "[3/6] Run Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)"
         run: python3 verify_padic_baker.py
 
-      - name: Install Elan & Pure Lean 4.36.0 (Zero Mathlib Dependencies)
+      - name: Install Elan & Pure Lean 4.36.0 (Zero Mathlib Dependencies for Brocard.lean)
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: "[3/5] Build & Axiom-Audit Brocard.lean (101 Theorems, 0 sorry)"
+      - name: "[4/6] Build & Axiom-Audit Brocard.lean (131 Theorems, 0 sorry)"
         run: |
           lake build
           THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-          if [ "$THM_COUNT" -ne 101 ]; then
-            echo "ERROR: Expected 101 public theorems in Brocard.lean, found ${THM_COUNT}!"
+          if [ "$THM_COUNT" -ne 131 ]; then
+            echo "ERROR: Expected 131 public theorems in Brocard.lean, found ${THM_COUNT}!"
             exit 1
           fi
           AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -106,6 +106,36 @@ jobs:
           #print axioms Brocard.support_restricted_contradiction_ineq
           #print axioms Brocard.support_restricted_rho_lower_bound
           #print axioms Brocard.support_restricted_contradiction_ineq_rat
+          #print axioms Brocard.frey_odd_primitive_triple_id
+          #print axioms Brocard.frey_even_primitive_triple_id
+          #print axioms Brocard.frey_baker_closure_general
+          #print axioms Brocard.frey_baker_closure_certs_k1_to_6
+          #print axioms Brocard.richaud_degert_gap2_unit_id
+          #print axioms Brocard.richaud_degert_gap4_unit_id
+          #print axioms Brocard.pell_universal_base_sol
+          #print axioms Brocard.nagell_gap2_seed_bound
+          #print axioms Brocard.frey_weierstrass_completing_square_id
+          #print axioms Brocard.frey_two_torsion_unit_disc_id
+          #print axioms Brocard.elliptic_X0_24_four_torsion_pell_id
+          #print axioms Brocard.chebyshev_genus0_pell_id
+          #print axioms Brocard.isogeny_leaf_even_sq_sandwich
+          #print axioms Brocard.isogeny_quartic_pythagorean_id
+          #print axioms Brocard.gap2_fundamental_unit_v1_impossible
+          #print axioms Brocard.gap2_fundamental_unit_v2_no_neg1
+          #print axioms Brocard.gap4_fundamental_unit_no_norm_neg1
+          #print axioms Brocard.pell_mod_p_linearized_pow
+          #print axioms Brocard.pell_mod_p_neg_linearized_pow
+          #print axioms Brocard.gap4_seed_quadric_identities
+          #print axioms Brocard.frey_murty_mod_degree_closure_cert_35
+          #print axioms Brocard.waldschmidt_conj14_25_closure_cert_26
+          #print axioms Brocard.waldschmidt_conj14_25_brocard_exclusion
+          #print axioms Brocard.hybrid_k2_jet_d3_exact_3_4_cert
+          #print axioms Brocard.unlocked_k1_jet_d7_r10_exact_2_3_cert
+          #print axioms Brocard.unlocked_k1_jet_d5_r17_749_1000_cert
+          #print axioms Brocard.fejer_vaaler_x3_x_plus_1_663_1000_cert
+          #print axioms Brocard.nonmonic_zp_root_obstruction_mod_p
+          #print axioms Brocard.bivariate_completed_square_quartic_id
+          #print axioms Brocard.rational_pade_effective_gap_lt_two_nat
           EOF
           )"
           echo "$AXIOM_OUT"
@@ -114,7 +144,7 @@ jobs:
             exit 1
           fi
 
-      - name: "[4/5] Compile & Self-Test C Sieves"
+      - name: "[5/6] Compile & Self-Test C Sieves"
         run: |
           gcc -O3 -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
           DF2_OUT="$(./df_brocard_sieve_v2 1000000 4 14 28)"
@@ -135,12 +165,13 @@ jobs:
           echo "$OFF_OUT" | grep -q "Total survivors=61"
           gcc -O3 -pthread brocard_v2.c -o brocard_v2 -lm
 
-      - name: "[5/5] Clean LaTeX Build Audit (All 3 Manuscripts)"
+      - name: "[6/6] Clean LaTeX Build Audit (All 4 Manuscripts)"
         uses: xu-cheng/latex-action@v3
         with:
           root_file: |
             paper_draft.tex
-            paper_comp.tex
+            paper_jet_kummer.tex
             paper_padic_baker.tex
+            paper_comp.tex
           latexmk_use_lualatex: false
           args: -pdf -interaction=nonstopmode

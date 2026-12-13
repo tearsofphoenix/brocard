@@ -37,3 +37,4 @@ refs/
 __pycache__/
 *.pyc
 .DS_Store
+arxiv_jet_kummer.tar.gz
