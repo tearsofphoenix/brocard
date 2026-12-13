@@ -1,4 +1,16 @@
-# pade-lean: Complete 15-Module Lean 4 Formalization of `Theorems 1.1–1.5`, `Corollary 1.2`, and Post-`5/6` Multivariate Jet-Padé (`O(N^{4/5})`) / Hybrid Kummer (`d ≥ 6`) Breakthroughs
+# pade-lean: Lean 4 + Mathlib formalization of Theorem 1.1 / Corollary 1.2 (unconditional, end-to-end), plus ingredients and conditional reductions for the other bounds
+
+### Formalization scope (what Lean actually proves)
+
+| Result | Lean status |
+|---|---|
+| **Theorem 1.1** (`N^{5/6}`, every `P`, `deg P ≥ 2`) and **Corollary 1.2** (Brocard) | **Proved end-to-end, unconditionally**: `PadeLean.theorem_1_1_main`, `PadeLean.corollary_1_2_brocard`. `#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`. CI checks this on every push. |
+| Theorems 1.2–1.5 of `paper_draft.tex` | **Ingredients only** (`Theorems12To15.lean`). No end-to-end counting theorem; the bounds themselves are paper proofs. |
+| `paper_jet_kummer.tex` bounds (`N^{401/500}`, `N^{4/5}`, `N^{3/4}`, `N^{2/3}`, …) | **Conditional in Lean.** `JetEndToEnd.lean` proves the reduction *from* a repulsion bound (hypotheses `hrep_*`) to the counting bound. The repulsion bounds themselves are paper proofs, not formalized. A clean `#print axioms` does not make these results unconditional. |
+| abc / Szpiro / Baker "closures" (`Brocard.lean`, `paper_padic_baker.tex`, `paper_comp.tex`) | **Conditional**: the conjectural inequality is taken as a hypothesis. |
+
+None of the manuscripts has been refereed. "Audited" in this repository means machine or AI checks, not peer review.
+
 
 This is a self-contained Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`) formalization proving the complete
 unconditional polynomial-factorial $O(N^{5/6})$ counting theorem (**Theorem 1.1**, **Corollary 1.2**,
