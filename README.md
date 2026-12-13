@@ -4,7 +4,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25089816.svg)](https://doi.org/10.5281/zenodo.25089816)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Four referee-audited AMS-LaTeX research manuscripts (**83 pages total**, 0 warnings, 0 overfull hboxes), exact Python standard-library verification suites, dual-track zero-`sorry` **Lean 4.36.0** formalization (**460 machine-verified public theorems**: **131** in standalone zero-dependency `Brocard.lean` + **329** across 15 modules in Mathlib-backed `pade-lean/`), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
+Four AMS-LaTeX research manuscripts (not yet peer-reviewed; **83 pages total**, 0 warnings, 0 overfull hboxes), exact Python standard-library verification suites, dual-track zero-`sorry` **Lean 4.36.0** formalization (**460 machine-verified public theorems**: **131** in standalone zero-dependency `Brocard.lean` + **329** across 15 modules in Mathlib-backed `pade-lean/`), and high-performance ARM64 modular sieves for polynomial-factorial equations $s \cdot n! = P(x)$, $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$, and generalized Brocard–Ramanujan equations ($n! + 1 = m^2$, $n!_{(k)} + 1 = m^2$, $n!! + 1 = m^\ell$, and $n!! + a = m^2$).
 
 ## Summary of Main Results
 
@@ -21,6 +21,17 @@ Four referee-audited AMS-LaTeX research manuscripts (**83 pages total**, 0 warni
 | **Semistable Frey curve $E_n$ ($N(E_n)=n\#$) & closures** | $n \le 663$ (direct Baker) | **$\deg\phi_{n,\mathrm{opt}} \gg \frac{(n\#)\sqrt{n!}}{\vartheta(n)\log(64n!)}$; closes at $n \le 47$ (Frey–Baker), $n \le 34$ (Frey–Murty), $n \le 19$ (Lang–Waldschmidt)** | `paper_padic_baker.tex` Thms 1.7, 1.9 (`Brocard.lean` Parts 11–12) |
 | **Unconditional gap-2 & gap-4 Brocard exclusions** | none | **Rules out all $(p-1,p+1)$, proves $(5,7)$ unique $(2p-1,2p+1)$ pair, log-free $O(N^{3/4})$ pairs** | `paper_padic_baker.tex` Thm 1.8 (`Brocard.lean` Parts 11–12) |
 | **$n!! + 1 = m^2$ & Unified $p$-adic Haar / Baker Atlas** | $n < 10^5$ | **$10^{11}$ verification ($10^6\times$ record), exact $2$-adic & odd-prime Teichmüller–Fermat lifting, $k=1..6$ closure** | `paper_comp.tex` Thms 1.1–1.4, `paper_padic_baker.tex` Thms 1.1–1.6 |
+
+## Formalization scope (what Lean actually proves)
+
+| Result | Lean status |
+|---|---|
+| **Theorem 1.1** (`N^{5/6}`, every `P`, `deg P ≥ 2`) and **Corollary 1.2** (Brocard) | **Proved end-to-end, unconditionally**: `PadeLean.theorem_1_1_main`, `PadeLean.corollary_1_2_brocard`. `#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`. CI checks this on every push. |
+| Theorems 1.2–1.5 of `paper_draft.tex` | **Ingredients only** (`Theorems12To15.lean`). No end-to-end counting theorem; the bounds themselves are paper proofs. |
+| `paper_jet_kummer.tex` bounds (`N^{401/500}`, `N^{4/5}`, `N^{3/4}`, `N^{2/3}`, …) | **Conditional in Lean.** `JetEndToEnd.lean` proves the reduction *from* a repulsion bound (hypotheses `hrep_*`) to the counting bound. The repulsion bounds themselves are paper proofs, not formalized. A clean `#print axioms` does not make these results unconditional. |
+| abc / Szpiro / Baker "closures" (`Brocard.lean`, `paper_padic_baker.tex`, `paper_comp.tex`) | **Conditional**: the conjectural inequality is taken as a hypothesis. |
+
+None of the manuscripts has been refereed. "Audited" in this repository means machine or AI checks, not peer review.
 
 ## One-Click End-to-End Verification
 
@@ -44,6 +55,6 @@ cd pade-lean && lake build
 - `paper_padic_baker.tex` / `paper_padic_baker.pdf` (**26 pp.**) — *Unified $p$-adic Haar Obstruction Theory and Complete Baker Explicit $abc$ Closure for Multifactorial, Higher-Power, and Shifted Brocard Equations* (minimal semistable Frey curve $E_n$, unit-discriminant AGM periods & $\frac{1}{4}\log(n!)$ Faltings height, $4/6/8$ $2$-power isogeny graph, super-exponential modular-degree lower bound, Frey–Murty $n \le 34$ / Frey–Baker $n \le 47$ / Lang–Waldschmidt $n \le 19$ closures, and unconditional gap-2 / gap-4 large-prime-divisor exclusions).
 - `paper_comp.tex` / `paper_comp.pdf` (**9 pp.**) — *Brocard's Problem for Double and Multifactorials: Verification to $10^{11}$, Exact $2$-adic Obstructions, Effective-$abc$ Closure, and Formalization in Lean 4*.
 - `Brocard.lean` (**131 public theorems**, 8,334 lines, **zero external dependencies**, 0 `sorry`, 0 custom axioms) — Parts 1–12 covering $2$-adic & odd-prime lifting, weighted-box Siegel core, primitive Frey-triple Baker certificates ($k=1..6$), Richaud–Degert fundamental units, modular Pell linearized powers, $X_0(24)$ $4$-torsion Pell identity, Frey–Murty / Waldschmidt closure certificates, below-$4/5$ hybrid Kummer & Féjer–Vaaler certificates, non-monic $\mathbb{Z}_p$-root obstruction, completed-square quartic subalgebra, and $[p/q]$-Padé effective gap conservation.
-- `pade-lean/` (**15 modules, 329 public theorems**, Lean & Mathlib `v4.36.0`, 0 `sorry`, 0 custom axioms) — complete assumption-free end-to-end formalization of `paper_draft.tex` (`Theorem11Main.lean`, `Theorems12To15.lean`) and `paper_jet_kummer.tex` (`JetKummerBreakthrough.lean` [52 theorems], `JetEndToEnd.lean` [28 theorems]).
+- `pade-lean/` (**15 modules, 329 public theorems**, Lean & Mathlib `v4.36.0`, 0 `sorry`, 0 custom axioms) — unconditional end-to-end formalization of **Theorem 1.1 and Corollary 1.2** (`Theorem11Main.lean`). Ingredients of Theorems 1.2–1.5 (`Theorems12To15.lean`). For `paper_jet_kummer.tex`, a formalization of the reduction from the (unformalized) repulsion bounds to the counting bounds (`JetKummerBreakthrough.lean`, `JetEndToEnd.lean`). See *Formalization scope* below.
 - `ARXIV_METADATA.md` & `SUBMISSION_GUIDE.md` — Ready-to-paste arXiv submission metadata, MSC 2020 classes, archive filenames, and SHA-256 checksums for all 4 standalone `.tar.gz` bundles.
 - `post56_research/` — Reproducible frontier research suites (`frontier1_stewart_yu/`, `frontier2_frey_modular/`, `below_4_5/`, `track1_fuchsian/`, `track2_mobius_pade/`, `track3_frey_padic/`).

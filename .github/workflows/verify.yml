@@ -175,3 +175,46 @@ jobs:
             paper_comp.tex
           latexmk_use_lualatex: false
           args: -pdf -interaction=nonstopmode
+
+  pade-lean:
+    name: "pade-lean: build + axiom audit of Theorem 1.1 / Corollary 1.2"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib cache
+        working-directory: pade-lean
+        run: lake exe cache get
+
+      - name: Build pade-lean (fails on any error)
+        working-directory: pade-lean
+        run: |
+          lake build 2>&1 | tee build.log
+          if grep -q "declaration uses 'sorry'" build.log; then
+            echo "ERROR: sorry found in pade-lean"
+            exit 1
+          fi
+
+      - name: Axiom audit (only propext, Classical.choice, Quot.sound allowed)
+        working-directory: pade-lean
+        run: |
+          cat > AxiomAudit.lean <<'LEAN'
+          import PadeLean
+          #print axioms PadeLean.theorem_1_1_main
+          #print axioms PadeLean.corollary_1_2_brocard
+          #print axioms PadeLean.proposition_2_1_kappa2_end_to_end
+          LEAN
+          OUT="$(lake env lean AxiomAudit.lean)"
+          echo "$OUT"
+          N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
+          if [ "$N_OK" -ne 3 ]; then
+            echo "ERROR: unexpected axioms in the Theorem 1.1 chain"
+            exit 1
+          fi

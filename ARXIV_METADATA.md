@@ -30,7 +30,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   ```
 - **Comments**:
   ```text
-  21 pages, 2 tables. Pure formal power-series differential-algebraic proof; end-to-end zero-sorry Lean 4.36.0 formalization and pure-stdlib Python audit available at https://github.com/tearsofphoenix/brocard
+  21 pages, 2 tables. Pure formal power-series differential-algebraic proof; Theorem 1.1 and Corollary 1.2 are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only); Theorems 1.2-1.5 are not formalized end-to-end. Python audit available at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text
@@ -58,7 +58,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   ```
 - **Comments**:
   ```text
-  27 pages, 8 tables. Includes integral Z_p-Pollack-Shapiro O(1) finiteness criterion, 2D (z, W) Siegel G-function / Lauricella duality, zero-sorry Lean 4.36.0 formalization, and pure-stdlib Python audit at https://github.com/tearsofphoenix/brocard
+  27 pages, 8 tables. Includes integral Z_p-Pollack-Shapiro O(1) finiteness criterion, 2D (z, W) Siegel G-function / Lauricella duality, Lean 4.36.0 formalization of the reduction from the repulsion bounds to the counting bounds (the repulsion bounds themselves are not formalized), and pure-stdlib Python audit at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text
