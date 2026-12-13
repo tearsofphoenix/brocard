@@ -27,7 +27,7 @@ Four AMS-LaTeX research manuscripts (not yet peer-reviewed; **83 pages total**, 
 | Result | Lean status |
 |---|---|
 | **Theorem 1.1** (`N^{5/6}`, every `P`, `deg P ≥ 2`) and **Corollary 1.2** (Brocard) | **Proved end-to-end, unconditionally**: `PadeLean.theorem_1_1_main`, `PadeLean.corollary_1_2_brocard`. `#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`. CI checks this on every push. |
-| Theorems 1.2–1.5 of `paper_draft.tex` | **Ingredients only** (`Theorems12To15.lean`). No end-to-end counting theorem; the bounds themselves are paper proofs. |
+| Theorems 1.3–1.6 of `paper_draft.tex` (gap, near-power, uniform, multifactorial) | **Ingredients only** (`Theorems12To15.lean`). No end-to-end counting theorem; the bounds themselves are paper proofs. |
 | `paper_jet_kummer.tex` bounds (`N^{401/500}`, `N^{4/5}`, `N^{3/4}`, `N^{2/3}`, …) | **Conditional in Lean.** `JetEndToEnd.lean` proves the reduction *from* a repulsion bound (hypotheses `hrep_*`) to the counting bound. The repulsion bounds themselves are paper proofs, not formalized. A clean `#print axioms` does not make these results unconditional. |
 | abc / Szpiro / Baker "closures" (`Brocard.lean`, `paper_padic_baker.tex`, `paper_comp.tex`) | **Conditional**: the conjectural inequality is taken as a hypothesis. |
 
