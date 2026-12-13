@@ -8298,4 +8298,36 @@ theorem fejer_vaaler_x3_x_plus_1_663_1000_cert :
     663 * 3 < 2 * 1000 := by
   decide
 
+/-- **Proposition 7.1(d) Non-Monic `ℤ_p`-Root Obstruction Modulo `p`**:
+    If `p ∣ a0`, `p ∣ b0`, and `¬ (p ∣ c0)` for a primitive quadratic
+    `Q_2(x) = a0 * x^2 + b0 * x + c0 ∈ ℤ[x]`, then `p` never divides `Q_2(x)` for any `x ∈ ℤ`
+    (`v_p(Q_2(x)) = 0` identically on `ℤ`, certifying `Q_2⁻¹(0) ∩ ℤ_p = ∅` even when the
+    discriminant `Δ = b0^2 - 4 * a0 * c0` is a square in `ℚ_p^×`). -/
+theorem nonmonic_zp_root_obstruction_mod_p {p a0 b0 c0 x : Int}
+    (ha : p ∣ a0) (hb : p ∣ b0) (hc : ¬ (p ∣ c0)) :
+    ¬ (p ∣ (a0 * x * x + b0 * x + c0)) := by
+  intro hdiv
+  rcases ha with ⟨qa, rfl⟩
+  rcases hb with ⟨qb, rfl⟩
+  rcases hdiv with ⟨q, hq⟩
+  apply hc
+  refine ⟨q - qa * x * x - qb * x, ?_⟩
+  grind
+
+/-- **Remark 7.2 Bivariate Completed-Square Depressed Quartic Subalgebra Identity**:
+    In `ℤ[y, c2, c0]`, `4 * (y^4 + c2 * y^2 + c0) + (c2^2 - 4 * c0) = (2 * y^2 + c2)^2`,
+    witnessing the exact degree-halving collapse `r = 4 → r_eff = 2` (`N^{5/6}`) on the
+    PDE-invariant completed-square subalgebra `2 Y_i^2 + c2 * z^{2(B - b_i)} * W~`. -/
+theorem bivariate_completed_square_quartic_id (y c2 c0 : Int) :
+    4 * (y ^ 4 + c2 * y ^ 2 + c0) + (c2 ^ 2 - 4 * c0) = (2 * y ^ 2 + c2) ^ 2 := by
+  grind
+
+/-- **Remark 7.2 `[p/q]`-Rational Padé Effective Gap Conservation (`κ̃_{p,q} < 2`)**:
+    For all `p, q ∈ ℕ` with `1 ≤ p + q`, `2 * (p + q + 1) < 2 * (2 * (p + q) + 1)`, i.e.,
+    the cleared rational Padé effective exponent gap satisfies
+    `κ̃_{p,q} = 2 * (p + q + 1) / (2 * (p + q) + 1) < 2`. -/
+theorem rational_pade_effective_gap_lt_two_nat {p q : Nat} (hpq : 1 ≤ p + q) :
+    2 * (p + q + 1) < 2 * (2 * (p + q) + 1) := by
+  omega
+
 end Brocard

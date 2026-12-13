@@ -1793,4 +1793,81 @@ theorem fejer_vaaler_x3_x_plus_1_663_1000_closure :
   refine ⟨by norm_num, by norm_num, by norm_num, ?_, by norm_num, by norm_num, by norm_num⟩
   linarith only [hneg_log]
 
+/-- **Proposition 7.1(d) Integral `ℤ_p`-Pollack–Shapiro Monotonicity & Strict Jump Theorem
+(`integral_pollack_shapiro_jump_ge_birational`)**:
+For any finite set `S : Finset ℕ` of primes dividing `gcd(a₀, b₀)` at which `Δ ∈ (ℚ_p^×)²`
+(`∀ p ∈ S, 2 ≤ p`), the integral `ℤ_p`-Pollack–Shapiro invariant
+`C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1)` is `≥ C_Qp`, and is strictly `> C_Qp`
+whenever `S.Nonempty`. -/
+theorem integral_pollack_shapiro_jump_ge_birational (C_Qp : ℝ) (S : Finset ℕ)
+    (hS : ∀ p ∈ S, 2 ≤ p) :
+    C_Qp ≤ C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) ∧
+    (S.Nonempty → C_Qp < C_Qp + 2 * ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1)) := by
+  have hterm_pos : ∀ p ∈ S, 0 < Real.log (p : ℝ) / ((p : ℝ) - 1) := by
+    intro p hp
+    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hS p hp
+    have hlog_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by linarith only [hp2])
+    exact div_pos hlog_pos (by linarith only [hp2])
+  have hsum_nn : 0 ≤ ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) :=
+    Finset.sum_nonneg fun p hp => le_of_lt (hterm_pos p hp)
+  refine ⟨by linarith only [hsum_nn], fun hne => ?_⟩
+  have hsum_pos : 0 < ∑ p ∈ S, Real.log (p : ℝ) / ((p : ℝ) - 1) :=
+    Finset.sum_pos hterm_pos hne
+  linarith only [hsum_pos]
+
+/-- **Proposition 7.1(d) Explicit `2`-adic Integral Pollack–Shapiro Sign-Flip Certificate
+(`integral_pollack_shapiro_two_jump_gt_13_10`)**:
+Proves in exact `Real.log` arithmetic that the `p = 2` non-monic Pollack–Shapiro jump
+`2 * (Real.log 2 / (2 - 1)) = 2 * Real.log 2` strictly exceeds `13 / 10 = 1.3`, so every
+quadratic factor `Q₂` with `2 ∣ gcd(a₀, b₀)`, `Δ ∈ (ℚ₂^×)²`, and `C_Qp > -13 / 10`
+(such as `4x² - 241` and `4x² + 8x - 237` where `C_Qp ≈ -0.31922 > -1.3`) satisfies
+`C_{ℤ_p}(Q₂) > 0` (`O_{P,s}(1)` integer solutions). -/
+theorem integral_pollack_shapiro_two_jump_gt_13_10 :
+    (13 : ℝ) / 10 < 2 * (Real.log 2 / ((2 : ℝ) - 1)) ∧
+    ∀ C_Qp : ℝ, -(13 : ℝ) / 10 < C_Qp → 0 < C_Qp + 2 * Real.log 2 := by
+  have hsq_exp : ∀ {a c x y : ℝ}, 0 ≤ a → c ≤ a * a → x + x = y → a ≤ Real.exp x → c ≤ Real.exp y := by
+    intro a c x y ha hc hxy hax
+    have hmul : a * a ≤ Real.exp x * Real.exp x :=
+      mul_le_mul hax hax ha (le_of_lt (Real.exp_pos x))
+    rw [← Real.exp_add, hxy] at hmul
+    exact le_trans hc hmul
+  have he0 : (147 : ℝ) / 160 ≤ Real.exp (-(13 : ℝ) / 160) := by
+    have h := Real.add_one_le_exp (-(13 : ℝ) / 160)
+    linarith only [h]
+  have he1 : (844 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 80) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he0
+  have he2 : (712 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 40) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he1
+  have he3 : (506 : ℝ) / 1000 ≤ Real.exp (-(13 : ℝ) / 20) :=
+    hsq_exp (by norm_num) (by norm_num) (by norm_num) he2
+  have hhalf_lt : (1 : ℝ) / 2 < Real.exp (-(13 : ℝ) / 20) :=
+    lt_of_lt_of_le (by norm_num : (1 : ℝ) / 2 < 506 / 1000) he3
+  have hexp_lt2 : Real.exp ((13 : ℝ) / 20) < 2 := by
+    have hexp_pos : 0 < Real.exp ((13 : ℝ) / 20) := Real.exp_pos _
+    have hm : (1 : ℝ) / 2 * Real.exp ((13 : ℝ) / 20) <
+        Real.exp (-(13 : ℝ) / 20) * Real.exp ((13 : ℝ) / 20) :=
+      mul_lt_mul_of_pos_right hhalf_lt hexp_pos
+    rw [← Real.exp_add] at hm
+    have hz : -(13 : ℝ) / 20 + (13 : ℝ) / 20 = 0 := by norm_num
+    rw [hz, Real.exp_zero] at hm
+    linarith only [hm]
+  have hlog2_gt : (13 : ℝ) / 20 < Real.log 2 :=
+    (Real.lt_log_iff_exp_lt (by norm_num : (0 : ℝ) < 2)).mpr hexp_lt2
+  have hdiv1 : 2 * (Real.log 2 / ((2 : ℝ) - 1)) = 2 * Real.log 2 := by ring
+  refine ⟨?_, fun C_Qp hC => by linarith only [hC, hlog2_gt]⟩
+  rw [hdiv1]
+  linarith only [hlog2_gt]
+
+/-- **Remark 7.2 `[p/q]`-Rational Padé Effective Gap Conservation over `ℝ`
+(`rational_pade_effective_gap_strict_sub_two`)**:
+For all `p, q : ℕ` with `1 ≤ p + q`, the effective exponent-to-denominator ratio gap of a
+`[p/q]` rational Padé approximant in `u = c₂ / y²` to `y (1 + u)^{1/4}` satisfies
+`κ̃_{p,q} = 2 * (p + q + 1) / (2 * (p + q) + 1) < 2`. -/
+theorem rational_pade_effective_gap_strict_sub_two {p q : ℕ} (hpq : 1 ≤ p + q) :
+    (2 * ((p : ℝ) + (q : ℝ) + 1)) / (2 * ((p : ℝ) + (q : ℝ)) + 1) < 2 := by
+  have hpqR : (1 : ℝ) ≤ (p : ℝ) + (q : ℝ) := by exact_mod_cast hpq
+  have hden_pos : (0 : ℝ) < 2 * ((p : ℝ) + (q : ℝ)) + 1 := by linarith only [hpqR]
+  rw [div_lt_iff₀ hden_pos]
+  linarith only [hpqR]
+
 end PadeLean

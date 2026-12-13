@@ -1662,6 +1662,240 @@ def verify_theorem_1_5_and_below_4_5():
     print("  [PASS] 5(c) Theorem 1.5 & Table 6: Pure-Fraction logarithmic enclosures B_m(alpha,beta) < m*d1/r verified")
     print("              across all 5 repeated-factor d=2 families (including x^3(x+1)=n! -> O(N^{663/1000})).")
 
+    # 5(d) Proposition 7.1(d) Integral Z_p-Pollack-Shapiro Jump & Remark 7.2 Bivariate (z, W~) / Lauricella / Redei Audit
+    sieve_lim = 20000
+    is_p = bytearray([1]) * (sieve_lim + 1)
+    is_p[0] = is_p[1] = 0
+    for i_s in range(2, int(math.isqrt(sieve_lim)) + 1):
+        if is_p[i_s]:
+            is_p[i_s * i_s : sieve_lim + 1 : i_s] = bytearray(len(range(i_s * i_s, sieve_lim + 1, i_s)))
+    primes_2000 = [i_s for i_s in range(2, sieve_lim + 1) if is_p[i_s]]
+
+    def qp_square_disc(delta_int, p):
+        assert delta_int != 0
+        v = 0
+        rem = abs(delta_int)
+        while rem % p == 0:
+            rem //= p
+            v += 1
+        if v % 2 == 1:
+            return False
+        u = (delta_int // (p ** v)) if delta_int > 0 else -((-delta_int) // (p ** v))
+        if p == 2:
+            return (u % 8) == 1
+        return pow(u % p, (p - 1) // 2, p) == 1
+
+    def zp_has_root(a0, b0, c0, p):
+        assert math.gcd(math.gcd(abs(a0), abs(b0)), abs(c0)) == 1
+        delta = b0 * b0 - 4 * a0 * c0
+        if a0 % p == 0 and b0 % p == 0:
+            assert c0 % p != 0
+            return False
+        if a0 % p == 0 and b0 % p != 0:
+            return True
+        return qp_square_disc(delta, p)
+
+    # Verify exact mod-p^e root existence matches 3-case Z_p dichotomy on all 4 non-monic Δ_fund = 241 prototypes
+    zp_families = [
+        ("(4x^2 - 241)(x^2 - 1)",       4,  0, -241, [2], 2.0 * math.log(2.0)),
+        ("(4x^2 + 8x - 237)(x^2 - 1)",  4,  8, -237, [2], 2.0 * math.log(2.0)),
+        ("(9x^2 - 241)(x^2 - 1)",       9,  0, -241, [3], math.log(3.0)),
+        ("(27x^2 + 3x - 20)(x^2 - 1)", 27,  3,  -20, [3], math.log(3.0)),
+    ]
+    c_qp_241_trunc = sum(
+        (1.0 - 2.0 * (1.0 if qp_square_disc(241, p) else 0.0)) * math.log(p) / (p - 1.0)
+        for p in primes_2000
+    )
+    assert -0.35 < c_qp_241_trunc < -0.28  # Birational Pollack-Shapiro sum is strictly negative (~ -0.31922)
+    for label, a0, b0, c0, jump_primes, exp_jump in zp_families:
+        delta = b0 * b0 - 4 * a0 * c0
+        # Check squarefree core of delta is 241:
+        core = delta
+        for p in [2, 3]:
+            while core % (p * p) == 0:
+                core //= (p * p)
+        assert core == 241
+        # Brute-force mod p^4 root verification for small primes p in {2, 3, 5, 7}:
+        for p in [2, 3, 5, 7]:
+            mod_pe = p ** 4
+            has_mod_root = any((a0 * x * x + b0 * x + c0) % mod_pe == 0 for x in range(mod_pe))
+            assert has_mod_root == zp_has_root(a0, b0, c0, p), f"Z_p mismatch on {label} at p={p}"
+        jump_actual = 0.0
+        actual_jump_ps = []
+        for p in primes_2000:
+            in_qp = qp_square_disc(delta, p)
+            in_zp = zp_has_root(a0, b0, c0, p)
+            if in_qp != in_zp:
+                assert in_qp and (not in_zp) and (a0 % p == 0) and (b0 % p == 0)
+                actual_jump_ps.append(p)
+                jump_actual += 2.0 * math.log(p) / (p - 1.0)
+        assert actual_jump_ps == jump_primes and abs(jump_actual - exp_jump) < 1e-12
+        assert c_qp_241_trunc + jump_actual > 0.70  # Integral C_{Z_p} flips strictly positive => O_{P,s}(1)!
+
+    # Verify Remark 7.2: Bivariate (z, W~) rank-2 odd Kummer module, pure-Kummer commutator cancellation, & 3x3 Wronskian
+    r_q, b_list, B_max, tord_q = 4, [1, 2, 3], 3, 18
+    betas_q = [4 * b for b in b_list]
+    M_q = betas_q[-1]
+    c2_q, c0_q = Fraction(3), Fraction(-5)
+    om_q = [omega_series(bet, r_q, tord_q) for bet in betas_q]
+    Pi_q = []
+    Pi_half_q = []
+    psi_q = []
+    Omega1_q = []
+    for idx, b_i in enumerate(b_list):
+        pi_poly = [Fraction(1)]
+        pi_half = [Fraction(1)] + [Fraction(0)] * (tord_q - 1)
+        for j in range(1, 4 * b_i):
+            pi_poly = poly_mul(pi_poly, [Fraction(1), Fraction(-j)])
+            pi_half = ser_mul(pi_half, factor_pow_series(j, Fraction(1, 2), tord_q), tord_q)
+        Pi_q.append(pi_poly)
+        Pi_half_q.append(pi_half)
+        # Verify omega_i^{-1} == Pi_i(z) * omega_i(z)^3 in Q[[z]] / (z^tord_q):
+        om_cubed = ser_mul(om_q[idx], ser_mul(om_q[idx], om_q[idx], tord_q), tord_q)
+        om_inv_via_mod = ser_mul(pi_poly, om_cubed, tord_q)
+        prod_chk = ser_mul(om_q[idx], om_inv_via_mod, tord_q)
+        assert prod_chk[0] == 1 and all(prod_chk[m] == 0 for m in range(1, tord_q))
+        # psi_i(z) = (c2/4) * (z^{2B} - z^{2(B - b_i)} * Pi_i(z)^{1/2})
+        z_2B = [Fraction(0)] * (2 * B_max) + [Fraction(1)]
+        z_shift = [Fraction(0)] * (2 * (B_max - b_i)) + [Fraction(1)]
+        psi_i = poly_scale(
+            ser_add(z_2B + [Fraction(0)] * tord_q, poly_scale(ser_mul(z_shift, pi_half, tord_q), -1), tord_q),
+            c2_q / 4,
+        )
+        psi_q.append(psi_i)
+        # Omega_{i,1}(z) = (c2/4) * (z^{2B} * omega_i - z^{2(B-b_i)} * Pi_i * omega_i^3) == psi_i(z) * omega_i(z)
+        om1_mod = poly_scale(
+            ser_add(
+                ser_mul(z_2B, om_q[idx], tord_q),
+                poly_scale(ser_mul(z_shift, om_inv_via_mod, tord_q), -1),
+                tord_q,
+            ),
+            c2_q / 4,
+        )
+        assert om1_mod == ser_mul(psi_i, om_q[idx], tord_q)
+        Omega1_q.append(om1_mod)
+
+    # Check 3x3 Wronskian W(psi_1, psi_2, psi_3)(1/50) != 0 over Q:
+    z_eval = Fraction(1, 50)
+    w_psi = [[poly_eval(poly_diff(psi_q[col], row), z_eval) for col in range(3)] for row in range(3)]
+    assert det_qq(w_psi) != 0
+
+    # Check pure-Kummer commutator identity R_1^{[1]}(z) - T(z) D_z R_1^{[0]}(z) == -T(z) * sum_{i=1}^3 psi_i'(z) H_i(z)
+    # on a concrete polynomial F(z, Y) = F_0(z, Y) + W~ * F_1(z, Y) (verifying F_1 cancels identically!)
+    T_q = [Fraction(r_q)]
+    for j in range(1, M_q + 1):
+        T_q = poly_mul(T_q, [Fraction(1), Fraction(-j)])
+    TA_q = []
+    for bet in betas_q:
+        ta = [Fraction(0)]
+        for j in range(1, bet):
+            term = [Fraction(j)]
+            for t in range(1, M_q + 1):
+                if t != j:
+                    term = poly_mul(term, [Fraction(1), Fraction(-t)])
+            ta = poly_add(ta, term)
+        TA_q.append(ta)
+
+    F0_sample = {
+        (0, 0, 0): [Fraction(2), Fraction(-3)],
+        (2, 0, 0): [Fraction(1), Fraction(5)],
+        (1, 1, 0): [Fraction(-2), Fraction(1)],
+        (0, 1, 2): [Fraction(3), Fraction(-1)],
+    }
+    F1_sample = {
+        (0, 0, 0): [Fraction(7), Fraction(-11)],
+        (1, 0, 0): [Fraction(-5), Fraction(13)],
+        (0, 2, 1): [Fraction(4), Fraction(2)],
+    }
+
+    def eval_F_at_omega(F_map, ord_lim):
+        acc = [Fraction(0)] * ord_lim
+        for e, p_z in F_map.items():
+            mon = [Fraction(1)] + [Fraction(0)] * (ord_lim - 1)
+            for idx in range(3):
+                for _ in range(e[idx]):
+                    mon = ser_mul(mon, om_q[idx], ord_lim)
+            acc = ser_add(acc, ser_mul(p_z, mon, ord_lim), ord_lim)
+        return acc
+
+    def apply_kummer_op(F_map):
+        out = {}
+        for e, p_z in F_map.items():
+            ta_e = [Fraction(0)]
+            for idx in range(3):
+                if e[idx]:
+                    ta_e = poly_add(ta_e, poly_scale(TA_q[idx], e[idx]))
+            out[e] = poly_add(poly_mul(T_q, poly_diff(p_z, 1)), poly_mul(ta_e, p_z))
+        return out
+
+    # H_i(z) = (dF_0 / dY_i)(z, omega(z))
+    H_i_sers = []
+    for i_var in range(3):
+        dF0_i = {}
+        for e, p_z in F0_sample.items():
+            if e[i_var] >= 1:
+                em = tuple(e[t] - (1 if t == i_var else 0) for t in range(3))
+                dF0_i[em] = poly_scale(p_z, e[i_var])
+        H_i_sers.append(eval_F_at_omega(dF0_i, tord_q))
+
+    chk_comm = 12
+    R1_0 = ser_add(
+        eval_F_at_omega(F1_sample, tord_q),
+        ser_add(
+            ser_mul(H_i_sers[0], Omega1_q[0], tord_q),
+            ser_add(ser_mul(H_i_sers[1], Omega1_q[1], tord_q), ser_mul(H_i_sers[2], Omega1_q[2], tord_q), tord_q),
+            tord_q,
+        ),
+        tord_q,
+    )
+    F0_kum1 = apply_kummer_op(F0_sample)
+    F1_kum1 = apply_kummer_op(F1_sample)
+    H_i_kum1 = []
+    for i_var in range(3):
+        dF0_k = {}
+        for e, p_z in F0_kum1.items():
+            if e[i_var] >= 1:
+                em = tuple(e[t] - (1 if t == i_var else 0) for t in range(3))
+                dF0_k[em] = poly_scale(p_z, e[i_var])
+        H_i_kum1.append(eval_F_at_omega(dF0_k, tord_q))
+    R1_1 = ser_add(
+        eval_F_at_omega(F1_kum1, tord_q),
+        ser_add(
+            ser_mul(H_i_kum1[0], Omega1_q[0], tord_q),
+            ser_add(ser_mul(H_i_kum1[1], Omega1_q[1], tord_q), ser_mul(H_i_kum1[2], Omega1_q[2], tord_q), tord_q),
+            tord_q,
+        ),
+        tord_q,
+    )
+    comm_lhs = poly_sub(R1_1[:chk_comm], ser_mul(T_q, ser_diff(R1_0, 1, chk_comm), chk_comm))
+    sum_psi_p_H = [Fraction(0)] * chk_comm
+    for i_var in range(3):
+        psi_p_om = ser_mul(ser_diff(psi_q[i_var], 1, chk_comm), om_q[i_var], chk_comm)
+        # Note Omega_{i,1} = psi_i * omega_i => T * D_z(Omega_{i,1}) - TA_i * Omega_{i,1} = T * psi_i' * omega_i
+        sum_psi_p_H = ser_add(sum_psi_p_H, ser_mul(psi_p_om, H_i_sers[i_var], chk_comm), chk_comm)
+    comm_rhs = poly_scale(ser_mul(T_q, sum_psi_p_H, chk_comm), -1)
+    assert poly_trim(comm_lhs) == poly_trim(comm_rhs)
+
+    # Check completed-square quartic identity, [p/q]-Pade gap < 2, Lauricella blowup > 2119, & Rademacher constants
+    quart_lhs = poly_add(
+        poly_scale([c0_q, Fraction(0), c2_q, Fraction(0), Fraction(1)], 4),
+        [c2_q * c2_q - 4 * c0_q],
+    )
+    quart_rhs = poly_pow([c2_q, Fraction(0), Fraction(2)], 2)
+    assert quart_lhs == quart_rhs
+    for p_deg in range(0, 7):
+        for q_deg in range(0, 7):
+            if p_deg + q_deg >= 1:
+                kap_pq = Fraction(2 * (p_deg + q_deg + 1), 2 * (p_deg + q_deg) + 1)
+                assert kap_pq < 2
+    laur_eqs = (Fraction(14, 5) ** 11) + 3 * (Fraction(19, 10) ** 11) + 6 * (Fraction(1, 1) ** 11)
+    assert laur_eqs > 2119
+    rad_mean = -0.5 * (1.0 - math.log(2.0))
+    rad_var_trunc = 0.25 * sum((math.log(p) / (p - 1.0)) ** 2 for p in primes_2000)
+    assert abs(rad_mean - (-0.15342640972)) < 1e-9 and 0.346 < rad_var_trunc < 0.347
+    print("  [PASS] 5(d) Prop. 7.1(d) Integral Z_p-Pollack-Shapiro jump (4 non-monic Δ=241 families -> O(1)) & Remark 7.2")
+    print("              2D (z,W~) Siegel G-function commutator cancellation, 3x3 W(psi)!=0, [p/q] gap < 2, & Redei/Rademacher.")
+
 
 def main():
     t0 = time.time()

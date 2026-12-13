@@ -23,11 +23,11 @@ echo "[3/8] Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padi
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[4/8] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 128 theorems, 0 external deps)..."
+echo "[4/8] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 131 theorems, 0 external deps)..."
 lake build
 THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
-if [ "$THM_COUNT" -ne 128 ]; then
-  echo "ERROR: Expected 128 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
+if [ "$THM_COUNT" -ne 131 ]; then
+  echo "ERROR: Expected 131 public theorems in Brocard.lean, found ${THM_COUNT}!" >&2
   exit 1
 fi
 AXIOM_OUT="$(lake env lean --stdin <<'EOF'
@@ -143,6 +143,9 @@ import Brocard
 #print axioms Brocard.unlocked_k1_jet_d7_r10_exact_2_3_cert
 #print axioms Brocard.unlocked_k1_jet_d5_r17_749_1000_cert
 #print axioms Brocard.fejer_vaaler_x3_x_plus_1_663_1000_cert
+#print axioms Brocard.nonmonic_zp_root_obstruction_mod_p
+#print axioms Brocard.bivariate_completed_square_quartic_id
+#print axioms Brocard.rational_pade_effective_gap_lt_two_nat
 EOF
 )"
 echo "$AXIOM_OUT"
