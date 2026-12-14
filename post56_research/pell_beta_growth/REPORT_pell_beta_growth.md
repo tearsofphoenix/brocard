@@ -195,6 +195,9 @@ $$\mu(s) \;:=\; \max_{L \ge 0,\, \sum L_{\mathbf{b}} = 1}\;\min_{0 \le i \lt j \
 | `PadeLean.signHypercube_affine_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$、$\mathbf{c} \ne 0$ 及 $c_0 \in \mathbb{R}$，仿射超平面形式 $\sum_r c_r v_r + c_0$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點 | Lean 端到端 |
 | `PadeLean.signHypercube_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$ 及非零實係數 $\mathbf{c} \ne 0$，座標線性組合 $\sum_r c_r v_r$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點（布林形式見 `boolHypercube_hyperplane_nonzero_card_ge`） | Lean 端到端 |
 | `PadeLean.signHypercube_pair_diff_nonzero_card_eq` | 對一切 $s \ge 2$ 及 $i_0 \ne j_0$，成對差向量 $e_{i_0} - e_{j_0}$ 在 $\{-1, +1\}^s$ 上恰有 $2^{s-1}$ 個非零頂點（緊界達到） | Lean 端到端 |
+| `PadeLean.coprime_hypercube_splitting` | 對一切 $s \in \mathbb{N}$、$M \ge 1$ 與 $s$ 組互質分解 $M \mid A_r B_r$，$M$ 誘導 $\{0,1\}^s$ 上 $2^s$ 路兩兩互質正因子分拆 | Lean 端到端 |
+| `PadeLean.brocard_s_tuple_hypercube_splitting` | 對一切 $s$ 個 Brocard 解（$4 \le n_{r_0} \le n_r$），誘導 $(n_{r_0})!/4$ 之 $2^s$ 路兩兩互質分拆且所有有序切集乘積整除 $\gcd(A_i + 1, A_j)$ | Lean 端到端 |
+| `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` | 端到端連結 $s \ge 2$ 解簇分拆與極小極大定理：同時存在有序切集壓縮對數高度 $\log W \le \mu(s)\log((n_{r_0})!/4)$ 與質因數計數 $\omega(W) \le \mu(s)\omega((n_{r_0})!/4)$ | Lean 端到端 |
 
 ## 6. 固定小偶平移 $\beta = 6$ 直至 $n \le 10^7$ 之局部互反與視窗篩選極限（`probe_beta6_1e7.py`）
 

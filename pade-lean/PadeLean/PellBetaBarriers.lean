@@ -1920,6 +1920,402 @@ theorem boolHypercube_hyperplane_nonzero_card_ge {s : ℕ} (hs : 1 ≤ s)
 
 end SignHypercubeHyperplane
 
+/-! ### 9. General `s`-Tuple `2^s`-Way Pairwise-Coprime Splitting & End-to-End Cluster Cut-Weight Bounds -/
+
+section GeneralSTupleSplitting
+
+/-- Helper lemma: for a pairwise-coprime family `w : ι → ℕ` of positive integers, the number of
+distinct prime factors of `∏ i ∈ S, w i` equals `∑ i ∈ S, (w i).primeFactors.card`. -/
+theorem card_primeFactors_prod_of_pairwise_coprime {ι : Type*} [DecidableEq ι]
+    (S : Finset ι) (w : ι → ℕ)
+    (hpos : ∀ i ∈ S, 1 ≤ w i)
+    (hcop : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Nat.Coprime (w i) (w j)) :
+    (∏ i ∈ S, w i).primeFactors.card = ∑ i ∈ S, (w i).primeFactors.card := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    have hwa_ne : w a ≠ 0 := by
+      have := hpos a (Finset.mem_insert_self a s); omega
+    have hprod_pos : 0 < ∏ i ∈ s, w i :=
+      Finset.prod_pos fun i hi => by have := hpos i (Finset.mem_insert_of_mem hi); omega
+    have hprod_ne : (∏ i ∈ s, w i) ≠ 0 := Nat.pos_iff_ne_zero.mp hprod_pos
+    have hcop_as : Nat.Coprime (w a) (∏ i ∈ s, w i) :=
+      Nat.Coprime.prod_right fun i hi =>
+        hcop a (Finset.mem_insert_self a s) i (Finset.mem_insert_of_mem hi) (fun h => ha (h ▸ hi))
+    rw [Nat.primeFactors_mul hwa_ne hprod_ne,
+      Finset.card_union_of_disjoint hcop_as.disjoint_primeFactors]
+    rw [ih (fun i hi => hpos i (Finset.mem_insert_of_mem hi))
+      (fun i hi j hj hij =>
+        hcop i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj) hij)]
+
+/-- **General `2^s`-Way Pairwise-Coprime Hypercube Splitting Theorem**:
+For every `s : ℕ`, positive integer `M ≥ 1`, and `s` coprime factor pairs `(A r, B r)` with
+`M ∣ A r * B r`, `M` splits into `2^s` positive pairwise-coprime factors `w : (Fin s → Bool) → ℕ`
+whose coordinate half-cube products divide `A r` (on `b r = false`) and `B r` (on `b r = true`). -/
+theorem coprime_hypercube_splitting :
+    ∀ {s : ℕ} {M : ℕ}, 1 ≤ M →
+      ∀ (A B : Fin s → ℕ),
+        (∀ r, Nat.Coprime (A r) (B r)) →
+        (∀ r, M ∣ A r * B r) →
+        ∃ w : (Fin s → Bool) → ℕ,
+          (∀ b, 1 ≤ w b) ∧
+          (∀ b c, b ≠ c → Nat.Coprime (w b) (w c)) ∧
+          (∏ b : Fin s → Bool, w b) = M ∧
+          (∀ r : Fin s,
+            (∏ b ∈ Finset.univ.filter (fun b : Fin s → Bool => b r = false), w b) ∣ A r) ∧
+          (∀ r : Fin s,
+            (∏ b ∈ Finset.univ.filter (fun b : Fin s → Bool => b r = true), w b) ∣ B r)
+  | 0, M, hM, A, B, _, _ => by
+    refine ⟨fun _ => M, fun _ => hM, ?_, ?_, fun r => Fin.elim0 r, fun r => Fin.elim0 r⟩
+    · intro b c hne
+      exact absurd (Subsingleton.elim b c) hne
+    · simp
+  | s + 1, M, hM, A, B, hcop, hdvd => by
+    let M0 : ℕ := Nat.gcd M (A 0)
+    let M1 : ℕ := Nat.gcd M (B 0)
+    have hM_split : M = M0 * M1 :=
+      eq_gcd_mul_gcd_of_coprime_of_dvd_mul (hcop 0) (hdvd 0)
+    have hM0_pos : 1 ≤ M0 := by
+      by_contra h0
+      have : M0 = 0 := by omega
+      rw [this, Nat.zero_mul] at hM_split
+      omega
+    have hM1_pos : 1 ≤ M1 := by
+      by_contra h0
+      have : M1 = 0 := by omega
+      rw [this, Nat.mul_zero] at hM_split
+      omega
+    have hM0_dvd_A0 : M0 ∣ A 0 := Nat.gcd_dvd_right M (A 0)
+    have hM1_dvd_B0 : M1 ∣ B 0 := Nat.gcd_dvd_right M (B 0)
+    have hM0_dvd_M : M0 ∣ M := Nat.gcd_dvd_left M (A 0)
+    have hM1_dvd_M : M1 ∣ M := Nat.gcd_dvd_left M (B 0)
+    have hcop_M0_M1 : Nat.Coprime M0 M1 :=
+      coprime_of_dvd_of_dvd (hcop 0) hM0_dvd_A0 hM1_dvd_B0
+    obtain ⟨w0, hw0_pos, hw0_cop, hw0_prod, hw0_A, hw0_B⟩ :=
+      coprime_hypercube_splitting hM0_pos (fun r : Fin s => A r.succ) (fun r : Fin s => B r.succ)
+        (fun r => hcop r.succ) (fun r => dvd_trans hM0_dvd_M (hdvd r.succ))
+    obtain ⟨w1, hw1_pos, hw1_cop, hw1_prod, hw1_A, hw1_B⟩ :=
+      coprime_hypercube_splitting hM1_pos (fun r : Fin s => A r.succ) (fun r : Fin s => B r.succ)
+        (fun r => hcop r.succ) (fun r => dvd_trans hM1_dvd_M (hdvd r.succ))
+    let tail : (Fin (s + 1) → Bool) → (Fin s → Bool) := fun b r => b r.succ
+    let w : (Fin (s + 1) → Bool) → ℕ := fun b =>
+      if b 0 = false then w0 (tail b) else w1 (tail b)
+    have hw_pos : ∀ b, 1 ≤ w b := by
+      intro b
+      dsimp [w]
+      split_ifs
+      · exact hw0_pos (tail b)
+      · exact hw1_pos (tail b)
+    have hw0_dvd_M0 : ∀ b', w0 b' ∣ M0 := fun b' => by
+      rw [← hw0_prod]
+      exact Finset.dvd_prod_of_mem w0 (Finset.mem_univ b')
+    have hw1_dvd_M1 : ∀ b', w1 b' ∣ M1 := fun b' => by
+      rw [← hw1_prod]
+      exact Finset.dvd_prod_of_mem w1 (Finset.mem_univ b')
+    have hw_cop : ∀ b c, b ≠ c → Nat.Coprime (w b) (w c) := by
+      intro b c hne
+      dsimp [w]
+      cases hb0 : b 0 <;> cases hc0 : c 0
+      · simp only [↓reduceIte]
+        apply hw0_cop
+        intro htail
+        apply hne
+        funext i
+        refine Fin.cases ?_ ?_ i
+        · rw [hb0, hc0]
+        · intro r; exact congrFun htail r
+      · simp only [↓reduceIte, Bool.true_eq_false]
+        exact coprime_of_dvd_of_dvd hcop_M0_M1 (hw0_dvd_M0 (tail b)) (hw1_dvd_M1 (tail c))
+      · simp only [↓reduceIte, Bool.true_eq_false]
+        exact (coprime_of_dvd_of_dvd hcop_M0_M1 (hw0_dvd_M0 (tail c)) (hw1_dvd_M1 (tail b))).symm
+      · simp only [↓reduceIte, Bool.true_eq_false]
+        apply hw1_cop
+        intro htail
+        apply hne
+        funext i
+        refine Fin.cases ?_ ?_ i
+        · rw [hb0, hc0]
+        · intro r; exact congrFun htail r
+    -- Reindexing helper for any predicate `P : (Fin s → Bool) → Prop` on the tail
+    have hprod_false :
+        ∀ (P : (Fin s → Bool) → Prop) [DecidablePred P],
+          (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = false ∧ P (tail b)), w b) =
+            ∏ b' ∈ Finset.univ.filter P, w0 b' := by
+      intro P _
+      let emb : (Fin s → Bool) → (Fin (s + 1) → Bool) := fun b' => Fin.cons false b'
+      have hemb_inj : Function.Injective emb := by
+        intro a b h
+        funext r
+        have := congrFun h r.succ
+        simpa [emb] using this
+      have hset :
+          Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = false ∧ P (tail b)) =
+            (Finset.univ.filter P).image emb := by
+        ext b
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        constructor
+        · rintro ⟨hb0, hP⟩
+          refine ⟨tail b, hP, ?_⟩
+          funext i
+          refine Fin.cases ?_ ?_ i
+          · simpa [emb] using hb0.symm
+          · intro r; simp [emb, tail]
+        · rintro ⟨b', hP, rfl⟩
+          refine ⟨by simp [emb], ?_⟩
+          have htail : tail (emb b') = b' := by funext r; simp [emb, tail]
+          rw [htail]; exact hP
+      rw [hset, Finset.prod_image (fun a _ b _ h => hemb_inj h)]
+      refine Finset.prod_congr rfl fun b' _ => ?_
+      have htail : tail (emb b') = b' := by funext r; simp [emb, tail]
+      simp [w, emb, htail]
+    have hprod_true :
+        ∀ (P : (Fin s → Bool) → Prop) [DecidablePred P],
+          (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true ∧ P (tail b)), w b) =
+            ∏ b' ∈ Finset.univ.filter P, w1 b' := by
+      intro P _
+      let emb : (Fin s → Bool) → (Fin (s + 1) → Bool) := fun b' => Fin.cons true b'
+      have hemb_inj : Function.Injective emb := by
+        intro a b h
+        funext r
+        have := congrFun h r.succ
+        simpa [emb] using this
+      have hset :
+          Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true ∧ P (tail b)) =
+            (Finset.univ.filter P).image emb := by
+        ext b
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        constructor
+        · rintro ⟨hb0, hP⟩
+          refine ⟨tail b, hP, ?_⟩
+          funext i
+          refine Fin.cases ?_ ?_ i
+          · simpa [emb] using hb0.symm
+          · intro r; simp [emb, tail]
+        · rintro ⟨b', hP, rfl⟩
+          refine ⟨by simp [emb], ?_⟩
+          have htail : tail (emb b') = b' := by funext r; simp [emb, tail]
+          rw [htail]; exact hP
+      rw [hset, Finset.prod_image (fun a _ b _ h => hemb_inj h)]
+      refine Finset.prod_congr rfl fun b' _ => ?_
+      have htail : tail (emb b') = b' := by funext r; simp [emb, tail]
+      simp [w, emb, htail]
+    have hprod_0_false :
+        (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = false), w b) = M0 := by
+      have h := hprod_false (fun _ => True)
+      simpa [hw0_prod] using h
+    have hprod_0_true :
+        (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true), w b) = M1 := by
+      have h := hprod_true (fun _ => True)
+      simpa [hw1_prod] using h
+    have hw_prod : (∏ b : Fin (s + 1) → Bool, w b) = M := by
+      have hpart :=
+        Finset.prod_filter_mul_prod_filter_not (Finset.univ : Finset (Fin (s + 1) → Bool))
+          (fun b => b 0 = false) w
+      have hnot :
+          (Finset.univ.filter (fun b : Fin (s + 1) → Bool => ¬ b 0 = false)) =
+            Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true) := by
+        ext b; simp
+      rw [hnot, hprod_0_false, hprod_0_true] at hpart
+      rw [← hpart, hM_split]
+    have hw_A : ∀ r : Fin (s + 1),
+        (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r = false), w b) ∣ A r := by
+      intro r
+      refine Fin.cases ?_ ?_ r
+      · rw [hprod_0_false]; exact hM0_dvd_A0
+      · intro r'
+        have hpart :=
+          Finset.prod_filter_mul_prod_filter_not
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = false))
+            (fun b => b 0 = false) w
+        have h1 :
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = false)).filter
+              (fun b => b 0 = false) =
+            Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = false ∧ tail b r' = false) := by
+          ext b; simp [tail, and_comm]
+        have h2 :
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = false)).filter
+              (fun b => ¬ b 0 = false) =
+            Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true ∧ tail b r' = false) := by
+          ext b; simp [tail, and_comm]
+        rw [h1, h2, hprod_false (fun b' => b' r' = false),
+          hprod_true (fun b' => b' r' = false)] at hpart
+        rw [← hpart]
+        have hd0 : (∏ b' ∈ Finset.univ.filter (fun b' : Fin s → Bool => b' r' = false), w0 b') ∣ M0 := by
+          rw [← hw0_prod]
+          exact Finset.prod_dvd_prod_of_subset _ _ w0 (Finset.filter_subset _ _)
+        have hd1 : (∏ b' ∈ Finset.univ.filter (fun b' : Fin s → Bool => b' r' = false), w1 b') ∣ M1 := by
+          rw [← hw1_prod]
+          exact Finset.prod_dvd_prod_of_subset _ _ w1 (Finset.filter_subset _ _)
+        exact (coprime_of_dvd_of_dvd hcop_M0_M1 hd0 hd1).mul_dvd_of_dvd_of_dvd (hw0_A r') (hw1_A r')
+    have hw_B : ∀ r : Fin (s + 1),
+        (∏ b ∈ Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r = true), w b) ∣ B r := by
+      intro r
+      refine Fin.cases ?_ ?_ r
+      · rw [hprod_0_true]; exact hM1_dvd_B0
+      · intro r'
+        have hpart :=
+          Finset.prod_filter_mul_prod_filter_not
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = true))
+            (fun b => b 0 = false) w
+        have h1 :
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = true)).filter
+              (fun b => b 0 = false) =
+            Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = false ∧ tail b r' = true) := by
+          ext b; simp [tail, and_comm]
+        have h2 :
+            (Finset.univ.filter (fun b : Fin (s + 1) → Bool => b r'.succ = true)).filter
+              (fun b => ¬ b 0 = false) =
+            Finset.univ.filter (fun b : Fin (s + 1) → Bool => b 0 = true ∧ tail b r' = true) := by
+          ext b; simp [tail, and_comm]
+        rw [h1, h2, hprod_false (fun b' => b' r' = true),
+          hprod_true (fun b' => b' r' = true)] at hpart
+        rw [← hpart]
+        have hd0 : (∏ b' ∈ Finset.univ.filter (fun b' : Fin s → Bool => b' r' = true), w0 b') ∣ M0 := by
+          rw [← hw0_prod]
+          exact Finset.prod_dvd_prod_of_subset _ _ w0 (Finset.filter_subset _ _)
+        have hd1 : (∏ b' ∈ Finset.univ.filter (fun b' : Fin s → Bool => b' r' = true), w1 b') ∣ M1 := by
+          rw [← hw1_prod]
+          exact Finset.prod_dvd_prod_of_subset _ _ w1 (Finset.filter_subset _ _)
+        exact (coprime_of_dvd_of_dvd hcop_M0_M1 hd0 hd1).mul_dvd_of_dvd_of_dvd (hw0_B r') (hw1_B r')
+    exact ⟨w, hw_pos, hw_cop, hw_prod, hw_A, hw_B⟩
+
+/-- **General `s`-Tuple Brocard Cluster `2^s`-Way Hypercube Splitting Theorem**:
+For any `s` Brocard solutions `(n r)! + 1 = (x r)^2` (`4 ≤ n r`) with base minimum `n r0 ≤ n r`,
+there exist odd-factorizations `x r = 2 * A r + 1` and a `2^s`-way pairwise-coprime splitting
+`w : (Fin s → Bool) → ℕ` of `(n r0)! / 4` such that for every ordered pair `(i, j)` (`i ≠ j`),
+the ordered cut product `∏ b ∈ hypercubeOrderedCut s i j, w b` divides `Nat.gcd (A i + 1) (A j)`. -/
+theorem brocard_s_tuple_hypercube_splitting {s : ℕ}
+    (n x : Fin s → ℕ) (r0 : Fin s)
+    (h4 : ∀ r, 4 ≤ n r) (hmin : ∀ r, n r0 ≤ n r)
+    (hsol : ∀ r, (n r) ! + 1 = (x r) ^ 2) :
+    ∃ (A : Fin s → ℕ) (w : (Fin s → Bool) → ℕ),
+      (∀ r, 1 ≤ A r ∧ x r = 2 * A r + 1 ∧ 4 * A r * (A r + 1) = (n r) !) ∧
+      (∀ b, 1 ≤ w b) ∧
+      (∀ b c, b ≠ c → Nat.Coprime (w b) (w c)) ∧
+      4 * (∏ b : Fin s → Bool, w b) = (n r0) ! ∧
+      (∏ b : Fin s → Bool, w b) = (n r0) ! / 4 ∧
+      (∀ r : Fin s,
+        (∏ b ∈ Finset.univ.filter (fun b : Fin s → Bool => b r = false), w b) ∣ A r) ∧
+      (∀ r : Fin s,
+        (∏ b ∈ Finset.univ.filter (fun b : Fin s → Bool => b r = true), w b) ∣ A r + 1) ∧
+      (∀ (i j : Fin s), i ≠ j →
+        (∏ b ∈ hypercubeOrderedCut s i j, w b) ∣ Nat.gcd (A i + 1) (A j)) := by
+  have hexA : ∀ r : Fin s, ∃ a : ℕ, 1 ≤ a ∧ x r = 2 * a + 1 ∧ 4 * a * (a + 1) = (n r) ! :=
+    fun r => brocard_odd_factorization (h4 r) (hsol r)
+  choose A hA using hexA
+  let M : ℕ := A r0 * (A r0 + 1)
+  have hM_pos : 1 ≤ M := by
+    have h1 := (hA r0).1
+    dsimp [M]
+    nlinarith
+  have hdvd : ∀ r : Fin s, M ∣ A r * (A r + 1) := by
+    intro r
+    have hfac_dvd : (n r0) ! ∣ (n r) ! := Nat.factorial_dvd_factorial (hmin r)
+    rw [← (hA r0).2.2, ← (hA r).2.2] at hfac_dvd
+    have h4mul : 4 * M ∣ 4 * (A r * (A r + 1)) := by
+      simpa [M, Nat.mul_assoc] using hfac_dvd
+    exact (Nat.mul_dvd_mul_iff_left (by decide : 0 < 4)).mp h4mul
+  have hcop : ∀ r : Fin s, Nat.Coprime (A r) (A r + 1) := fun r => by simp
+  obtain ⟨w, hw_pos, hw_cop, hw_prod, hw_A, hw_B⟩ :=
+    coprime_hypercube_splitting hM_pos A (fun r => A r + 1) hcop hdvd
+  have h4prod : 4 * (∏ b : Fin s → Bool, w b) = (n r0) ! := by
+    rw [hw_prod]
+    simpa [M, Nat.mul_assoc] using (hA r0).2.2
+  have hdiv4 : (∏ b : Fin s → Bool, w b) = (n r0) ! / 4 := by
+    rw [← h4prod]
+    exact (Nat.mul_div_cancel_left _ (by decide : 0 < 4)).symm
+  have hcut_dvd : ∀ (i j : Fin s), i ≠ j →
+      (∏ b ∈ hypercubeOrderedCut s i j, w b) ∣ Nat.gcd (A i + 1) (A j) := by
+    intro i j _
+    apply Nat.dvd_gcd
+    · have hsub : hypercubeOrderedCut s i j ⊆
+          Finset.univ.filter (fun b : Fin s → Bool => b i = true) := by
+        intro b hb
+        simp only [hypercubeOrderedCut, Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+        exact hb.1
+      exact dvd_trans (Finset.prod_dvd_prod_of_subset _ _ w hsub) (hw_B i)
+    · have hsub : hypercubeOrderedCut s i j ⊆
+          Finset.univ.filter (fun b : Fin s → Bool => b j = false) := by
+        intro b hb
+        simp only [hypercubeOrderedCut, Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+        exact hb.2
+      exact dvd_trans (Finset.prod_dvd_prod_of_subset _ _ w hsub) (hw_A j)
+  exact ⟨A, w, hA, hw_pos, hw_cop, h4prod, hdiv4, hw_A, hw_B, hcut_dvd⟩
+
+/-- **End-to-End `s`-Tuple Brocard Cluster Log-Height & Prime-Support Minimax Theorem**:
+For any `s ≥ 2` Brocard solutions `(n r)! + 1 = (x r)^2` (`4 ≤ n r0 ≤ n r`), the `2^s`-way
+pairwise-coprime splitting `w` of `(n r0)! / 4` admits:
+1. An ordered pair `(i1, j1)` (`i1 ≠ j1`) whose cut product `W1 ∣ Nat.gcd (A i1 + 1) (A j1)`
+   has logarithmic height at most `⌊s / 2⌋ * ⌈s / 2⌉ / (s * (s - 1)) * Real.log ((n r0)! / 4)`;
+2. An ordered pair `(i2, j2)` (`i2 ≠ j2`) whose cut product `W2 ∣ Nat.gcd (A i2 + 1) (A j2)`
+   has distinct prime-factor count `ω(W2) ≤ ⌊s / 2⌋ * ⌈s / 2⌉ / (s * (s - 1)) * ω((n r0)! / 4)`. -/
+theorem brocard_s_tuple_cut_log_and_prime_minimax {s : ℕ} (hs : 2 ≤ s)
+    (n x : Fin s → ℕ) (r0 : Fin s)
+    (h4 : ∀ r, 4 ≤ n r) (hmin : ∀ r, n r0 ≤ n r)
+    (hsol : ∀ r, (n r) ! + 1 = (x r) ^ 2) :
+    ∃ (A : Fin s → ℕ) (w : (Fin s → Bool) → ℕ),
+      (∀ r, 1 ≤ A r ∧ x r = 2 * A r + 1 ∧ 4 * A r * (A r + 1) = (n r) !) ∧
+      (∀ b, 1 ≤ w b) ∧
+      (∀ b c, b ≠ c → Nat.Coprime (w b) (w c)) ∧
+      (∏ b : Fin s → Bool, w b) = (n r0) ! / 4 ∧
+      (∃ i1 j1 : Fin s, i1 ≠ j1 ∧
+        (∏ b ∈ hypercubeOrderedCut s i1 j1, w b) ∣ Nat.gcd (A i1 + 1) (A j1) ∧
+        Real.log ((∏ b ∈ hypercubeOrderedCut s i1 j1, w b : ℕ) : ℝ) ≤
+          (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+            Real.log (((n r0) ! / 4 : ℕ) : ℝ)) ∧
+      (∃ i2 j2 : Fin s, i2 ≠ j2 ∧
+        (∏ b ∈ hypercubeOrderedCut s i2 j2, w b) ∣ Nat.gcd (A i2 + 1) (A j2) ∧
+        (((∏ b ∈ hypercubeOrderedCut s i2 j2, w b).primeFactors.card : ℕ) : ℝ) ≤
+          (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+            ((((n r0) ! / 4).primeFactors.card : ℕ) : ℝ)) := by
+  obtain ⟨A, w, hA, hw_pos, hw_cop, _, hdiv4, _, _, hcut_dvd⟩ :=
+    brocard_s_tuple_hypercube_splitting n x r0 h4 hmin hsol
+  -- Part 1: Log-height minimax cut
+  let L_log : (Fin s → Bool) → ℝ := fun b => Real.log ((w b : ℕ) : ℝ)
+  have hL_log_nonneg : ∀ b, 0 ≤ L_log b := by
+    intro b
+    have h1 : (1 : ℝ) ≤ ((w b : ℕ) : ℝ) := by exact_mod_cast hw_pos b
+    exact Real.log_nonneg h1
+  obtain ⟨i1, j1, hij1, hlog_le⟩ :=
+    exists_hypercube_ordered_cut_le_minimax hs L_log hL_log_nonneg
+  have hlog_prod : ∀ S : Finset (Fin s → Bool),
+      Real.log ((∏ b ∈ S, w b : ℕ) : ℝ) = ∑ b ∈ S, L_log b := by
+    intro S
+    rw [Nat.cast_prod, Real.log_prod]
+    intro b _
+    have h1 : (1 : ℝ) ≤ ((w b : ℕ) : ℝ) := by exact_mod_cast hw_pos b
+    linarith
+  have hlog_cut :
+      Real.log ((∏ b ∈ hypercubeOrderedCut s i1 j1, w b : ℕ) : ℝ) ≤
+        (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+          Real.log (((n r0) ! / 4 : ℕ) : ℝ) := by
+    rw [hlog_prod, ← hdiv4, hlog_prod]
+    exact hlog_le
+  -- Part 2: Prime-support count minimax cut
+  let L_pf : (Fin s → Bool) → ℝ := fun b => (((w b).primeFactors.card : ℕ) : ℝ)
+  have hL_pf_nonneg : ∀ b, 0 ≤ L_pf b := fun b => Nat.cast_nonneg _
+  obtain ⟨i2, j2, hij2, hpf_le⟩ :=
+    exists_hypercube_ordered_cut_le_minimax hs L_pf hL_pf_nonneg
+  have hpf_prod : ∀ S : Finset (Fin s → Bool),
+      (((∏ b ∈ S, w b).primeFactors.card : ℕ) : ℝ) = ∑ b ∈ S, L_pf b := by
+    intro S
+    rw [card_primeFactors_prod_of_pairwise_coprime S w (fun b _ => hw_pos b)
+      (fun b _ c _ hne => hw_cop b c hne)]
+    push_cast
+    rfl
+  have hpf_cut :
+      (((∏ b ∈ hypercubeOrderedCut s i2 j2, w b).primeFactors.card : ℕ) : ℝ) ≤
+        (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+          ((((n r0) ! / 4).primeFactors.card : ℕ) : ℝ) := by
+    rw [hpf_prod, ← hdiv4, hpf_prod]
+    exact hpf_le
+  exact ⟨A, w, hA, hw_pos, hw_cop, hdiv4,
+    ⟨i1, j1, hij1, hcut_dvd i1 j1 hij1, hlog_cut⟩,
+    ⟨i2, j2, hij2, hcut_dvd i2 j2 hij2, hpf_cut⟩⟩
+
+end GeneralSTupleSplitting
+
 end PadeLean
 
 end

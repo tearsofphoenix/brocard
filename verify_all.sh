@@ -248,7 +248,7 @@ rm -f df_brocard_sieve_v2 mf_atlas_sieve brocard_v2
 echo "[PASS] All C sieves compiled and passed self-tests."
 
 echo ""
-echo "[9/10] Mathlib pade-lean Build & 23-Theorem Axiom Audit (N_OK = 23)..."
+echo "[9/10] Mathlib pade-lean Build & 24-Theorem Axiom Audit (N_OK = 24)..."
 (
   cd pade-lean
   lake build
@@ -277,17 +277,18 @@ import PadeLean
 #print axioms PadeLean.hypercube_max_cut_gt_quarter
 #print axioms PadeLean.exists_hypercube_ordered_cut_le_minimax
 #print axioms PadeLean.signHypercube_hyperplane_nonzero_card_ge
+#print axioms PadeLean.brocard_s_tuple_cut_log_and_prime_minimax
 LEAN
   OUT="$(lake env lean AxiomAudit.lean)"
   rm -f AxiomAudit.lean
   echo "$OUT"
   N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-  if [ "$N_OK" -ne 23 ]; then
-    echo "ERROR: expected N_OK=23, got ${N_OK}!" >&2
+  if [ "$N_OK" -ne 24 ]; then
+    echo "ERROR: expected N_OK=24, got ${N_OK}!" >&2
     exit 1
   fi
 )
-echo "[PASS] pade-lean built cleanly and passed N_OK = 23 axiom audit."
+echo "[PASS] pade-lean built cleanly and passed N_OK = 24 axiom audit."
 
 echo ""
 echo "[10/10] LaTeX Clean Build Audit (paper_jet_kummer.tex, paper_padic_baker.tex)..."

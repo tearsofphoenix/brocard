@@ -260,3 +260,6 @@ $$x^2 - \Pi_\beta(n)\, y^2 = 1 - \Pi_\beta(n)$$
 | `PadeLean.signHypercube_affine_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$、非零實係數向量 $\mathbf{c} \ne 0$ 及任意常數 $c_0 \in \mathbb{R}$，仿射形式 $\sum_r c_r v_r + c_0$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點 | Lean 端到端 |
 | `PadeLean.signHypercube_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$ 及非零實係數向量 $\mathbf{c} \ne 0$，線性組合 $\sum_r c_r v_r$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點（布林形式見 `boolHypercube_hyperplane_nonzero_card_ge`） | Lean 端到端 |
 | `PadeLean.signHypercube_pair_diff_nonzero_card_eq` | 對一切 $s \ge 2$ 及相異座標 $i_0 \ne j_0$，成對差向量 $e_{i_0} - e_{j_0}$ 在 $\{-1, +1\}^s$ 上恰有 $2^{s-1}$ 個非零頂點（證實 $2^{s-1}$ 為緊界） | Lean 端到端 |
+| `PadeLean.coprime_hypercube_splitting` | 對一切 $s \in \mathbb{N}$、正整數 $M \ge 1$ 與 $s$ 組互質分解 $M \mid A_r B_r$，$M$ 分裂為 $\{0,1\}^s$ 上 $2^s$ 個兩兩互質正因子 $w_{\mathbf{b}}$ 且各半立方體乘積整除 $A_r$ 與 $B_r$ | Lean 端到端 |
+| `PadeLean.brocard_s_tuple_hypercube_splitting` | 對一切 $s$ 個 Brocard 解 $(n_r)! + 1 = x_r^2$（$4 \le n_{r_0} \le n_r$），誘導 $(n_{r_0})!/4$ 之 $2^s$ 路兩兩互質分拆，且所有有序切集乘積整除 $\gcd(A_i + 1, A_j)$ | Lean 端到端 |
+| `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` | 端到端連結 $s \ge 2$ 解簇 $2^s$ 分拆與超立方體極小極大定理：必存在有序成對切集乘積同時壓縮對數高度 $\log W \le \mu(s)\log((n_{r_0})!/4)$ 與相異質因數個數 $\omega(W) \le \mu(s)\omega((n_{r_0})!/4)$ | Lean 端到端 |
