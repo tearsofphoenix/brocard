@@ -54,7 +54,7 @@ In this paper we break the $N^{5/6}$ barrier unconditionally for \emph{every} po
 \[
   \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C(P,s)\,N^{4/5} = O_{P,s}\bigl(N^{0.800}\bigr)
 \]
-for all $r \ge 4$. Second, for sparse depressed polynomials, \emph{hybrid double-shift and single-shift order-$\mu_0$ Kummer Jet-Pad\'e} advances all $d \ge 3$ ($r \ge 3$) from $O_{P,s}(N^{4/5})$ to exact log-free $O_{P,s}(N^{3/4})$, breaks $N^{3/4}$ at $d = 5$ ($r \ge 17$: $O_{P,s}(N^{749/1000})$) and $d = 6$ ($r \ge 6$: $O_{P,s}(N^{92/125})$), surpasses $N^{1/\sqrt{2}}$ at $d = 7$ ($r \ge 7$: $O_{P,s}(N^{17/25})$; $r \ge 10$: $O_{P,s}(N^{2/3})$), and attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ for all $d \ge 8$. Third, for near-power factorials $|s\cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ across all $r \ge 2$, multilinear squarefree Jet-Pad\'e improves the linear-in-$\delta$ power saving from $(\sqrt{2}-1)\delta$ to $(1 - o(1))\delta$ as $\delta \to 0^+$. Fourth, we prove that $N^{4/5}$ is the global optimum of $k$-shift Kummer Jet-Pad\'e at $d = 2$ across all shifts, degrees, jet weights, graded polynomial degrees, and box slopes, and establish an arithmetic dichotomy at $r = 2$ between exact $4$-torsion linear height growth $\log(\sqrt{3}+\sqrt{2})D$ on the modular elliptic curve $X_0(24)$ ($\beta_1 = 4$) and N\'eron--Tate $\Theta(D^2)$ height blowup for higher-genus ($\beta_1 \ge 6$) and multi-shift ($2^m > m+1$) systems. Fifth, for non-sparse $d = 2$ reducible polynomials with a repeated factor $Q_1(x)^m$ ($m \ge 2$), a \emph{F\'ejer--Vaaler dual large-sieve factorial valuation bound} breaks strictly below $N^{4/5}$, resolving Berend and Harmse's open quartic family $s\cdot n! = c L_1(x)^3 L_2(x)$ down to log-free $O_{P,s}(N^{663/1000})$ and placing over $8$ of the $11$ quartic $\Q[x]$-factorization types strictly below $N^{4/5}$.
+for all $r \ge 4$. Second, for sparse depressed polynomials, \emph{hybrid double-shift and single-shift order-$\mu_0$ Kummer Jet-Pad\'e} advances all $d \ge 3$ ($r \ge 3$) from $O_{P,s}(N^{4/5})$ to exact log-free $O_{P,s}(N^{3/4})$, breaks $N^{3/4}$ at $d = 5$ ($r \ge 17$: $O_{P,s}(N^{749/1000})$) and $d = 6$ ($r \ge 6$: $O_{P,s}(N^{92/125})$), and---via partial-tier elimination with sub-unit jet weights---attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ for all $d \ge 7$ ($r \ge d$). Third, for near-power factorials $|s\cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ across all $r \ge 2$, multilinear squarefree Jet-Pad\'e improves the linear-in-$\delta$ power saving from $(\sqrt{2}-1)\delta$ to $(1 - o(1))\delta$ as $\delta \to 0^+$. Fourth, we prove that $N^{4/5}$ is the global optimum of $k$-shift Kummer Jet-Pad\'e at $d = 2$ across all shifts, degrees, jet weights, graded polynomial degrees, and box slopes, and establish an arithmetic dichotomy at $r = 2$ between exact $4$-torsion linear height growth $\log(\sqrt{3}+\sqrt{2})D$ on the modular elliptic curve $X_0(24)$ ($\beta_1 = 4$) and N\'eron--Tate $\Theta(D^2)$ height blowup for higher-genus ($\beta_1 \ge 6$) and multi-shift ($2^m > m+1$) systems. Fifth, for non-sparse $d = 2$ reducible polynomials with a repeated factor $Q_1(x)^m$ ($m \ge 2$), a \emph{F\'ejer--Vaaler dual large-sieve factorial valuation bound} breaks strictly below $N^{4/5}$, resolving Berend and Harmse's open quartic family $s\cdot n! = c L_1(x)^3 L_2(x)$ down to log-free $O_{P,s}(N^{663/1000})$ and placing over $8$ of the $11$ quartic $\Q[x]$-factorization types strictly below $N^{4/5}$.
 \end{abstract}
 
 \maketitle
@@ -97,8 +97,7 @@ Repeated-factor $d=2$ ($c L_1^3 L_2$) & $N^{5/6}$ (open~\cite{BH2006}) & $N^{663
 Sparse depressed ($d \ge 3$, $r \ge 3$) & $N^{4/5}$~\cite{Liu2026Theory} & $N^{3/4}$ (exact log-free) & Thm.~\ref{thm:kummer-sparse}(i) ($k=2, L=\mu_0=2$) \\
 Sparse depressed ($d = 5$, $r \ge 17$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{749/1000} = N^{0.749}$ & Thm.~\ref{thm:kummer-sparse}(ii) ($k=1, L=16, \mu_0=8$) \\
 Sparse depressed ($d = 6$, $r \ge 6$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{92/125} = N^{0.736}$ & Thm.~\ref{thm:kummer-sparse}(iii) ($k=1, L=5, \mu_0=3$) \\
-Sparse depressed ($d = 7$, $r \ge 7, 10$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{17/25}$ / $N^{2/3}$ ($r \ge 10$) & Thm.~\ref{thm:kummer-sparse}(iv) ($L=6$ / $L=9, \mu_0=4$) \\
-Sparse depressed ($d \ge 8$, $r \ge d$) & $N^{3/4}$ ($\to N^{1/\sqrt{2}}$) & $N^{2/3}$ (exact log-free) & Thm.~\ref{thm:kummer-sparse}(v) ($k=1, L=4, \mu_0=2$) \\
+Sparse depressed ($d \ge 7$, $r \ge d$) & $N^{3/4}$ ($\to N^{1/\sqrt{2}}$) & $N^{2/3}$ (exact log-free) & Thm.~\ref{thm:kummer-sparse}(iv) ($k=1, L=6$, partial-tier) \\
 Near-power ($r \ge 2$, $\delta \to 0^+$) & $N^{1-(\sqrt{2}-1)\delta}$~\cite{Liu2026Theory} & $N^{1-(1-o(1))\delta}$ (log-free) & Thm.~\ref{thm:multilinear-near} ($e_i \in \{0,1\}, \mu_0=L$) \\
 Universal $d = 2$ Jet-Pad\'e ceiling & --- & Global optimum $N^{4/5}$ & Thm.~\ref{thm:duality}(d) ($k=2$: $\theta < 1 - \sqrt{2/3}$) \\
 Quadratic $r = 2$ ($X_0(24)$ vs.\ $g \ge 2$) & $N^{5/6}$~\cite{Liu2026Theory} & $4$-torsion vs.\ $\Theta(D^2)$ height & Thm.~\ref{thm:duality}(e)--(f) (\texttt{24a1}, Katz mod~$p$) \\
@@ -127,7 +126,7 @@ Let $P \in \Z[x]$ be any polynomial of degree $r \ge 3$ (with zero sparsity assu
 By dyadic summation, the exact same upper bounds hold on $[1, N]$.
 \end{theorem}
 
-For sparse depressed polynomials whose depressed translate $Q(u) = P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$, linear multi-tuple Pad\'e in~\cite[Theorems~1.2--1.3]{Liu2026Theory} gave $O_{P,s}(N^{4/5})$ at $d = 3$, $O_{P,s}(N^{3/4})$ for $4 \le d \le 16$, and approached $N^{1/\sqrt{2}} \approx N^{0.70711}$ as $d \to \infty$. Passing to \emph{hybrid double-shift ($k = 2$) and single-shift ($k = 1$) order-$\mu_0$ Kummer Jet-Pad\'e} ($1 \le \mu_0 \le L \le r - 1$, including unlocked Kummer degrees $L \ge d$) advances all $d \ge 3$ ($r \ge 3$) to exact log-free $O_{P,s}(N^{3/4})$, breaks $N^{3/4}$ already at $d = 5$ ($r \ge 17$) and $d = 6$ ($r \ge 6$), surpasses $N^{1/\sqrt{2}}$ at $d = 7$ (reaching exact $O_{P,s}(N^{2/3})$ for $r \ge 10$), and hits $O_{P,s}(N^{2/3})$ log-free for all $d \ge 8$.
+For sparse depressed polynomials whose depressed translate $Q(u) = P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$, linear multi-tuple Pad\'e in~\cite[Theorems~1.2--1.3]{Liu2026Theory} gave $O_{P,s}(N^{4/5})$ at $d = 3$, $O_{P,s}(N^{3/4})$ for $4 \le d \le 16$, and approached $N^{1/\sqrt{2}} \approx N^{0.70711}$ as $d \to \infty$. Passing to \emph{hybrid double-shift ($k = 2$) and single-shift ($k = 1$) order-$\mu_0$ Kummer Jet-Pad\'e} ($1 \le \mu_0 \le L \le r - 1$, including unlocked Kummer degrees $L \ge d$) advances all $d \ge 3$ ($r \ge 3$) to exact log-free $O_{P,s}(N^{3/4})$ and breaks $N^{3/4}$ at $d = 5$ ($r \ge 17$) and $d = 6$ ($r \ge 6$), while \emph{partial-tier elimination} with sub-unit jet weights $w_2 = \frac{17}{20}, w_3 = \frac{3}{10} < 1$ attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ across all $d \ge 7$ ($r \ge d$).
 
 \begin{theorem}[Hybrid double-shift and single-shift Kummer Jet-Pad\'e for sparse depressed polynomials, $d \ge 3$]\label{thm:kummer-sparse}
 Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge d \ge 3$ ($a_r \neq 0$), and suppose $Q(u) := P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$. Fix $s \in \Z \setminus \{0\}$. With $(k, L, \mu_0, \mathbf{w}, \varepsilon_0, \alpha, \theta, \delta_C)$ from Table~\ref{tab:kummer-hybrid}:
@@ -144,8 +143,7 @@ Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge d \ge 3$ ($a_r \n
   \[
     \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{92/125} = O_{P,s}\bigl(N^{0.736}\bigr).
   \]
-  \item[\textup{(iv)}] If $d = 7$ ($r \ge 7$), then $\#\{N \le n < 2N : s\cdot n! = P(x)\} \ll_{P,s} N^{17/25} = O_{P,s}(N^{0.680})$; moreover, if $d = 7$ and $r \ge 10$, unlocked single-shift ($k = 1, L = 9, \mu_0 = 4$) hybrid Jet-Pad\'e yields $\ll_{P,s} N^{2/3}$.
-  \item[\textup{(v)}] If $d \ge 8$ ($r \ge d$), then
+  \item[\textup{(iv)}] If $d \ge 7$ ($r \ge d$), then
   \begin{equation}\label{eq:thm12-2-3}
     \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{2/3}.
   \end{equation}
@@ -163,12 +161,10 @@ Regime & $k$ & $L$ & $\mu_0$ & $\mathbf{w} = (w_0, \dots, w_{\mu_0-1})$ & $\vare
 $d \ge 3, r \ge 3$ & $2$ & $2$ & $2$ & $\bigl(\tfrac{51}{25},\, \tfrac{51}{50}\bigr)$ & $48/25$ & $101/1600$ & $1/4$ & $1/500$ & $O_{P,s}(N^{3/4})$ \\
 $d = 5, r \ge 17$ & $1$ & $16$ & $8$ & $(\frac{24033}{10^4},\frac{21027}{10^4},\frac{18017}{10^4},\frac{15007}{10^4},\frac{5999}{5000},1,1,1)$ & $\frac{24959}{5000}$ & $\frac{3918677}{12479500}$ & $\frac{251}{1000}$ & $\frac{1}{2\cdot 10^4}$ & $O_{P,s}(N^{749/1000})$ \\
 $d = 6, r \ge 6$ & $1$ & $5$ & $3$ & $\bigl(\tfrac{201}{100},\, \tfrac{67}{50},\, 1\bigr)$ & $33/20$ & $8357/33000$ & $33/125$ & $1/5000$ & $O_{P,s}(N^{92/125})$ \\
-$d = 7, r \ge 7$ & $1$ & $6$ & $3$ & $\bigl(\tfrac{11}{5},\, \tfrac{22}{15},\, 1\bigr)$ & $7/3$ & $223/1050$ & $8/25$ & $1/5000$ & $O_{P,s}(N^{17/25})$ \\
-$d = 7, r \ge 10$ & $1$ & $9$ & $4$ & $\bigl(\tfrac{9}{4},\, \tfrac{17}{10},\, \tfrac{6}{5},\, 1\bigr)$ & $77/20$ & $157/3080$ & $1/3$ & $1/5000$ & $O_{P,s}(N^{2/3})$ \\
-$d \ge 8, r \ge d$ & $1$ & $4$ & $2$ & $\bigl(\tfrac{201}{100},\, \tfrac{201}{200}\bigr)$ & $397/200$ & $401/31760$ & $1/3$ & $1/2000$ & $O_{P,s}(N^{2/3})$ \\
+$d \ge 7, r \ge d$ & $1$ & $6$ & $4$ & $\bigl(2,\, \tfrac{29}{20},\, \tfrac{17}{20},\, \tfrac{3}{10}\bigr)$ & $12/5$ & $0$ & $1/3$ & $1/500$ & $O_{P,s}(N^{2/3})$ \\
 \bottomrule
 \end{tabular}
-\caption{Hybrid double-shift ($k = 2$) and single-shift ($k = 1$) order-$\mu_0$ Kummer Jet-Pad\'e parameters ($1 \le \mu_0 \le L \le r - 1$, $\delta_I = \delta_C$) for Theorem~\ref{thm:kummer-sparse}.}
+\caption{Hybrid double-shift ($k = 2$) and single-shift ($k = 1$) Kummer Jet-Pad\'e parameters ($1 \le \mu_0 \le L \le r - 1$, $\delta_I = \delta_C$) for Theorem~\ref{thm:kummer-sparse}; row~4 uses partial-tier elimination ($w_2, w_3 < 1$; see Section~\ref{subsec:d7-partial-tier}).}
 \label{tab:kummer-hybrid}
 \end{table}
 
@@ -388,7 +384,7 @@ Let $\mathcal{E} \subseteq \{0, \dots, r-1\}^k$ satisfy $\max_{\mathbf{e} \in \m
   \begin{equation}\label{eq:leibniz-commutation}
     \frac{1}{\boldsymbol{\nu}!}\bigl(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F^{\langle u \rangle}\bigr)\bigl(z, \boldsymbol{\omega}(z)\bigr) = \frac{1}{\boldsymbol{\omega}(z)^{\boldsymbol{\nu}}}\,\frac{T(z)^u}{u!}\,\frac{d^u}{dz^u}\Bigl(\boldsymbol{\omega}(z)^{\boldsymbol{\nu}} R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}}(z)\Bigr).
   \end{equation}
-  Moreover, if $\ord_0 R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}} \ge \lfloor w D \rfloor + 1$ for some $w \ge 1$, then at $z = 1/n_0$,
+  Moreover, if $\ord_0 R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}} \ge \lfloor w D \rfloor + 1$ for some $w \ge 0$, then at $z = 1/n_0$,
   \begin{equation}\label{eq:leibniz-eval-bound}
     \left|\frac{1}{\boldsymbol{\nu}!}\bigl(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F^{\langle u \rangle}\bigr)\bigl(1/n_0, \boldsymbol{\omega}(1/n_0)\bigr)\right| \le 2^{L+1}|\mathcal{E}|(D + 1)(2r\mathcal{N})^{u} 2^{L\mathcal{M}} B_0 \left(\frac{4\mathcal{M}}{\mathcal{N}}\right)^{w D}.
   \end{equation}
@@ -647,7 +643,11 @@ Thus $c u_0 (2N)^{3\mathcal{M}} (C U)^D x_0^{-3} \ll (\mathcal{N}!)^{-\frac{3}{r
 \section{Hybrid Double-Shift and Single-Shift Kummer Jet-Pad\'e: Proof of Theorem~\texorpdfstring{\ref{thm:kummer-sparse}}{1.2}}\label{sec:thm12}
 %% ============================================================================
 
-We now unify $k$-shift ($k \in \{1, 2\}$) Kummer power Pad\'e on $\mathcal{E}_{k, L} = \{\mathbf{e} \in \Z_{\ge 0}^k : |\mathbf{e}| \le L\}$ ($1 \le \mu_0 \le L \le r - 1$, $|\mathcal{E}_{k,L}| = \binom{k+L}{k}$, tier sizes $T_j := \binom{j+k-1}{k-1}$) with order-$\mu_0$ jet vanishing at $\mathbf{Y} = \boldsymbol{\omega}(z)$, covering both $L \le d - 1$ and unlocked Kummer degrees $L \ge d$.
+We first establish the full-tier order-$\mu_0$ framework ($w_{\mu_0 - 1} \ge 1$) for Theorem~\ref{thm:kummer-sparse}(i)--(iii), and then introduce \emph{partial-tier elimination} with sub-unit jet weights ($0 < w_t < 1$) in Section~\ref{subsec:d7-partial-tier} to prove Theorem~\ref{thm:kummer-sparse}(iv) across all $r \ge d \ge 7$.
+
+\subsection{Full-tier order-\texorpdfstring{$\mu_0$}{mu0} elimination: Theorem~\texorpdfstring{\ref{thm:kummer-sparse}}{1.2}\textup{(i)--(iii)}}\label{subsec:full-tier-hybrid}
+
+For $k \in \{1, 2\}$, consider $\mathcal{E}_{k, L} = \{\mathbf{e} \in \Z_{\ge 0}^k : |\mathbf{e}| \le L\}$ ($1 \le \mu_0 \le L \le r - 1$, $|\mathcal{E}_{k,L}| = \binom{k+L}{k}$, tier sizes $T_j := \binom{j+k-1}{k-1}$) with order-$\mu_0$ jet vanishing at $\mathbf{Y} = \boldsymbol{\omega}(z)$, covering both $L \le d - 1$ and unlocked Kummer degrees $L \ge d$.
 
 \begin{lemma}[Hybrid $k$-shift order-$\mu_0$ Kummer Jet-Pad\'e construction]\label{lem:kummer-hybrid-init}
 Let $k \in \{1, 2\}$, $r \ge 3$, $1 \le \mu_0 \le L \le r - 1$, $r \le \beta_1 < \dots < \beta_k \le \mathcal{M}$, and let rational weights $w_0 \ge w_1 \ge \dots \ge w_{\mu_0 - 1} \ge 1$ ($w_0 > 1$) satisfy
@@ -673,8 +673,8 @@ annihilates $[z^u]R_{j,\boldsymbol{\nu}}$ on $0 \le u \le D$, and for $D < v \le
 Pigeonhole on $\mathcal{B}$ yields a nonzero kernel vector $\tilde{\mathbf{p}} = \mathbf{p}' - \mathbf{p}''$, and clearing denominators across the $\mu_0$ stages by $r^{2\mu_0 D}$ ($P_{\mathbf{e}} := r^{2\mu_0 D}\widehat{P}_{\mathbf{e}} \in \Z[z]$) completes the proof.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}]
-By Lemma~\ref{lem:tschirnhaus}, assume $\widetilde{Q} \not\equiv 0$ has degree $\le r - d$ ($r \ge d \ge 3$). In every row of Table~\ref{tab:kummer-hybrid}, $1 \le \mu_0 \le L \le r - 1$, so $\mathcal{E}_{k,L}$ is $\C(z)$-linearly independent by Proposition~\ref{prop:kummer-indep}(i)--(ii), with $M_{\mathrm{tot}} := |\mathcal{E}_{k,L}| = \binom{k+L}{k}$ and $\theta \le \frac{1}{k+2}$. Grouping admissible $n \in [N, 2N)$ into $(k r + 1)$-tuples produces shift $k$-tuples $r \le \beta_1 < \dots < \beta_k \le \mathcal{M} = \lfloor N^\theta \rfloor$ ($r \mid \beta_i$). It suffices to show that $[\mathcal{N}, M_1) \cap [N, 2N)$ ($M_1 := \mathcal{N} + \lfloor N/K_0 \rfloor$, $K_0 := \lceil \delta_I^{-1} \rceil$) contains at most $A_0 N / \mathcal{M}^{k+1}$ admissible $(k+1)$-tuples ($A_0 := \lceil (M_{\mathrm{tot}} + 1)/\delta_C \rceil$).
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}\textup{(i)--(iii)}]
+By Lemma~\ref{lem:tschirnhaus}, assume $\widetilde{Q} \not\equiv 0$ has degree $\le r - d$ ($r \ge d \ge 3$). In rows~1--3 of Table~\ref{tab:kummer-hybrid}, $1 \le \mu_0 \le L \le r - 1$, so $\mathcal{E}_{k,L}$ is $\C(z)$-linearly independent by Proposition~\ref{prop:kummer-indep}(i)--(ii), with $M_{\mathrm{tot}} := |\mathcal{E}_{k,L}| = \binom{k+L}{k}$ and $\theta \le \frac{1}{k+2}$. Grouping admissible $n \in [N, 2N)$ into $(k r + 1)$-tuples produces shift $k$-tuples $r \le \beta_1 < \dots < \beta_k \le \mathcal{M} = \lfloor N^\theta \rfloor$ ($r \mid \beta_i$). It suffices to show that $[\mathcal{N}, M_1) \cap [N, 2N)$ ($M_1 := \mathcal{N} + \lfloor N/K_0 \rfloor$, $K_0 := \lceil \delta_I^{-1} \rceil$) contains at most $A_0 N / \mathcal{M}^{k+1}$ admissible $(k+1)$-tuples ($A_0 := \lceil (M_{\mathrm{tot}} + 1)/\delta_C \rceil$).
 
 If not, set $b := 2(2s'')^{1/r}$, $c := (2r\mathcal{N})^{M_{\mathrm{tot}}\mathcal{M}}$, $C := r^{\delta_C}(2\mathcal{N})^{1+\delta_C}$, $U := C_2(2\mathcal{M})^\alpha$, $W_j := \mathcal{N}^{w_j} / \bigl(U(4\mathcal{M})^{w_j}\bigr)$ ($0 \le j < \mu_0$), $\ell_0 := w_0(1 - \theta) - (1 + \delta_C + \alpha\theta) > 0$, and
 \[
@@ -698,18 +698,151 @@ Finally, for $\mu_0 \le j \le L$ (with $\mu_0 d > L$), the bound $|\boldsymbol{\
   (1 + \delta_I)\chi_{\mathrm{hyb}} := (1 + \delta_I)\,\frac{1 + \delta_C + \alpha\theta}{w_0(1 - \theta) - (1 + \delta_C + \alpha\theta)} < \frac{\mu_0 d}{L} - 1.
 \end{equation}
 
-We verify~\eqref{eq:hybrid-eps-alpha}--\eqref{eq:hybrid-top-chi} across all six rows of Table~\ref{tab:kummer-hybrid}:
+We verify~\eqref{eq:hybrid-eps-alpha}--\eqref{eq:hybrid-top-chi} across rows~1--3 of Table~\ref{tab:kummer-hybrid}:
 \begin{itemize}
   \item \emph{Part~(i), $d \ge 3, r \ge 3$ ($k = 2, L = \mu_0 = 2, T = (1, 2, 3), \mathbf{w} = (\frac{51}{25}, \frac{51}{50}), \theta = \frac{1}{4}, \delta_C = \delta_I = \frac{1}{500}$):} $\varepsilon_0 = 6 - \frac{51}{25} - 2\cdot\frac{51}{50} = \frac{48}{25}$, $\alpha = \frac{\frac{2601}{625} + \frac{2601}{1250} - 6}{96/25} = \frac{101}{1600}$, $\ell_0 = \frac{16391}{32000} > 0$, $\tau_1 \le (2 - 3) + 2\cdot\frac{501}{500}\cdot\frac{8089}{16391} = -\frac{89861}{8195500} \approx -0.01096 < 0$, and $(1 + \delta_I)\chi_{\mathrm{hyb}} = \frac{501}{500}\cdot\frac{32569}{16391} = \frac{16317069}{8195500} \approx 1.99098 < 2 \le \frac{2d}{2} - 1$, proving exact log-free $O_{P,s}(N^{3/4})$ for all $d \ge 3$.
   \item \emph{Part~(ii), $d = 5, r \ge 17$ ($k = 1, L = 16, \mu_0 = 8, \theta = \frac{251}{1000}, \delta_C = \delta_I = \frac{1}{20000}$):} $\varepsilon_0 = \frac{24959}{5000}$, $\alpha = \frac{3918677}{12479500}$, $\ell_0 = \frac{180005657563}{249590000000} > 0$; unlocked tiers $j \in \{1, 2, 3\}$ ($16 - 5j > 0$) satisfy~\eqref{eq:hybrid-tier-pos} strictly, tiers $4 \le j \le 7$ ($16 - 5j < 0$) satisfy~\eqref{eq:hybrid-tier-j}, and $(1 + \delta_I)\chi_{\mathrm{hyb}} \approx 1.49499 < \frac{3}{2} = \frac{8\cdot 5}{16} - 1$, proving $O_{P,s}(N^{749/1000})$.
   \item \emph{Part~(iii), $d = 6, r \ge 6$ ($k = 1, L = 5, \mu_0 = 3, \mathbf{w} = (\frac{201}{100}, \frac{67}{50}, 1), \theta = \frac{33}{125}, \delta_C = \frac{1}{5000}$):} $\varepsilon_0 = \frac{33}{20}$, $\alpha = \frac{8357}{33000}$, $\ell_0 = \frac{25769}{62500} > 0$, $\tau_1 = -\frac{508949}{25769000} < 0$, $\tau_2 = -\frac{76907309}{25769000} < 0$, and $(1 + \delta_I)\chi_{\mathrm{hyb}} = \frac{333521691}{128845000} \approx 2.58855 < \frac{13}{5}$, proving $O_{P,s}(N^{92/125})$.
-  \item \emph{Part~(iv), $d = 7$:} For $r \ge 7$ ($L = 6, \mu_0 = 3, \mathbf{w} = (\frac{11}{5}, \frac{22}{15}, 1), \theta = \frac{8}{25}, \delta_C = \frac{1}{5000}$), $\varepsilon_0 = \frac{7}{3}$, $\alpha = \frac{223}{1050}$, $\ell_0 = \frac{44923}{105000} > 0$, $\tau_1 = -\frac{730189}{112307500} < 0$, $\tau_2 = -\frac{286982729}{112307500} < 0$, and $(1 + \delta_I)\chi_{\mathrm{hyb}} = \frac{560897157}{224615000} < \frac{5}{2}$, giving $O_{P,s}(N^{17/25})$. For $r \ge 10$ ($L = 9, \mu_0 = 4, \mathbf{w} = (\frac{9}{4}, \frac{17}{10}, \frac{6}{5}, 1), \theta = \frac{1}{3}, \delta_C = \frac{1}{5000}$), $\varepsilon_0 = \frac{77}{20}$, $\alpha = \frac{157}{3080}$, $\ell_0 = \frac{223163}{462000} > 0$, unlocked tier $j = 1$ ($9 - 7 = 2 > 0$) satisfies $\frac{2}{3}\cdot\frac{17}{10} - c_{\mathrm{cost}} = \frac{53663}{462000} > \frac{5001}{5000}\cdot\frac{2}{9}\,\ell_0 = \frac{2232076326}{20790000000}$, tiers $j \in \{2, 3\}$ satisfy $\tau_j < 0$, and $(1 + \delta_I)\chi_{\mathrm{hyb}} \approx 2.10796 < \frac{19}{9} = \frac{4\cdot 7}{9} - 1$, giving exact log-free $O_{P,s}(N^{2/3})$.
-  \item \emph{Part~(v), $d \ge 8, r \ge d$ ($k = 1, L = 4, \mu_0 = 2, \mathbf{w} = (\frac{201}{100}, \frac{201}{200}), \theta = \frac{1}{3}, \delta_C = \frac{1}{2000}$):} $\varepsilon_0 = \frac{397}{200}$, $\alpha = \frac{401}{31760}$, $\ell_0 = \frac{99833}{297750} > 0$, $\tau_1 \le -\frac{494681}{99833000} < 0$, and $(1 + \delta_I)\chi_{\mathrm{hyb}} = \frac{37412697}{12479125} \approx 2.99802 < 3 \le \frac{2d}{4} - 1$, proving $O_{P,s}(N^{2/3})$ across all $d \ge 8$.
 \end{itemize}
 \end{proof}
 
-\begin{remark}[Comparison with pure $\mu_0 = 1$ Kummer power Pad\'e]
-Without jet derivatives ($\mu_0 = 1$),~\eqref{eq:hybrid-top-chi} reduces to $(1 + \delta_I)\frac{1 + \delta_C + \alpha\theta}{\gamma(1-\theta) - (1 + \delta_C + \alpha\theta)} < \frac{d}{L} - 1$ ($w_0 = \gamma$), which cannot beat $N^{3/4}$ for $d \le 7$, first breaks $N^{3/4}$ at $d = 8$ ($L = 2, \gamma = \frac{39}{20}, \alpha = \frac{107}{280} \implies N^{1499/2000}$), and first attains $N^{2/3}$ at $d = 12$ ($L = 3, \gamma = \frac{49}{20}, \alpha = \frac{801}{1240}$). Introducing order-$\mu_0$ jet vanishing amplifies the right-hand side of~\eqref{eq:hybrid-top-chi} from $\frac{d}{L} - 1$ to $\frac{\mu_0 d}{L} - 1$, unlocking $d \ge 3 \to N^{3/4}$ at $k = 2$, $d = 5 \to N^{749/1000}$ ($r \ge 17$), and $d = 7 \to N^{2/3}$ ($r \ge 10$).
+\begin{remark}[Comparison with pure $\mu_0 = 1$ and full-tier $w_{\mu_0 - 1} \ge 1$ limits]
+Without jet derivatives ($\mu_0 = 1$),~\eqref{eq:hybrid-top-chi} reduces to $(1 + \delta_I)\frac{1 + \delta_C + \alpha\theta}{\gamma(1-\theta) - (1 + \delta_C + \alpha\theta)} < \frac{d}{L} - 1$ ($w_0 = \gamma$), which cannot beat $N^{3/4}$ for $d \le 7$, first breaks $N^{3/4}$ at $d = 8$ ($L = 2, \gamma = \frac{39}{20}, \alpha = \frac{107}{280} \implies N^{1499/2000}$), and first attains $N^{2/3}$ at $d = 12$ ($L = 3, \gamma = \frac{49}{20}, \alpha = \frac{801}{1240}$). Order-$\mu_0$ full-tier elimination ($w_{\mu_0 - 1} \ge 1$, Lemma~\ref{lem:kummer-hybrid-init}) amplifies the right-hand side of~\eqref{eq:hybrid-top-chi} to $\frac{\mu_0 d}{L} - 1$ and already yields an alternative full-tier proof of $O_{P,s}(N^{2/3})$ for $d \ge 8$ ($k = 1, L = 4, \mu_0 = 2, \mathbf{w} = (\frac{201}{100}, \frac{201}{200}), \theta = \frac{1}{3}, \delta_C = \frac{1}{2000}$), whereas at $d = 7$ the constraint $w_{\mu_0 - 1} \ge 1$ caps $L = 6$ ($7 \le r \le 9$) at $\mu_0 = 3, \theta = \frac{8}{25}$ ($O_{P,s}(N^{17/25})$) and reaches $O_{P,s}(N^{2/3})$ only for $r \ge 10$ ($L = 9, \mu_0 = 4$). Removing the restriction $w_t \ge 1$ in Section~\ref{subsec:d7-partial-tier} closes all $r \ge d \ge 7$ at $O_{P,s}(N^{2/3})$ with $L = 6$.
+\end{remark}
+
+\subsection{Partial-tier elimination and the \texorpdfstring{$d \ge 7$}{d >= 7} case}\label{subsec:d7-partial-tier}
+
+This subsection presents a human-readable account of the machine-verified single-shift partial-tier elimination argument formalized in the Lean~4 theorems \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7} and \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}, establishing Theorem~\ref{thm:kummer-sparse}(iv) unconditionally for all $r \ge d \ge 7$.
+
+Fix $r \ge d \ge 7$, single shift $k = 1$ with $r \le \beta_1 \le \mathcal{M} = \lfloor N^{1/3} \rfloor$ ($r \mid \beta_1$, $B_1 := \beta_1 - 1 \in [1, \mathcal{M}]$), and Kummer degree $L = 6$, using the $q = 7$ monomials $\Phi_s(z) := \omega_1(z)^s = \sum_{\ell \ge 0} \phi_{s, \ell} z^\ell$ ($0 \le s \le 6 < r$). For $D \ge 1$, impose four jet vanishing orders ($t \in \{0, 1, 2, 3\}$)
+\begin{equation}\label{eq:d7-orders}
+  \mathcal{O}_0 := 2D, \qquad \mathcal{O}_1 := \left\lfloor \frac{29D}{20} \right\rfloor, \qquad \mathcal{O}_2 := \left\lfloor \frac{17D}{20} \right\rfloor, \qquad \mathcal{O}_3 := \left\lfloor \frac{3D}{10} \right\rfloor,
+\end{equation}
+corresponding to $\mathbf{w} = \bigl(2, \frac{29}{20}, \frac{17}{20}, \frac{3}{10}\bigr)$. Because $w_2 = \frac{17}{20} < 1$ and $w_3 = \frac{3}{10} < 1$, every $D \ge 1$ satisfies $\mathcal{O}_3 < D$, $\mathcal{O}_2 < D$, and $D \le \mathcal{O}_1 \le \mathcal{O}_0$, placing this configuration outside Lemma~\ref{lem:kummer-hybrid-init}. Instead, we retain the top coefficients of tiers $s = 3$ and $s = 2$ as free Siegel unknowns: let
+\[
+  \mathcal{I}_D := \bigl(\{4, 5, 6\} \times \{0, \dots, D\}\bigr) \;\sqcup\; \bigl(\{3\} \times \{\mathcal{O}_3 + 1, \dots, D\}\bigr) \;\sqcup\; \bigl(\{2\} \times \{\mathcal{O}_2 + 1, \dots, D\}\bigr),
+\]
+so that $V := |\mathcal{I}_D| = 3(D + 1) + (D - \mathcal{O}_3) + (D - \mathcal{O}_2) = 5D + 3 - \mathcal{O}_3 - \mathcal{O}_2$, and assign each free coordinate $(s, m) \in \mathcal{I}_D$ the weighted box half-width $b_{\mathrm{dom}}(s, m) := X_0(2\mathcal{M})^m$ ($X_0 \in \N$). The low-degree coefficients $0 \le u \le \mathcal{O}_3$ of $s = 3$, $0 \le u \le \mathcal{O}_2$ of $s = 2$, and $0 \le u \le D$ of $s \in \{0, 1\}$ are solved out exactly in four stages via $r^{2u}$-graded integer linear forms $q_s(u; \mathbf{x})$ ($\mathbf{x} \in \Z^{\mathcal{I}_D}$).
+
+\begin{lemma}[Integrality and graded height bounds of four-stage partial-tier elimination]\label{lem:d7-stage-bounds}
+Set $\phi_{\mathrm{int}}(d_{\mathrm{exp}}, \ell) := r^{2\ell}\phi_{d_{\mathrm{exp}}, \ell} \in \Z_{\ge 0}$ ($0 \le d_{\mathrm{exp}} \le 6$, $\ell \ge 0$), so $\phi_{\mathrm{int}}(0, \ell) = \delta_{\ell, 0}$ and $\phi_{\mathrm{int}}(d_{\mathrm{exp}}, \ell) \le r^{2\ell} 2^{d_{\mathrm{exp}}\mathcal{M}}(2\mathcal{M})^\ell$ by Lemma~\ref{lem:kummer-taylor}. For $\mathbf{x} = (x_{s,m})_{(s,m) \in \mathcal{I}_D} \in \Z^{\mathcal{I}_D}$, define $q_s(m; \mathbf{x}) := r^{2m} x_{s,m}$ on $(s, m) \in \mathcal{I}_D$ and define recursively:
+\begin{enumerate}
+  \item[\textup{(1)}] \emph{Stage~1 ($s = 3$, $0 \le u \le \mathcal{O}_3$):} $q_3(u; \mathbf{x}) := -\sum_{s=4}^6 \binom{s}{3}\sum_{m=0}^u \phi_{\mathrm{int}}(s - 3, u - m)\,q_s(m; \mathbf{x})$;
+  \item[\textup{(2)}] \emph{Stage~2 ($s = 2$, $0 \le u \le \mathcal{O}_2$):} $q_2(u; \mathbf{x}) := -\sum_{s=3}^6 \binom{s}{2}\sum_{m=0}^u \phi_{\mathrm{int}}(s - 2, u - m)\,q_s(m; \mathbf{x})$;
+  \item[\textup{(3)}] \emph{Stage~3 ($s = 1$, all $v \ge 0$):} $L_1(v; \mathbf{x}) := \sum_{s=2}^6 \binom{s}{1}\sum_{m=0}^{\min(D, v)} \phi_{\mathrm{int}}(s - 1, v - m)\,q_s(m; \mathbf{x})$, with $q_1(u; \mathbf{x}) := -L_1(u; \mathbf{x})$ for $0 \le u \le D$;
+  \item[\textup{(4)}] \emph{Stage~4 ($s = 0$, all $v \ge 0$):} $L_0(v; \mathbf{x}) := \sum_{s=1}^6 \sum_{m=0}^{\min(D, v)} \phi_{\mathrm{int}}(s, v - m)\,q_s(m; \mathbf{x})$, with $q_0(u; \mathbf{x}) := -L_0(u; \mathbf{x})$ for $0 \le u \le D$.
+\end{enumerate}
+Then $q_s(u; \mathbf{x}), L_1(v; \mathbf{x}), L_0(v; \mathbf{x}) \in \Z$ are $\Z$-linear forms in $\mathbf{x}$. Moreover, whenever $|x_{s,m}| \le X_0(2\mathcal{M})^m$ for all $(s, m) \in \mathcal{I}_D$, one has across all $0 \le u \le D$ and all $v \ge 0$:
+\begin{align}
+  \bigl|q_3(u; \mathbf{x})\bigr| &\le 34(D + 1)2^{3\mathcal{M}} r^{2u}(2\mathcal{M})^u X_0, &
+  \bigl|q_2(u; \mathbf{x})\bigr| &\le 133(D + 1)^2 2^{4\mathcal{M}} r^{2u}(2\mathcal{M})^u X_0, \label{eq:d7-stage12}\\
+  \bigl|L_1(v; \mathbf{x})\bigr| &\le 383(D + 1)^3 2^{5\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0, &
+  \bigl|L_0(v; \mathbf{x})\bigr| &\le 560(D + 1)^4 2^{6\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0. \label{eq:d7-stage34}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Integrality and $\Z$-linearity are immediate from $\phi_{\mathrm{int}}(d_{\mathrm{exp}}, \ell) \in \Z_{\ge 0}$: because every Cauchy convolution term pairs $r^{2m}$ in $q_s(m; \mathbf{x})$ with $r^{2(v-m)}$ in $\phi_{\mathrm{int}}(d_{\mathrm{exp}}, v - m)$ and $r^{2m}\cdot r^{2(v-m)} = r^{2v}$, the $r$-power grading is homogeneous of weight $2v$ and denominator powers never accumulate across stages. On free coordinates $(s, m) \in \mathcal{I}_D$, $|q_s(m; \mathbf{x})| \le r^{2m}(2\mathcal{M})^m X_0$.
+\begin{itemize}
+  \item \emph{Stage~1:} For $0 \le u \le \mathcal{O}_3$, each $s \in \{4, 5, 6\}$ has $s - 3 \le 3$ and at most $u + 1 \le D + 1$ summands of size $\le 2^{3\mathcal{M}} r^{2u}(2\mathcal{M})^u X_0$. Since $\binom{4}{3} + \binom{5}{3} + \binom{6}{3} = 4 + 10 + 20 = 34$ (and $1 \le 34(D + 1)2^{3\mathcal{M}}$ covers free $\mathcal{O}_3 < u \le D$), the first bound in~\eqref{eq:d7-stage12} holds for all $0 \le u \le D$.
+  \item \emph{Stage~2:} For $0 \le u \le \mathcal{O}_2$, $s = 3$ ($\binom{3}{2} = 3$, $s - 2 = 1$) contributes at most $3(D + 1)2^{\mathcal{M}}\cdot 34(D + 1)2^{3\mathcal{M}} = 102(D + 1)^2 2^{4\mathcal{M}}$ times $r^{2u}(2\mathcal{M})^u X_0$, while $s \in \{4, 5, 6\}$ ($\binom{4}{2} + \binom{5}{2} + \binom{6}{2} = 6 + 10 + 15 = 31$, $s - 2 \le 4$) contributes at most $31(D + 1)2^{4\mathcal{M}} r^{2u}(2\mathcal{M})^u X_0$. Since $102(D + 1)^2 + 31(D + 1) \le 133(D + 1)^2$, the second bound in~\eqref{eq:d7-stage12} holds for all $0 \le u \le D$.
+  \item \emph{Stage~3:} In $L_1(v; \mathbf{x})$, $s = 2$ ($2 \cdot 133 = 266$), $s = 3$ ($3 \cdot 34 = 102$), and $s \in \{4, 5, 6\}$ ($4 + 5 + 6 = 15$) contribute prefactors $266(D + 1)^3 + 102(D + 1)^2 + 15(D + 1) \le 383(D + 1)^3$ times $2^{5\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$.
+  \item \emph{Stage~4:} Since $|q_1(m; \mathbf{x})| = |L_1(m; \mathbf{x})|$, summing $s = 1$ ($383(D+1)^4$), $s = 2$ ($133(D+1)^3$), $s = 3$ ($34(D+1)^2$), and $s \in \{4, 5, 6\}$ ($3(D+1)$) yields $383 + 133 + 34 + 3 = 553 \le 560$, giving~\eqref{eq:d7-stage34} (and hence $|L_1(v; \mathbf{x})|, |L_0(v; \mathbf{x})| \le C_{\mathrm{img}}(v) := 560(D + 1)^4 2^{6\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Exact $\alpha = 0$ counting inequalities and zero-loss polynomial construction]\label{lem:d7-alpha-zero}
+Let $D \ge 1$, let $\mathcal{O}_0, \dots, \mathcal{O}_3$ be given by~\eqref{eq:d7-orders}, and set $K := (\mathcal{O}_1 - D) + (\mathcal{O}_0 - D)$,
+\[
+  S_{\mathrm{img}} := \sum_{v=D+1}^{\mathcal{O}_1} v + \sum_{v=D+1}^{\mathcal{O}_0} v, \qquad S_{\mathrm{box}} := \sum_{(s,m) \in \mathcal{I}_D} m = 3\sum_{m=0}^D m + \sum_{m=\mathcal{O}_3 + 1}^D m + \sum_{m=\mathcal{O}_2 + 1}^D m.
+\]
+\begin{enumerate}
+  \item[\textup{(a)}] For every $D \ge 1$, one has $K = \mathcal{O}_1$, $24D + 30 \le 10(V - K)$, $K < V - K$, $S_{\mathrm{img}} \le S_{\mathrm{box}}$ \textup{(}so $\alpha = 0$\textup{)}, and $2 S_{\mathrm{img}} \le 2D(V - K)$.
+  \item[\textup{(b)}] If $r \ge 7$, $\mathcal{M} \ge 1$, and $D \ge 18$, there exist $P_0, \dots, P_6 \in \Z[z]$ of degree $\le D$, with $P_s \neq 0$ for some $s \in \{2, \dots, 6\}$, such that $\ord_0 R_{t,(t)}(z) \ge \mathcal{O}_t + 1$ for every $t \in \{0, 1, 2, 3\}$ and
+  \begin{equation}\label{eq:d7-B0}
+    \bigl|[z^v]P_s\bigr| \le B_0(2\mathcal{M})^v \quad (0 \le s \le 6,\; 0 \le v \le D), \qquad B_0 := 4096^{\mathcal{M}}\bigl(8 r^4\bigr)^D.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), $\mathcal{O}_0 = 2D$ gives $K = (\mathcal{O}_1 - D) + (2D - D) = \mathcal{O}_1$ and $V - K = 7D + 3 - (\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2 + \mathcal{O}_3)$. Using $20\mathcal{O}_0 = 40D$, $20\mathcal{O}_1 \le 29D$, $20\mathcal{O}_2 \le 17D$, and $20\mathcal{O}_3 \le 6D$, we obtain $20(\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2 + \mathcal{O}_3) \le (40 + 29 + 17 + 6)D = 92D$, so $20(V - K) \ge 140D + 60 - 92D = 48D + 60$ (giving $24D + 30 \le 10(V - K)$) and
+\[
+  20K = 20\mathcal{O}_1 \le 29D < 48D + 60 \le 20(V - K),
+\]
+whence $K < V - K$. Next, writing $T(n) := \frac{n(n+1)}{2}$, we have $S_{\mathrm{img}} = T(\mathcal{O}_1) + T(\mathcal{O}_0) - 2T(D)$ and $S_{\mathrm{box}} = 5T(D) - T(\mathcal{O}_3) - T(\mathcal{O}_2)$, so $S_{\mathrm{img}} \le S_{\mathrm{box}}$ is equivalent to $\sum_{j=0}^3 \mathcal{O}_j(\mathcal{O}_j + 1) \le 7D(D + 1)$. Multiplying by $400$,
+\begin{align*}
+  400\sum_{j=0}^3 \mathcal{O}_j(\mathcal{O}_j + 1)
+  &\le (40^2 + 29^2 + 17^2 + 6^2)D^2 + 20(40 + 29 + 17 + 6)D \\
+  &= 2766D^2 + 1840D \le 2800D(D + 1) = 400\cdot 7D(D + 1),
+\end{align*}
+proving $S_{\mathrm{img}} \le S_{\mathrm{box}}$. Similarly, $2S_{\mathrm{img}} = \mathcal{O}_1(\mathcal{O}_1 + 1) + \mathcal{O}_0(\mathcal{O}_0 + 1) - 2D(D + 1)$ satisfies
+\begin{align*}
+  400(2S_{\mathrm{img}})
+  &\le (29^2 + 40^2 - 800)D^2 + (580 + 800 - 800)D = 1641D^2 + 580D \\
+  &\le 1920D^2 + 2400D = 80D(24D + 30) \le 400\cdot 2D(V - K),
+\end{align*}
+proving $2S_{\mathrm{img}} \le 2D(V - K)$.
+
+For~(b), set $A_{\mathrm{coef}} := 1680(D + 1)^4 2^{6\mathcal{M}}$ and $X_0 := A_{\mathrm{coef}} r^{2D}$, so $2C_{\mathrm{img}}(v) + 1 \le 3C_{\mathrm{img}}(v) = A_{\mathrm{coef}} X_0 r^{2v}(2\mathcal{M})^v$. Imposing the $K$ residual equations $L_1(v; \mathbf{x}) = 0$ ($D < v \le \mathcal{O}_1$) and $L_0(v; \mathbf{x}) = 0$ ($D < v \le \mathcal{O}_0$) on $\{0, \dots, b_{\mathrm{dom}}(s, m)\}_{(s,m)\in\mathcal{I}_D}$, part~(a) implies
+\begin{align*}
+  \prod_{j \in \{0, 1\}} \prod_{v=D+1}^{\mathcal{O}_j} \bigl(2C_{\mathrm{img}}(v) + 1\bigr)
+  &\le A_{\mathrm{coef}}^K X_0^K r^{2S_{\mathrm{img}}}(2\mathcal{M})^{S_{\mathrm{img}}}
+   \le X_0^K A_{\mathrm{coef}}^{V-K} r^{2D(V-K)}(2\mathcal{M})^{S_{\mathrm{box}}} \\
+  &= X_0^V (2\mathcal{M})^{S_{\mathrm{box}}}
+   < \prod_{(s,m)\in\mathcal{I}_D}\bigl(b_{\mathrm{dom}}(s, m) + 1\bigr).
+\end{align*}
+By pigeonhole, taking the difference of two colliding vectors yields $\mathbf{x} \in \Z^{\mathcal{I}_D} \setminus \{\mathbf{0}\}$ with $|x_{s,m}| \le X_0(2\mathcal{M})^m$ annihilating all $K$ equations. Define $P_s(z) := \sum_{v=0}^D r^{2D - 2v} q_s(v; \mathbf{x}) z^v \in \Z[z]$ ($0 \le s \le 6$). If $x_{s,m} \neq 0$ for $(s, m) \in \mathcal{I}_D$ ($s \ge 2$), then $[z^m]P_s = r^{2D} x_{s,m} \neq 0$. Moreover, $r^{2v - 2D}[z^v]R_{t,(t)}(z) = 0$ for all $0 \le v \le \mathcal{O}_t$ ($t \in \{0, 1, 2, 3\}$) by Stage~1--4 construction and vanishing of $L_1, L_0$. Finally, Lemma~\ref{lem:d7-stage-bounds} gives $|[z^v]P_s| \le 560(D + 1)^4 2^{6\mathcal{M}} r^{2D} X_0(2\mathcal{M})^v = 940800(D + 1)^8 4096^{\mathcal{M}}(r^4)^D(2\mathcal{M})^v$. At $D = 18$, $940800 \cdot 19^8 \le 8^{18}$, and for $d \ge 18$, $4(d + 2) \le 5(d + 1)$ and $5^8 \le 8\cdot 4^8$ give $940800(D + 1)^8 \le 8^D$ by induction, proving~\eqref{eq:d7-B0}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}clcccr@{}}
+\toprule
+Tier $t$ & Quantity Bounded & $D\log N$ Sign & Exact Finite-$N$ Slope ($\times \frac{\mathcal{N}_{\mathrm{cal}}\log N}{r}$) & Decimal & $< -\frac{1}{30}$? \\
+\midrule
+$0$ & $Z x_0^6 E_0$ & $-$ (uses $D_{\mathrm{low}}$) & $-292381 / 8400000$ & $-0.034807$ & Yes \\
+$1$ & $Z x_0^6 E_1 \rho_7$ & $+$ (uses $D_{\mathrm{up}}$) & $-2983181 / 8400000$ & $-0.355141$ & Yes \\
+$2$ & $Z x_0^6 E_2 \rho_7^2$ & $+$ (uses $D_{\mathrm{up}}$) & $-463181 / 8400000$ & $-0.055141$ & Yes \\
+$3$ & $Z x_0^6 E_3 \rho_7^3$ & $+$ (uses $D_{\mathrm{up}}$) & $-1017727 / 2800000$ & $-0.363474$ & Yes \\
+$4$ & $21 \cdot 4^{\mathcal{M}} Z x_0^6 B_{\mathrm{mat}} \rho_7^4$ & $+$ (uses $D_{\mathrm{up}}$) & $-10397727 / 2800000$ & $-3.713474$ & Yes \\
+$5$ & $21 \cdot 4^{\mathcal{M}} Z x_0^6 B_{\mathrm{mat}} \rho_7^5$ & $+$ (uses $D_{\mathrm{up}}$) & $-29997727 / 2800000$ & $-10.713474$ & Yes \\
+$6$ & $21 \cdot 4^{\mathcal{M}} Z x_0^6 B_{\mathrm{mat}} \rho_7^6$ & $+$ (uses $D_{\mathrm{up}}$) & $-49597727 / 2800000$ & $-17.713474$ & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Exact finite-$N$ logarithmic slopes across all seven Taylor tiers at $D = \lfloor 73\mathcal{N}_{\mathrm{cal}}/(4r) \rfloor$, $K_0 = 500$, $A_0 = 4000$, and $\mathcal{M} = \lfloor N^{1/3} \rfloor \ge 200 r$.}
+\label{tab:d7-slopes}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}\textup{(iv)}]
+By Lemma~\ref{lem:tschirnhaus}(c), it suffices to bound solutions $n \in [N, 2N)$ to $|s_{\mathrm{eff}} n! - x^r| \le C_{\mathrm{eff}} x^{r - d}$ ($s_{\mathrm{eff}} \in \N$, $C_{\mathrm{eff}} > 0$, $7 \le d \le r$). Set $K_0 := 500$, $A_0 := 4000$, $\mathcal{M} := \lfloor N^{1/3} \rfloor$, $X_{\min} := \lceil 2C_{\mathrm{eff}} \rceil + 3$, and
+\begin{equation}\label{eq:d7-N0}
+\begin{aligned}
+  L_{\mathrm{req}} &:= 30 r\Bigl(203 + 28\log(8r) + \log(2s_{\mathrm{eff}}) + 6\bigl|\log(2C_{\mathrm{eff}})\bigr|\Bigr), \\
+  N_0 &:= \max\!\Bigl((200r)^3,\; \bigl\lceil(1 + C_{\mathrm{eff}})X_{\min}^r\bigr\rceil + 1,\; \lceil e^{L_{\mathrm{req}}}\rceil + 1\Bigr).
+\end{aligned}
+\end{equation}
+For $N \ge N_0$, we have $\mathcal{M} \ge 200 r \ge 1400$ and $\log N \ge L_{\mathrm{req}}$. Partition $[N, 2N)$ into $K_0 = 500$ subintervals $[\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + H)$ ($H := \lceil N/500 \rceil$, $\mathcal{N}_{\mathrm{cal}} = N + b H$); we claim that for every $b \in \{0, \dots, 499\}$ and every shift $r \le \beta_1 \le \mathcal{M}$ ($r \mid \beta_1$), the shift fiber $A_{\mathrm{fib}}$ of solutions $n \in [\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + H) \cap [N, 2N)$ with $n - \beta_1$ also a solution satisfies $|A_{\mathrm{fib}}| \le 4000 N / \mathcal{M}^2$.
+
+Suppose instead $|A_{\mathrm{fib}}| > 4000 N / \mathcal{M}^2$ (so $N \le \mathcal{N}_{\mathrm{cal}} < 2N$). Set $D := \lfloor 73\mathcal{N}_{\mathrm{cal}}/(4r) \rfloor$; since $84 r\mathcal{M} \le 200 r\mathcal{M} \le \mathcal{M}^2 \le N \le 73\mathcal{N}_{\mathrm{cal}}$, we have $D \ge 21\mathcal{M} \ge 18$ and $D \le 6N$. Construct $P_0, \dots, P_6 \in \Z[z]$ via Lemma~\ref{lem:d7-alpha-zero}(b) with support size $1 \le q \le 7$. By Proposition~\ref{prop:kummer-indep}(ii) ($L = 6 < r$) and Lemma~\ref{lem:kummer-wronskian}, $\widetilde{\Delta}_S \not\equiv 0$ has degree $\le q D + \frac{q(q-1)}{2}\mathcal{M} \le 7D + 21\mathcal{M} \le 8D$. By pigeonhole over $|A_{\mathrm{fib}}| > \frac{500\cdot 8 N}{\mathcal{M}^2}$ (using $\mathcal{M}^3 \le N$), some $n_0 \in A_{\mathrm{fib}}$ ($n_0 \le \mathcal{N}_{\mathrm{cal}} + \lfloor N/500 \rfloor$, $2\mathcal{M} \le n_0$) has multiplicity $a_{\mathrm{mult}} := \ord_{1/n_0}\widetilde{\Delta}_S$ satisfying $500(a_{\mathrm{mult}}\mathcal{M}) \le D$, whence $a_{\mathrm{mult}} \le \frac{D}{500\cdot 1400} = \frac{D}{700000}$. By Lemmas~\ref{lem:kummer-wronskian} and~\ref{lem:jet-nagata}(a), for witnesses $(x_0, x_1)$ at $(n_0, n_0 - \beta_1)$ with $p_1 := n_0^{\beta_1/r} x_1$, some $u \le a_{\mathrm{mult}} + 6$ and $Z := r^{a_{\mathrm{mult}}+6} n_0^{D + (a_{\mathrm{mult}}+6)\mathcal{M}}$ yield $m := Z x_0^6 F^{\langle u \rangle}(1/n_0, p_1/x_0) \in \Z \setminus \{0\}$.
+
+Put $\omega_0 := \omega_1(1/n_0)$ and $\delta_0 := \omega_0 - p_1/x_0$, so $|\delta_0| \le 2C_{\mathrm{eff}}(4N)^{\mathcal{M}}/x_0^d \le \rho_7 := 2C_{\mathrm{eff}}(4N)^{\mathcal{M}}/x_0^7$ (as $x_0 \ge 1$ and $d \ge 7$), and expand
+\[
+  F^{\langle u \rangle}(1/n_0, p_1/x_0) = \sum_{t=0}^6 \mathcal{D}^{(t)}F^{\langle u \rangle}(1/n_0, \omega_0)\,(-\delta_0)^t, \qquad \mathcal{D}^{(t)}F^{\langle u \rangle}(z, Y) := \frac{1}{t!}\frac{\partial^t F^{\langle u \rangle}}{\partial Y^t}(z, Y).
+\]
+For $t \in \{0, 1, 2, 3\}$, Lemma~\ref{lem:jet-nagata}(b) bounds $|\mathcal{D}^{(t)}F^{\langle u \rangle}(1/n_0, \omega_0)| \le E_t$ where
+\[
+  E_t := 896(D + 1)(2r\mathcal{N}_{\mathrm{cal}})^u 64^{\mathcal{M}} B_0\left(\frac{4\mathcal{M}}{\mathcal{N}_{\mathrm{cal}}}\right)^{w_t D}.
+\]
+On the remaining Taylor tiers $t \in \{4, 5, 6\}$, no vanishing condition is needed: since $B_1 \le \mathcal{M}$ and $2\mathcal{M} \le n_0$, each factor in $\omega_0^r \prod_{j=1}^{B_1}(1 - j/n_0) = 1$ satisfies $1 - j/n_0 \ge \frac{1}{2}$, giving the trivial estimate $1 \le \omega_0 \le \omega_0^r \le 2^{B_1} \le 2^{\mathcal{M}}$ ($\omega_0^2 \le 4^{\mathcal{M}}$). With $|P_s^{\langle u \rangle}(1/n_0)| \le B_{\mathrm{mat}} := (4r\mathcal{N}_{\mathrm{cal}})^{u+1} 64^{\mathcal{M}} B_0$, expanding $t = 6$ ($c_6$), $t = 5$ ($c_5 + 6c_6\omega_0$), and $t = 4$ ($c_4 + 5c_5\omega_0 + 15c_6\omega_0^2$) yields $|\mathcal{D}^{(t)}F^{\langle u \rangle}(1/n_0, \omega_0)| \le (1 + 5 + 15)4^{\mathcal{M}} B_{\mathrm{mat}} = 21\cdot 4^{\mathcal{M}} B_{\mathrm{mat}}$ for $t \in \{4, 5, 6\}$.
+
+Writing $K_r := \log(8r)$, we have $\log B_0 \le (12 + 24K_r)N$ (with \emph{zero} $D\log N$ term), $\log Z \le \frac{501}{500} D\log N + (48 + K_r)N$, $\log(21\cdot 4^{\mathcal{M}} B_{\mathrm{mat}}) \le \frac{1}{700000} D\log N + (46 + 26K_r)N$, $\log E_t \le (\frac{1}{700000} - \frac{2}{3}w_t)D\log N + (76 + 26K_r)N$ ($0 \le t \le 3$), and $\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N - N \le \log x_0 \le \frac{501}{500}\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N + (1 + \frac{1}{7}\log(2s_{\mathrm{eff}}))N$. Substituting $\frac{73\mathcal{N}_{\mathrm{cal}}}{4r} - 1 \le D \le \frac{73\mathcal{N}_{\mathrm{cal}}}{4r}$ across $x_0^{6 - 7t}$ gives the seven exact finite-$N$ slopes in Table~\ref{tab:d7-slopes}, every one of which is strictly $< -\frac{1}{30}$ (and $\rho_7 \le 1$ immediately implies $\mathrm{Tier}_6 \le \mathrm{Tier}_5 \le \mathrm{Tier}_4$). Since every tier's $O(N)$ error term is bounded by $C_{\mathrm{master}} N$ with $C_{\mathrm{master}} := 200 + 28K_r + \log(2s_{\mathrm{eff}}) + 6|\log(2C_{\mathrm{eff}})|$, the condition $\log N \ge L_{\mathrm{req}} = 30r(C_{\mathrm{master}} + 3)$ implies $\log(\mathrm{Tier}_t) \le -\frac{N\log N}{30r} + C_{\mathrm{master}} N \le -3N \le -3$, so $\mathrm{Tier}_t \le e^{-3} < \frac{1}{7}$ for $0 \le t \le 6$. Hence $1 \le |m| < 7 \cdot \frac{1}{7} = 1$, a contradiction. Grouping admissible solutions in $[N, 2N)$ mod~$r$ into $(r + 1)$-tuples and summing over $500$ subintervals and $\le \mathcal{M}/r$ shifts proves~\eqref{eq:thm12-2-3}.
+\end{proof}
+
+\begin{remark}[Role of sub-unit jet weights $w_t < 1$ and the $d \le 6$ regime]
+Allowing $w_2 = \frac{17}{20} < 1$ and $w_3 = \frac{3}{10} < 1$ breaks the $w_{\mu_0 - 1} \ge 1$ barrier of Lemma~\ref{lem:kummer-hybrid-init}: instead of eliminating all $D + 1$ coefficients of tiers $s = 2, 3$ (which at $L = 6, \mu_0 = 4$ forces $\alpha > 0$ and an extra $\mathcal{M}^{\alpha D}$ height factor), partial-tier elimination leaves the top $D - \mathcal{O}_t$ coefficients in the Siegel box, achieving four-tier jet vanishing with $\alpha = 0$ already at $L = 6$ ($r \ge 7$). While the divided-power evaluation bound~\eqref{eq:leibniz-eval-bound} holds for all real $w_t \ge 0$ (verified in \texttt{KummerNagata.lean}) and gap-$d$ simultaneous approximation holds for all $2 \le d \le r$, the present $L = 6$ ($q = 7$) construction requires $r \ge 7$ for Kummer linear independence (Proposition~\ref{prop:kummer-indep}(ii)) and $d \ge 7$ for the $\rho_7 \asymp (4N)^{\mathcal{M}} x_0^{-7}$ decay; whether partial-tier elimination with $0 < w_t < 1$ yields improved unconditional exponents for $d \le 6$ beyond Theorem~\ref{thm:kummer-sparse}(i)--(iii) remains an open question.
 \end{remark}
 
 %% ============================================================================
@@ -1071,7 +1204,7 @@ For the remaining $d = 2$ quartics at $O_{P,s}(N^{4/5})$, clearing $z$-poles via
 (1)~exact PDE differentiation $T(z)\partial_z\Omega_i|_{\widetilde{W}}$ introduces the Jacobian pole $(2\Omega_i^2 + c_2 z^{2(B-b_i)}\widetilde{W})^{-1}$, inflating cleared denominators by $y_0^{2ku}$ outside the completed-square subalgebra $2Y_i^2 + c_2 z^{2(B-b_i)}\widetilde{W}$ (which collapses $4(y^4 + c_2 y^2 + c_0) + (c_2^2 - 4c_0) = (2y^2 + c_2)^2$ to $r_{\mathrm{eff}} = 2 \implies N^{5/6}$);
 (2)~pure-Kummer differentiation preserves denominator $n_0^{D+u\mathcal{M}} y_0^{L+2K}$ but satisfies the exact commutator $R_1^{[1]}(z) - T(z)D_z R_1^{[0]}(z) = -T(z)\sum_{i=1}^k \psi_i'(z) H_i(z)$ ($\psi_i := \frac{c_2}{4}(z^{2B} - z^{2(B-b_i)}\Pi_i^{1/2})$, cancelling $F_1(z, \mathbf{Y})$ identically), whose nonvanishing Wronskian $W(\psi_1, \dots, \psi_k) \not\equiv 0$ collapses directional vanishing onto isotropic Jet-Pad\'e; and
 (3)~$[p/q]$-Pad\'e approximants in $u = c_2/y^2$ to $y(1 + u)^{1/4}$ have effective gap $\tilde{\kappa}_{p,q} = \frac{2(p+q+1)}{2(p+q)+1} < 2$ ($p + q \ge 1$), while $m$-variate Lauricella $F_D^{(m)}$ ($m = \beta_3 - 1 \ge 11$) inflates total-degree constraints by $\sum_{t=0}^2 \binom{t+2}{t} w_t^m > 2119 > 20$ or box denominators to $n_0^{mD}$ (alongside altered Bernoulli random sets blocking $k \ge 3$ below $N^{(k+1)/(k+2)} \ge N^{4/5}$).
-Finally, for Type $(1^2, 1, 1)$, factoring $s\cdot n! = A_n B_n^2$ ($A_n$ squarefree, $\frac{1}{n}\log A_n \to \log 2$) induces an $\mathbb{F}_2$-linear R\'edei conic system scrambling across shifts, while $\frac{1}{n}\bigl(\sum_{2\mid v_p(n!)} v_p(n!)\log p - \frac{1}{2}\log(n!)\bigr)$ has asymptotic mean $-\frac{1-\log 2}{2} \approx -0.15343$ and positive Rademacher variance $\frac{1}{4}\sum_p \frac{\log^2 p}{(p-1)^2} \approx 0.34635$ of unbounded support. All exact parameter and algebraic certificates across Theorems~\ref{thm:general-r3}--\ref{thm:fejer-vaaler} and Proposition~\ref{prop:prime-splitting}(d) are audited in pure standard-library arithmetic in \texttt{verify\_jet\_kummer.py} at \url{https://github.com/tearsofphoenix/brocard}; in the companion Lean~4 (\texttt{pade-lean}) formalization, the $r \ge 4 \implies O_{P,s}(N^{4/5})$ bound (\texttt{poly\_factorial\_r\_ge\_4\_bound\_4\_5}), the double-shift $k = 2$, $d \ge 3 \implies O_{P,s}(N^{3/4})$ bound (\texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_3\_bound\_3\_4}), and the single-shift $k = 1$, $d \ge 7$ (hence $d \ge 8$) $\implies O_{P,s}(N^{2/3})$ bounds (\texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_7\_bound\_2\_3}, \texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_8\_bound\_2\_3}) are proved unconditionally end-to-end, the $r = 3 \implies O_{P,s}(N^{401/500})$ reduction is formalized conditionally on an explicit repulsion hypothesis (\texttt{hrep3}/\texttt{hrep\_r3} in \texttt{JetEndToEnd.lean}), and the remaining higher-shift/sieve exponents (including higher-degree $k = 3$ $O_{P,s}(N^{541/1000})$, Theorem~\ref{thm:fejer-vaaler}, and the $O_{P,s}(1)$ gap/splitting criteria) are paper proofs.
+Finally, for Type $(1^2, 1, 1)$, factoring $s\cdot n! = A_n B_n^2$ ($A_n$ squarefree, $\frac{1}{n}\log A_n \to \log 2$) induces an $\mathbb{F}_2$-linear R\'edei conic system scrambling across shifts, while $\frac{1}{n}\bigl(\sum_{2\mid v_p(n!)} v_p(n!)\log p - \frac{1}{2}\log(n!)\bigr)$ has asymptotic mean $-\frac{1-\log 2}{2} \approx -0.15343$ and positive Rademacher variance $\frac{1}{4}\sum_p \frac{\log^2 p}{(p-1)^2} \approx 0.34635$ of unbounded support. All exact parameter and algebraic certificates across Theorems~\ref{thm:general-r3}--\ref{thm:fejer-vaaler} and Proposition~\ref{prop:prime-splitting}(d) are audited in pure standard-library arithmetic in \texttt{verify\_jet\_kummer.py} and \texttt{verify\_k1\_n23.py} at \url{https://github.com/tearsofphoenix/brocard}; in the companion Lean~4 (\texttt{pade-lean}) formalization, the $r \ge 4 \implies O_{P,s}(N^{4/5})$ bound (\texttt{poly\_factorial\_r\_ge\_4\_bound\_4\_5}), the double-shift $k = 2$, $d \ge 3 \implies O_{P,s}(N^{3/4})$ bound (\texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_3\_bound\_3\_4}), and the single-shift $k = 1$, $d \ge 7$ (hence $d \ge 8$) $\implies O_{P,s}(N^{2/3})$ partial-tier elimination bounds (\texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7}, \texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_7\_bound\_2\_3}, \texttt{sparse\_poly\_\allowbreak factorial\_d\_ge\_8\_bound\_2\_3}) are proved unconditionally end-to-end, the $r = 3 \implies O_{P,s}(N^{401/500})$ and $d = 6 \implies O_{P,s}(N^{92/125})$ reductions are formalized conditionally on explicit repulsion hypotheses (\texttt{hrep3}/\texttt{hrep\_r3} and \texttt{hrep1} in \texttt{JetEndToEnd.lean}), and the remaining higher-shift/sieve exponents (including higher-degree $k = 3$ $O_{P,s}(N^{541/1000})$, Theorem~\ref{thm:fejer-vaaler}, and the $O_{P,s}(1)$ gap/splitting criteria) are paper proofs.
 \end{remark}
 
 \begin{thebibliography}{99}

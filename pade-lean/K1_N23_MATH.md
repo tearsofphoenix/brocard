@@ -142,18 +142,9 @@ For **every** $D \ge 1$ (including all integer-division floor effects):
    - $V - K = (5 D + 3 - \mathcal{O}_3 - \mathcal{O}_2) - (\mathcal{O}_1 + \mathcal{O}_0 - 2 D) = 7 D + 3 - (\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2 + \mathcal{O}_3)$.
    - Multiplying by $20$: $20(\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2 + \mathcal{O}_3) \le (40 + 29 + 17 + 6) D = 92 D$, so $20(V - K) \ge 140 D + 60 - 92 D = 48 D + 60$, i.e.,
      $$24 D + 30 \le 10 (V - K) \quad \left(V - K \ge \frac{12}{5} D + 3\right).$$
-   - Furthermore, $20 K = 20(\mathcal{O}_1 + D) \le 49 D \le 48 D + 60 \le 20(V - K)$ for all $D \ge 1$, so **$K \le V - K$** (in fact $K < V - K$ for all $D \ge 1$ since at $D = 1$, $K = 1 < 7 = V - K$, and for $D \ge 2$, $20 K \le 49 D < 48 D + 60$ for $D < 60$ whileWait: check $D \ge 60$!!).
-   - **HOLD ON — CRITICAL CHECK ON $K \le V - K$ FOR $D \ge 60$!!**
-     Look at $20 K \le 49 D$ vs $20(V - K) \ge 48 D + 60$!
-     Wait: at $D = 80$:
-     $\mathcal{O}_0 = 160$, $\mathcal{O}_1 = 116$, $\mathcal{O}_2 = 68$, $\mathcal{O}_3 = 24$!
-     $V = 5(80) + 3 - 24 - 68 = 403 - 92 = 311$!
-     $K = (116 - 80) + (160 - 80) = 36 + 80 = 116$!
-     $V - K = 311 - 116 = 195$!!
-     WHY WAS $V - K = 195 > 116 = K$ when I wrote $20 K = 20(\mathcal{O}_1 + D)$?!
-     Because $K = (\mathcal{O}_1 - D) + (2 D - D) = \mathcal{O}_1$, NOT $\mathcal{O}_1 + D$!!
-     $(\mathcal{O}_1 - D) + (2D - D) = \mathcal{O}_1$!! $20 K = 20 \mathcal{O}_1 \le 29 D < 48 D + 60 \le 20(V - K)$ FOR ALL $D \ge 1$!!
-     HAHAHA! Good thing we checked the arithmetic: $(\mathcal{O}_1 - D) + (2D - D) = \mathcal{O}_1$, so $20 K = 20 \mathcal{O}_1 \le 29 D < 48 D + 60 \le 20 (V - K)$, hence **$K < V - K$ holds with massive $19 D / 20 + 3$ margin for ALL $D \ge 1$**!
+   - Furthermore, since $\mathcal{O}_0 = 2 D$, we have $K = (\mathcal{O}_1 - D) + (2 D - D) = \mathcal{O}_1$, and hence
+     $$20 K = 20 \mathcal{O}_1 \le 29 D < 48 D + 60 \le 20(V - K) \qquad (\forall D \ge 1),$$
+     which gives $K < V - K$ (with margin $(V - K) - K \ge \frac{19}{20} D + 3$) and in particular $K \le V - K$ for all $D \ge 1$.
 
 2. **Exact $\alpha = 0$ (`S_img ≤ S_box`) for ALL $D \ge 1$**:
    Let $T(n) := \sum_{m=0}^n m = \frac{n(n+1)}{2}$. Then:
