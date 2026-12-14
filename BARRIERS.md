@@ -263,3 +263,9 @@ $$x^2 - \Pi_\beta(n)\, y^2 = 1 - \Pi_\beta(n)$$
 | `PadeLean.coprime_hypercube_splitting` | 對一切 $s \in \mathbb{N}$、正整數 $M \ge 1$ 與 $s$ 組互質分解 $M \mid A_r B_r$，$M$ 分裂為 $\{0,1\}^s$ 上 $2^s$ 個兩兩互質正因子 $w_{\mathbf{b}}$ 且各半立方體乘積整除 $A_r$ 與 $B_r$ | Lean 端到端 |
 | `PadeLean.brocard_s_tuple_hypercube_splitting` | 對一切 $s$ 個 Brocard 解 $(n_r)! + 1 = x_r^2$（$4 \le n_{r_0} \le n_r$），誘導 $(n_{r_0})!/4$ 之 $2^s$ 路兩兩互質分拆，且所有有序切集乘積整除 $\gcd(A_i + 1, A_j)$ | Lean 端到端 |
 | `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` | 端到端連結 $s \ge 2$ 解簇 $2^s$ 分拆與超立方體極小極大定理：必存在有序成對切集乘積同時壓縮對數高度 $\log W \le \mu(s)\log((n_{r_0})!/4)$ 與相異質因數個數 $\omega(W) \le \mu(s)\omega((n_{r_0})!/4)$ | Lean 端到端 |
+| `PadeLean.wilson_shifted_factorial_zmod` | 對一切質數 $p$ 與 $1 \le k \le p$，在 `ZMod p` 中證明 $(k - 1)!\,(p - k)! = (-1)^k$ | Lean 端到端 |
+| `PadeLean.brocard_window_prime_wilson_qr_decoupling` | 視窗質數 Wilson-QR 解耦定理：$(p - k)! + 1 = y^2$ 強制 $(k - 1)!(y^2 - 1) = (-1)^k$ 與 `IsSquare (((k - 1)! + (-1)^k) * (k - 1)!)`（與上端 $x$ 完全解耦） | Lean 端到端 |
+| `PadeLean.wilson_prime_of_brocard_pred_prime` | 邊界 Wilson 質數鎖定：質數 $p$ 滿足 $(p - 1)! + 1 = y^2$ 時必有 $p^2 \mid (p - 1)! + 1$ | Lean 端到端 |
+| `PadeLean.brocard_beta6_internal_five_point_qr` | $\beta = 6$ 內部五點 $\{n-4,\dots,n\}$ 精確二次剩餘篩 $\{2, 2, 42, 138, 30\}$（含 $k = 6$ 處 Brown 解精確例外 $n = 11$） | Lean 端到端 |
+| `PadeLean.brocard_pair_beta1_not_square` | $\beta = 1$ 非平方阻礙：$n \ge 5$ 且 $(n - 1, n)$ 同時為解時，$n$ 不可能為完全平方數 | Lean 端到端 |
+| `PadeLean.brocard_beta1_unit_prime_factor_le` | $\beta = 1$ 次數不足素因子上界：對任意質數 $p \mid n$ 與非平凡範數 $+1$ 單位 $U_1^2 - n V_1^2 = 1$（$U_1 \ge 2$），必有 $p \le U_1 + 1$ | Lean 端到端 |
