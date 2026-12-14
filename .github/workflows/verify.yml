@@ -239,7 +239,7 @@ jobs:
           args: -pdf -interaction=nonstopmode
 
   pade-lean:
-    name: "pade-lean: build + 15-theorem axiom audit (End-to-End, Barriers & Overholt)"
+    name: "pade-lean: build + 24-theorem axiom audit (End-to-End, Barriers, Pell & Overholt)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -264,7 +264,7 @@ jobs:
             exit 1
           fi
 
-      - name: Axiom audit across 15 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
+      - name: Axiom audit across 24 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
         working-directory: pade-lean
         run: |
           cat > AxiomAudit.lean <<'LEAN'
@@ -284,12 +284,21 @@ jobs:
           #print axioms PadeLean.shift_repulsion_sqrt_lower_barrier
           #print axioms PadeLean.r2_quadratic_jet_10_monomials_lin_dep
           #print axioms PadeLean.overholt_abc_brocard_finite
+          #print axioms PadeLean.brocard_pair_pell_eq
+          #print axioms PadeLean.principal_orbit_iff_delta_min_eq_one_of_even
+          #print axioms PadeLean.wide_gap_brocard_pair_prime_pim1_impossible
+          #print axioms PadeLean.brocard_triple_eight_way_splitting
+          #print axioms PadeLean.equatorial_six_cycle_third_bound
+          #print axioms PadeLean.hypercube_max_cut_gt_quarter
+          #print axioms PadeLean.exists_hypercube_ordered_cut_le_minimax
+          #print axioms PadeLean.signHypercube_hyperplane_nonzero_card_ge
+          #print axioms PadeLean.brocard_s_tuple_cut_log_and_prime_minimax
           LEAN
           OUT="$(lake env lean AxiomAudit.lean)"
           rm -f AxiomAudit.lean
           echo "$OUT"
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-          if [ "$N_OK" -ne 15 ]; then
-            echo "ERROR: expected N_OK=15 clean 3-axiom declarations, got N_OK=${N_OK}"
+          if [ "$N_OK" -ne 24 ]; then
+            echo "ERROR: expected N_OK=24 clean 3-axiom declarations, got N_OK=${N_OK}"
             exit 1
           fi
