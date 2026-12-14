@@ -58,7 +58,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   ```
 - **Comments**:
   ```text
-  27 pages, 8 tables. Includes integral Z_p-Pollack-Shapiro O(1) finiteness criterion, 2D (z, W) Siegel G-function / Lauricella duality, Lean 4.36.0 formalization of the reduction from the repulsion bounds to the counting bounds (the repulsion bounds themselves are not formalized), and pure-stdlib Python audit at https://github.com/tearsofphoenix/brocard
+  27 pages, 8 tables. Includes integral Z_p-Pollack-Shapiro O(1) finiteness criterion, 2D (z, W) Siegel G-function / Lauricella duality, Lean 4.36.0 + Mathlib end-to-end proofs (zero sorry, standard axioms only) of the r >= 4 O(N^{4/5}), sparse d >= 3 O(N^{3/4}) and sparse d >= 7 O(N^{2/3}) bounds; the r = 3 and d = 6 bounds are formalized conditionally on explicit repulsion hypotheses, and the remaining results are not formalized, and pure-stdlib Python audit at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text

@@ -1,7 +1,7 @@
 # Parallel Workstream 4: Deep Breakthrough Assault — Can Non-Sparse Depressed-Gap $d = 2$ Polynomials Unconditionally Break Strictly Below $N^{4/5}$?
 
 **Date:** 2026-12-12  
-**Workspace:** `/working_dir/c_fd8b58f01e58fc8b/artifacts/file_generation/ttl=63d/intermediate/sub4_below_4_5/`  
+**Workspace:** (local working copy)  
 **Verification Suite:** `probe_below_4_5.py` (`exit code 0`), `below_4_5_results.json`
 
 ---

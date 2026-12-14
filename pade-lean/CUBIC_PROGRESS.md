@@ -1,11 +1,11 @@
 # Cubic Multivariate Jet-Padé Formalization Progress (`r ≥ 4`, Log-Free `O(N^{4/5})`)
 
-- **Repository Clone**: `/working_dir/c_fd8b58f01e58fc8b/brocard_cubic_repulsion`
+- **Repository Clone**: (local working copy)
 - **Branch**: `gemini/cubic-repulsion` (branched from `origin/main` at commit `8dd315c`, post-PR #5 `86f2932` & PR #6 `8dd315c`)
 - **Current Stage**: **COMPLETE — All 20 Planned Lemmas + End-to-End Target Proved (`0` `sorry`s, `N_OK = 5` CI Axiom Audit Passing)**
   - `pade-lean/CUBIC_MATH.md`: complete derivations of explicit $C_1 = 128$, $C_2(r) = 4 r^{10}$, $D_0 = 22$ (and $D_0 = 1$ pure-`ℕ` bound), weighted-box pigeonhole factors, finite-$N$ $o(1)$-free Tier 0–3 bounds with $K_0 = 500$, $A_0 = 10500$, $D = \lfloor 8 N_{\mathrm{cal}} / (3 r) \rfloor$, $L_{\mathrm{req}}$, $N_0$, $D$-independence of $n_0$, and $Z x_0^3$ denominator clearing.
   - `verify_cubic_jet.py`: pure-stdlib (`fractions.Fraction`, `math`) verification passing with exit code `0`.
-  - `/home/spark/.elan/bin/lake build`: **exit code `0`**, zero warnings, zero `declaration uses 'sorry'`, zero forbidden tokens (`sorry`, `sorryAx`, `axiom `, `opaque `, `native_decide`, `implemented_by`, `unsafe`, `macro `, `elab `, `skipKernelTC`).
+  - `lake build`: **exit code `0`**, zero warnings, zero `declaration uses 'sorry'`, zero forbidden tokens (`sorry`, `sorryAx`, `axiom `, `opaque `, `native_decide`, `implemented_by`, `unsafe`, `macro `, `elab `, `skipKernelTC`).
   - **Axiom Audit**: `#print axioms` on `PadeLean.cubic_jet_repulsion_r_ge_4` and `PadeLean.poly_factorial_r_ge_4_bound_4_5` (alongside `theorem_1_1_main`, `corollary_1_2_brocard`, `proposition_2_1_kappa2_end_to_end`) depends solely on `[propext, Classical.choice, Quot.sound]` (`N_OK = 5`).
 
 ---
