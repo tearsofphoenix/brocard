@@ -239,7 +239,7 @@ jobs:
           args: -pdf -interaction=nonstopmode
 
   pade-lean:
-    name: "pade-lean: build + 21-theorem axiom audit (End-to-End, Barriers, Pell & Overholt)"
+    name: "pade-lean: build + 23-theorem axiom audit (End-to-End, Barriers, Pell & Overholt)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -264,7 +264,7 @@ jobs:
             exit 1
           fi
 
-      - name: Axiom audit across 21 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
+      - name: Axiom audit across 23 flagship theorems (only propext, Classical.choice, Quot.sound allowed)
         working-directory: pade-lean
         run: |
           cat > AxiomAudit.lean <<'LEAN'
@@ -290,12 +290,14 @@ jobs:
           #print axioms PadeLean.brocard_triple_eight_way_splitting
           #print axioms PadeLean.equatorial_six_cycle_third_bound
           #print axioms PadeLean.hypercube_max_cut_gt_quarter
+          #print axioms PadeLean.exists_hypercube_ordered_cut_le_minimax
+          #print axioms PadeLean.signHypercube_hyperplane_nonzero_card_ge
           LEAN
           OUT="$(lake env lean AxiomAudit.lean)"
           rm -f AxiomAudit.lean
           echo "$OUT"
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-          if [ "$N_OK" -ne 21 ]; then
-            echo "ERROR: expected N_OK=21 clean 3-axiom declarations, got N_OK=${N_OK}"
+          if [ "$N_OK" -ne 23 ]; then
+            echo "ERROR: expected N_OK=23 clean 3-axiom declarations, got N_OK=${N_OK}"
             exit 1
           fi

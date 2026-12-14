@@ -144,7 +144,7 @@ $$(100, 101),\; (101, 001),\; (001, 011),\; (011, 010),\; (010, 110),\; (110, 10
 對任意非負素數複雜度權重 $L_{000}, \dots, L_{111} \ge 0$（總和 $L_{\mathrm{tot}}$），這 $6$ 條邊權重之和為 $2(L_{\mathrm{tot}} - L_{000} - L_{111}) \le 2 L_{\mathrm{tot}}$，故必有一組有效 $p$-進位線性形式僅涵蓋 $\le \frac{1}{3} L_{\mathrm{tot}}$ 的權重！由此無條件推出：對任意滿足 $\beta_2 \le n^\theta$（$\theta \lt 1$）的 Brocard 三解組 $z_0^2 - 1 = (n - \beta_2)!,\; z_1^2 - 1 = (n - \beta_1)!,\; z_2^2 - 1 = n!$，其最大素因子常數由單點 $1$、成對 $2$ 提升至 **$3$**：
 $$P^+(z_0^2 - 1) \;\ge\; (3 - o(1))\,\log\log z_0\,\frac{\log_3 z_0}{\log_4 z_0}.$$
 
-**定理 4.2（$s$-立方體最大割極小極大定理與 $> \frac{1}{4}$ 維數下界）〔嚴格 $> 1/4$ 不等式狀態：Lean 端到端，`PadeLean.hypercube_max_cut_gt_quarter`；LP 對偶最優性與 Yu 指數縮放表：僅紙面〕**  
+**定理 4.2（$s$-立方體最大割極小極大定理與 $> \frac{1}{4}$ 維數下界）〔完整雙向極小極大緊界與 $> 1/4$ 不等式狀態：Lean 端到端，`PadeLean.exists_hypercube_ordered_cut_le_minimax`、`PadeLean.exists_weight_all_hypercube_ordered_cuts_eq_minimax` 與 `PadeLean.hypercube_max_cut_gt_quarter`；Yu 指數縮放數值表：僅紙面〕**  
 對任意解簇規模 $s \ge 2$，$s(s - 1)$ 個有效切集上的極小極大權重比由均勻分佈於中間 Hamming 層 $|\mathbf{b}| = \lfloor s / 2 \rfloor$ 精確達到：
 $$\mu(s) \;:=\; \max_{L \ge 0,\, \sum L_{\mathbf{b}} = 1}\;\min_{0 \le i \lt j \lt s,\; c \in \{10, 01\}} \sum_{\mathbf{b} \in H_{ij}^{(c)}} L_{\mathbf{b}} \;=\; \frac{\lfloor s / 2 \rfloor\,\lceil s / 2 \rceil}{s(s - 1)} \;\gt\; \frac{1}{4}, \qquad C_1^{\ast}(s) = \frac{1}{\mu(s)} \;\lt\; 4.$$
 
@@ -189,6 +189,12 @@ $$\mu(s) \;:=\; \max_{L \ge 0,\, \sum L_{\mathbf{b}} = 1}\;\min_{0 \le i \lt j \
 | `PadeLean.hypercube_max_cut_gt_quarter` | 對一切 $s \ge 2$，中間 Hamming 層見證比滿足 $\frac{\lfloor s/2\rfloor(s - \lfloor s/2\rfloor)}{s(s - 1)} \gt \frac{1}{4}$ | Lean 端到端 |
 | `PadeLean.brocard_triple_eight_way_splitting` | 任意三解 $(n - \beta_2, n - \beta_1, n)$（$4 \le n - \beta_2$）誘導 $\{0,1\}^3$ 兩兩互質八分拆 $w_{ijk}$ 及頂對赤道邊定位 | Lean 端到端 |
 | `PadeLean.brown_triple_4_5_7_eight_way_witness` | Brown 三元組 $(4, 5, 7)$ 八路互質分拆 $(w_{011}=2, w_{111}=3)$ 與 Cramer 因子對 $((1,4),(1,41),(11,19))$ 機器驗證 | Lean 端到端 |
+| `PadeLean.hypercube_ordered_cut_sum_le` | 任意 $s$ 與非負權重 $L$ 在全部 $s(s - 1)$ 組有序切集上的總權重和 $\le \lfloor s/2\rfloor\lceil s/2\rceil \sum_{\mathbf{b}} L_{\mathbf{b}}$ | Lean 端到端 |
+| `PadeLean.exists_hypercube_ordered_cut_le_minimax` | 對一切 $s \ge 2$ 及非負權重 $L$，必存在有序切集 $H_{i,j}$（$i \ne j$）權重 $\le \frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | Lean 端到端 |
+| `PadeLean.exists_weight_all_hypercube_ordered_cuts_eq_minimax` | 對一切 $s \ge 2$，中間 Hamming 層分佈在全部 $s(s - 1)$ 組有序切集上同時達到精確等號 $\frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | Lean 端到端 |
+| `PadeLean.signHypercube_affine_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$、$\mathbf{c} \ne 0$ 及 $c_0 \in \mathbb{R}$，仿射超平面形式 $\sum_r c_r v_r + c_0$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點 | Lean 端到端 |
+| `PadeLean.signHypercube_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$ 及非零實係數 $\mathbf{c} \ne 0$，座標線性組合 $\sum_r c_r v_r$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點（布林形式見 `boolHypercube_hyperplane_nonzero_card_ge`） | Lean 端到端 |
+| `PadeLean.signHypercube_pair_diff_nonzero_card_eq` | 對一切 $s \ge 2$ 及 $i_0 \ne j_0$，成對差向量 $e_{i_0} - e_{j_0}$ 在 $\{-1, +1\}^s$ 上恰有 $2^{s-1}$ 個非零頂點（緊界達到） | Lean 端到端 |
 
 ## 6. 固定小偶平移 $\beta = 6$ 直至 $n \le 10^7$ 之局部互反與視窗篩選極限（`probe_beta6_1e7.py`）
 

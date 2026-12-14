@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Prime.Factorial
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -1280,6 +1281,644 @@ theorem brown_triple_4_5_7_eight_way_witness :
      (7 * 1 ^ 2 - 6 * 1 ^ 2 = 1 ∧ 6 * 6 ^ 2 - 7 * 5 ^ 2 = 41) ∧
      (35 * 1 ^ 2 - 6 * 2 ^ 2 = 11 ∧ 6 * 3 ^ 2 - 35 * 1 ^ 2 = 19)) := by
   decide
+
+/-! ### 7. General `s ≥ 2` Hypercube Ordered-Cut Average Upper Bound & Exact Minimax Equality -/
+
+/-- Self-contained Finset partition cardinality identity. -/
+theorem card_filter_add_card_filter_not {α : Type*} [DecidableEq α]
+    (S : Finset α) (P : α → Prop) [DecidablePred P] :
+    (S.filter P).card + (S.filter (fun x => ¬ P x)).card = S.card := by
+  have hdisj : Disjoint (S.filter P) (S.filter (fun x => ¬ P x)) :=
+    Finset.disjoint_filter.mpr fun _ _ hp hnp => hnp hp
+  have hunion : S.filter P ∪ S.filter (fun x => ¬ P x) = S := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_filter]
+    by_cases hx : P x <;> simp [hx]
+  rw [← Finset.card_union_of_disjoint hdisj, hunion]
+
+/-- Ceiling half identity `⌈s / 2⌉ = (s + 1) / 2 = s - s / 2` for all `s : ℕ`. -/
+theorem nat_ceil_half_eq_sub_half (s : ℕ) : (s + 1) / 2 = s - s / 2 := by
+  omega
+
+/-- Discrete AM-GM upper bound: for all `w ≤ s`, `w * (s - w) ≤ ⌊s / 2⌋ * ⌈s / 2⌉`. -/
+theorem nat_mul_sub_le_half_mul_ceil_half {s w : ℕ} (hw : w ≤ s) :
+    w * (s - w) ≤ (s / 2) * ((s + 1) / 2) := by
+  rcases Nat.even_or_odd s with ⟨k, hk⟩ | ⟨k, hk⟩
+  · have hs_eq : s = 2 * k := by omega
+    have h1 : s / 2 = k := by omega
+    have h2 : (s + 1) / 2 = k := by omega
+    rw [h1, h2]
+    zify [hw]
+    rw [hs_eq]
+    push_cast
+    have hsq : (0 : ℤ) ≤ ((w : ℤ) - (k : ℤ)) ^ 2 := sq_nonneg _
+    have hid : (k : ℤ) * (k : ℤ) - (w : ℤ) * (2 * (k : ℤ) - (w : ℤ)) =
+        ((w : ℤ) - (k : ℤ)) ^ 2 := by ring
+    linarith
+  · have h1 : s / 2 = k := by omega
+    have h2 : (s + 1) / 2 = k + 1 := by omega
+    rw [h1, h2]
+    zify [hw]
+    rw [hk]
+    push_cast
+    have hprod : (0 : ℤ) ≤ ((w : ℤ) - (k : ℤ)) * ((w : ℤ) - (k : ℤ) - 1) := by
+      by_cases hwk : (w : ℤ) - (k : ℤ) ≤ 0
+      · exact mul_nonneg_of_nonpos_of_nonpos hwk (by omega)
+      · exact mul_nonneg (by omega) (by omega)
+    have hid : (k : ℤ) * ((k : ℤ) + 1) - (w : ℤ) * (2 * (k : ℤ) + 1 - (w : ℤ)) =
+        ((w : ℤ) - (k : ℤ)) * ((w : ℤ) - (k : ℤ) - 1) := by ring
+    linarith
+
+/-- The `s * (s - 1)` ordered distinct coordinate pairs `{(i, j) ∈ (Fin s)² | i ≠ j}`. -/
+def hypercubeOrderedPairs (s : ℕ) : Finset (Fin s × Fin s) :=
+  Finset.univ.filter (fun p : Fin s × Fin s => p.1 ≠ p.2)
+
+/-- The ordered pairwise Yu cut-set `H_{i, j} = {b ∈ {false, true}^s | b i = true ∧ b j = false}`
+representing the active `p`-adic linear form on coordinate pair `(i, j)` (`i ≠ j`). -/
+def hypercubeOrderedCut (s : ℕ) (i j : Fin s) : Finset (Fin s → Bool) :=
+  Finset.univ.filter (fun b : Fin s → Bool => b i = true ∧ b j = false)
+
+/-- Hamming weight `|{i : Fin s | b i = true}|` of a hypercube vertex `b : Fin s → Bool`. -/
+def hypercubeHammingWeight {s : ℕ} (b : Fin s → Bool) : ℕ :=
+  (Finset.univ.filter (fun i : Fin s => b i = true)).card
+
+/-- Every vertex `b : Fin s → Bool` has Hamming weight at most `s`. -/
+theorem hypercubeHammingWeight_le {s : ℕ} (b : Fin s → Bool) :
+    hypercubeHammingWeight b ≤ s := by
+  simpa [hypercubeHammingWeight] using
+    (Finset.card_le_univ (Finset.univ.filter (fun i : Fin s => b i = true)))
+
+/-- Exact cardinality `|hypercubeOrderedPairs s| = s * (s - 1)`. -/
+theorem card_hypercubeOrderedPairs (s : ℕ) :
+    (hypercubeOrderedPairs s).card = s * (s - 1) := by
+  have hpart :=
+    card_filter_add_card_filter_not (Finset.univ : Finset (Fin s × Fin s))
+      (fun p : Fin s × Fin s => p.1 ≠ p.2)
+  have hdiag_eq :
+      (Finset.univ.filter (fun p : Fin s × Fin s => ¬ p.1 ≠ p.2)) =
+        (Finset.univ : Finset (Fin s)).image (fun i : Fin s => (i, i)) := by
+    ext ⟨i, j⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not, Finset.mem_image,
+      Prod.mk.injEq]
+    constructor
+    · intro hij; exact ⟨i, rfl, hij⟩
+    · rintro ⟨_, rfl, rfl⟩; rfl
+  have hdiag_card :
+      ((Finset.univ : Finset (Fin s)).image (fun i : Fin s => (i, i))).card = s := by
+    rw [Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1)]
+    simp
+  have huniv_card : (Finset.univ : Finset (Fin s × Fin s)).card = s * s := by
+    simp
+  have hsum : (hypercubeOrderedPairs s).card + s = s * s := by
+    dsimp [hypercubeOrderedPairs]
+    rw [hdiag_eq, hdiag_card, huniv_card] at hpart
+    exact hpart
+  have hss : s * (s - 1) + s = s * s := by
+    cases s with
+    | zero => simp
+    | succ k =>
+      simp [Nat.mul_succ]
+  omega
+
+/-- A hypercube vertex `b` of Hamming weight `w` belongs to exactly `w * (s - w)` ordered
+cut-sets `hypercubeOrderedCut s i j` (`i ≠ j`). -/
+theorem card_orderedPairs_containing_vertex {s : ℕ} (b : Fin s → Bool) :
+    ((hypercubeOrderedPairs s).filter
+      (fun p : Fin s × Fin s => b ∈ hypercubeOrderedCut s p.1 p.2)).card =
+    hypercubeHammingWeight b * (s - hypercubeHammingWeight b) := by
+  let ones : Finset (Fin s) := Finset.univ.filter (fun i : Fin s => b i = true)
+  let zeros : Finset (Fin s) := Finset.univ.filter (fun j : Fin s => b j = false)
+  have hset :
+      (hypercubeOrderedPairs s).filter
+        (fun p : Fin s × Fin s => b ∈ hypercubeOrderedCut s p.1 p.2) =
+      ones ×ˢ zeros := by
+    ext ⟨i, j⟩
+    simp only [hypercubeOrderedPairs, hypercubeOrderedCut, ones, zeros,
+      Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product]
+    constructor
+    · rintro ⟨_, hi, hj⟩; exact ⟨hi, hj⟩
+    · rintro ⟨hi, hj⟩
+      refine ⟨?_, hi, hj⟩
+      intro heq
+      rw [heq, hj] at hi
+      cases hi
+  have hzeros_eq : zeros = Finset.univ.filter (fun j : Fin s => ¬ (b j = true)) := by
+    ext j
+    simp [zeros]
+  have hpart : ones.card + zeros.card = s := by
+    have h := card_filter_add_card_filter_not (Finset.univ : Finset (Fin s))
+      (fun i : Fin s => b i = true)
+    rw [← hzeros_eq] at h
+    simpa [ones] using h
+  rw [hset, Finset.card_product]
+  have hz : zeros.card = s - ones.card := by omega
+  rw [hz]
+  rfl
+
+/-- Exact double-counting identity across all `s * (s - 1)` ordered pairwise cut-sets on
+the `s`-cube `Fin s → Bool`. -/
+theorem hypercube_ordered_cut_sum_eq {s : ℕ} (L : (Fin s → Bool) → ℝ) :
+    ∑ p ∈ hypercubeOrderedPairs s,
+      (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) =
+    ∑ b : Fin s → Bool,
+      ((hypercubeHammingWeight b * (s - hypercubeHammingWeight b) : ℕ) : ℝ) * L b := by
+  calc
+    ∑ p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b)
+        = ∑ p ∈ hypercubeOrderedPairs s,
+            ∑ b : Fin s → Bool,
+              if (b p.1 = true ∧ b p.2 = false) then L b else 0 := by
+          refine Finset.sum_congr rfl fun p _ => ?_
+          simp only [hypercubeOrderedCut, Finset.sum_filter]
+    _ = ∑ b : Fin s → Bool,
+          ∑ p ∈ hypercubeOrderedPairs s,
+            if (b p.1 = true ∧ b p.2 = false) then L b else 0 := by
+          rw [Finset.sum_comm]
+    _ = ∑ b : Fin s → Bool,
+          ((hypercubeHammingWeight b * (s - hypercubeHammingWeight b) : ℕ) : ℝ) * L b := by
+          refine Finset.sum_congr rfl fun b _ => ?_
+          have hfilt :
+              (∑ p ∈ hypercubeOrderedPairs s,
+                if (b p.1 = true ∧ b p.2 = false) then L b else 0) =
+              ∑ p ∈ (hypercubeOrderedPairs s).filter
+                (fun p : Fin s × Fin s => b ∈ hypercubeOrderedCut s p.1 p.2), L b := by
+            rw [Finset.sum_filter]
+            refine Finset.sum_congr rfl fun p _ => ?_
+            simp only [hypercubeOrderedCut, Finset.mem_filter, Finset.mem_univ, true_and]
+          rw [hfilt, Finset.sum_const, nsmul_eq_mul, card_orderedPairs_containing_vertex]
+
+/-- **Hypercube Ordered-Cut Total Sum Upper Bound**:
+For any non-negative vertex weight distribution `L : (Fin s → Bool) → ℝ`, the sum of weights
+across all `s * (s - 1)` ordered cut-sets is at most `⌊s / 2⌋ * ⌈s / 2⌉ * ∑ b, L b`. -/
+theorem hypercube_ordered_cut_sum_le {s : ℕ} (L : (Fin s → Bool) → ℝ)
+    (hL : ∀ b, 0 ≤ L b) :
+    ∑ p ∈ hypercubeOrderedPairs s,
+      (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) ≤
+    (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) * (∑ b : Fin s → Bool, L b) := by
+  rw [hypercube_ordered_cut_sum_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun b _ => ?_
+  have hnat : hypercubeHammingWeight b * (s - hypercubeHammingWeight b) ≤
+      (s / 2) * ((s + 1) / 2) :=
+    nat_mul_sub_le_half_mul_ceil_half (hypercubeHammingWeight_le b)
+  have hreal :
+      ((hypercubeHammingWeight b * (s - hypercubeHammingWeight b) : ℕ) : ℝ) ≤
+      (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) := by exact_mod_cast hnat
+  exact mul_le_mul_of_nonneg_right hreal (hL b)
+
+/-- **General `s ≥ 2` Hypercube Ordered-Cut Minimax Upper Bound Theorem**:
+For every tuple size `s ≥ 2` and every non-negative prime-block weight distribution
+`L : (Fin s → Bool) → ℝ`, there exists at least one ordered distinct coordinate pair `(i, j)`
+(`i ≠ j`) whose cut-set weight is at most `⌊s / 2⌋ * ⌈s / 2⌉ / (s * (s - 1)) * L_tot`. -/
+theorem exists_hypercube_ordered_cut_le_minimax {s : ℕ} (hs : 2 ≤ s)
+    (L : (Fin s → Bool) → ℝ) (hL : ∀ b, 0 ≤ L b) :
+    ∃ (i j : Fin s), i ≠ j ∧
+      (∑ b ∈ hypercubeOrderedCut s i j, L b) ≤
+        (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+          (∑ b : Fin s → Bool, L b) := by
+  set L_tot : ℝ := ∑ b : Fin s → Bool, L b
+  set bound : ℝ := (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) * L_tot
+  have hcard : (hypercubeOrderedPairs s).card = s * (s - 1) := card_hypercubeOrderedPairs s
+  have hpos_nat : 0 < s * (s - 1) := Nat.mul_pos (by omega) (by omega)
+  have hpos_real : (0 : ℝ) < ((s * (s - 1) : ℕ) : ℝ) := by exact_mod_cast hpos_nat
+  have hne_zero : ((s * (s - 1) : ℕ) : ℝ) ≠ 0 := ne_of_gt hpos_real
+  have hnonempty : (hypercubeOrderedPairs s).Nonempty :=
+    Finset.card_pos.mp (by rw [hcard]; exact hpos_nat)
+  by_contra h_none
+  have hall_gt : ∀ p ∈ hypercubeOrderedPairs s,
+      bound < ∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b := by
+    intro p hp
+    have hp_ne : p.1 ≠ p.2 := (Finset.mem_filter.mp hp).2
+    exact lt_of_not_ge fun hle => h_none ⟨p.1, p.2, hp_ne, hle⟩
+  have hsum_gt :
+      (∑ _p ∈ hypercubeOrderedPairs s, bound) <
+      ∑ p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) :=
+    Finset.sum_lt_sum_of_nonempty hnonempty hall_gt
+  have hlhs :
+      (∑ _p ∈ hypercubeOrderedPairs s, bound) =
+      (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) * L_tot := by
+    rw [Finset.sum_const, nsmul_eq_mul, hcard]
+    dsimp [bound]
+    calc
+      ((s * (s - 1) : ℕ) : ℝ) *
+          ((((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) * L_tot)
+          = (((s * (s - 1) : ℕ) : ℝ) *
+              ((((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ))) * L_tot := by
+            ring
+      _ = (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) * L_tot := by
+            rw [mul_div_cancel₀ _ hne_zero]
+  have hsum_le := hypercube_ordered_cut_sum_le L hL
+  linarith
+
+/-- Middle-slice indicator distribution on `Fin s → Bool`, assigning weight `1` to vertices
+of Hamming weight `⌊s / 2⌋` and `0` elsewhere. -/
+def hypercubeMiddleSliceWeight (s : ℕ) (b : Fin s → Bool) : ℝ :=
+  if hypercubeHammingWeight b = s / 2 then 1 else 0
+
+/-- **Exact Sharpness / LP-Dual Attainment Theorem on the `s`-Cube (`s ≥ 2`)**:
+For every `s ≥ 2`, the non-zero non-negative middle-slice distribution
+`L = hypercubeMiddleSliceWeight s` attains **exact equality**
+`∑ b ∈ H_{i, j}, L b = ⌊s / 2⌋ * ⌈s / 2⌉ / (s * (s - 1)) * L_tot` simultaneously across
+ALL `s * (s - 1)` ordered distinct coordinate pairs `(i, j)` (`i ≠ j`), proving that the
+average upper bound in `exists_hypercube_ordered_cut_le_minimax` is the exact minimax optimum. -/
+theorem exists_weight_all_hypercube_ordered_cuts_eq_minimax {s : ℕ} (hs : 2 ≤ s) :
+    ∃ (L : (Fin s → Bool) → ℝ),
+      (∀ b, 0 ≤ L b) ∧
+      (0 : ℝ) < (∑ b : Fin s → Bool, L b) ∧
+      ∀ (i j : Fin s), i ≠ j →
+        (∑ b ∈ hypercubeOrderedCut s i j, L b) =
+          (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+            (∑ b : Fin s → Bool, L b) := by
+  let L : (Fin s → Bool) → ℝ := hypercubeMiddleSliceWeight s
+  have hL_nonneg : ∀ b, 0 ≤ L b := by
+    intro b
+    dsimp [L, hypercubeMiddleSliceWeight]
+    split_ifs <;> norm_num
+  -- 1) Non-emptiness / strict positivity of `∑ b, L b` via canonical prefix vertex `b0`
+  let b0 : Fin s → Bool := fun i => decide (i.val < s / 2)
+  have hb0_wt : hypercubeHammingWeight b0 = s / 2 := by
+    have hdiv_le : s / 2 ≤ s := Nat.div_le_self s 2
+    let emb : Fin (s / 2) → Fin s := fun k => ⟨k.val, lt_of_lt_of_le k.isLt hdiv_le⟩
+    have hemb_inj : Function.Injective emb := by
+      intro a b h
+      ext
+      exact Fin.mk.inj h
+    have hset :
+        Finset.univ.filter (fun i : Fin s => b0 i = true) =
+        (Finset.univ : Finset (Fin (s / 2))).image emb := by
+      ext i
+      simp only [b0, emb, Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq,
+        Finset.mem_image]
+      constructor
+      · intro hi
+        exact ⟨⟨i.val, hi⟩, rfl⟩
+      · rintro ⟨k, rfl⟩
+        exact k.isLt
+    dsimp [hypercubeHammingWeight]
+    rw [hset, Finset.card_image_of_injective _ hemb_inj]
+    simp
+  have hL_pos : (0 : ℝ) < ∑ b : Fin s → Bool, L b := by
+    have hb0_eq : L b0 = 1 := by simp [L, hypercubeMiddleSliceWeight, hb0_wt]
+    have hle : L b0 ≤ ∑ b : Fin s → Bool, L b :=
+      Finset.single_le_sum (fun b _ => hL_nonneg b) (Finset.mem_univ b0)
+    linarith
+  -- 2) Permutation symmetry: all `s * (s - 1)` ordered cut-sets have equal weight under `L`
+  have hsymm : ∀ (i1 j1 i2 j2 : Fin s), i1 ≠ j1 → i2 ≠ j2 →
+      (∑ b ∈ hypercubeOrderedCut s i1 j1, L b) =
+      (∑ b ∈ hypercubeOrderedCut s i2 j2, L b) := by
+    intro i1 j1 i2 j2 h1 h2
+    let τ1 : Equiv.Perm (Fin s) := Equiv.swap i1 i2
+    have hτ1_i1 : τ1 i1 = i2 := Equiv.swap_apply_left i1 i2
+    have hi2_ne_τ1j1 : i2 ≠ τ1 j1 := by
+      intro heq
+      apply h1
+      apply τ1.injective
+      rw [hτ1_i1, heq]
+    let τ2 : Equiv.Perm (Fin s) := Equiv.swap (τ1 j1) j2
+    let σ : Equiv.Perm (Fin s) := τ1.trans τ2
+    have hσ_i1 : σ i1 = i2 := by
+      dsimp [σ, τ2]
+      rw [hτ1_i1]
+      exact Equiv.swap_apply_of_ne_of_ne hi2_ne_τ1j1 h2
+    have hσ_j1 : σ j1 = j2 := by
+      dsimp [σ, τ2]
+      exact Equiv.swap_apply_left (τ1 j1) j2
+    have hσ_symm_i2 : σ.symm i2 = i1 := by rw [← hσ_i1]; simp
+    have hσ_symm_j2 : σ.symm j2 = j1 := by rw [← hσ_j1]; simp
+    let e : (Fin s → Bool) ≃ (Fin s → Bool) :=
+      { toFun := fun b k => b (σ.symm k)
+        invFun := fun b k => b (σ k)
+        left_inv := fun b => funext fun k => by simp
+        right_inv := fun b => funext fun k => by simp }
+    have hwt_e : ∀ b : Fin s → Bool, hypercubeHammingWeight (e b) = hypercubeHammingWeight b := by
+      intro b
+      have himg :
+          Finset.univ.filter (fun k : Fin s => (e b) k = true) =
+          (Finset.univ.filter (fun x : Fin s => b x = true)).image σ := by
+        ext k
+        simp only [e, Equiv.coe_fn_mk, Finset.mem_filter, Finset.mem_univ, true_and,
+          Finset.mem_image]
+        constructor
+        · intro hk
+          exact ⟨σ.symm k, hk, by simp⟩
+        · rintro ⟨x, hx, rfl⟩
+          simpa using hx
+      dsimp [hypercubeHammingWeight]
+      rw [himg, Finset.card_image_of_injective _ σ.injective]
+    have hL_e : ∀ b : Fin s → Bool, L (e b) = L b := by
+      intro b
+      simp [L, hypercubeMiddleSliceWeight, hwt_e b]
+    simp only [hypercubeOrderedCut, Finset.sum_filter]
+    symm
+    rw [← Equiv.sum_comp e]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hcond : ((e b) i2 = true ∧ (e b) j2 = false) ↔ (b i1 = true ∧ b j1 = false) := by
+      dsimp [e]
+      rw [hσ_symm_i2, hσ_symm_j2]
+    by_cases hc : b i1 = true ∧ b j1 = false
+    · have hc' : (e b) i2 = true ∧ (e b) j2 = false := hcond.mpr hc
+      simp [hc, hc', hL_e b]
+    · have hc' : ¬ ((e b) i2 = true ∧ (e b) j2 = false) := fun h => hc (hcond.mp h)
+      simp [hc, hc']
+  -- 3) Exact sum equality from `hypercube_ordered_cut_sum_eq`
+  have hsum_exact :
+      ∑ p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) =
+      (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) * (∑ b : Fin s → Bool, L b) := by
+    rw [hypercube_ordered_cut_sum_eq, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    by_cases hbw : hypercubeHammingWeight b = s / 2
+    · have hsub : s - s / 2 = (s + 1) / 2 := (nat_ceil_half_eq_sub_half s).symm
+      rw [hbw, hsub]
+    · have hLb : L b = 0 := by simp [L, hypercubeMiddleSliceWeight, hbw]
+      simp [hLb]
+  refine ⟨L, hL_nonneg, hL_pos, ?_⟩
+  intro i j hij
+  have hconst :
+      ∑ p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) =
+      ((s * (s - 1) : ℕ) : ℝ) * (∑ b ∈ hypercubeOrderedCut s i j, L b) := by
+    have hcongr :
+        ∑ p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s p.1 p.2, L b) =
+        ∑ _p ∈ hypercubeOrderedPairs s, (∑ b ∈ hypercubeOrderedCut s i j, L b) := by
+      refine Finset.sum_congr rfl fun p hp => ?_
+      exact hsymm p.1 p.2 i j (Finset.mem_filter.mp hp).2 hij
+    rw [hcongr, Finset.sum_const, nsmul_eq_mul, card_hypercubeOrderedPairs]
+  have hpos_nat : 0 < s * (s - 1) := Nat.mul_pos (by omega) (by omega)
+  have hpos_real : (0 : ℝ) < ((s * (s - 1) : ℕ) : ℝ) := by exact_mod_cast hpos_nat
+  have hne_zero : ((s * (s - 1) : ℕ) : ℝ) ≠ 0 := ne_of_gt hpos_real
+  have hmul_eq :
+      ((s * (s - 1) : ℕ) : ℝ) * (∑ b ∈ hypercubeOrderedCut s i j, L b) =
+      ((s * (s - 1) : ℕ) : ℝ) *
+        ((((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+          (∑ b : Fin s → Bool, L b)) := by
+    calc
+      ((s * (s - 1) : ℕ) : ℝ) * (∑ b ∈ hypercubeOrderedCut s i j, L b)
+          = (((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) * (∑ b : Fin s → Bool, L b) := by
+            rw [← hconst, hsum_exact]
+      _ = (((s * (s - 1) : ℕ) : ℝ) *
+            ((((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ))) *
+            (∑ b : Fin s → Bool, L b) := by
+            rw [mul_div_cancel₀ _ hne_zero]
+      _ = ((s * (s - 1) : ℕ) : ℝ) *
+            ((((s / 2) * ((s + 1) / 2) : ℕ) : ℝ) / ((s * (s - 1) : ℕ) : ℝ) *
+              (∑ b : Fin s → Bool, L b)) := by
+            ring
+  exact mul_left_cancel₀ hne_zero hmul_eq
+
+/-! ### 8. Hypercube `{-1, +1}^s` Hyperplane Half-Cube Support Bound & Pair-Difference Sharpness -/
+
+section SignHypercubeHyperplane
+
+open scoped Classical
+
+/-- The `s`-dimensional Rademacher sign hypercube `{-1, +1}^s ⊂ (Fin s → ℝ)` as a `Finset`. -/
+noncomputable def signHypercube (s : ℕ) : Finset (Fin s → ℝ) :=
+  Fintype.piFinset (fun _ : Fin s => ({(-1 : ℝ), (1 : ℝ)} : Finset ℝ))
+
+/-- Membership in `signHypercube s`: every coordinate equals `-1` or `1`. -/
+theorem mem_signHypercube_iff {s : ℕ} {v : Fin s → ℝ} :
+    v ∈ signHypercube s ↔ ∀ r : Fin s, v r = -1 ∨ v r = 1 := by
+  simp [signHypercube, Fintype.mem_piFinset]
+
+/-- Exact cardinality `|{-1, +1}^s| = 2 ^ s`. -/
+theorem card_signHypercube (s : ℕ) :
+    (signHypercube s).card = 2 ^ s := by
+  dsimp [signHypercube]
+  rw [Fintype.card_piFinset]
+  have hpair : (({(-1 : ℝ), (1 : ℝ)} : Finset ℝ)).card = 2 :=
+    Finset.card_pair (by norm_num)
+  simp [hpair]
+
+/-- Coordinate sign-flip involution on `Fin s → ℝ` at index `r0`. -/
+def flipSignCoord {s : ℕ} (r0 : Fin s) (v : Fin s → ℝ) : Fin s → ℝ :=
+  fun r => if r = r0 then -v r else v r
+
+/-- `flipSignCoord r0` is an involution (`flipSignCoord r0 (flipSignCoord r0 v) = v`). -/
+theorem flipSignCoord_involutive {s : ℕ} (r0 : Fin s) :
+    Function.Involutive (flipSignCoord r0) := by
+  intro v
+  funext r
+  by_cases hr : r = r0 <;> simp [flipSignCoord, hr]
+
+/-- `flipSignCoord r0` is injective on `Fin s → ℝ`. -/
+theorem flipSignCoord_injective {s : ℕ} (r0 : Fin s) :
+    Function.Injective (flipSignCoord r0) :=
+  (flipSignCoord_involutive r0).injective
+
+/-- `flipSignCoord r0` maps `signHypercube s` into `signHypercube s`. -/
+theorem flipSignCoord_mem_signHypercube {s : ℕ} (r0 : Fin s) {v : Fin s → ℝ}
+    (hv : v ∈ signHypercube s) :
+    flipSignCoord r0 v ∈ signHypercube s := by
+  rw [mem_signHypercube_iff] at hv ⊢
+  intro r
+  by_cases hr : r = r0
+  · subst hr
+    rcases hv r with h | h <;> simp [flipSignCoord, h]
+  · simp [flipSignCoord, hr, hv r]
+
+/-- Flipping coordinate `r0` shifts `∑ r, c r * v r` by `2 * c r0 * v r0`. -/
+theorem linear_comb_sub_flipSignCoord {s : ℕ} (c : Fin s → ℝ) (r0 : Fin s) (v : Fin s → ℝ) :
+    (∑ r : Fin s, c r * v r) - (∑ r : Fin s, c r * flipSignCoord r0 v r) =
+      2 * c r0 * v r0 := by
+  rw [← Finset.sum_sub_distrib]
+  rw [Finset.sum_eq_single r0]
+  · simp [flipSignCoord]
+    ring
+  · intro r _ hne
+    simp [flipSignCoord, hne]
+  · intro hnot
+    exact absurd (Finset.mem_univ r0) hnot
+
+/-- **Affine Hyperplane Half-Cube Non-Zero Support Lemma on `{-1, +1}^s`**:
+For every `s ≥ 1`, every real coefficient vector `c : Fin s → ℝ` with `c ≠ 0`, and every
+real constant offset `c0 : ℝ`, the affine linear form `(∑ r, c r * v r) + c0` is non-zero on
+at least `2 ^ (s - 1)` vertices `v ∈ {-1, +1}^s`. -/
+theorem signHypercube_affine_hyperplane_nonzero_card_ge {s : ℕ} (hs : 1 ≤ s)
+    (c : Fin s → ℝ) (hc : c ≠ 0) (c0 : ℝ) :
+    2 ^ (s - 1) ≤
+      ((signHypercube s).filter
+        (fun v : Fin s → ℝ => (∑ r : Fin s, c r * v r) + c0 ≠ 0)).card := by
+  have hex : ∃ r0 : Fin s, c r0 ≠ 0 := by
+    simpa using Function.ne_iff.mp hc
+  obtain ⟨r0, hcr0⟩ := hex
+  let P : (Fin s → ℝ) → Prop := fun v => (∑ r : Fin s, c r * v r) + c0 ≠ 0
+  let N : Finset (Fin s → ℝ) := (signHypercube s).filter P
+  let Z : Finset (Fin s → ℝ) := (signHypercube s).filter (fun v => ¬ P v)
+  have hpart : N.card + Z.card = 2 ^ s := by
+    have h := card_filter_add_card_filter_not (signHypercube s) P
+    rw [card_signHypercube] at h
+    exact h
+  have himg_sub : Z.image (flipSignCoord r0) ⊆ N := by
+    intro w hw
+    obtain ⟨v, hvZ, rfl⟩ := Finset.mem_image.mp hw
+    have hv_mem : v ∈ signHypercube s := (Finset.mem_filter.mp hvZ).1
+    have hv_zero : (∑ r : Fin s, c r * v r) + c0 = 0 :=
+      not_not.mp (Finset.mem_filter.mp hvZ).2
+    refine Finset.mem_filter.mpr ⟨flipSignCoord_mem_signHypercube r0 hv_mem, ?_⟩
+    dsimp [P]
+    intro hflip_zero
+    have hdiff :
+        ((∑ r : Fin s, c r * v r) + c0) -
+          ((∑ r : Fin s, c r * flipSignCoord r0 v r) + c0) =
+        2 * c r0 * v r0 := by
+      linarith [linear_comb_sub_flipSignCoord c r0 v]
+    rw [hv_zero, hflip_zero, sub_self] at hdiff
+    have hvr0_ne : v r0 ≠ 0 := by
+      rcases (mem_signHypercube_iff.mp hv_mem) r0 with h | h <;> linarith
+    have hprod_ne : 2 * c r0 * v r0 ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) hcr0) hvr0_ne
+    exact hprod_ne hdiff.symm
+  have hZ_le_N : Z.card ≤ N.card := by
+    calc
+      Z.card = (Z.image (flipSignCoord r0)).card :=
+        (Finset.card_image_of_injective Z (flipSignCoord_injective r0)).symm
+      _ ≤ N.card := Finset.card_le_card himg_sub
+  have hpow : 2 ^ s = 2 * 2 ^ (s - 1) := by
+    have hs_eq : s = (s - 1) + 1 := by omega
+    conv_lhs => rw [hs_eq, Nat.pow_succ]
+    ring
+  change 2 ^ (s - 1) ≤ N.card
+  omega
+
+/-- **Homogeneous Hyperplane Half-Cube Non-Zero Support Theorem on `{-1, +1}^s`**:
+For every `s ≥ 1` and every non-zero real coefficient vector `c : Fin s → ℝ` (`c ≠ 0`),
+the coordinate linear combination `∑ r : Fin s, c r * v r` is non-zero on at least `2 ^ (s - 1)`
+vertices `v ∈ signHypercube s = {-1, +1}^s`. -/
+theorem signHypercube_hyperplane_nonzero_card_ge {s : ℕ} (hs : 1 ≤ s)
+    (c : Fin s → ℝ) (hc : c ≠ 0) :
+    2 ^ (s - 1) ≤
+      ((signHypercube s).filter
+        (fun v : Fin s → ℝ => (∑ r : Fin s, c r * v r) ≠ 0)).card := by
+  have h := signHypercube_affine_hyperplane_nonzero_card_ge hs c hc 0
+  simpa using h
+
+/-- **Exact `2 ^ (s - 1)` Sharpness Theorem for Pairwise Differences on `{-1, +1}^s`**:
+For every `s ≥ 2` and any distinct coordinates `i0 ≠ j0` in `Fin s`, the non-zero pairwise
+difference vector `c = e_{i0} - e_{j0}` (representing a coupled Brocard pair form) is non-zero
+on **exact** `2 ^ (s - 1)` vertices of `{-1, +1}^s`, proving `2 ^ (s - 1)` is tight. -/
+theorem signHypercube_pair_diff_nonzero_card_eq {s : ℕ} (hs : 2 ≤ s)
+    (i0 j0 : Fin s) (hij : i0 ≠ j0) :
+    let c : Fin s → ℝ :=
+      fun r => (if r = i0 then (1 : ℝ) else 0) - (if r = j0 then (1 : ℝ) else 0)
+    c ≠ 0 ∧
+      ((signHypercube s).filter
+        (fun v : Fin s → ℝ => (∑ r : Fin s, c r * v r) ≠ 0)).card = 2 ^ (s - 1) := by
+  let c : Fin s → ℝ :=
+    fun r => (if r = i0 then (1 : ℝ) else 0) - (if r = j0 then (1 : ℝ) else 0)
+  have hci0 : c i0 = 1 := by simp [c, hij]
+  have hc_ne : c ≠ 0 := by
+    intro h0
+    have : c i0 = 0 := congrFun h0 i0
+    linarith
+  have hsum_v : ∀ v : Fin s → ℝ, (∑ r : Fin s, c r * v r) = v i0 - v j0 := by
+    intro v
+    have hsplit :
+        (∑ r : Fin s, c r * v r) =
+          (∑ r : Fin s, (if r = i0 then (1 : ℝ) else 0) * v r) -
+          (∑ r : Fin s, (if r = j0 then (1 : ℝ) else 0) * v r) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      dsimp [c]
+      ring
+    have hs1 : (∑ r : Fin s, (if r = i0 then (1 : ℝ) else 0) * v r) = v i0 := by
+      rw [Finset.sum_eq_single i0]
+      · simp
+      · intro r _ hne; simp [hne]
+      · intro hnot; exact absurd (Finset.mem_univ i0) hnot
+    have hs2 : (∑ r : Fin s, (if r = j0 then (1 : ℝ) else 0) * v r) = v j0 := by
+      rw [Finset.sum_eq_single j0]
+      · simp
+      · intro r _ hne; simp [hne]
+      · intro hnot; exact absurd (Finset.mem_univ j0) hnot
+    rw [hsplit, hs1, hs2]
+  let P : (Fin s → ℝ) → Prop := fun v => (∑ r : Fin s, c r * v r) ≠ 0
+  let N : Finset (Fin s → ℝ) := (signHypercube s).filter P
+  let Z : Finset (Fin s → ℝ) := (signHypercube s).filter (fun v => ¬ P v)
+  have hge : 2 ^ (s - 1) ≤ N.card :=
+    signHypercube_hyperplane_nonzero_card_ge (by omega) c hc_ne
+  have hpart : N.card + Z.card = 2 ^ s := by
+    have h := card_filter_add_card_filter_not (signHypercube s) P
+    rw [card_signHypercube] at h
+    exact h
+  have himg_N_to_Z : N.image (flipSignCoord i0) ⊆ Z := by
+    intro w hw
+    obtain ⟨v, hvN, rfl⟩ := Finset.mem_image.mp hw
+    have hv_mem : v ∈ signHypercube s := (Finset.mem_filter.mp hvN).1
+    have hv_ne : v i0 - v j0 ≠ 0 := by
+      have hp : P v := (Finset.mem_filter.mp hvN).2
+      simpa [P, hsum_v v] using hp
+    refine Finset.mem_filter.mpr ⟨flipSignCoord_mem_signHypercube i0 hv_mem, ?_⟩
+    dsimp [P]
+    rw [not_not, hsum_v (flipSignCoord i0 v)]
+    have hfi : flipSignCoord i0 v i0 = -v i0 := by simp [flipSignCoord]
+    have hfj : flipSignCoord i0 v j0 = v j0 := by simp [flipSignCoord, hij.symm]
+    rw [hfi, hfj]
+    rcases (mem_signHypercube_iff.mp hv_mem) i0 with hi | hi <;>
+      rcases (mem_signHypercube_iff.mp hv_mem) j0 with hj | hj
+    · exfalso; apply hv_ne; rw [hi, hj]; ring
+    · rw [hi, hj]; ring
+    · rw [hi, hj]; ring
+    · exfalso; apply hv_ne; rw [hi, hj]; ring
+  have hN_le_Z : N.card ≤ Z.card := by
+    calc
+      N.card = (N.image (flipSignCoord i0)).card :=
+        (Finset.card_image_of_injective N (flipSignCoord_injective i0)).symm
+      _ ≤ Z.card := Finset.card_le_card himg_N_to_Z
+  have hpow : 2 ^ s = 2 * 2 ^ (s - 1) := by
+    have hs_eq : s = (s - 1) + 1 := by omega
+    conv_lhs => rw [hs_eq, Nat.pow_succ]
+    ring
+  refine ⟨hc_ne, ?_⟩
+  change N.card = 2 ^ (s - 1)
+  omega
+
+/-- Sign character `false ↦ -1`, `true ↦ +1` on `Bool`. -/
+def boolToRealSign (b : Bool) : ℝ :=
+  if b then 1 else -1
+
+/-- Companion Boolean-hypercube formulation (`Fin s → Bool`): for every `s ≥ 1` and non-zero
+`c : Fin s → ℝ`, `∑ r, c r * boolToRealSign (b r)` is non-zero on at least `2 ^ (s - 1)`
+vertices `b : Fin s → Bool`. -/
+theorem boolHypercube_hyperplane_nonzero_card_ge {s : ℕ} (hs : 1 ≤ s)
+    (c : Fin s → ℝ) (hc : c ≠ 0) :
+    2 ^ (s - 1) ≤
+      ((Finset.univ : Finset (Fin s → Bool)).filter
+        (fun b : Fin s → Bool =>
+          (∑ r : Fin s, c r * boolToRealSign (b r)) ≠ 0)).card := by
+  let psi : (Fin s → Bool) → (Fin s → ℝ) := fun b r => boolToRealSign (b r)
+  have hpsi_inj : Function.Injective psi := by
+    intro b1 b2 h
+    funext r
+    have hr : boolToRealSign (b1 r) = boolToRealSign (b2 r) := congrFun h r
+    cases h1 : b1 r <;> cases h2 : b2 r
+    · rfl
+    · exfalso; simp [boolToRealSign, h1, h2] at hr; norm_num at hr
+    · exfalso; simp [boolToRealSign, h1, h2] at hr; norm_num at hr
+    · rfl
+  have hpsi_surj : ∀ v ∈ signHypercube s, ∃ b : Fin s → Bool, psi b = v := by
+    intro v hv
+    refine ⟨fun r => decide (v r = 1), ?_⟩
+    funext r
+    rcases (mem_signHypercube_iff.mp hv) r with h | h
+    · have hne : (-1 : ℝ) ≠ 1 := by norm_num
+      simp [psi, boolToRealSign, h, hne]
+    · simp [psi, boolToRealSign, h]
+  let B_nz : Finset (Fin s → Bool) :=
+    (Finset.univ : Finset (Fin s → Bool)).filter
+      (fun b : Fin s → Bool => (∑ r : Fin s, c r * boolToRealSign (b r)) ≠ 0)
+  let V_nz : Finset (Fin s → ℝ) :=
+    (signHypercube s).filter (fun v : Fin s → ℝ => (∑ r : Fin s, c r * v r) ≠ 0)
+  have himg_sup : V_nz ⊆ B_nz.image psi := by
+    intro v hv
+    have hv_mem : v ∈ signHypercube s := (Finset.mem_filter.mp hv).1
+    have hv_ne : (∑ r : Fin s, c r * v r) ≠ 0 := (Finset.mem_filter.mp hv).2
+    obtain ⟨b, rfl⟩ := hpsi_surj v hv_mem
+    refine Finset.mem_image.mpr ⟨b, ?_, rfl⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ b, hv_ne⟩
+  have hle : V_nz.card ≤ B_nz.card := by
+    calc
+      V_nz.card ≤ (B_nz.image psi).card := Finset.card_le_card himg_sup
+      _ = B_nz.card := Finset.card_image_of_injective B_nz hpsi_inj
+  exact le_trans (signHypercube_hyperplane_nonzero_card_ge hs c hc) hle
+
+end SignHypercubeHyperplane
 
 end PadeLean
 
