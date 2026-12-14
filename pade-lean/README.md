@@ -1,25 +1,24 @@
-# pade-lean: Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`) Formalization for Polynomial-Factorial Equations, Methodological Barriers, and Overholt's Conditional `abc` Theorem
+# pade-lean: Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`) Formalization for Polynomial-Factorial Counting Bounds, Structural/Barrier Lemmas, and Overholt's Conditional `abc` Theorem
 
-> **Governance & Peer-Review Note**: None of the accompanying manuscripts has been peer-reviewed. Finiteness (`O(1)`) of Brocard's equation $n! + 1 = x^2$ is **open** unconditionally. Every bound or theorem in `pade-lean/` is explicitly categorized below as **`Lean 端到端` (`Lean 4 End-to-End`)**, **`Lean 有條件` (`Lean 4 Conditional`, explicit hypothesis listed)**, or **`僅紙面` (`Paper Only`)**, separate from parameter/algebraic certificates.
+> **Governance & Peer-Review Note**: None of the accompanying manuscripts has been peer-reviewed. Finiteness (`O(1)`) of Brocard's equation $n! + 1 = x^2$ is **open** unconditionally. Every declaration in `pade-lean/` is strictly categorized below into **`Lean 端到端` (`Lean 4 End-to-End Counting Theorems`)**, **`結構／障礙引理` (`Structural & Barrier Lemmas — Lean 4`, not counting upper bounds)**, **`Lean 有條件` (`Lean 4 Conditional`, explicit hypothesis listed)**, or **`僅紙面` (`Paper Only`)**.
 
-## 1. Three-Tier Formalization Scope Table
+## 1. Formalization Scope & Tier Separation Table
 
-| Equation / Regime | Bound / Conclusion | Three-Tier Status | Exact Lean Identifier (`PadeLean.*`) |
+| Equation / Regime | Bound / Conclusion | Governance Tier & Status | Exact Lean Identifier (`PadeLean.*`) |
 | :--- | :--- | :--- | :--- |
 | General $s \cdot n! = P(x)$, $\deg P \ge 2$ | $O_{P,s}(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.theorem_1_1_main`, `PadeLean.proposition_2_1_kappa2_end_to_end` |
 | Brocard $n! + 1 = x^2$ | $O(N^{5/6})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.corollary_1_2_brocard` |
 | General $\deg P \ge 4$ (incl. $x^r + c = n!$, $r \ge 4$) | $O_{P,s}(N^{4/5})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.poly_factorial_r_ge_4_bound_4_5`, `PadeLean.cubic_jet_repulsion_r_ge_4` |
 | Sparse depressed / pure-power $x^d + c = n!$, $d \ge 3$ ($\deg P \ge d$) | $O_{P,s}(N^{3/4})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4`, `PadeLean.hybrid_k2_d_ge_3_dyadic_3_4`, `PadeLean.k2_jet_repulsion_d_ge_3` |
 | Sparse depressed / pure-power $x^d + c = n!$, $d \ge 7$ (and $d \ge 8$, $\deg P \ge d$) | $O_{P,s}(N^{2/3})$ | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3`, `PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3`, `PadeLean.k1_kummer_repulsion_d_ge_7`, `PadeLean.k1_kummer_repulsion_d_ge_8` |
-| Shift-window wide/narrow repulsion lower barriers & $r = 2$ Kummer power collapse | $\ge N^{1/2}$ (Erdős–Turán Sidon), $\ge N^{2/3}$ (Nagata coupling), $r = 2$ linear dependence | **Lean 4 End-to-End (`Lean 端到端`)** | `PadeLean.wide_narrow_sum_ge_sqrt`, `PadeLean.shift_repulsion_sqrt_lower_barrier`, `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`, `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` |
+| Shift-window wide/narrow repulsion lower barriers & $r = 2$ Kummer power collapse | $\ge N^{1/2}$ (Erdős–Turán Sidon), $\ge N^{2/3}$ (Nagata coupling), $r = 2$ linear dependence | **Structural / Barrier Lemma (`結構／障礙引理`, Lean 4)** | `PadeLean.wide_narrow_sum_ge_sqrt`, `PadeLean.shift_repulsion_sqrt_lower_barrier`, `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`, `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` |
+| Generalized Pell identities, Wilson-QR decoupling, rare $\beta \ge n/2$ prime-$\Pi-1$ exclusion & $s$-cube Max-Cut $> 1/4$ | Algebraic, local & combinatorial obstruction lemmas (no new counting bound) | **Structural / Barrier Lemma (`結構／障礙引理`, Lean 4)** | `PadeLean.brocard_pair_pell_eq`, `PadeLean.principal_orbit_iff_delta_min_eq_one_of_even`, `PadeLean.wide_gap_brocard_pair_prime_pim1_impossible`, `PadeLean.brocard_triple_eight_way_splitting`, `PadeLean.equatorial_six_cycle_third_bound`, `PadeLean.hypercube_max_cut_gt_quarter`, `PadeLean.exists_hypercube_ordered_cut_le_minimax`, `PadeLean.signHypercube_hyperplane_nonzero_card_ge`, `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax`, `PadeLean.brocard_window_prime_wilson_qr_decoupling`, `PadeLean.brocard_beta6_internal_five_point_qr` |
 | Brocard $n! + 1 = x^2$ finiteness under weak $abc$ (Overholt 1993) | `Set.Finite {n \| ∃ x, n! + 1 = x^2}` | **Lean 4 Conditional (`Lean 有條件：顯式命題假設 PadeLean.ABC`)** | `PadeLean.overholt_abc_brocard_finite` |
-| Cubic / general $\deg P \ge 3$ ($x^3 + c = n!$, $r = 3$) | $O_{P,s}(N^{401/500})$ | **Lean 4 Conditional (`Lean 有條件：hrep3 / hrep_r3`)** | `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` |
-| Sparse depressed $d = 6$ ($k = 1$) | $O_{P,s}(N^{92/125})$ | **Lean 4 Conditional (`Lean 有條件：hrep1`)** | `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` |
-| High-degree $k = 3$ sparse ($O(N^{541/1000})$), $d = 5$ ($O(N^{749/1000})$), near-power, multifactorial, Féjer–Vaaler ($O(N^{663/1000})$), & $O(1)$ gap criteria | Analytic counting & splitting bounds | **Paper Only (`僅紙面`)** | Not formalized end-to-end in Lean; parameter/algebraic ingredients only in `Theorems12To15.lean` and `JetKummerBreakthrough.lean` |
+| Cubic / general $\deg P \ge 3$ ($x^3 + c = n!$, $r = 3$) & sparse $d = 6$ ($k = 1$) | $O_{P,s}(N^{401/500})$, $O_{P,s}(N^{92/125})$ | **Lean 4 Conditional (`Lean 有條件：hrep3 / hrep1`)** | `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion`, `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` |
 
-All 15 flagship theorems audited in CI (`AxiomAudit.lean`, `N_OK = 15`) depend solely on the standard Lean kernel axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, `axiom`, `opaque`, `implemented_by`, `native_decide`, or `unsafe` anywhere in `pade-lean/`.
+All 26 declarations audited in CI (`AxiomAudit.lean`, `N_OK = 26`: 11 counting/repulsion theorems + 14 structural/barrier lemmas + 1 conditional Overholt theorem) depend solely on the standard Lean kernel axioms `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, `axiom`, `opaque`, `implemented_by`, `native_decide`, or `unsafe` anywhere in `pade-lean/`.
 
-## 2. Flagship Theorem Signatures by Category
+## 2. Theorem & Lemma Signatures by Tier
 
 ### A. Unconditional End-to-End Counting Theorems (`Lean 端到端`)
 
@@ -64,22 +63,25 @@ theorem sparse_poly_factorial_d_ge_7_bound_2_3
         C_cum * (N : ℝ) ^ ((2 : ℝ) / 3))
 ```
 
-### B. Unconditional Methodological Barrier Theorems (`Lean 端到端`, `PadeLean/RepulsionBarriers.lean`)
+### B. Structural & Barrier Lemmas (`結構／障礙引理`, Not Counting Upper Bounds)
 
-- `PadeLean.wide_narrow_sum_ge_sqrt`: `(N : ℝ) ^ ((1 : ℝ) / 2) ≤ (N : ℝ) / M + M ^ k * R_max` for $k \ge 1, N \ge 1, M > 0, R_{\max} \ge 1$.
-- `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`: `(N : ℝ) ^ ((2 : ℝ) / 3) ≤ (N : ℝ) / M + M ^ k * R_max` for $k \ge 1, N \ge 1, 0 < M \le R_{\max}$.
-- `PadeLean.shift_repulsion_sqrt_lower_barrier`: Erdős–Turán (1941) modular-parabola Sidon witness set $S \subseteq [N, 2N)$ in a single residue class $\bmod r$ with $|S| \ge \frac{1}{4\sqrt{2r}} N^{1/2}$ and global per-shift fiber size $\le 1$.
-- `PadeLean.r2_quadratic_jet_10_monomials_lin_dep`: explicit $\mathbb{Q}[X]$-linear dependence among the 10 quadratic Jet-Padé monomials at $r = 2$.
+- **Shift-window & $r = 2$ Kummer barriers (`PadeLean/RepulsionBarriers.lean`)**:
+  - `PadeLean.wide_narrow_sum_ge_sqrt`: `(N : ℝ) ^ ((1 : ℝ) / 2) ≤ (N : ℝ) / M + M ^ k * R_max` for $k \ge 1, N \ge 1, M > 0, R_{\max} \ge 1$.
+  - `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`: `(N : ℝ) ^ ((2 : ℝ) / 3) ≤ (N : ℝ) / M + M ^ k * R_max` for $k \ge 1, N \ge 1, 0 < M \le R_{\max}$.
+  - `PadeLean.shift_repulsion_sqrt_lower_barrier`: Erdős–Turán (1941) modular-parabola Sidon witness set $S \subseteq [N, 2N)$ in a single residue class $\bmod r$ with $|S| \ge \frac{1}{4\sqrt{2r}} N^{1/2}$ and global per-shift fiber size $\le 1$.
+  - `PadeLean.r2_quadratic_jet_10_monomials_lin_dep`: explicit $\mathbb{Q}[X]$-linear dependence among the 10 quadratic Jet-Padé monomials at $r = 2$.
+- **Generalized Pell, Wilson-QR decoupling & hypercube combinatorial barriers (`PadeLean/PellBetaBarriers.lean`)**:
+  - `PadeLean.brocard_pair_pell_eq`, `PadeLean.principal_orbit_iff_delta_min_eq_one_of_even`, `PadeLean.wide_gap_brocard_pair_prime_pim1_impossible` (requires $\beta \ge n/2$ and $\Pi_\beta(n) - 1$ prime), `PadeLean.brocard_triple_eight_way_splitting`, `PadeLean.equatorial_six_cycle_third_bound`, `PadeLean.hypercube_max_cut_gt_quarter`, `PadeLean.exists_hypercube_ordered_cut_le_minimax`, `PadeLean.signHypercube_hyperplane_nonzero_card_ge`, `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax`, `PadeLean.brocard_window_prime_wilson_qr_decoupling`, `PadeLean.brocard_beta6_internal_five_point_qr`, `PadeLean.brocard_pair_beta1_not_square`.
 
 ### C. Conditional Theorems (`Lean 有條件`, Explicit Hypothesis Required)
 
 - `PadeLean.overholt_abc_brocard_finite` (`PadeLean/OverholtAbc.lean`): `PadeLean.ABC → {n : ℕ | ∃ x : ℕ, n ! + 1 = x ^ 2}.Finite`, formalizing **Overholt (1993)** with `def ABC : Prop` as an explicit proposition argument (never an `axiom`).
 - `PadeLean.quadratic_jet_dyadic_401_500_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit 3-shift repulsion hypothesis `hrep3` ($r = 3$).
-- `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit single-shift repulsion hypothesis `hrep1` ($d = 6$). (Note: the `hrep_k2` hypothesis of `sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end` is now discharged unconditionally by `k2_jet_repulsion_d_ge_3` in `sparse_poly_factorial_d_ge_3_bound_3_4`.)
+- `PadeLean.hybrid_kummer_d6_dyadic_92_125_of_repulsion` (`PadeLean/JetEndToEnd.lean`): requires explicit single-shift repulsion hypothesis `hrep1` ($d = 6$).
 
-## 3. Module Map (26 Modules + Root `PadeLean.lean`)
+## 3. Module Map (27 Modules + Root `PadeLean.lean`)
 
-| Module | Role & Scope Classification |
+| Module | Role & Tier Classification |
 | :--- | :--- |
 | `PadeLean/WeightedSiegel.lean` | Unsigned weighted-box pigeonhole lemma (`Lean 端到端` ingredient for Theorem 1.1) |
 | `PadeLean/SupportRestricted.lean` | Adjugate support-restricted lower bound (`Lean 端到端` ingredient) |
@@ -92,9 +94,9 @@ theorem sparse_poly_factorial_d_ge_7_bound_2_3
 | `PadeLean/AsymptoticClosure.lean` | Multiplicity pigeonhole, root separation, and mod-$r$ tuple extraction |
 | `PadeLean/PowerSeriesBridge.lean` | Analytic convergence bridge (`omegaReal`) and initial 5-tuple Padé construction ($m = 4$) |
 | `PadeLean/Prop21EndToEnd.lean` | Unconditional `proposition_2_1_kappa2_end_to_end` ($m = 4 \implies O(N^{5/6})$) + gap-$d$ simultaneous approximation `lemma23_simultaneous_approx_gap_d` |
-| `PadeLean/Theorem11Main.lean` | **Unconditional End-to-End**: `theorem_1_1_main` ($\deg P \ge 2 \implies O(N^{5/6})$) & `corollary_1_2_brocard` |
+| `PadeLean/Theorem11Main.lean` | **Unconditional End-to-End Counting**: `theorem_1_1_main` ($\deg P \ge 2 \implies O(N^{5/6})$) & `corollary_1_2_brocard` |
 | `PadeLean/Theorems12To15.lean` | **Algebraic / Parameter Ingredients Only**: parameter identities and multifactorial power-series lemmas for `paper_draft.tex` Thms 1.3–1.6 |
-| `PadeLean/JetKummerBreakthrough.lean` | Kummer monomial $\mathbb{Q}[X]$-linear independence (`kummer_monomial_lin_indep`), Möbius contiguity, and parameter/ceiling arithmetic certificates |
+| `PadeLean/JetKummerBreakthrough.lean` | Kummer monomial $\mathbb{Q}[X]$-linear independence (`kummer_monomial_lin_indep`), Möbius contiguity, and parameter arithmetic certificates |
 | `PadeLean/KummerTaylor.lean` | Multivariate Kummer series $r^{2\ell}$-cleared Taylor integrality and real evaluation convergence |
 | `PadeLean/KummerDetNonzero.lean` | Multivariate Kummer Wronskian nonvanishing, degree bound, and full-rank submatrix extraction |
 | `PadeLean/KummerNagata.lean` | $r^u$-cleared Kummer–Nagata integrality and exact Leibniz divided-power evaluation bounds (`w ≥ 0`) |
@@ -104,9 +106,10 @@ theorem sparse_poly_factorial_d_ge_7_bound_2_3
 | `PadeLean/K1KummerRepulsion.lean` | **Unconditional End-to-End Repulsion**: `k1_kummer_repulsion_d_ge_7` and `k1_kummer_repulsion_d_ge_8` ($\theta = 1/3$) |
 | `PadeLean/K2JetSiegel.lean` | Signed weighted-box initial Double-Shift Jet-Padé construction ($k = 2, L = \mu_0 = 2, q = 6, \alpha = 101/1600$) for $r \ge 3$ |
 | `PadeLean/K2JetRepulsion.lean` | **Unconditional End-to-End Repulsion**: `k2_jet_repulsion_d_ge_3` ($3 \le d \le r, \theta = 1/4$) |
-| `PadeLean/JetEndToEnd.lean` | **Unconditional End-to-End** (`poly_factorial_r_ge_4_bound_4_5`, `sparse_poly_factorial_d_ge_3_bound_3_4`, `hybrid_k2_d_ge_3_dyadic_3_4`, `sparse_poly_factorial_d_ge_7_bound_2_3`, `sparse_poly_factorial_d_ge_8_bound_2_3`) + **Conditional Reductions** (`quadratic_jet_dyadic_401_500_of_repulsion`, `hybrid_kummer_d6_dyadic_92_125_of_repulsion`) |
-| `PadeLean/RepulsionBarriers.lean` | **Unconditional End-to-End Barriers**: wide/narrow $\ge N^{1/2}$ & $\ge N^{2/3}$ lower bounds, Erdős–Turán Sidon witness sets, and $r = 2$ Kummer power collapse (`BARRIERS.md`) |
-| `PadeLean/OverholtAbc.lean` | **Conditional Formalization**: Overholt (1993) `overholt_abc_brocard_finite` (`ABC → Set.Finite`) |
+| `PadeLean/JetEndToEnd.lean` | **Unconditional End-to-End Counting** (`poly_factorial_r_ge_4_bound_4_5`, `sparse_poly_factorial_d_ge_3_bound_3_4`, `hybrid_k2_d_ge_3_dyadic_3_4`, `sparse_poly_factorial_d_ge_7_bound_2_3`, `sparse_poly_factorial_d_ge_8_bound_2_3`) + **Conditional Reductions** (`quadratic_jet_dyadic_401_500_of_repulsion`, `hybrid_kummer_d6_dyadic_92_125_of_repulsion`) |
+| `PadeLean/RepulsionBarriers.lean` | **Structural / Barrier Lemmas (`結構／障礙引理`)**: wide/narrow $\ge N^{1/2}$ & $\ge N^{2/3}$ lower bounds, Erdős–Turán Sidon witness sets, and $r = 2$ Kummer power collapse (`BARRIERS.md`) |
+| `PadeLean/PellBetaBarriers.lean` | **Structural / Barrier Lemmas (`結構／障礙引理`)**: generalized Pell algebraic identity, principal-orbit GCD criterion, rare $\beta \ge n/2$ prime-$\Pi-1$ exclusion, and $s$-cube Max-Cut $> 1/4$ combinatorics |
+| `PadeLean/OverholtAbc.lean` | **Conditional Formalization (`Lean 有條件`)**: Overholt (1993) `overholt_abc_brocard_finite` (`ABC → Set.Finite`) |
 
 ## 4. Build & Axiom Audit
 
