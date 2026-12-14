@@ -8,6 +8,10 @@
 
 ## 執行摘要與核心治理結論
 
+> **定位與治理邊界聲明（必讀）**：
+> 1. **本報告為負面結果／障礙分析筆記，未產生任何優於 $O(N^{5/6})$ 的 Brocard 新計數上界。** 配套模組 `pade-lean/PadeLean/PellBetaBarriers.lean` 屬於**「結構／障礙引理」**檔位（包含代數恆等式、極罕見的寬間距 $\beta \ge n/2$ 且 $\Pi_\beta(n)-1$ 為質數排除引理、以及純超立方體組合不等式），不屬於端到端計數上界定理。
+> 2. **僅紙面常數推導警示**：文中第 3.2 節「條件 Lang–Waldschmidt 臨界常數翻倍（$1/2 \to 1$）」與第 4.2 節「Stewart–Tijdeman–Yu 最大素因子常數由 $2$ 推進至 $3$」均屬**僅紙面推導（未經外部超越數論專家核查，亦未在 Lean 中形式化對數線性型下界）**，嚴禁直接寫入正式投稿論文或作為已核驗定理引用。
+
 針對 Brocard–Ramanujan 丟番圖方程 $n! + 1 = x^2$（$n \ge 4,\; x \gt 0$）中一對相距 $\beta$（$1 \le \beta \le n - 4$）的假設解
 $$x^2 = n! + 1, \qquad y^2 = (n - \beta)! + 1, \qquad \Pi_\beta(n) := \frac{n!}{(n - \beta)!} = \prod_{j=0}^{\beta - 1} (n - j),$$
 消去 $(n - \beta)!$ 後必滿足廣義 Pell 方程〔狀態：Lean 端到端，`PadeLean.brocard_pair_pell_eq`〕
@@ -29,8 +33,8 @@ $$x^2 - \Pi_\beta(n)\, y^2 = 1 - \Pi_\beta(n).$$
 
 3. **方向三與多元擴展（耦合 $S$-單位方程、三解赤道 $C_6$ 躍遷與 $s$-立方體最大割障礙）**：
    - **定理 3.1（Cramer 消去、乘積守恆律與四路互質分拆）〔狀態：Lean 端到端，`PadeLean.brocard_pair_gcd_splitting`、`PadeLean.cramer_delta_identities`、`PadeLean.cramer_delta_pos_and_conservation`〕**：對任意 $4 \le n - \beta$ 解對，$(u_1, u_2, v_1, v_2)$ 兩兩互質，且精確恆等式 $d_2 v_1^2 = \delta_1 a + u_2 v_1 \gt \delta_1 a$ 給出雙邊高度下界 $a \lt \Pi v_1^2,\; a \lt \Pi u_2^2$ 與乘積守恆不等式 $(\Pi - 1)a(a + 1) \lt (A + 1)^2$。
-   - **定理 3.2（條件 Lang–Waldschmidt 臨界常數翻倍 $\frac{1}{2} \to 1$ 與顯式截斷點 $N_{\mathrm{LW, pair}}$）〔狀態：僅紙面〕**：對一切 $\beta = o(n / \log n)$，乘積守恆律將單點多項式型 Lang–Waldschmidt 臨界常數由 $C_{\mathrm{LW}}^{\mathrm{crit}} = \frac{1}{2}$ 嚴格翻倍至 $C_{\mathrm{LW}}^{\mathrm{crit, pair}} = 1$，在單點全數失效的 $C_{\mathrm{LW}} \in [0.50, 0.85],\; \theta \in \{0.25, 0.50, 0.75\}$ 共 $12$ 組參數下均於 $N_{\mathrm{LW, pair}} \ll 10^{15}$ 內閉合（$C_{\mathrm{LW}} = 0.50, \theta = 0.50$ 時 $N_{\mathrm{LW, pair}} = 535$）。
-   - **定理 4.1 & 4.2（三解赤道六邊形 $C_6$ 三分之一界與 $s$-元組超立方體最大割 $> \frac{1}{4}$ 下界）〔組合核心狀態：Lean 端到端，`PadeLean.equatorial_six_cycle_third_bound` 與 `PadeLean.hypercube_max_cut_gt_quarter`；$p$-進位導出部分：僅紙面〕**：對三解簇 $(n - \beta_2, n - \beta_1, n)$（八分拆 $w_{ijk}$），剔除兩極 $\{000, 111\}$ 後的 $6$ 組有效成對 Yu 切集構成赤道六邊形環 $C_6$，必有一組權重 $\le \frac{1}{3} L_{\mathrm{tot}}$，將 Stewart–Tijdeman–Yu 最大素因子常數由成對 $C_1^{\ast}(2) = 2$ 推進至 **$C_1^{\ast}(3) = 3$**；然而對任意 $s \ge 2$ 解簇，中間 Hamming 層見證強制極小極大權重比滿足 $\mu(s) = \frac{\lfloor s/2 \rfloor\lceil s/2 \rceil}{s(s - 1)} \gt \frac{1}{4}$（$C_1^{\ast}(s) \lt 4$），嚴格證明即便任意大常數重解簇亦無法突破 Kunrui Yu／Matveev 之 $\exp\bigl(\ge \frac{1}{4}\pi(n_0)\bigr)$ 指數障礙。
+   - **命題 3.2（條件 Lang–Waldschmidt 臨界常數翻倍 $\frac{1}{2} \to 1$ 與顯式截斷點 $N_{\mathrm{LW, pair}}$）〔狀態：僅紙面（未經外部專家核查，不納入正式論文）〕**：對一切 $\beta = o(n / \log n)$，紙面推導顯示乘積守恆律可將單點多項式型 Lang–Waldschmidt 臨界常數由 $C_{\mathrm{LW}}^{\mathrm{crit}} = \frac{1}{2}$ 提升至 $C_{\mathrm{LW}}^{\mathrm{crit, pair}} = 1$（$C_{\mathrm{LW}} = 0.50, \theta = 0.50$ 時 $N_{\mathrm{LW, pair}} = 535$）；此處涉及猜想性對數線性型常數，僅留作內部探索紀錄。
+   - **引理 4.1 & 4.2（三解赤道六邊形 $C_6$ 三分之一界與 $s$-元組超立方體最大割 $> \frac{1}{4}$ 下界）〔純組合不等式狀態：結構／障礙引理（Lean 4 形式化，`PadeLean.equatorial_six_cycle_third_bound`、`PadeLean.hypercube_max_cut_gt_quarter`）；Stewart–Tijdeman–Yu 常數 $2 \to 3$ 推論：僅紙面（未經外部專家核查，不納入正式論文）〕**：對三解簇 $(n - \beta_2, n - \beta_1, n)$（八分拆 $w_{ijk}$），剔除兩極 $\{000, 111\}$ 後的 $6$ 組切集構成赤道六邊形環 $C_6$，必有一組權重 $\le \frac{1}{3} L_{\mathrm{tot}}$（紙面代入 Kunrui Yu $p$-進線性型對應常數 $2 \to 3$，未經外部專家核查）；而對任意 $s \ge 2$ 解簇，中間 Hamming 層見證強制極小極大權重比滿足 $\mu(s) = \frac{\lfloor s/2 \rfloor\lceil s/2 \rceil}{s(s - 1)} \gt \frac{1}{4}$，證明多解簇無法無限壓縮指數障礙。
 
 ## 1. $\beta = 1$ 次數不足無解定理與超橢圓非撓性相變
 
@@ -112,9 +116,11 @@ $$9\bigl((n - \beta)! + 1\bigr) \;\lt\; 4\,\Pi_\beta(n),$$
 2. 乘積守恆不等式 $(\Pi - 1) a(a + 1) \lt (A + 1)^2 \implies t_1 \cdot t_2 = \frac{\Pi - 1}{(A + 1)^2} \lt \frac{1}{a(a + 1)}$；
 3. 當 $t_2 \le \frac{1}{2}$ 時 $(-\log|\Lambda_1|) + (-\log|\Lambda_2|) \gt \log(m!/4) - \log(2\log 2)$；當 $t_2 \gt \frac{1}{2}$ 時單一形式 $-\log|\Lambda_1| \gt \log(m!/4) - \log 2$。
 
-### 3.2 條件 Lang–Waldschmidt 臨界常數翻倍與無條件 Matveev／Yu／Laurent 審計
+### 3.2 條件 Lang–Waldschmidt 臨界常數翻倍與無條件 Matveev／Yu／Laurent 審計〔僅紙面，未經專家核查〕
 
-在 $\alpha = 0$ 多項式型 Lang–Waldschmidt 猜想 $-\log|\Lambda| \le C_{\mathrm{LW}}(\log B)\sum \log A_j$ 下，單點臨界常數為 $C_{\mathrm{LW}}^{\mathrm{crit}} = \frac{1}{2}$，而耦合解對對一切 $\beta = o(n / \log n)$ 將臨界常數翻倍至 **$C_{\mathrm{LW}}^{\mathrm{crit, pair}} = 1$**〔狀態：僅紙面〕：
+> **注意**：本小節關於猜想常數翻倍之推導屬**僅紙面**探索筆記（未在 Lean 形式化，亦未經外部數論專家審核），不寫入正式論文。
+
+在 $\alpha = 0$ 多項式型 Lang–Waldschmidt 猜想 $-\log|\Lambda| \le C_{\mathrm{LW}}(\log B)\sum \log A_j$ 下，單點臨界常數為 $C_{\mathrm{LW}}^{\mathrm{crit}} = \frac{1}{2}$，紙面代入耦合乘積守恆律對 $\beta = o(n / \log n)$ 給出 $C_{\mathrm{LW}}^{\mathrm{crit, pair}} = 1$〔狀態：僅紙面，未經外部專家核查〕：
 
 | 參數 $C_{\mathrm{LW}}$（單點於 $\ge 0.50$ 全數失效） | $\theta = 0.25$（$\beta \le n^{1/4}$） | $\theta = 0.50$（$\beta \le n^{1/2}$） | $\theta = 0.75$（$\beta \le n^{3/4}$） | 是否全數低於 $10^{15}$ 計算邊界？ |
 |---:|---:|---:|---:|:---|
@@ -138,11 +144,10 @@ $$9\bigl((n - \beta)! + 1\bigr) \;\lt\; 4\,\Pi_\beta(n),$$
 
 對一般 $s \ge 2$ 解簇 $(n_0 \lt n_1 \lt \dots \lt n_{s-1})$，每對指標 $0 \le i \lt j \lt s$ 的兩條有效 Kunrui Yu $p$-進位對數線性形式分別覆蓋超立方體單向切集 $H_{ij}^{(10)} = \{\mathbf{b} \in \{0,1\}^s : b_i = 1, b_j = 0\}$ 與 $H_{ij}^{(01)} = \{\mathbf{b} \in \{0,1\}^s : b_i = 0, b_j = 1\}$。
 
-**定理 4.1（三解赤道六邊形 $C_6$ 三分之一界與 $C_1^{\ast}(3) = 3$）〔組合不等式狀態：Lean 端到端，`PadeLean.equatorial_six_cycle_third_bound`；$p$-進位最大素因子推論：僅紙面〕**  
+**引理 4.1（三解赤道六邊形 $C_6$ 三分之一組合界與紙面 $C_1^{\ast}(3) = 3$ 估算）〔純組合不等式：結構／障礙引理（Lean 4 形式化，`PadeLean.equatorial_six_cycle_third_bound`）；Stewart–Tijdeman–Yu 常數 $2 \to 3$ 推論：僅紙面，未經外部專家核查，不納入正式論文〕**  
 當 $s = 3$ 時，兩極頂點 $000$ 與 $111$ 不屬於任何有效切集，其餘 $6$ 個赤道頂點在 $6$ 組有效成對切集下構成六邊形環 $C_6$：
 $$(100, 101),\; (101, 001),\; (001, 011),\; (011, 010),\; (010, 110),\; (110, 100).$$
-對任意非負素數複雜度權重 $L_{000}, \dots, L_{111} \ge 0$（總和 $L_{\mathrm{tot}}$），這 $6$ 條邊權重之和為 $2(L_{\mathrm{tot}} - L_{000} - L_{111}) \le 2 L_{\mathrm{tot}}$，故必有一組有效 $p$-進位線性形式僅涵蓋 $\le \frac{1}{3} L_{\mathrm{tot}}$ 的權重！由此無條件推出：對任意滿足 $\beta_2 \le n^\theta$（$\theta \lt 1$）的 Brocard 三解組 $z_0^2 - 1 = (n - \beta_2)!,\; z_1^2 - 1 = (n - \beta_1)!,\; z_2^2 - 1 = n!$，其最大素因子常數由單點 $1$、成對 $2$ 提升至 **$3$**：
-$$P^+(z_0^2 - 1) \;\ge\; (3 - o(1))\,\log\log z_0\,\frac{\log_3 z_0}{\log_4 z_0}.$$
+對任意非負權重 $L_{000}, \dots, L_{111} \ge 0$（總和 $L_{\mathrm{tot}}$），這 $6$ 條邊權重之和為 $2(L_{\mathrm{tot}} - L_{000} - L_{111}) \le 2 L_{\mathrm{tot}}$，故必有一組切集權重 $\le \frac{1}{3} L_{\mathrm{tot}}$（Lean 僅形式化至此組合不等式）。若在紙面上進一步將此切集代入 Kunrui Yu $p$-進位對數線性形式估計，對 $\beta_2 \le n^\theta$（$\theta \lt 1$）的三解組給出啟發式常數估算 $P^+(z_0^2 - 1) \ge (3 - o(1))\,\log\log z_0\,\frac{\log_3 z_0}{\log_4 z_0}$**〔警示：此經典常數改進宣稱屬僅紙面推導，未在 Lean 形式化 Yu 定理，寫入任何正式論文前須經超越數論專家級核查〕**。
 
 **定理 4.2（$s$-立方體最大割極小極大定理與 $> \frac{1}{4}$ 維數下界）〔完整雙向極小極大緊界與 $> 1/4$ 不等式狀態：Lean 端到端，`PadeLean.exists_hypercube_ordered_cut_le_minimax`、`PadeLean.exists_weight_all_hypercube_ordered_cuts_eq_minimax` 與 `PadeLean.hypercube_max_cut_gt_quarter`；Yu 指數縮放數值表：僅紙面〕**  
 對任意解簇規模 $s \ge 2$，$s(s - 1)$ 個有效切集上的極小極大權重比由均勻分佈於中間 Hamming 層 $|\mathbf{b}| = \lfloor s / 2 \rfloor$ 精確達到：
@@ -168,42 +173,42 @@ $$\mu(s) \;:=\; \max_{L \ge 0,\, \sum L_{\mathbf{b}} = 1}\;\min_{0 \le i \lt j \
 | $10^6$ | $15.67$ | $393{,}349.0$ | **$262{,}260.2$**（$0.6667\times$） | $196{,}711.8$（$0.5001\times$） |
 | $10^{15}$ | $37.36$ | $1.649 \times 10^{14}$ | **$1.099 \times 10^{14}$**（$0.6667\times$） | **$8.243 \times 10^{13}$**（$0.5000\times$） |
 
-## 5. `PadeLean/PellBetaBarriers.lean` 端到端形式化驗證對照表
+## 5. `PadeLean/PellBetaBarriers.lean` 結構／障礙引理對照表（非計數上界定理）
 
-所有無條件代數與組合核心定理已在 `pade-lean/PadeLean/PellBetaBarriers.lean`（並由 `pade-lean/PadeLean.lean` 匯入）中完成 Lean 4.36.0 端到端證明，零 `sorry`、零自訂公理，僅依賴標準三公理 `[propext, Classical.choice, Quot.sound]`，實數有理係數經 `set_option pp.numericTypes true` 核驗均為 `ℝ` 型別：
+以下代數恆等式、罕見寬間距排除引理（要求 $\beta \ge n/2$ **且** $\Pi_\beta(n)-1$ 為質數，對漸近計數上界幾無增益）與超立方體純組合引理已在 `pade-lean/PadeLean/PellBetaBarriers.lean` 中完成 Lean 4.36.0 機器驗證（零 `sorry`、零自訂公理，僅依賴 `[propext, Classical.choice, Quot.sound]`）。在倉庫 `README.md` 中，本模組獨立歸入**「結構／障礙引理」**檔位，與「Lean 端到端計數上界定理」明確區隔：
 
 | Lean 4 定理名稱 | 對應數學命題摘要 | 驗證狀態 |
 | :--- | :--- | :--- |
-| `PadeLean.fallingProd_mul_factorial` | $\beta \le n$ 時，$\Pi_\beta(n)\,(n - \beta)! = n!$ | Lean 端到端 |
-| `PadeLean.fallingProd_sub_one_coprime_factorial` | $1 \le \beta \le n$ 時，$\gcd(\Pi_\beta(n) - 1,\, \beta!) = 1$ | Lean 端到端 |
-| `PadeLean.brocard_pair_pell_eq` | 解對 $(n - \beta, n)$ 滿足廣義 Pell 方程 $x^2 - \Pi_\beta(n) y^2 = 1 - \Pi_\beta(n)$ | Lean 端到端 |
-| `PadeLean.brocard_pair_gcd_splitting` | 任意 $4 \le n - \beta$ 解對誘導互質分裂 $d_1 d_2 = \Pi_\beta(n)$ 與兩兩互質四元組 $(u_1, u_2, v_1, v_2)$ | Lean 端到端 |
-| `PadeLean.cramer_delta_identities` | $\delta_1 \delta_2 = d_1 d_2 - 1$、四條 Cramer 恆等式與消去式 $d_2 v_1^2 = \delta_1(u_1 v_1) + u_2 v_1$ | Lean 端到端 |
-| `PadeLean.cramer_delta_pos_and_conservation` | $\delta_1, \delta_2 \ge 1$、雙邊下界 $a \lt \Pi v_1^2,\; a \lt \Pi u_2^2$ 與乘積守恆律 $(\Pi - 1)a(a+1) \lt (A+1)^2$ | Lean 端到端 |
-| `PadeLean.delta_dvd_two_of_principal_orbit` | 任意奇偶性下，主範數 $+1$ 軌道強制 $\delta_1 \in \{1, 2\} \lor \delta_2 \in \{1, 2\}$ | Lean 端到端 |
-| `PadeLean.principal_orbit_iff_delta_min_eq_one_of_even` | $2 \mid d_1 d_2$ 時，落於主 Pell 軌道 $\iff \delta_1 = 1 \lor \delta_2 = 1$ | Lean 端到端 |
-| `PadeLean.wide_gap_nine_factorial_lt_four_fallingProd` | $4 \le n - \beta$ 且 $n \le 2\beta$ 時，$9\bigl((n - \beta)! + 1\bigr) \lt 4\Pi_\beta(n)$ | Lean 端到端 |
-| `PadeLean.wide_gap_brocard_pair_min_delta_gt_one` | 寬間距 $4 \le n - \beta,\; n \le 2\beta$ 下無條件有 $\delta_1 \ge 2$ 且 $\delta_2 \ge 2$ | Lean 端到端 |
-| `PadeLean.wide_gap_brocard_pair_prime_pim1_impossible` | 寬間距 $4 \le n - \beta,\; n \le 2\beta$ 且 $\Pi_\beta(n) - 1$ 為質數時，$(n - \beta, n)$ 無條件無解 | Lean 端到端 |
-| `PadeLean.equatorial_six_cycle_third_bound` | 三解八分拆赤道 $C_6$ 上至少一組有效成對權重和 $\le \frac{1}{3} L_{\mathrm{tot}}$ | Lean 端到端 |
-| `PadeLean.hypercube_max_cut_gt_quarter` | 對一切 $s \ge 2$，中間 Hamming 層見證比滿足 $\frac{\lfloor s/2\rfloor(s - \lfloor s/2\rfloor)}{s(s - 1)} \gt \frac{1}{4}$ | Lean 端到端 |
-| `PadeLean.brocard_triple_eight_way_splitting` | 任意三解 $(n - \beta_2, n - \beta_1, n)$（$4 \le n - \beta_2$）誘導 $\{0,1\}^3$ 兩兩互質八分拆 $w_{ijk}$ 及頂對赤道邊定位 | Lean 端到端 |
-| `PadeLean.brown_triple_4_5_7_eight_way_witness` | Brown 三元組 $(4, 5, 7)$ 八路互質分拆 $(w_{011}=2, w_{111}=3)$ 與 Cramer 因子對 $((1,4),(1,41),(11,19))$ 機器驗證 | Lean 端到端 |
-| `PadeLean.hypercube_ordered_cut_sum_le` | 任意 $s$ 與非負權重 $L$ 在全部 $s(s - 1)$ 組有序切集上的總權重和 $\le \lfloor s/2\rfloor\lceil s/2\rceil \sum_{\mathbf{b}} L_{\mathbf{b}}$ | Lean 端到端 |
-| `PadeLean.exists_hypercube_ordered_cut_le_minimax` | 對一切 $s \ge 2$ 及非負權重 $L$，必存在有序切集 $H_{i,j}$（$i \ne j$）權重 $\le \frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | Lean 端到端 |
-| `PadeLean.exists_weight_all_hypercube_ordered_cuts_eq_minimax` | 對一切 $s \ge 2$，中間 Hamming 層分佈在全部 $s(s - 1)$ 組有序切集上同時達到精確等號 $\frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | Lean 端到端 |
-| `PadeLean.signHypercube_affine_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$、$\mathbf{c} \ne 0$ 及 $c_0 \in \mathbb{R}$，仿射超平面形式 $\sum_r c_r v_r + c_0$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點 | Lean 端到端 |
-| `PadeLean.signHypercube_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$ 及非零實係數 $\mathbf{c} \ne 0$，座標線性組合 $\sum_r c_r v_r$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點（布林形式見 `boolHypercube_hyperplane_nonzero_card_ge`） | Lean 端到端 |
-| `PadeLean.signHypercube_pair_diff_nonzero_card_eq` | 對一切 $s \ge 2$ 及 $i_0 \ne j_0$，成對差向量 $e_{i_0} - e_{j_0}$ 在 $\{-1, +1\}^s$ 上恰有 $2^{s-1}$ 個非零頂點（緊界達到） | Lean 端到端 |
-| `PadeLean.coprime_hypercube_splitting` | 對一切 $s \in \mathbb{N}$、$M \ge 1$ 與 $s$ 組互質分解 $M \mid A_r B_r$，$M$ 誘導 $\{0,1\}^s$ 上 $2^s$ 路兩兩互質正因子分拆 | Lean 端到端 |
-| `PadeLean.brocard_s_tuple_hypercube_splitting` | 對一切 $s$ 個 Brocard 解（$4 \le n_{r_0} \le n_r$），誘導 $(n_{r_0})!/4$ 之 $2^s$ 路兩兩互質分拆且所有有序切集乘積整除 $\gcd(A_i + 1, A_j)$ | Lean 端到端 |
-| `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` | 端到端連結 $s \ge 2$ 解簇分拆與極小極大定理：同時存在有序切集壓縮對數高度 $\log W \le \mu(s)\log((n_{r_0})!/4)$ 與質因數計數 $\omega(W) \le \mu(s)\omega((n_{r_0})!/4)$ | Lean 端到端 |
-| `PadeLean.wilson_shifted_factorial_zmod` | 對一切質數 $p$ 與 $1 \le k \le p$，在 `ZMod p` 中證明 $(k - 1)!\,(p - k)! = (-1)^k$ | Lean 端到端 |
-| `PadeLean.brocard_window_prime_wilson_qr_decoupling` | 視窗質數 Wilson-QR 解耦定理：$(p - k)! + 1 = y^2$ 強制 $(k - 1)!(y^2 - 1) = (-1)^k$ 與 `IsSquare (((k - 1)! + (-1)^k) * (k - 1)!)`（與上端 $x$ 完全解耦） | Lean 端到端 |
-| `PadeLean.wilson_prime_of_brocard_pred_prime` | 邊界 Wilson 質數鎖定：質數 $p$ 滿足 $(p - 1)! + 1 = y^2$ 時必有 $p^2 \mid (p - 1)! + 1$ | Lean 端到端 |
-| `PadeLean.brocard_beta6_internal_five_point_qr` | $\beta = 6$ 內部五點 $\{n-4,\dots,n\}$ 精確二次剩餘篩 $\{2, 2, 42, 138, 30\}$（含 $k = 6$ 處 Brown 解精確例外 $n = 11$） | Lean 端到端 |
-| `PadeLean.brocard_pair_beta1_not_square` | $\beta = 1$ 非平方阻礙：$n \ge 5$ 且 $(n - 1, n)$ 同時為解時，$n$ 不可能為完全平方數 | Lean 端到端 |
-| `PadeLean.brocard_beta1_unit_prime_factor_le` | $\beta = 1$ 次數不足素因子上界：對任意質數 $p \mid n$ 與非平凡範數 $+1$ 單位 $U_1^2 - n V_1^2 = 1$（$U_1 \ge 2$），必有 $p \le U_1 + 1$ | Lean 端到端 |
+| `PadeLean.fallingProd_mul_factorial` | $\beta \le n$ 時，$\Pi_\beta(n)\,(n - \beta)! = n!$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.fallingProd_sub_one_coprime_factorial` | $1 \le \beta \le n$ 時，$\gcd(\Pi_\beta(n) - 1,\, \beta!) = 1$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_pair_pell_eq` | 解對 $(n - \beta, n)$ 滿足廣義 Pell 方程 $x^2 - \Pi_\beta(n) y^2 = 1 - \Pi_\beta(n)$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_pair_gcd_splitting` | 任意 $4 \le n - \beta$ 解對誘導互質分裂 $d_1 d_2 = \Pi_\beta(n)$ 與兩兩互質四元組 $(u_1, u_2, v_1, v_2)$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.cramer_delta_identities` | $\delta_1 \delta_2 = d_1 d_2 - 1$、四條 Cramer 恆等式與消去式 $d_2 v_1^2 = \delta_1(u_1 v_1) + u_2 v_1$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.cramer_delta_pos_and_conservation` | $\delta_1, \delta_2 \ge 1$、雙邊下界 $a \lt \Pi v_1^2,\; a \lt \Pi u_2^2$ 與乘積守恆律 $(\Pi - 1)a(a+1) \lt (A+1)^2$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.delta_dvd_two_of_principal_orbit` | 任意奇偶性下，主範數 $+1$ 軌道強制 $\delta_1 \in \{1, 2\} \lor \delta_2 \in \{1, 2\}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.principal_orbit_iff_delta_min_eq_one_of_even` | $2 \mid d_1 d_2$ 時，落於主 Pell 軌道 $\iff \delta_1 = 1 \lor \delta_2 = 1$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.wide_gap_nine_factorial_lt_four_fallingProd` | $4 \le n - \beta$ 且 $n \le 2\beta$ 時，$9\bigl((n - \beta)! + 1\bigr) \lt 4\Pi_\beta(n)$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.wide_gap_brocard_pair_min_delta_gt_one` | 寬間距 $4 \le n - \beta,\; n \le 2\beta$ 下無條件有 $\delta_1 \ge 2$ 且 $\delta_2 \ge 2$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.wide_gap_brocard_pair_prime_pim1_impossible` | 寬間距 $4 \le n - \beta,\; n \le 2\beta$ 且 $\Pi_\beta(n) - 1$ 為質數時，$(n - \beta, n)$ 無條件無解 | 結構／障礙引理（Lean 4） |
+| `PadeLean.equatorial_six_cycle_third_bound` | 三解八分拆赤道 $C_6$ 上至少一組有效成對權重和 $\le \frac{1}{3} L_{\mathrm{tot}}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.hypercube_max_cut_gt_quarter` | 對一切 $s \ge 2$，中間 Hamming 層見證比滿足 $\frac{\lfloor s/2\rfloor(s - \lfloor s/2\rfloor)}{s(s - 1)} \gt \frac{1}{4}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_triple_eight_way_splitting` | 任意三解 $(n - \beta_2, n - \beta_1, n)$（$4 \le n - \beta_2$）誘導 $\{0,1\}^3$ 兩兩互質八分拆 $w_{ijk}$ 及頂對赤道邊定位 | 結構／障礙引理（Lean 4） |
+| `PadeLean.brown_triple_4_5_7_eight_way_witness` | Brown 三元組 $(4, 5, 7)$ 八路互質分拆 $(w_{011}=2, w_{111}=3)$ 與 Cramer 因子對 $((1,4),(1,41),(11,19))$ 機器驗證 | 結構／障礙引理（Lean 4） |
+| `PadeLean.hypercube_ordered_cut_sum_le` | 任意 $s$ 與非負權重 $L$ 在全部 $s(s - 1)$ 組有序切集上的總權重和 $\le \lfloor s/2\rfloor\lceil s/2\rceil \sum_{\mathbf{b}} L_{\mathbf{b}}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.exists_hypercube_ordered_cut_le_minimax` | 對一切 $s \ge 2$ 及非負權重 $L$，必存在有序切集 $H_{i,j}$（$i \ne j$）權重 $\le \frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.exists_weight_all_hypercube_ordered_cuts_eq_minimax` | 對一切 $s \ge 2$，中間 Hamming 層分佈在全部 $s(s - 1)$ 組有序切集上同時達到精確等號 $\frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s - 1)} L_{\mathrm{tot}}$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.signHypercube_affine_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$、$\mathbf{c} \ne 0$ 及 $c_0 \in \mathbb{R}$，仿射超平面形式 $\sum_r c_r v_r + c_0$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點 | 結構／障礙引理（Lean 4） |
+| `PadeLean.signHypercube_hyperplane_nonzero_card_ge` | 對一切 $s \ge 1$ 及非零實係數 $\mathbf{c} \ne 0$，座標線性組合 $\sum_r c_r v_r$ 在 $\{-1, +1\}^s$ 上至少有 $2^{s-1}$ 個非零頂點（布林形式見 `boolHypercube_hyperplane_nonzero_card_ge`） | 結構／障礙引理（Lean 4） |
+| `PadeLean.signHypercube_pair_diff_nonzero_card_eq` | 對一切 $s \ge 2$ 及 $i_0 \ne j_0$，成對差向量 $e_{i_0} - e_{j_0}$ 在 $\{-1, +1\}^s$ 上恰有 $2^{s-1}$ 個非零頂點（緊界達到） | 結構／障礙引理（Lean 4） |
+| `PadeLean.coprime_hypercube_splitting` | 對一切 $s \in \mathbb{N}$、$M \ge 1$ 與 $s$ 組互質分解 $M \mid A_r B_r$，$M$ 誘導 $\{0,1\}^s$ 上 $2^s$ 路兩兩互質正因子分拆 | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_s_tuple_hypercube_splitting` | 對一切 $s$ 個 Brocard 解（$4 \le n_{r_0} \le n_r$），誘導 $(n_{r_0})!/4$ 之 $2^s$ 路兩兩互質分拆且所有有序切集乘積整除 $\gcd(A_i + 1, A_j)$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` | 端到端連結 $s \ge 2$ 解簇分拆與極小極大定理：同時存在有序切集壓縮對數高度 $\log W \le \mu(s)\log((n_{r_0})!/4)$ 與質因數計數 $\omega(W) \le \mu(s)\omega((n_{r_0})!/4)$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.wilson_shifted_factorial_zmod` | 對一切質數 $p$ 與 $1 \le k \le p$，在 `ZMod p` 中證明 $(k - 1)!\,(p - k)! = (-1)^k$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_window_prime_wilson_qr_decoupling` | 視窗質數 Wilson-QR 解耦定理：$(p - k)! + 1 = y^2$ 強制 $(k - 1)!(y^2 - 1) = (-1)^k$ 與 `IsSquare (((k - 1)! + (-1)^k) * (k - 1)!)`（與上端 $x$ 完全解耦） | 結構／障礙引理（Lean 4） |
+| `PadeLean.wilson_prime_of_brocard_pred_prime` | 邊界 Wilson 質數鎖定：質數 $p$ 滿足 $(p - 1)! + 1 = y^2$ 時必有 $p^2 \mid (p - 1)! + 1$ | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_beta6_internal_five_point_qr` | $\beta = 6$ 內部五點 $\{n-4,\dots,n\}$ 精確二次剩餘篩 $\{2, 2, 42, 138, 30\}$（含 $k = 6$ 處 Brown 解精確例外 $n = 11$） | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_pair_beta1_not_square` | $\beta = 1$ 非平方阻礙：$n \ge 5$ 且 $(n - 1, n)$ 同時為解時，$n$ 不可能為完全平方數 | 結構／障礙引理（Lean 4） |
+| `PadeLean.brocard_beta1_unit_prime_factor_le` | $\beta = 1$ 次數不足素因子上界：對任意質數 $p \mid n$ 與非平凡範數 $+1$ 單位 $U_1^2 - n V_1^2 = 1$（$U_1 \ge 2$），必有 $p \le U_1 + 1$ | 結構／障礙引理（Lean 4） |
 
 ## 6. 固定小偶平移 $\beta = 6$ 直至 $n \le 10^7$ 之局部互反與視窗篩選極限（`probe_beta6_1e7.py`）
 

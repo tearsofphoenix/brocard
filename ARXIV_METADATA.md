@@ -7,8 +7,8 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
 | Paper | Source File | Archive Bundle | Archive Size | Archive SHA-256 | Compiled PDF (`0` warn / `0` overfull) |
 | :-: | :--- | :--- | :-: | :--- | :--- |
 | **1** | `paper_draft.tex` | `arxiv_theory.tar.gz` | `26,384` B | `0930c137608544096f4c861eb1c95f2383445b99394e1416a25f70ec04f3b6c0` | `paper_draft.pdf` (`21` pp., `514,485` B, `c8361d3ce07b7760adc261eed2810d1acaffb48c96a808d494c3261e46e815cb`) |
-| **2** | `paper_jet_kummer.tex` | `arxiv_jet_kummer.tar.gz` | `49,496` B | `f84ebac854fdab19d77d1a0218a76d326a749854ecad62c651a4f5246a1e0600` | `paper_jet_kummer.pdf` (`30` pp., `744,677` B, `5b8a27b6a963f5377c3ac6b8c69f25f656e25c7295f9b28780e70caf7604ea5e`) |
-| **3** | `paper_padic_baker.tex` | `arxiv_padic_baker.tar.gz` | `43,244` B | `abdc28da962c3c896173bd3cc52e8e6036ec72d3f33e6ba4d3780678a3214c23` | `paper_padic_baker.pdf` (`26` pp., `663,414` B, `10d8377ae92f5ca14b5ed8782221faedf2b0cbc94fae730126d46047490cddbc`) |
+| **2** | `paper_jet_kummer.tex` | `arxiv_jet_kummer.tar.gz` | `25,307` B | `dc3666b1cf7bccdd5d4e03042faf3c1f5d628846c666fb51ad865ced77024504` | `paper_jet_kummer.pdf` (`16` pp., `542,206` B, `f64bc6fab7225599af4905942f43ef60aeae1bf6eb6934a2e8e2ef8a8f0d8490`) |
+| **3** | `paper_padic_baker.tex` | `arxiv_padic_baker.tar.gz` | `43,256` B | `9e9693a4b84e397b7491260f248a4d24b143d32a55dfff0e80453154df5e2ff1` | `paper_padic_baker.pdf` (`26` pp., `663,395` B, `b9e384ea0ae406f3b403d8f20c09697e28d9fb87ef1585d6d7742cc14243f8b8`) |
 | **4** | `paper_comp.tex` | `arxiv_comp.tar.gz` | `14,183` B | `7364c00c68e6e659f8777cd4cb7e02f779f800018647a062285dc48186148bf9` | `paper_comp.pdf` (`9` pp., `396,702` B, `7c81e5c80f66eee90f79c5760ae73cf07bd186e9980aed54c2c9c405e64e82d1`) |
 
 ## Paper 1 — `arxiv_theory.tar.gz` (`paper_draft.tex`, 21 pages)
@@ -39,9 +39,9 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   We also resolve Questions 2 and 5 of Bui-Pratt-Zaharescu: for near-power factorials $|s \cdot n! - a x^r| \le C_0 x^{r-1-\delta}$ ($\delta \in (0,1]$), we obtain the explicit linear-in-$\delta$ saving $N^{1 - 1/(m(\delta)+2)}$ with $m(\delta) = \lfloor(1+\sqrt{2})/\delta\rfloor + 3$; for general $P \in \mathbb{Z}[x]$ of degree $r$ and height $H(P)$, we establish the effective coefficient-uniform bound $\le C_r(N^{5/6} + \log(2|s|H(P))/\log\log(3|s|H(P)))$ with $C_r$ depending only on $r$; and we extend all bounds verbatim to $k$-fold multifactorials $s \cdot n!_{(k)} = P(x)$. The proof combines $(m+1)$-tuple simultaneous Pade approximation ($m = 4$ for general $P$), an asymmetric weighted-box pigeonhole construction, and a support-restricted Siegel-Nagata nonvanishing argument.
   ```
 
-## Paper 2 — `arxiv_jet_kummer.tar.gz` (`paper_jet_kummer.tex`, 30 pages)
+## Paper 2 — `arxiv_jet_kummer.tar.gz` (`paper_jet_kummer.tex`, 16 pages)
 
-- **Upload Archive**: `arxiv_jet_kummer.tar.gz` (`49,496` bytes, SHA-256: `f84ebac854fdab19d77d1a0218a76d326a749854ecad62c651a4f5246a1e0600`)
+- **Upload Archive**: `arxiv_jet_kummer.tar.gz` (`25,307` bytes, SHA-256: `dc3666b1cf7bccdd5d4e03042faf3c1f5d628846c666fb51ad865ced77024504`)
 - **Title**:
   ```text
   Multivariate Jet-Pade and Kummer Power Approximants for Polynomial-Factorial Equations
@@ -51,25 +51,25 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   Isaac Liu
   ```
 - **Primary Category**: `math.NT` (Number Theory)
-- **Cross-List Categories**: `math.CA` (Classical Analysis and ODEs)
+- **Cross-List Categories**: `cs.LO` (Logic in Computer Science)
 - **MSC 2020 Classes**:
   ```text
-  11D61, 11J82 (Primary), 11G30, 11N36, 34M35 (Secondary)
+  11D61, 11J82 (Primary), 11D45 (Secondary)
   ```
 - **Comments**:
   ```text
-  30 pages, 8 tables. Includes integral Z_p-Pollack-Shapiro O(1) finiteness criterion, 2D (z, W) Siegel G-function / Lauricella duality, Lean 4.36.0 + Mathlib end-to-end proofs (zero sorry, standard axioms only) of the r >= 4 O(N^{4/5}), sparse d >= 3 O(N^{3/4}) and sparse d >= 7 O(N^{2/3}) bounds; the r = 3 and d = 6 bounds are formalized conditionally on explicit repulsion hypotheses, and the remaining results are not formalized, and pure-stdlib Python audit at https://github.com/tearsofphoenix/brocard
+  16 pages, 3 tables. All main counting theorems (deg P >= 4 O(N^{4/5}), sparse d >= 3 O(N^{3/4}), and sparse d >= 7 O(N^{2/3})) are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only), with pure-stdlib Python audits at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text
-  Let $P \in \mathbb{Z}[x]$ have degree $r \ge 2$ and fix $s \in \mathbb{Z} \setminus \{0\}$. Five-tuple linear simultaneous Pade approximation yields $\#\{N \le n < 2N : s \cdot n! = P(x) \text{ for some } x \in \mathbb{Z}\} \ll_{P,s} N^{5/6}$. Here we break the $N^{5/6}$ barrier unconditionally for every polynomial $P \in \mathbb{Z}[x]$ of degree $r \ge 3$---with zero sparsity assumption beyond Tschirnhaus depression---and attain the exact combinatorial ceiling $O_{P,s}(N^{4/5})$ log-free for every polynomial of degree $r \ge 4$, by passing to multivariate Jet-Pade polynomials $F(z, Y_1, \dots, Y_k)$ over Kummer power monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$. Using $k = 3$ shifts and an exact Leibniz Jet-Nagata commutation identity, quadratic Jet-Pade ($L = \mu_0 = 2$, $10$ monomials) proves log-free $O_{P,s}(N^{401/500})$ ($\ll_{P,s,\varepsilon} N^{3/\sqrt{14}+\varepsilon}$) for all $r \ge 3$, while cubic Jet-Pade ($L = \mu_0 = 3$, $20$ monomials) proves exact log-free $O_{P,s}(N^{4/5})$ for all $r \ge 4$.
+  Let $P \in \mathbb{Z}[x]$ be a polynomial of degree $r \ge 2$ and let $s \in \mathbb{Z} \setminus \{0\}$ be fixed. Five-tuple linear simultaneous Pade approximation yields the unconditional counting bound $\#\{N \le n < 2N : s \cdot n! = P(x) \text{ for some } x \in \mathbb{Z}\} \ll_{P,s} N^{5/6}$, where $5/6$ arises as the intersection of the weighted-box Pade threshold $\theta_{\mathrm{Mink}}(m) = (\sqrt{m}-1)^2/(m+1)$ and the derivative-denominator ceiling $\theta \le 1/(m+2)$ at $m = 4$.
 
-  Second, for sparse depressed polynomials, hybrid double- and single-shift Kummer Jet-Pade advances all $d \ge 3$ ($r \ge 3$) to exact log-free $O_{P,s}(N^{3/4})$, breaks $N^{3/4}$ at $d = 5$ ($r \ge 17$: $O_{P,s}(N^{749/1000})$) and $d = 6$ ($O_{P,s}(N^{92/125})$), and---via partial-tier elimination with sub-unit jet weights---attains exact log-free $O_{P,s}(N^{2/3})$ for all $d \ge 7$ ($r \ge d$). Third, multilinear squarefree Jet-Pade improves near-power factorial savings for all $r \ge 2$ from $(\sqrt{2}-1)\delta$ to $(1-o(1))\delta$. Fourth, we prove $N^{4/5}$ is the global optimum of $k$-shift Kummer Jet-Pade at $d = 2$ and establish an $r = 2$ dichotomy between $X_0(24)$ $4$-torsion linear height growth and higher-genus/multi-shift $\Theta(D^2)$ Neron-Tate blowup. Fifth, a Fejer-Vaaler dual large-sieve valuation bound resolves Berend-Harmse's open quartic $s \cdot n! = c L_1(x)^3 L_2(x)$ down to $O_{P,s}(N^{663/1000})$, while an integral $\mathbb{Z}_p$-Pollack-Shapiro criterion proves $O_{P,s}(1)$ for non-monic Type $(2,1,1)$ families with $\mathcal{C}_{\mathbb{Q}_p} \le 0 < \mathcal{C}_{\mathbb{Z}_p}$.
+  In this paper we establish three unconditional log-free power-saving improvements by passing from linear Pade forms to multivariate Jet-Pade polynomials $F(z, Y_1, \dots, Y_k)$ over Kummer power monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$, combined with an exact Leibniz Jet-Nagata commutation identity. First, for every polynomial $P \in \mathbb{Z}[x]$ of degree $r \ge 4$---with zero sparsity assumption beyond Tschirnhaus depression---triple-shift cubic multivariate Jet-Pade ($k = 3$, $L = \mu_0 = 3$, $20$ Kummer monomials) breaks the $N^{5/6}$ barrier and attains the exact $4$-tuple ceiling $\#\{N \le n < 2N : s \cdot n! = P(x) \text{ for some } x \in \mathbb{Z}\} \le C(P,s) N^{4/5}$. Second, for sparse depressed polynomials whose depressed translate vanishes on the next $d - 1$ sub-leading terms ($3 \le d \le r$), double-shift quadratic Jet-Pade ($k = 2$, $L = \mu_0 = 2$, $6$ Kummer monomials) advances all $d \ge 3$ from $O_{P,s}(N^{4/5})$ to exact log-free $O_{P,s}(N^{3/4})$. Third, for all $d \ge 7$ ($r \ge d$), single-shift Kummer Jet-Pade ($k = 1$, $L = 6$, $\mu_0 = 4$) with partial-tier elimination and sub-unit jet weights ($w_2 = 17/20$, $w_3 = 3/10 < 1$, achieving zero height loss $\alpha = 0$) attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$. All main counting theorems in this paper have been formally verified end-to-end in the Lean 4 theorem prover using only Lean's standard foundational axioms.
   ```
 
 ## Paper 3 — `arxiv_padic_baker.tar.gz` (`paper_padic_baker.tex`, 26 pages)
 
-- **Upload Archive**: `arxiv_padic_baker.tar.gz` (`43,244` bytes, SHA-256: `abdc28da962c3c896173bd3cc52e8e6036ec72d3f33e6ba4d3780678a3214c23`)
+- **Upload Archive**: `arxiv_padic_baker.tar.gz` (`43,256` bytes, SHA-256: `9e9693a4b84e397b7491260f248a4d24b143d32a55dfff0e80453154df5e2ff1`)
 - **Title**:
   ```text
   Unified p-adic Haar Obstruction Theory, Minimal Semistable Frey Modular Geometry, Three-Framework Finiteness Closures, and Unconditional Gap-2/Gap-4 Exclusions for Brocard Equations

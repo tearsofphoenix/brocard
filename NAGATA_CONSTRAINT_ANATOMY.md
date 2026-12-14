@@ -1,8 +1,8 @@
 # 多項式—階乘方程 $O_{P,s}(N^{5/6})$ 之 Nagata 導數分母約束解剖、$p$-進二項式整除銳度與路徑 I／II 結構障礙分析
 
-本技術筆記針對多項式—階乘丟番圖方程 $s \cdot n! = P(x)$（其中 $s \in \mathbb{Z} \setminus \{0\}$，$\deg P = r \ge 2$，重點涵蓋虧格間隙 $\kappa = d = 2$ 之經典 Brocard–Ramanujan 方程 $n! + 1 = x^2$；數值搜尋由 Epstein–Glickman (2020) 驗證至 $n \le 10^{15}$，$abc$ 猜想下有限性由 Overholt (1993)〔狀態：Lean 端到端，`PadeLean/OverholtAbc.lean`〕與 Luca (2002) 給出，先前無條件解析上界為 Bui–Pratt–Zaharescu (2023) 之 $O(N^{33/34})$）的二進區間解數無條件上界 $O_{P,s}(N^{5/6})$〔狀態：Lean 端到端，`Theorem11Main.lean`〕，進行完整的**約束解剖（Constraint Anatomy）**與兩條潛在破局路徑之嚴格代數／算術審計。
+本技術筆記針對多項式—階乘丟番圖方程 $s \cdot n! = P(x)$（其中 $s \in \mathbb{Z} \setminus \{0\}$，$\deg P = r \ge 2$，重點涵蓋虧格間隙 $\kappa = d = 2$ 之經典 Brocard–Ramanujan 方程 $n! + 1 = x^2$；數值搜尋由 Epstein–Glickman (2020) 驗證至 $n \le 10^{15}$，$abc$ 猜想下有限性由 Overholt (1993)〔狀態：Lean 有條件（顯式假設 `PadeLean.ABC`，見 `PadeLean/OverholtAbc.lean`）〕與 Luca (2002) 給出，先前無條件解析上界為 Bui–Pratt–Zaharescu (2023) 之 $O(N^{33/34})$）的二進區間解數無條件上界 $O_{P,s}(N^{5/6})$〔狀態：Lean 端到端，`Theorem11Main.lean`〕，進行完整的**約束解剖（Constraint Anatomy）**與兩條潛在破局路徑之嚴格代數／算術審計。
 
-全文嚴格區分三級驗證狀態標籤：`〔狀態：Lean 端到端〕`、`〔狀態：Lean 有條件（列出假設）〕`、`〔狀態：僅紙面〕`。所有新增代數恆等式、$p$-進二項式整除因子與晶格秩／極小值斷崖數據均經純標準庫精確有理數（`fractions.Fraction`）算術核驗。
+全文嚴格區分驗證狀態與角色標籤：`〔狀態：Lean 端到端〕`（主計數定理）、`〔狀態：結構／障礙引理（Lean 4 形式化）〕`、`〔狀態：Lean 有條件（列出假設）〕`、`〔狀態：僅紙面〕`（探索性負面結果分析筆記，非定理背書）。所有新增代數恆等式、$p$-進二項式整除因子與晶格秩／極小值斷崖數據均經純標準庫精確有理數（`fractions.Fraction`）算術核驗。
 
 ## 1. $N^{5/6}$ 的四環不等式解剖：Siegel–Minkowski 曲線 vs. Nagata 導數分母斷崖
 
@@ -126,7 +126,7 @@ $$\log(n_0^{\mathcal{M}-1}) - \log \Phi_1(\mathcal{M}) = \bigl(1 - \theta + o(1)
 
 ### 3.1 Fuchsian 奇點剝離與 $\varepsilon_0 \to 0^+$ 時的高度爆炸定理
 
-1. **奇點因子精確剝離與普通點零點預算〔狀態：僅紙面，`paper_jet_kummer.tex` Theorem 1.4(a)〕**：
+1. **奇點因子精確剝離與普通點零點預算〔狀態：僅紙面，Fuchsian 局部指數計算〕**：
    利用恆等式 $\widetilde{\Delta}_S(x) \prod_{s \in S} \omega_{i_s}(x) = T(x)^{\binom{q}{2}} W\bigl(P_{i_1}\omega_{i_1}, \dots, P_{i_q}\omega_{i_q}\bigr)$：
    - 在 $x = 0$ 處：$R(x) = \sum_{s \in S} P_{i_s}\omega_{i_s}$ 消失至階 $\mathcal{O} + 1 = \lfloor \gamma D \rfloor + 1$，故解析 Wronskian 至少含因子 $x^{\max(0, \mathcal{O} + 2 - q)}$；
    - 在有限分歧點 $x = 1/j$（$1 \le j \le \mathcal{M}$）處：設 $S$ 中在 $1/j$ 無極點與有極點的指標數分別為 $c_j$ 與 $p_j$（$c_j + p_j = q$），則 $(1 - jx)^{\binom{c_j}{2} + \binom{p_j}{2}} \mid \widetilde{\Delta}_S(x)$。
@@ -134,7 +134,7 @@ $$\log(n_0^{\mathcal{M}-1}) - \log \Phi_1(\mathcal{M}) = \bigl(1 - \theta + o(1)
    $$\sum_{n \in \mathcal{F}_{\boldsymbol{\beta}}} \operatorname{ord}_{1/n} \widetilde{\Delta}_S \le \deg \Delta_{\mathrm{ord}} \le (q D - \mathcal{O} + q - 2) + \sum_{1 \le u < v \le q} (\beta_{i_v} - \beta_{i_u} - 1) = (q - \gamma) D + O_m(\mathcal{M}) \le \varepsilon_0 D + O_m(\mathcal{M}).$$
    （算術核驗：在 $m = 4, \gamma = 3, \varepsilon_0 = 2, \boldsymbol{\beta} = (0, 2, 4, 6, 8)$ 及 $D = 2, \dots, 8$ 上，$\deg \Delta_{\mathrm{ord}}$ 精確等於 $2D + 29 = 33, 35, 37, 39, 41, 43, 45$，僅將鴿籠分子常數從 $(m+2)D = 6D$ 壓至 $\varepsilon_0 D = 2D$。）
 
-2. **兩點 Padé 核對抗銳度〔狀態：僅紙面，`paper_jet_kummer.tex` Theorem 1.4(b)〕**：
+2. **兩點 Padé 核對抗銳度〔狀態：僅紙面，經精確有理數核驗〕**：
    單純固定單一向量無法獲得低於 $\varepsilon_0 D$ 的先驗零點界：在維數 $K_{\mathrm{ker}} \ge \varepsilon_0 D + 4$ 的核空間 $\mathcal{K}_D$ 中，對任意普通有理點 $\alpha = 1/n_0$ 額外施加 $\operatorname{ord}_{x=\alpha}\bigl(P_i(x)\omega_i(x) - \frac{\omega_i(\alpha)}{\omega_0(\alpha)}\dots\bigr)$ 型兩點消零條件，存在本原整多項式組使 $\operatorname{ord}_{1/n_0}\Delta_{\mathrm{ord}} \ge \varepsilon_0 D - 1$（在 $D = 2, \dots, 8, \alpha = 1/11$ 上實測達精確值 $2D - 1 = 3, 5, 7, 9, 11, 13, 15$，且五個 $P_i(1/11)$ 全不為零）。
 
 3. **令 $\varepsilon_0 \to 0^+$（或 $\varepsilon_0 = \mathcal{M}^{-\sigma}$）壓縮零點預算的精確反噬定理〔狀態：僅紙面〕**：
@@ -167,11 +167,9 @@ $$\log(n_0^{\mathcal{M}-1}) - \log \Phi_1(\mathcal{M}) = \bigl(1 - \theta + o(1)
      $$R_{\max} > \frac{16\theta\varepsilon_0\Delta\alpha}{\bigl(1 - 5\theta + 2\theta\Delta\alpha\bigr)^2}\,\mathcal{M}.$$
      在 $\theta = \frac{1}{6}, \varepsilon_0 = 2, \Delta\alpha = \frac{3}{2}$ 下，這雖將純 Wronskian 鴿籠常數從 $24\mathcal{M}$ 壓低至 $18\mathcal{M}$，但對 $\mathcal{M}$ 的冪次嚴格鎖定為 $1$，依舊閉合於 $\theta \le \frac{1}{m + 2} = \frac{1}{6}$！
 
-3. **歪斜平移斷崖實證與良間距良圓性雙重等價定理**：
-   - **歪斜斷崖**：在左聚團組 $\boldsymbol{\beta} = (2, 4, 6, 128), D = 4, \mathcal{M} = 128$（$K_{\mathrm{ker}} = 12$）上，前 $D + 3 = 7$ 個極小向量全部塌縮入與 $\mathcal{M}$ 無關的座標子模 $\{P_4 \equiv 0\}$，第 $8$ 個極小值瞬間跳躍 $\|v_8\|_{\mathcal{W}}/\|v_7\|_{\mathcal{W}} = 5.665 \times 10^{12}$（在 $\mathcal{M} = 32$ 時亦跳躍近 $10^7$ 倍；右聚團組 $(122,124,126,128)$ 則因 $\{P_0 \equiv 0\}$ 跳躍 $1.182 \times 10^7$ 倍）；唯獨在等距良間距組 $(32,64,96,128)$ 上斷崖徹底消失，$\|v_{12}\|_{\mathcal{W}}/\|v_1\|_{\mathcal{W}} = 2.6215$。
-   - **良間距樹篩與雙重等價定理**：先以 $B = \lceil \log N \rceil$ 進位遞迴分層樹篩出滿足相鄰間距 $\ge \mathcal{M}'/\lceil \log N \rceil$ 的良間距組（僅損失亞多項式因子 $N^{O(1/\log\log N)} = N^{o(1)}$），則突破 $N^{5/6}$ 與以下兩級晶格良圓性命題精確等價：
-     1. *弱形式（極小值缺口冪次衰減）*：若良間距核晶格滿足 $\Delta\alpha \ll (\mathcal{M}')^{-\sigma}$（$0 < \sigma \le 1$），代入上述聯合閾值即得 $R_{\max} \ll (\mathcal{M}')^{1 - \sigma}$，平衡得 $\theta = \frac{1}{6 - \sigma} > \frac{1}{6}$ 與 $O_{P,s}\bigl(N^{\frac{5-\sigma}{6-\sigma} + o(1)}\bigr)$；
-     2. *強形式（Arakelov／Harder–Narasimhan 斜率穩定性）*：若極小值跨度 $\delta_{\mathrm{span}} := \frac{\log(\lambda_{K_{\mathrm{ker}}}/\lambda_1)}{D\log(2\mathcal{M}')} = o(1)$，則取 $E = 0$（零導數）、$R_{\max} = 1$ 即給出 $\theta < \frac{1}{5 + 2\delta_{\mathrm{span}}}$，無需任何微分即可直達線性 Minkowski 極限 $O_{P,s}(N^{4/5 + \varepsilon})$。
+3. **歪斜平移斷崖實證與條件性晶格良圓性假說〔狀態：僅紙面啟發式推測，未經驗證，不可作為結論引用〕**：
+   - **歪斜斷崖**：在左聚團組 $\boldsymbol{\beta} = (2, 4, 6, 128), D = 4, \mathcal{M} = 128$（$K_{\mathrm{ker}} = 12$）上，前 $D + 3 = 7$ 個極小向量全部塌縮入與 $\mathcal{M}$ 無關的座標子模 $\{P_4 \equiv 0\}$，第 $8$ 個極小值瞬間跳躍 $\|v_8\|_{\mathcal{W}}/\|v_7\|_{\mathcal{W}} = 5.665 \times 10^{12}$（在 $\mathcal{M} = 32$ 時亦跳躍近 $10^7$ 倍；右聚團組 $(122,124,126,128)$ 則因 $\{P_0 \equiv 0\}$ 跳躍 $1.182 \times 10^7$ 倍）；小規模等距組 $(32,64,96,128)$（$D = 4$）上雖觀測到 $\|v_{12}\|_{\mathcal{W}}/\|v_1\|_{\mathcal{W}} = 2.6215$，但這僅為極低次數（$D = 4$）單例數值現象，並不能外推至漸近尺度 $D \asymp N \to \infty$。
+   - **良間距樹篩下的條件性假說（非定理）**：若先以 $B = \lceil \log N \rceil$ 進位遞迴分層樹篩出相鄰間距 $\ge \mathcal{M}'/\lceil \log N \rceil$ 的良間距組（損失亞多項式因子 $N^{O(1/\log\log N)} = N^{o(1)}$），形式上可將問題改寫為兩級**未經驗證的晶格良圓性假設**（弱形式 $\Delta\alpha \ll (\mathcal{M}')^{-\sigma}$ 對應 $N^{(5-\sigma)/(6-\sigma)+o(1)}$；強形式 $\delta_{\mathrm{span}} := \frac{\log(\lambda_{K_{\mathrm{ker}}}/\lambda_1)}{D\log(2\mathcal{M}')} = o(1)$ 對應 $N^{4/5+\varepsilon}$）。**必須嚴格指出：當 $D \asymp N \gg \mathcal{M}'$ 時良間距加權 Padé 核晶格是否真的滿足良圓性完全未知，此處僅屬未經驗證的啟發式推測，不得作為結論或已證等價定理引用。**
 
 ## 4. 路徑 II 嚴格解剖：跨解點多中心求值、有限差分商與重參數化
 
@@ -230,18 +228,19 @@ $$[z_0, \dots, z_u] R = \sum_{i=0}^m \bigl([z_0, \dots, z_u] P_i\bigr) \omega_i(
 綜合上述約束解剖與路徑 I、II 全域排查，在單變數平移視窗寬窄 $(m+1)$-元組框架下，針對 $r = 2, d = 2$（含 Brocard 方程 $n! + 1 = x^2$）的 $O_{P,s}(N^{5/6})$ 邊界具有高度自洽的**高度—次數—分母守恆剛性**：
 1. **$p$-進二項式公因子路線已達算術極限**：$\Phi_1(\mathcal{M})^u = \bigl(\mathcal{M}!/\operatorname{lcm}(1,\dots,\mathcal{M})\bigr)^u$ 真實存在且把每階導數對數分母從 $\mathcal{M}\log N$ 壓至 $(1 - \theta)\mathcal{M}\log N$（省去 $1/6$ 常數比例），但因大質數 $n_0$ 零約分剛性與 Kummer 零進位極值，無法跨越 $\delta_C(N) \asymp N^{6\theta - 1}$ 的垂直斷崖（$\Delta\theta = 0$）。
 2. **所有純線性代數／差分／重參數化繞道均閉合回同一守恆律**：無論是極點預吸收 $U_i^E \mid P_i$、Fuchsian $\varepsilon_0 \to 0^+$ 壓縮、Bombieri–Vaaler $R(E+1)$ 餘維放大、跨點零階求值（無扭差集零空間 $\ge 4$ 與 Erdős–Turán 週期 Sidon $N^{1-\theta/2}$ 屏障）、Newton 均差還是有理重參數化（Riemann–Hurwitz $\mathcal{M} - 4$ 下界），全部精確退化或閉合至 $\theta \le \frac{1}{6}$。
-3. **兩條尚未被守恆律封死的真實研究開口**：
-   - *開口 A（算術幾何／晶格幾何方向）*：在遞迴樹抽樣良間距（well-spaced）平移組 $\boldsymbol{\beta}$ 上，繞過粗糙的 Bombieri–Vaaler 全乘積除法，直接證明加權 Padé 核晶格 $\Lambda_D$ 的漸近良圓性（Arakelov / Harder–Narasimhan 半穩定性 $\lambda_{K_{\mathrm{ker}}}/\lambda_1 \le \mathcal{M}^{o(D)}$），若成立可在 $u = 0, R_{\max} = O(1)$ 下一步直達線性 Minkowski 極限 $O_{P,s}(N^{4/5})$；
-   - *開口 B（超越單變數平移視窗框架）*：跳出僅依賴 $1 - jx$ 單變數階乘商的寬窄框架（例如結合雙變數／多項式專屬代數分解如 $x^2 - 1 = (x-1)(x+1)$ 的互質因子分割約束〔參見 `BROCARD_PARTITION_STUDY.md`〕，或非阿基米德整除篩法對有效解集密度的額外預篩）。
+3. **關於殘留推測方向的嚴格邊界聲明（不構成可引用結論）**：
+   - *開口 A（良間距核晶格良圓性假說 — 未經驗證的推測）*：**〔警示：僅紙面推測，不可當成結論引用〕** 儘管第 3.2 節在 $D = 4$ 極小樣本上觀察到等距平移組未出現座標子模斷崖，但漸近區間 $D \asymp N \to \infty$ 內加權 Padé 核晶格 $\Lambda_D$ 是否具備漸近良圓性（$\lambda_{K_{\mathrm{ker}}}/\lambda_1 \le \mathcal{M}^{o(D)}$）毫無理論證明支持；宣稱其能將 $r = 2$ 推進至 $N^{4/5}$ 僅屬未經驗證的假設性推演。
+   - *開口 B（Brocard 專屬互質分解／Pell 耦合 — 亦已在增長平移下受阻）*：跳出單變數階乘商、改用 $x^2 - 1 = (x-1)(x+1)$ 互質分解（見 `BROCARD_PARTITION_STUDY.md`）或增長間距廣義 Pell 耦合（見 `post56_research/pell_beta_growth/REPORT_pell_beta_growth.md`），在 $\beta \ge 5$ 時同樣遭遇基本單位溢位、素數條件與 $x$ 解耦及超立方體最大割 $> 1/4$ 等障礙，未能產生優於 $O(N^{5/6})$ 的計數上界。
 
-| 命題／定理模組 | 核心定量結論 | 現有驗證狀態 |
+| 命題／定理模組 | 核心定量結論 | 現有驗證狀態與分檔 |
 | :--- | :--- | :--- |
-| 一般 $r \ge 2$（含 Brocard）二進解數上界 | $O_{P,s}(N^{5/6})$（$m=4, \gamma=3, \alpha=1, \theta=1/6, A_0=600$） | 〔狀態：Lean 端到端〕（`Theorem11Main.lean`） |
-| 高次 $r \ge 4$ 三次多變數 Kummer Jet-Padé 上界 | $O_{P,s}(N^{4/5})$（$k=3, L=3$） | 〔狀態：Lean 端到端〕（`PadeLean.poly_factorial_r_ge_4_bound_4_5`） |
-| 稀疏缺項 $d \ge 7$ 部分層消去上界 | $O_{P,s}(N^{2/3})$（$k=1, L=6$） | 〔狀態：Lean 端到端〕（`PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3`） |
-| 寬窄泛函下界、Nagata 視窗上限與 $r=2$ Kummer 坍縮 | $\frac{N}{M}+M^k R_{\max} \ge N^{1/2}$（$R_{\max}\ge M$ 時 $\ge N^{2/3}$），Sidon $\Omega(N^{1/2})$ 見證集，$2^k$ 奇偶坍縮 | 〔狀態：Lean 端到端〕（`PadeLean/RepulsionBarriers.lean`） |
-| Overholt (1993) 弱 $abc$ 蘊含 Brocard 有限性 | 在顯式弱 $abc$ 假設下 $n! + 1 = x^2$ 僅有限多解 | 〔狀態：Lean 端到端〕（`PadeLean/OverholtAbc.lean`） |
-| $r \ge 3$ 二次 Jet-Padé 與 $d \ge 3$ 排斥條件推演 | $O_{P,s}(N^{401/500})$（假設 `hrep3`）、$O_{P,s}(N^{3/4})$（假設 `hrep_k2`） | 〔狀態：Lean 有條件（顯式排斥假設 `hrep3` / `hrep_k2`）〕 |
+| 一般 $r \ge 2$（含 Brocard）二進解數上界 | $O_{P,s}(N^{5/6})$（$m=4, \gamma=3, \alpha=1, \theta=1/6, A_0=600$） | 〔狀態：Lean 端到端・主計數定理〕（`Theorem11Main.lean`） |
+| 高次 $r \ge 4$ 三次多變數 Kummer Jet-Padé 上界 | $O_{P,s}(N^{4/5})$（$k=3, L=3$） | 〔狀態：Lean 端到端・主計數定理〕（`PadeLean.poly_factorial_r_ge_4_bound_4_5`） |
+| 稀疏缺項 $d \ge 3$ 雙移位二次 Jet-Padé 上界 | $O_{P,s}(N^{3/4})$（$k=2, L=\mu_0=2$） | 〔狀態：Lean 端到端・主計數定理〕（`PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4`） |
+| 稀疏缺項 $d \ge 7$ 部分層消去上界 | $O_{P,s}(N^{2/3})$（$k=1, L=6$） | 〔狀態：Lean 端到端・主計數定理〕（`PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3`） |
+| 寬窄泛函下界、Nagata 視窗上限與 $r=2$ Kummer 坍縮 | $\frac{N}{M}+M^k R_{\max} \ge N^{1/2}$（$R_{\max}\ge M$ 時 $\ge N^{2/3}$），Sidon $\Omega(N^{1/2})$ 見證集，$r=2$ 單項式線性相依 | 〔狀態：結構／障礙引理（Lean 4 形式化）〕（`PadeLean/RepulsionBarriers.lean`） |
+| Overholt (1993) 弱 $abc$ 蘊含 Brocard 有限性 | 在顯式弱 $abc$ 命題假設 `PadeLean.ABC` 下 $n! + 1 = x^2$ 僅有限多解 | 〔狀態：Lean 有條件（顯式假設 `PadeLean.ABC`）〕（`PadeLean/OverholtAbc.lean`） |
+| $r \ge 3$ 二次 Jet-Padé 與 $d = 6$ 條件排斥推演 | $O_{P,s}(N^{401/500})$（假設 `hrep3`）、$O_{P,s}(N^{92/125})$（假設 `hrep1`） | 〔狀態：Lean 有條件（顯式排斥假設 `hrep3` / `hrep1`）〕 |
 | Nagata 首項公式與普適二項式公因子 $\Phi_1(\mathcal{M})^u$ | $\deg P_i^{\langle u \rangle} = D + u(\mathcal{M}-1)$，$\Phi_1(\mathcal{M})^u \mid r^u n_0^{D+u(\mathcal{M}-1)} P_i^{\langle u \rangle}(1/n_0)$，省去 $\theta\mathcal{M}\log N$（$\Delta\theta=0$） | 〔狀態：僅紙面〕（經 $1,260$ 組精確有理數算術核驗） |
 | 大質數 $n_0$ 零約分剛性與 Kummer 零進位銳度 | 質數 $n_0$ 處分母精確保留 $n_0^{D+u(\mathcal{M}-1)}$；$n_0 \equiv \mathcal{M}+1 \pmod{p^K}$ 鎖死 $\mathcal{M}!$ 上界 | 〔狀態：僅紙面〕（經 $438$ 組質數見證與實際 $m=4$ Padé 矩陣核驗） |
 | 路徑 I：Fuchsian $\varepsilon_0$ 權衡與 Bombieri–Vaaler AM–GM 律 | $\theta_{\mathrm{Siegel}}(4,\varepsilon_0) > \frac{1}{6} \iff \varepsilon_0 \in (\frac{4}{3},\frac{5}{2})$；單點 $E$-導數餘維放大 $\ge 4\sqrt{\alpha\varepsilon_0\theta\mathcal{M}} \to \infty$ | 〔狀態：僅紙面〕（經 $D \le 8$ RREF 秩與 LLL 極小值核驗） |
