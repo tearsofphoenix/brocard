@@ -24,3 +24,4 @@ import PadeLean.K2JetRepulsion
 import PadeLean.JetEndToEnd
 import PadeLean.RepulsionBarriers
 import PadeLean.OverholtAbc
+import PadeLean.PellBetaBarriers
