@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.NumberTheory.Wilson
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic
 public import PadeLean.OverholtAbc
@@ -2315,6 +2316,298 @@ theorem brocard_s_tuple_cut_log_and_prime_minimax {s : ℕ} (hs : 2 ≤ s)
     ⟨i2, j2, hij2, hcut_dvd i2 j2 hij2, hpf_cut⟩⟩
 
 end GeneralSTupleSplitting
+
+/-! ### 10. Window-Prime Wilson-QR Decoupling, Boundary Wilson Locking, `β = 6` Filter & `β = 1` Local Obstructions -/
+
+section WindowWilsonAndBeta1
+
+/-- Elementary factorial product identity `∏ j ∈ Finset.range m, (j + 1) = m!`. -/
+theorem prod_range_add_one_eq_fac (m : ℕ) :
+    (∏ j ∈ Finset.range m, (j + 1)) = m ! := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.prod_range_succ, ih, Nat.factorial_succ, Nat.mul_comm]
+
+/-- Modulo a prime `p`, the falling product `fallingProd (p - 1) (k - 1)` (`1 ≤ k ≤ p`)
+equals `(-1)^(k - 1) * (k - 1)!` in `ZMod p`. -/
+theorem wilson_fallingProd_zmod {p k : ℕ} [Fact (Nat.Prime p)]
+    (hk1 : 1 ≤ k) (hkp : k ≤ p) :
+    ((fallingProd (p - 1) (k - 1) : ℕ) : ZMod p) =
+      (-1 : ZMod p) ^ (k - 1) * (((k - 1) ! : ℕ) : ZMod p) := by
+  rw [fallingProd, Nat.cast_prod]
+  have hcast : ∀ j ∈ Finset.range (k - 1),
+      ((p - 1 - j : ℕ) : ZMod p) = (-1 : ZMod p) * ((j + 1 : ℕ) : ZMod p) := by
+    intro j hj
+    have hj_lt : j < k - 1 := Finset.mem_range.mp hj
+    have hadd : (p - 1 - j) + (j + 1) = p := by omega
+    have hsum : ((p - 1 - j : ℕ) : ZMod p) + ((j + 1 : ℕ) : ZMod p) = 0 := by
+      have h0 : (((p - 1 - j) + (j + 1) : ℕ) : ZMod p) = (p : ZMod p) := by rw [hadd]
+      simpa [Nat.cast_add, ZMod.natCast_self] using h0
+    calc
+      ((p - 1 - j : ℕ) : ZMod p) = -((j + 1 : ℕ) : ZMod p) := eq_neg_of_add_eq_zero_left hsum
+      _ = (-1 : ZMod p) * ((j + 1 : ℕ) : ZMod p) := by ring
+  rw [Finset.prod_congr rfl hcast, Finset.prod_mul_distrib, Finset.prod_const,
+    Finset.card_range, ← Nat.cast_prod, prod_range_add_one_eq_fac]
+
+/-- **Wilson Shifted-Factorial Congruence**: for every prime `p` and `1 ≤ k ≤ p`,
+`(k - 1)! * (p - k)! ≡ (-1)^k (mod p)` in `ZMod p`. -/
+theorem wilson_shifted_factorial_zmod {p k : ℕ} [Fact (Nat.Prime p)]
+    (hk1 : 1 ≤ k) (hkp : k ≤ p) :
+    (((k - 1) ! : ℕ) : ZMod p) * (((p - k) ! : ℕ) : ZMod p) = (-1 : ZMod p) ^ k := by
+  have hmul_nat : fallingProd (p - 1) (k - 1) * (p - k) ! = (p - 1) ! := by
+    have h := fallingProd_mul_factorial (n := p - 1) (beta := k - 1) (by omega)
+    have hsub : (p - 1) - (k - 1) = p - k := by omega
+    rwa [hsub] at h
+  have hmul_z :
+      ((fallingProd (p - 1) (k - 1) : ℕ) : ZMod p) * (((p - k) ! : ℕ) : ZMod p) = -1 := by
+    have hcast :
+        (((fallingProd (p - 1) (k - 1) * (p - k) ! : ℕ)) : ZMod p) = (((p - 1) ! : ℕ) : ZMod p) := by
+      rw [hmul_nat]
+    rw [Nat.cast_mul, ZMod.wilsons_lemma p] at hcast
+    exact hcast
+  rw [wilson_fallingProd_zmod hk1 hkp] at hmul_z
+  have hsq : (-1 : ZMod p) ^ (k - 1) * (-1 : ZMod p) ^ (k - 1) = 1 := by
+    rw [← mul_pow]
+    norm_num
+  have hpow : (-1 : ZMod p) ^ (k - 1) * (-1 : ZMod p) = (-1 : ZMod p) ^ k := by
+    have hk_eq : k = (k - 1) + 1 := by omega
+    conv_rhs => rw [hk_eq, pow_succ]
+  calc
+    (((k - 1) ! : ℕ) : ZMod p) * (((p - k) ! : ℕ) : ZMod p)
+        = ((-1 : ZMod p) ^ (k - 1) * (-1 : ZMod p) ^ (k - 1)) *
+            ((((k - 1) ! : ℕ) : ZMod p) * (((p - k) ! : ℕ) : ZMod p)) := by rw [hsq, one_mul]
+    _ = (-1 : ZMod p) ^ (k - 1) *
+          (((-1 : ZMod p) ^ (k - 1) * (((k - 1) ! : ℕ) : ZMod p)) *
+            (((p - k) ! : ℕ) : ZMod p)) := by ring
+    _ = (-1 : ZMod p) ^ (k - 1) * (-1 : ZMod p) := by rw [hmul_z]
+    _ = (-1 : ZMod p) ^ k := hpow
+
+/-- **Window-Prime Wilson-QR Decoupling Theorem**:
+Whenever a prime `p` lies at offset `k` (`1 ≤ k ≤ p`) above a Brocard solution `(p - k)! + 1 = y^2`,
+Wilson's theorem decouples `p` completely from any upper Brocard solution `x` and forces:
+1. `(k - 1)! * (y^2 - 1) = (-1)^k` in `ZMod p`;
+2. `((k - 1)! + (-1)^k) * (k - 1)!` is a square (`IsSquare`) in `ZMod p`. -/
+theorem brocard_window_prime_wilson_qr_decoupling {p k y : ℕ}
+    (hp : Nat.Prime p) (hk1 : 1 ≤ k) (hkp : k ≤ p)
+    (hy : (p - k) ! + 1 = y ^ 2) :
+    (((k - 1) ! : ℕ) : ZMod p) * ((y : ZMod p) ^ 2 - 1) = (-1 : ZMod p) ^ k ∧
+      IsSquare (((((k - 1) ! : ℕ) : ZMod p) + (-1 : ZMod p) ^ k) *
+        (((k - 1) ! : ℕ) : ZMod p)) := by
+  have : Fact (Nat.Prime p) := ⟨hp⟩
+  have hfac_z : (((p - k) ! : ℕ) : ZMod p) = (y : ZMod p) ^ 2 - 1 := by
+    have hcast : (((p - k) ! + 1 : ℕ) : ZMod p) = ((y ^ 2 : ℕ) : ZMod p) := by rw [hy]
+    push_cast at hcast
+    exact eq_sub_of_add_eq hcast
+  have hcong : (((k - 1) ! : ℕ) : ZMod p) * ((y : ZMod p) ^ 2 - 1) = (-1 : ZMod p) ^ k := by
+    rw [← hfac_z]
+    exact wilson_shifted_factorial_zmod hk1 hkp
+  refine ⟨hcong, ⟨(((k - 1) ! : ℕ) : ZMod p) * (y : ZMod p), ?_⟩⟩
+  calc
+    ((((k - 1) ! : ℕ) : ZMod p) + (-1 : ZMod p) ^ k) * (((k - 1) ! : ℕ) : ZMod p)
+        = ((((k - 1) ! : ℕ) : ZMod p) +
+            (((k - 1) ! : ℕ) : ZMod p) * ((y : ZMod p) ^ 2 - 1)) *
+            (((k - 1) ! : ℕ) : ZMod p) := by rw [← hcong]
+    _ = ((((k - 1) ! : ℕ) : ZMod p) * (y : ZMod p)) *
+          ((((k - 1) ! : ℕ) : ZMod p) * (y : ZMod p)) := by ring
+
+/-- **Boundary Wilson-Prime Locking Theorem**:
+If `p` is prime and `(p - 1)! + 1 = y^2`, then `p^2 ∣ (p - 1)! + 1` (i.e., `p` is a Wilson prime). -/
+theorem wilson_prime_of_brocard_pred_prime {p y : ℕ}
+    (hp : Nat.Prime p) (hy : (p - 1) ! + 1 = y ^ 2) :
+    p ^ 2 ∣ (p - 1) ! + 1 := by
+  have : Fact (Nat.Prime p) := ⟨hp⟩
+  have hz : (((p - 1) ! + 1 : ℕ) : ZMod p) = 0 := by
+    push_cast
+    rw [ZMod.wilsons_lemma p]
+    ring
+  have hdvd : p ∣ (p - 1) ! + 1 := (ZMod.natCast_eq_zero_iff _ p).mp hz
+  rw [hy] at hdvd ⊢
+  have hpy : p ∣ y := hp.dvd_of_dvd_pow hdvd
+  exact pow_dvd_pow_of_dvd hpy 2
+
+/-- Helper lemma: cancelling a non-zero square factor `c * c` inside `IsSquare` in `ZMod p`. -/
+theorem isSquare_of_mul_sq_zmod {p : ℕ} [Fact (Nat.Prime p)] {a c : ZMod p}
+    (hc : c ≠ 0) (hsq : IsSquare (c * c * a)) : IsSquare a := by
+  rcases hsq with ⟨r, hr⟩
+  refine ⟨r * c⁻¹, ?_⟩
+  calc
+    a = (c * c)⁻¹ * (c * c * a) := by
+      rw [← mul_assoc, inv_mul_cancel₀ (mul_ne_zero hc hc), one_mul]
+    _ = (c * c)⁻¹ * (r * r) := by rw [hr]
+    _ = (r * c⁻¹) * (r * c⁻¹) := by rw [mul_inv]; ring
+
+/-- **Concrete `β = 6` Five-Point Internal Wilson-QR Filter Theorem**:
+For every `n ≥ 10` with `(n - 6)! + 1 = y^2`, the five internal window points
+`{n - 4, n - 3, n - 2, n - 1, n}` satisfy exact quadratic-residue filters `{2, 2, 42, 138, 30}`
+whenever prime, with the exact sharp Brown-solution exception `n = 11` at `k = 6`
+(where `(11 - 6)! + 1 = 5! + 1 = 11^2` holds while `30 ≡ 8 (mod 11)` is a non-square). -/
+theorem brocard_beta6_internal_five_point_qr {n y : ℕ}
+    (hn : 10 ≤ n) (hy : (n - 6) ! + 1 = y ^ 2) :
+    (Nat.Prime (n - 4) → IsSquare (2 : ZMod (n - 4))) ∧
+    (Nat.Prime (n - 3) → IsSquare (2 : ZMod (n - 3))) ∧
+    (Nat.Prime (n - 2) → IsSquare (42 : ZMod (n - 2))) ∧
+    (Nat.Prime (n - 1) → IsSquare (138 : ZMod (n - 1))) ∧
+    (Nat.Prime n → n = 11 ∨ IsSquare (30 : ZMod n)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hp
+    have hy' : ((n - 4) - 2) ! + 1 = y ^ 2 := by
+      have hsub : (n - 4) - 2 = n - 6 := by omega
+      rwa [hsub]
+    have hsq := (brocard_window_prime_wilson_qr_decoupling hp (by omega) (by omega) hy').2
+    have hval : (((((2 - 1) ! : ℕ) : ZMod (n - 4)) + (-1 : ZMod (n - 4)) ^ 2) *
+        (((2 - 1) ! : ℕ) : ZMod (n - 4))) = (2 : ZMod (n - 4)) := by
+      norm_num [Nat.factorial]
+    rwa [hval] at hsq
+  · intro hp
+    have hy' : ((n - 3) - 3) ! + 1 = y ^ 2 := by
+      have hsub : (n - 3) - 3 = n - 6 := by omega
+      rwa [hsub]
+    have hsq := (brocard_window_prime_wilson_qr_decoupling hp (by omega) (by omega) hy').2
+    have hval : (((((3 - 1) ! : ℕ) : ZMod (n - 3)) + (-1 : ZMod (n - 3)) ^ 3) *
+        (((3 - 1) ! : ℕ) : ZMod (n - 3))) = (2 : ZMod (n - 3)) := by
+      norm_num [Nat.factorial]
+    rwa [hval] at hsq
+  · intro hp
+    have hy' : ((n - 2) - 4) ! + 1 = y ^ 2 := by
+      have hsub : (n - 2) - 4 = n - 6 := by omega
+      rwa [hsub]
+    have hsq := (brocard_window_prime_wilson_qr_decoupling hp (by omega) (by omega) hy').2
+    have hval : (((((4 - 1) ! : ℕ) : ZMod (n - 2)) + (-1 : ZMod (n - 2)) ^ 4) *
+        (((4 - 1) ! : ℕ) : ZMod (n - 2))) = (42 : ZMod (n - 2)) := by
+      norm_num [Nat.factorial]
+    rwa [hval] at hsq
+  · intro hp
+    have : Fact (Nat.Prime (n - 1)) := ⟨hp⟩
+    have hy' : ((n - 1) - 5) ! + 1 = y ^ 2 := by
+      have hsub : (n - 1) - 5 = n - 6 := by omega
+      rwa [hsub]
+    have hsq := (brocard_window_prime_wilson_qr_decoupling hp (by omega) (by omega) hy').2
+    have hval : (((((5 - 1) ! : ℕ) : ZMod (n - 1)) + (-1 : ZMod (n - 1)) ^ 5) *
+        (((5 - 1) ! : ℕ) : ZMod (n - 1))) = (2 : ZMod (n - 1)) * 2 * 138 := by
+      norm_num [Nat.factorial]
+    rw [hval] at hsq
+    have h2ne : (2 : ZMod (n - 1)) ≠ 0 := by
+      intro h0
+      have hdvd : n - 1 ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (n - 1)).mp (by simpa using h0)
+      have hle : n - 1 ≤ 2 := Nat.le_of_dvd (by decide) hdvd
+      omega
+    exact isSquare_of_mul_sq_zmod h2ne hsq
+  · intro hp
+    by_cases h11 : n = 11
+    · exact Or.inl h11
+    · right
+      have : Fact (Nat.Prime n) := ⟨hp⟩
+      have hsq := (brocard_window_prime_wilson_qr_decoupling hp (by omega) (by omega) hy).2
+      have hval : (((((6 - 1) ! : ℕ) : ZMod n) + (-1 : ZMod n) ^ 6) *
+          (((6 - 1) ! : ℕ) : ZMod n)) = (22 : ZMod n) * 22 * 30 := by
+        norm_num [Nat.factorial]
+      rw [hval] at hsq
+      have h22ne : (22 : ZMod n) ≠ 0 := by
+        intro h0
+        have hdvd : n ∣ 22 := (ZMod.natCast_eq_zero_iff 22 n).mp (by simpa using h0)
+        have hfac : (22 : ℕ) = 2 * 11 := by decide
+        rw [hfac] at hdvd
+        rcases hp.dvd_mul.mp hdvd with h2 | h11'
+        · have hle : n ≤ 2 := Nat.le_of_dvd (by decide) h2
+          omega
+        · have hle : n ≤ 11 := Nat.le_of_dvd (by decide) h11'
+          have hge : 11 ≤ n := by
+            have := Nat.Prime.eq_one_or_self_of_dvd (by decide : Nat.Prime 11) n h11'
+            rcases this with h1 | h11eq
+            · omega
+            · omega
+          omega
+      exact isSquare_of_mul_sq_zmod h22ne hsq
+
+/-- Elementary factorial growth lemma: `m^2 ≤ m!` for all `m ≥ 4`. -/
+theorem sq_le_factorial_of_ge_four {m : ℕ} (hm : 4 ≤ m) : m ^ 2 ≤ m ! := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 4 := ⟨m - 4, by omega⟩
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    have ih' : (k + 4) ^ 2 ≤ (k + 4) ! := ih (by omega)
+    set M := k + 4
+    have hM4 : 4 ≤ M := by omega
+    have h1 : M + 1 ≤ M ^ 2 := by nlinarith
+    calc
+      (M + 1) ^ 2 = (M + 1) * (M + 1) := by ring
+      _ ≤ (M + 1) * M ^ 2 := Nat.mul_le_mul_left (M + 1) h1
+      _ ≤ (M + 1) * M ! := Nat.mul_le_mul_left (M + 1) ih'
+      _ = (M + 1) ! := (Nat.factorial_succ M).symm
+
+/-- **`β = 1` Non-Square Index Obstruction**:
+For every `n ≥ 5`, if `(n - 1)! + 1 = y^2` and `n! + 1 = x^2`, then `n` cannot be a perfect square. -/
+theorem brocard_pair_beta1_not_square {n x y : ℕ}
+    (hn : 5 ≤ n) (hy : (n - 1) ! + 1 = y ^ 2) (hx : n ! + 1 = x ^ 2) :
+    ∀ t : ℕ, n ≠ t ^ 2 := by
+  intro t ht
+  have ht3 : 3 ≤ t := by
+    by_contra hlt
+    have : t ≤ 2 := by omega
+    have : t ^ 2 ≤ 4 := by nlinarith
+    omega
+  have ht_le_nm1 : t ≤ n - 1 := by
+    have : t + 1 ≤ t ^ 2 := by nlinarith
+    omega
+  have ht2_lt_y2 : t ^ 2 < y ^ 2 := by
+    have hsq_le : t ^ 2 ≤ (n - 1) ^ 2 := Nat.pow_le_pow_left ht_le_nm1 2
+    have hfac : (n - 1) ^ 2 ≤ (n - 1) ! := sq_le_factorial_of_ge_four (by omega)
+    omega
+  have ht_lt_y : t < y := by
+    by_contra hnot
+    have hle : y ≤ t := by omega
+    have : y ^ 2 ≤ t ^ 2 := Nat.pow_le_pow_left hle 2
+    omega
+  have hfac_split : n ! = n * (n - 1) ! := by
+    have h := fallingProd_mul_factorial (n := n) (beta := 1) (by omega)
+    simpa [fallingProd] using h.symm
+  have hx2_eq : (x : ℤ) ^ 2 = ((t : ℤ) * (y : ℤ)) ^ 2 - (t : ℤ) ^ 2 + 1 := by
+    have h1 : (n ! : ℤ) = (n : ℤ) * ((n - 1) ! : ℤ) := by exact_mod_cast hfac_split
+    have h2 : (n : ℤ) = (t : ℤ) ^ 2 := by exact_mod_cast ht
+    have h3 : ((n - 1) ! : ℤ) + 1 = (y : ℤ) ^ 2 := by exact_mod_cast hy
+    have h4 : (n ! : ℤ) + 1 = (x : ℤ) ^ 2 := by exact_mod_cast hx
+    nlinarith
+  have hx_lt_ty : (x : ℤ) < (t : ℤ) * (y : ℤ) := by
+    have ht2_gt1 : (1 : ℤ) < (t : ℤ) ^ 2 := by
+      have : (3 : ℤ) ≤ (t : ℤ) := by exact_mod_cast ht3
+      nlinarith
+    have hx2_lt : (x : ℤ) ^ 2 < ((t : ℤ) * (y : ℤ)) ^ 2 := by linarith
+    have hty_nonneg : (0 : ℤ) ≤ (t : ℤ) * (y : ℤ) :=
+      mul_nonneg (Nat.cast_nonneg t) (Nat.cast_nonneg y)
+    have hx0 : (0 : ℤ) ≤ (x : ℤ) := Nat.cast_nonneg x
+    nlinarith
+  have hx_le : (x : ℤ) ≤ (t : ℤ) * (y : ℤ) - 1 := by omega
+  have hty_gt1 : (1 : ℤ) ≤ (t : ℤ) * (y : ℤ) := by
+    have ht_z : (3 : ℤ) ≤ (t : ℤ) := by exact_mod_cast ht3
+    have hy_z : (4 : ℤ) ≤ (y : ℤ) := by omega
+    nlinarith
+  have hx2_le_sq : (x : ℤ) ^ 2 ≤ ((t : ℤ) * (y : ℤ) - 1) ^ 2 := by
+    have hx0 : (0 : ℤ) ≤ (x : ℤ) := Nat.cast_nonneg x
+    nlinarith
+  have ht_z : (3 : ℤ) ≤ (t : ℤ) := by exact_mod_cast ht3
+  have hty_lt : (t : ℤ) < (y : ℤ) := by exact_mod_cast ht_lt_y
+  nlinarith
+
+/-- **`β = 1` Degree-Deficiency Prime-Factor Bound**:
+For any prime `p ∣ n` and any non-trivial norm-`+1` Pell unit `(U1, V1)` of `ℤ[√n]` (`2 ≤ U1`,
+`U1^2 - n * V1^2 = 1`), we have `p ≤ U1 + 1`. -/
+theorem brocard_beta1_unit_prime_factor_le {n p U1 V1 : ℕ}
+    (hp : Nat.Prime p) (hpn : p ∣ n) (hU1 : 2 ≤ U1)
+    (hunit : (U1 : ℤ) ^ 2 - (n : ℤ) * (V1 : ℤ) ^ 2 = 1) :
+    p ≤ U1 + 1 := by
+  have hprod_nat : (U1 - 1) * (U1 + 1) = n * V1 ^ 2 := by
+    zify [show 1 ≤ U1 by omega]
+    linarith
+  have hdvd : p ∣ (U1 - 1) * (U1 + 1) := by
+    rw [hprod_nat]
+    exact dvd_mul_of_dvd_left hpn (V1 ^ 2)
+  rcases hp.dvd_mul.mp hdvd with h1 | h2
+  · have hle : p ≤ U1 - 1 := Nat.le_of_dvd (by omega) h1
+    omega
+  · exact Nat.le_of_dvd (by omega) h2
+
+end WindowWilsonAndBeta1
 
 end PadeLean
 
