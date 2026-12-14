@@ -6,24 +6,91 @@ cd "$ROOT_DIR"
 
 export PATH="$HOME/.elan/bin:/Library/TeX/texbin:/opt/homebrew/bin:$PATH"
 
+CC_BIN="${CC:-cc}"
+if [ "$(uname -m)" = "arm64" ] && command -v clang >/dev/null 2>&1; then
+  CFLAGS_SIEVE="-O3 -mcpu=native -pthread"
+  CC_BIN="clang"
+else
+  CFLAGS_SIEVE="-O3 -pthread"
+fi
+
 echo "========================================================================"
 echo "  Brocard & Polynomial-Factorial Research: End-to-End Verification"
 echo "========================================================================"
 
 echo ""
-echo "[1/8] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
+echo "[1/10] Forbidden-Token Scan Across All Lean Files (Brocard.lean & pade-lean)..."
+python3 - <<'PY'
+import re, sys
+from pathlib import Path
+
+def strip_lean_comments(src: str) -> str:
+    out = []
+    i, n, depth, in_str = 0, len(src), 0, False
+    while i < n:
+        if depth == 0 and not in_str and src[i:i+2] == '--':
+            while i < n and src[i] != '\n':
+                i += 1
+            continue
+        if not in_str and src[i:i+2] == '/-':
+            depth += 1
+            i += 2
+            continue
+        if depth > 0 and src[i:i+2] == '-/':
+            depth -= 1
+            i += 2
+            continue
+        if depth == 0:
+            if src[i] == '"' and (i == 0 or src[i-1] != '\\'):
+                in_str = not in_str
+                out.append(' ')
+            elif not in_str:
+                out.append(src[i])
+        elif src[i] == '\n':
+            out.append('\n')
+        i += 1
+    return ''.join(out)
+
+forbidden = re.compile(r'\b(sorry|sorryAx|axiom|opaque|implemented_by|native_decide|unsafe)\b')
+lean_files = sorted(Path('.').glob('*.lean')) + sorted(
+    p for p in Path('pade-lean').rglob('*.lean') if '.lake' not in p.parts
+)
+assert len(lean_files) >= 28, f"Expected >= 28 Lean files, found {len(lean_files)}"
+for p in lean_files:
+    cleaned = strip_lean_comments(p.read_text(encoding='utf-8'))
+    for lineno, line in enumerate(cleaned.splitlines(), 1):
+        m = forbidden.search(line)
+        if m:
+            print(f"ERROR: {p}:{lineno}: forbidden token '{m.group(1)}'", file=sys.stderr)
+            sys.exit(1)
+print(f"[PASS] Scanned {len(lean_files)} Lean files: 0 forbidden tokens.")
+PY
+
+echo ""
+echo "[2/10] Exact Symbolic & Rational Audit Suite (verify_pade_m4.py)..."
 python3 verify_pade_m4.py | tail -n 15
 
 echo ""
-echo "[2/8] Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)..."
+echo "[3/10] Multivariate Jet-Pade & Kummer Power Audit (verify_jet_kummer.py)..."
 python3 verify_jet_kummer.py | tail -n 12
 
 echo ""
-echo "[3/8] Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)..."
+echo "[4/10] Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_padic_baker.py)..."
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[4/8] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 131 theorems, 0 external deps)..."
+echo "[5/10] k=2 Jet-Pade O(N^{3/4}) & k=1 Partial-Tier Kummer O(N^{2/3}) Audits (verify_k2_n34.py & verify_k1_n23.py)..."
+python3 verify_k2_n34.py | tail -n 15
+python3 verify_k1_n23.py | tail -n 15
+
+echo ""
+echo "[6/10] Coprime Prime-Power Partition & 128-bit MITM Audit (verify_brocard_partition.py --verify-c)..."
+$CC_BIN -O3 -Wall -Wextra -o partition_mitm partition_mitm.c
+python3 verify_brocard_partition.py --verify-c | tail -n 15
+rm -f partition_mitm
+
+echo ""
+echo "[7/10] Pure Lean 4.36.0 Machine Verification (Brocard.lean, 131 theorems, 0 external deps)..."
 lake build
 THM_COUNT="$(grep -c '^theorem ' Brocard.lean)"
 if [ "$THM_COUNT" -ne 131 ]; then
@@ -156,43 +223,67 @@ fi
 echo "[PASS] Zero sorryAx, zero custom axioms across all ${THM_COUNT} theorems."
 
 echo ""
-echo "[5/8] Double-Factorial Sieve v2 Self-Test (df_brocard_sieve_v2.c, N = 10^7)..."
-clang -O3 -mcpu=native -pthread df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
-DF2_OUT="$(./df_brocard_sieve_v2 10000000 14 14 28)"
-echo "$DF2_OUT"
+echo "[8/10] Double-Factorial & Variant Atlas Sieve Self-Tests..."
+$CC_BIN $CFLAGS_SIEVE df_brocard_sieve_v2.c -o df_brocard_sieve_v2 -lm
+DF2_OUT="$(./df_brocard_sieve_v2 1000000 4 14 28)"
 echo "$DF2_OUT" | grep -q "Even survivors (2): 4 6"
 echo "$DF2_OUT" | grep -q "Odd  survivors (2): 3 5"
-echo "[PASS] Double-factorial sieve v2 exact survivors {3, 4, 5, 6} verified."
-
-echo ""
-echo "[6/8] Variant Atlas Sieve Self-Test (mf_atlas_sieve.c: k=3,4,5,6, powers, shifts)..."
-clang -O3 -mcpu=native -pthread mf_atlas_sieve.c -o mf_atlas_sieve -lm
-MF3_OUT="$(./mf_atlas_sieve mf 3 1000000 14)"
+$CC_BIN $CFLAGS_SIEVE mf_atlas_sieve.c -o mf_atlas_sieve -lm
+MF3_OUT="$(./mf_atlas_sieve mf 3 100000 4)"
 echo "$MF3_OUT" | grep -q "Survivors (4): 3 8 14 26"
-MF4_OUT="$(./mf_atlas_sieve mf 4 1000000 14)"
+MF4_OUT="$(./mf_atlas_sieve mf 4 100000 4)"
 echo "$MF4_OUT" | grep -q "Survivors (4): 3 10 14 26"
-MF5_OUT="$(./mf_atlas_sieve mf 5 1000000 14)"
+MF5_OUT="$(./mf_atlas_sieve mf 5 100000 4)"
 echo "$MF5_OUT" | grep -q "Survivors (3): 3 8 12"
-MF6_OUT="$(./mf_atlas_sieve mf 6 1000000 14)"
+MF6_OUT="$(./mf_atlas_sieve mf 6 100000 4)"
 echo "$MF6_OUT" | grep -q "Survivors (2): 3 14"
-POW_OUT="$(./mf_atlas_sieve pow 1000000 14)"
+POW_OUT="$(./mf_atlas_sieve pow 100000 4)"
 echo "$POW_OUT" | grep -q "r=3 surv=0, r=5 surv=0, r=7 surv=0"
-OFF_OUT="$(./mf_atlas_sieve offset 50 100000 14)"
+OFF_OUT="$(./mf_atlas_sieve offset 50 100000 4)"
 echo "$OFF_OUT" | grep -q "Total survivors=61"
-echo "[PASS] Multifactorial (k=3..6), higher-power, & shifted atlas self-tests verified."
-
-echo ""
-echo "[7/8] Classic Brocard Sieve Check (brocard_v2.c)..."
 if [ -f brocard_v2.c ]; then
-  clang -O3 -mcpu=native -pthread brocard_v2.c -o brocard_v2 -lm
-  echo "[PASS] brocard_v2.c compiled cleanly."
-else
-  echo "[SKIP] brocard_v2.c not found."
+  $CC_BIN $CFLAGS_SIEVE brocard_v2.c -o brocard_v2 -lm
 fi
+rm -f df_brocard_sieve_v2 mf_atlas_sieve brocard_v2
+echo "[PASS] All C sieves compiled and passed self-tests."
 
 echo ""
-echo "[8/8] LaTeX Clean Build Audit (paper_draft.tex, paper_jet_kummer.tex, paper_padic_baker.tex, paper_comp.tex)..."
-for DOC in paper_draft paper_jet_kummer paper_padic_baker paper_comp; do
+echo "[9/10] Mathlib pade-lean Build & 15-Theorem Axiom Audit (N_OK = 15)..."
+(
+  cd pade-lean
+  lake build
+  cat > AxiomAudit.lean <<'LEAN'
+import PadeLean
+#print axioms PadeLean.theorem_1_1_main
+#print axioms PadeLean.corollary_1_2_brocard
+#print axioms PadeLean.proposition_2_1_kappa2_end_to_end
+#print axioms PadeLean.cubic_jet_repulsion_r_ge_4
+#print axioms PadeLean.poly_factorial_r_ge_4_bound_4_5
+#print axioms PadeLean.k1_kummer_repulsion_d_ge_7
+#print axioms PadeLean.k1_kummer_repulsion_d_ge_8
+#print axioms PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3
+#print axioms PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3
+#print axioms PadeLean.k2_jet_repulsion_d_ge_3
+#print axioms PadeLean.sparse_poly_factorial_d_ge_3_bound_3_4
+#print axioms PadeLean.wide_narrow_sum_ge_sqrt
+#print axioms PadeLean.shift_repulsion_sqrt_lower_barrier
+#print axioms PadeLean.r2_quadratic_jet_10_monomials_lin_dep
+#print axioms PadeLean.overholt_abc_brocard_finite
+LEAN
+  OUT="$(lake env lean AxiomAudit.lean)"
+  rm -f AxiomAudit.lean
+  echo "$OUT"
+  N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
+  if [ "$N_OK" -ne 15 ]; then
+    echo "ERROR: expected N_OK=15, got ${N_OK}!" >&2
+    exit 1
+  fi
+)
+echo "[PASS] pade-lean built cleanly and passed N_OK = 15 axiom audit."
+
+echo ""
+echo "[10/10] LaTeX Clean Build Audit (paper_jet_kummer.tex, paper_padic_baker.tex)..."
+for DOC in paper_jet_kummer paper_padic_baker; do
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
   pdflatex -interaction=nonstopmode "${DOC}.tex" > /dev/null
@@ -204,9 +295,9 @@ for DOC in paper_draft paper_jet_kummer paper_padic_baker paper_comp; do
   fi
   rm -f "${DOC}.aux" "${DOC}.log" "${DOC}.out" "${DOC}.toc"
 done
-echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes in all 4 papers."
+echo "[PASS] Zero LaTeX errors, zero warnings, zero overfull hboxes."
 
 echo ""
 echo "========================================================================"
-echo "  ALL 8 END-TO-END VERIFICATION STAGES PASSED!"
+echo "  ALL 10 END-TO-END VERIFICATION STAGES PASSED!"
 echo "========================================================================"

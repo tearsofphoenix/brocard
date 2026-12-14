@@ -17,4 +17,10 @@ import PadeLean.KummerDetNonzero
 import PadeLean.KummerNagata
 import PadeLean.CubicJetSiegel
 import PadeLean.CubicJetRepulsion
+import PadeLean.K1PartialTierSiegel
+import PadeLean.K1KummerRepulsion
+import PadeLean.K2JetSiegel
+import PadeLean.K2JetRepulsion
 import PadeLean.JetEndToEnd
+import PadeLean.RepulsionBarriers
+import PadeLean.OverholtAbc
