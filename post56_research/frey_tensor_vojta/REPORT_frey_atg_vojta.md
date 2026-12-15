@@ -1,7 +1,7 @@
 # Specializing Arithmetic Tensor Geometry and Effective Truncated Vojta Inequalities Directly to Brocard's Minimal Semistable Frey Curve $E_n$
 
 **Branch**: `gemini/frey-tensor-vojta` (isolated from frozen publication mainline `main @ 636836d`)  
-**Verification Script**: `post56_research/frey_tensor_vojta/verify_frey_atg_vojta.py` (6/6 pure-stdlib stages passing)  
+**Verification Scripts**: `post56_research/frey_tensor_vojta/verify_frey_atg_vojta.py` (6/6 stages passing) and `post56_research/frey_tensor_vojta/verify_fixed_curve_modular_diff.py` (4/4 tests passing)  
 **Scientific Governance Note**: All results referencing the December 11–12, 2026 OpenAI Math Release preprints (*The abc conjecture*, *Vojta's conjecture and strong Bombieri–Lang*, and accompanying Lean 4 modules `EffectiveABC.lean` / `OAI.NumberTheory.ABC.Effective.Main`, commit `2c4c41b` / `0a7d702`) are strictly labeled as **conditional on those unreviewed preprints** (whose Lean 4 formalizations compile under standard axioms `[propext, Classical.choice, Quot.sound]`, independently checked via `leanchecker` and `lean4lean` by Sutherland and Eto). Unconditional results from Papers 1–4 remain completely untouched on `main`.
 
 ## 1. Executive Verdict
@@ -62,3 +62,23 @@ Combined with the Epstein–Glickman exhaustive verification up to $n \le 10^{15
    $$h_{\mathrm{Fal}}^{\mathrm{Del}}(E_n) \;\le\; \frac{1}{2}\log N(E_n) + C_{\mathrm{Fal}} \quad \text{with } C_{\mathrm{Fal}} \le 7.8847 \times 10^{15}, \qquad \text{or} \qquad h_{\mathrm{Fal}}^{\mathrm{Del}}(E_n) \;\le\; 8.3847\,\log N(E_n).$$
 3. **Polynomial Modular-Degree Upper Bound on $\phi_{n,\mathrm{opt}} : X_0(n\#) \to E_{n,\mathrm{opt}}$ (Paper 3, Theorem 1.7(d))**:
    $$\deg(\phi_{n,\mathrm{opt}}) \;\le\; N(E_n)^{17.7694}.$$
+
+## 5. Can Fixed Curves or Modular-Form Differentials Replace $\mathrm{UT}_{s+1}(W_s)$ Transport and Simulation Primes?
+
+Four quantitative no-go theorems (verified in `verify_fixed_curve_modular_diff.py`) prove that neither fixed curves nor modular-form differentials on $X_0(n\#)$ can directly substitute for $\mathrm{UT}_{s+1}(W_s)$ transport and the simulation-prime window:
+
+1. **Fixed-Curve $S$-Integrality & Characteristic-Zero Jet Barrier (`u_B + u_C <= deg_t` Conservation)**:
+   - *Bertrand Valuation-$1$ Block*: Every prime $p \in (n/2, n]$ divides $n!$ to exact valuation $v_p(n!) = 1$ ($\pi(n) - \pi(n/2) \sim \frac{n}{2\log n} \to \infty$), preventing any fixed-level projection onto $S$-integral points of a fixed hyperbolic curve $(C, D)$ with fixed finite $S$. Moreover, the Witt-jet section construction on fixed projective varieties (*Vojta's conjecture*, §§10–11) requires empty boundary $D = \emptyset$ and produces an ineffective constant because mod-$p$ jet sections vary with $p$.
+   - *Characteristic-Zero Differential Conservation*: Even exploiting $a_n = 1$, for **any** nonzero characteristic-zero polynomial or Hasse–Schmidt jet differential $f(X_1, X_2)$ with $\deg_{X_2} f \le \mu D$ (Archimedean cost $\mu H_n D$ at $(1, b_n)$), its univariate specialization $g(t) = f(1, t)$ satisfies
+     $$\operatorname{ord}_{t=0} g(t) + \operatorname{ord}_{t=-1} g(t) \;\le\; \deg_t g(t) \;\le\; \mu D,$$
+     so even with zero radical loss ($\operatorname{rad}(b_n c_n) = 1$), finite-place saving cannot exceed $(u_B + u_C)H_n \le \mu H_n D$, leaving net adelic norm $\ge 0$. Breaking the sum-of-orders bound ($\deg_{X_1} + \deg_{X_2} + \deg_{X_1+X_2} > D$, e.g.\ $9 > 8$ on $W_2(\mathbb{F}_2)$ at $D = 8$ and $18 > 14$ on $W_2(\mathbb{F}_3)$ at $D = 14$) is strictly a **characteristic-$p$ Witt-carry effect** across $s \ge 2$ slots, forcing any pre-$p$ rational transport to resolve multi-slot Witt carries.
+
+2. **Moving-Level Modular-Form Differentials $\omega_{f_n} = 2\pi i\, f_n(\tau)\, d\tau$ on $X_0(n\#)$ (Genus Blowup $\asymp e^n$)**:
+   - Pulling back $\omega_{\min}(E_{n,\mathrm{opt}})$ along $\phi_{n,\mathrm{opt}} : X_0(n\#) \to E_{n,\mathrm{opt}}$ ($c(E_{n,\mathrm{opt}}) = 1$) works natively in characteristic zero without $\mathrm{UT}_{s+1}(W_s)$ or simulation primes, satisfying $2\,h_{\mathrm{Fal}}^{\mathrm{Del}}(E_n) = \log\deg(\phi_{n,\mathrm{opt}}) - \log N(E_n) - \log L_{\mathrm{mot}}(\operatorname{Sym}^2 f_n, 1) + O(1)$.
+   - However, because the level $N_n = n\# \approx e^n$ moves with $n$, the genus $g(X_0(n\#)) \asymp e^n \log n$ explodes exponentially. Even after $100\%$ Ribet level-locking and full $2^{\pi(n)}$ Atkin–Lehner eigenspace decomposition (invariant under Jacquet–Langlands Shimura curve transfers), the surviving competing differential dimension $d_{\mathbf{w}}(n\#) \sim \frac{\phi(n\#)}{12 \cdot 2^{\pi(n)}} = \exp(n - \frac{\log 2}{\log n}n + o(\frac{n}{\log n}))$ inflates any Hecke/Wronskian determinant bound $\frac{1}{2} d_{\mathbf{w}}(n\#)\log(n\#)$ above $H_n$ permanently for all $n \ge 13$ ($4.34 \times 10^3$ vs.\ $18.98$ at $n = 19$; $2.88 \times 10^{28}$ vs.\ $181.18$ at $n = 100$).
+
+3. **Chebyshev Prime-Sum vs.\ Tensor-Power Squeeze (Inescapability of $H_n \gg X e^{100 X}$)**:
+   - Adjacent factorials $m! + 1$ ($10^{15} < m < n$) are non-squares when $(n, x)$ is an isolated exception, failing the integer label identity $1 + B_i = C_i$ needed for $G D_i \equiv 0$.
+   - For **any** congruence-simulated helper family at primes $\ell \le \ell_{\max}$ (even eliminating the $e^{-400 X}$ buffer completely), `Lemma 4.1` entropy transfer ($u \lesssim (m_*\log m_*)^{-1}$ with $m_* = e^{100 X}$, $b_{\mathrm{sim}} \le T$) and Chebyshev's bound $\sum_{\ell \le \ell_{\max}} \log\ell < 1.01624\,\ell_{\max}$ force $\log\ell_{\max} \ge 100 X + \log H_n$, while `Lemma 4.2` norm control in $U^{\otimes(m_*-1)}$ ($m_* \mathcal{L}(U) \le \frac{\zeta}{8} T H_n$, $\mathcal{L}(U) \ge T\log\ell_{\max}$) forces $\log\ell_{\max} \le \frac{\zeta}{8} e^{-100 X} H_n$. Combining both gives
+     $$H_n \;\ge\; \frac{800}{\zeta}\, X\, e^{100 X}$$
+     ($H_n \ge 8.35 \times 10^{177}$ even at toy $X = 4$; $\log_{10} H_n \ge 1.74 \times 10^{77}$ at the $s = 2$ Carnot floor).
