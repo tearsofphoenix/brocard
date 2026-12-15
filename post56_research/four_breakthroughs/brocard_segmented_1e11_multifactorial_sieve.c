@@ -607,6 +607,7 @@ typedef struct {
     volatile int next_jump_prime;
     volatile int next_chunk;
     volatile int next_s2;
+    int s2_wave_hi;
 
     uint64_t *surv_idx;
     size_t num_s1;
@@ -626,7 +627,7 @@ static void *jump_init_worker(void *arg) {
     SegBranchState *st = (SegBranchState *)arg;
     while (1) {
         int pid = __atomic_fetch_add(&st->next_jump_prime, 1, __ATOMIC_RELAXED);
-        if (pid >= NUM_PRIMES) break;
+        if (pid >= K1_PRIMES) break;
         const MontPrime *mp = &st->mps[pid];
         if (st->idx_start == 0ULL) {
             st->base_f[pid] = mp->one_m;
@@ -838,10 +839,16 @@ static void *stage2_worker(void *arg) {
     const uint64_t r = st->r, k = st->k_step;
     while (1) {
         int j = __atomic_fetch_add(&st->next_s2, 1, __ATOMIC_RELAXED);
-        if (j >= K2_PRIMES) break;
+        if (j >= st->s2_wave_hi) break;
         const MontPrime *mp = &st->mps[K1_PRIMES + j];
         uint8_t *flags = st->s2_ok[j];
-        uint64_t fk = st->base_f[K1_PRIMES + j];
+        uint64_t fk;
+        if (st->idx_start == 0ULL) {
+            fk = mp->one_m;
+        } else {
+            uint64_t raw = jump_progression_prod_bsgs(r, k, st->idx_start, mp);
+            fk = to_mont(raw, mp);
+        }
         uint64_t val = to_mont(r + st->idx_start * k, mp);
         uint64_t cur_idx = st->idx_start;
         for (size_t s = 0; s < st->num_s1; ++s) {
@@ -962,7 +969,7 @@ static int run_segmented_sweep(uint64_t k_step, uint64_t n_start, uint64_t n_end
             for (int t = 0; t < num_threads; ++t) pthread_create(&th[t], NULL, jump_init_worker, st);
             for (int t = 0; t < num_threads; ++t) pthread_join(th[t], NULL);
         } else {
-            for (int i = 0; i < NUM_PRIMES; ++i) st->base_f[i] = mps[i].one_m;
+            for (int i = 0; i < K1_PRIMES; ++i) st->base_f[i] = mps[i].one_m;
         }
 
         uint64_t seg_steps = idx_end - idx_start;
@@ -1009,24 +1016,37 @@ static int run_segmented_sweep(uint64_t k_step, uint64_t n_start, uint64_t n_end
                     pos += st->s1_len[c];
                 }
             }
-            st->num_s1 = num_s1;
-            for (int j = 0; j < K2_PRIMES; ++j) {
-                st->s2_ok[j] = (uint8_t *)calloc(num_s1 + 1, 1);
-            }
-            st->next_s2 = 0;
-            for (int t = 0; t < num_threads; ++t) pthread_create(&th[t], NULL, stage2_worker, st);
-            for (int t = 0; t < num_threads; ++t) pthread_join(th[t], NULL);
+            size_t cur_surv = num_s1;
+            int wave_sz = (num_threads > 0) ? num_threads : 10;
+            for (int w_lo = 0; w_lo < K2_PRIMES && cur_surv > 0; w_lo += wave_sz) {
+                int w_hi = w_lo + wave_sz;
+                if (w_hi > K2_PRIMES) w_hi = K2_PRIMES;
+                st->num_s1 = cur_surv;
+                st->next_s2 = w_lo;
+                st->s2_wave_hi = w_hi;
+                for (int j = w_lo; j < w_hi; ++j) {
+                    st->s2_ok[j] = (uint8_t *)calloc(cur_surv + 1, 1);
+                }
+                int w_threads = (w_hi - w_lo < num_threads) ? (w_hi - w_lo) : num_threads;
+                for (int t = 0; t < w_threads; ++t) pthread_create(&th[t], NULL, stage2_worker, st);
+                for (int t = 0; t < w_threads; ++t) pthread_join(th[t], NULL);
 
-            for (size_t s = 0; s < num_s1; ++s) {
-                bool ok = true;
-                for (int j = 0; j < K2_PRIMES; ++j) {
-                    if (!st->s2_ok[j][s]) { ok = false; break; }
+                size_t next_surv = 0;
+                for (size_t s = 0; s < cur_surv; ++s) {
+                    bool ok = true;
+                    for (int j = w_lo; j < w_hi; ++j) {
+                        if (!st->s2_ok[j][s]) { ok = false; break; }
+                    }
+                    if (ok) {
+                        st->surv_idx[next_surv++] = st->surv_idx[s];
+                    }
                 }
-                if (ok && surv_tot < MAX_SURVIVORS) {
-                    out_survivors[surv_tot++] = r + st->surv_idx[s] * k_step;
-                }
+                for (int j = w_lo; j < w_hi; ++j) free(st->s2_ok[j]);
+                cur_surv = next_surv;
             }
-            for (int j = 0; j < K2_PRIMES; ++j) free(st->s2_ok[j]);
+            for (size_t s = 0; s < cur_surv && surv_tot < MAX_SURVIVORS; ++s) {
+                out_survivors[surv_tot++] = r + st->surv_idx[s] * k_step;
+            }
             free(st->surv_idx);
         }
         for (int c = 0; c < st->nchunks; ++c) free(st->s1_buf[c]);

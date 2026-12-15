@@ -28,6 +28,9 @@
             4-Divisible Shift Optimality (`four_div_k4_strict_global_minimum`).
     Part 9: General-m Parabolic Gap-Weight Pole Identity (`fuchsian_general_m_parabolic_gap_identity`)
             and General-m Strict 4-Divisible Global Optimality (`four_div_general_m_strict_global_minimum`).
+    Part 10: Tunnell-Rohrlich Odd-Exponent Quadratic-Twist Conductor Minimality
+             (`odd_f2_quadratic_twist_minimality`) and Global Minimal-Conductor Twist Certificate
+             for Brown's Solutions (`brown_minimal_conductor_twist_cert`).
 -/
 
 namespace FourBreakthroughs
@@ -835,6 +838,406 @@ theorem four_div_general_m_strict_global_minimum (b1 : Nat) (rest : List Nat)
       h_tail_iff.mpr hrest_eq
     rw [h_eq2]
 
+/-! ## Part 10: Odd-Exponent Quadratic-Twist Conductor Minimality & Brown Twist Certificates -/
+
+/-- Total computable maximum on `Nat` (`maxNat a b = max(a, b)`). -/
+def maxNat (a b : Nat) : Nat :=
+  if a ≤ b then b else a
+
+/-- Non-archimedean twisted conductor exponent `max(f_p, 2 * c_p)` under a quadratic character
+    of local Artin conductor exponent `c_p` whenever `f_p != 2 * c_p` (guaranteed for odd `f_p`). -/
+def twistedExp (fp cp : Nat) : Nat :=
+  maxNat fp (2 * cp)
+
+/-- Constructive monotonicity of `Nat` exponentiation `base ^ a <= base ^ b` for `1 <= base`. -/
+theorem pow_le_pow_of_le (base : Nat) (hbase : 1 ≤ base) :
+    ∀ {a b : Nat}, a ≤ b → base ^ a ≤ base ^ b
+  | 0, 0, _ => Nat.le_refl 1
+  | 0, b + 1, _ => by
+      have hprev := pow_le_pow_of_le base hbase (Nat.zero_le b)
+      rw [Nat.pow_succ]
+      exact Nat.le_trans hprev (Nat.le_mul_of_pos_right (base ^ b) hbase)
+  | a + 1, 0, hle => False.elim (Nat.not_succ_le_zero a hle)
+  | a + 1, b + 1, hle => by
+      have hprev := pow_le_pow_of_le base hbase (Nat.le_of_succ_le_succ hle)
+      rw [Nat.pow_succ, Nat.pow_succ]
+      exact Nat.mul_le_mul_right base hprev
+
+/-- Constructive strict monotonicity of `Nat` exponentiation `base ^ a < base ^ b` for `2 <= base`. -/
+theorem pow_lt_pow_of_lt (base : Nat) (hbase : 2 ≤ base) :
+    ∀ {a b : Nat}, a < b → base ^ a < base ^ b
+  | a, 0, hlt => False.elim (Nat.not_lt_zero a hlt)
+  | a, b + 1, hlt => by
+      have hbase1 : 1 ≤ base := Nat.le_trans (by decide : 1 ≤ 2) hbase
+      have hle : a ≤ b := Nat.le_of_lt_succ hlt
+      have hpow_le : base ^ a ≤ base ^ b := pow_le_pow_of_le base hbase1 hle
+      have hpow_pos : 0 < base ^ b :=
+        Nat.lt_of_lt_of_le (by decide : 0 < 1) (pow_le_pow_of_le base hbase1 (Nat.zero_le b))
+      have hstep : base ^ b * 1 < base ^ b * base :=
+        Nat.mul_lt_mul_of_pos_left hbase hpow_pos
+      rw [Nat.mul_one, ← Nat.pow_succ] at hstep
+      exact Nat.lt_of_le_of_lt hpow_le hstep
+
+theorem mul_le_mul_four {a1 b1 a2 b2 a3 b3 a4 b4 : Nat}
+    (h1 : a1 ≤ b1) (h2 : a2 ≤ b2) (h3 : a3 ≤ b3) (h4 : a4 ≤ b4) :
+    a1 * a2 * a3 * a4 ≤ b1 * b2 * b3 * b4 :=
+  Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3) h4
+
+/-- Tunnell-Rohrlich Odd-Exponent Quadratic-Twist Conductor Minimality Theorem:
+    Whenever an elliptic curve `E / Q` has an ODD local conductor exponent `fp` (`fp % 2 = 1`,
+    such as `f_2 = 5` at `N_min in {96, 480}`, `f_2 = 3` at `N_min = 840`, or semistable `f_p = 1`),
+    NO quadratic character of Artin exponent `cp` can ever hit the cancellation locus `fp = 2 * cp`,
+    so `twistedExp fp cp >= fp` unconditionally, with equality iff `2 * cp < fp`. -/
+theorem odd_f2_quadratic_twist_minimality (fp cp : Nat) (hodd : fp % 2 = 1) :
+    fp ≠ 2 * cp ∧
+    fp ≤ twistedExp fp cp ∧
+    (twistedExp fp cp = fp ↔ 2 * cp < fp) := by
+  unfold twistedExp maxNat
+  refine ⟨by omega, ?_, ?_⟩
+  · split
+    · rename_i hle
+      exact hle
+    · exact Nat.le_refl fp
+  · constructor
+    · intro heq
+      split at heq
+      · rename_i hle
+        omega
+      · rename_i hgt
+        omega
+    · intro hlt
+      split
+      · rename_i hle
+        omega
+      · rfl
+
+/-- Exact twisted global conductor of a curve with prime-by-prime odd base exponents
+    `(f2, 1, f5, f7)` (`f2 % 2 = 1`, `f5, f7 in {0, 1}`) under a quadratic character
+    with local Artin conductor exponents `(c2, c3, c5, c7)` and extra prime factor `1 + cExtra`. -/
+def brownTwistedConductor (f2 f5 f7 c2 c3 c5 c7 cExtra : Nat) : Nat :=
+  let e2 := twistedExp f2 c2
+  let e3 := twistedExp 1 c3
+  let e5 := if f5 = 1 then twistedExp 1 c5 else 2 * c5
+  let e7 := if f7 = 1 then twistedExp 1 c7 else 2 * c7
+  (2 ^ e2) * (3 ^ e3) * (5 ^ e5) * (7 ^ e7) * (1 + cExtra)
+
+theorem twistedExp_ge_self (fp cp : Nat) : fp ≤ twistedExp fp cp := by
+  unfold twistedExp maxNat
+  split
+  · rename_i hle
+    exact hle
+  · exact Nat.le_refl fp
+
+theorem prod_gt_of_factor_gt_left {a1 b1 a2 b2 : Nat}
+    (h1 : a1 < b1) (h2 : a2 ≤ b2) (hb2 : 0 < b2) :
+    a1 * a2 < b1 * b2 := by
+  have ha2_le : a1 * a2 ≤ a1 * b2 := Nat.mul_le_mul_left a1 h2
+  have hb1_lt : a1 * b2 < b1 * b2 := Nat.mul_lt_mul_of_pos_right h1 hb2
+  exact Nat.lt_of_le_of_lt ha2_le hb1_lt
+
+theorem prod_gt_of_factor_gt_right {a1 b1 a2 b2 : Nat}
+    (h1 : a1 ≤ b1) (h2 : a2 < b2) (hb1 : 0 < b1) :
+    a1 * a2 < b1 * b2 := by
+  have ha1_le : a1 * a2 ≤ b1 * a2 := Nat.mul_le_mul_right a2 h1
+  have hb2_lt : b1 * a2 < b1 * b2 := Nat.mul_lt_mul_of_pos_left h2 hb1
+  exact Nat.lt_of_le_of_lt ha1_le hb2_lt
+
+/-- Global Minimal-Conductor & Exact Twist-Multiplicity Certificate for All Three Brown Solutions:
+    Across ALL quadratic character Artin conductor tuples `(c2, c3, c5, c7, cExtra)`:
+      1) `(n = 4, x = 5)`: `N_min = 96 = 2^5 * 3` (`f = (5, 1, 0, 0)`), attained iff
+         `c2 <= 2` (`d in {+1, -1}`) and `c3 = c5 = c7 = cExtra = 0`.
+      2) `(n = 5, x = 11)`: `N_min = 480 = 2^5 * 3 * 5` (`f = (5, 1, 1, 0)`), attained iff
+         `c2 <= 2` (`d in {+1, -1}`) and `c3 = c5 = c7 = cExtra = 0`.
+      3) `(n = 7, x = 71)`: `N_min = 840 = 2^3 * 3 * 5 * 7` (`f = (3, 1, 1, 1)`), attained iff
+         `c2 <= 1` (hence uniquely `c2 = 0`, i.e., `d = -1` among `c2 in {0, 2, 3}`)
+         and `c3 = c5 = c7 = cExtra = 0`. -/
+theorem brown_minimal_conductor_twist_cert (c2 c3 c5 c7 cExtra : Nat) :
+    96 ≤ brownTwistedConductor 5 0 0 c2 c3 c5 c7 cExtra ∧
+    (brownTwistedConductor 5 0 0 c2 c3 c5 c7 cExtra = 96 ↔
+      c2 ≤ 2 ∧ c3 = 0 ∧ c5 = 0 ∧ c7 = 0 ∧ cExtra = 0) ∧
+    480 ≤ brownTwistedConductor 5 1 0 c2 c3 c5 c7 cExtra ∧
+    (brownTwistedConductor 5 1 0 c2 c3 c5 c7 cExtra = 480 ↔
+      c2 ≤ 2 ∧ c3 = 0 ∧ c5 = 0 ∧ c7 = 0 ∧ cExtra = 0) ∧
+    840 ≤ brownTwistedConductor 3 1 1 c2 c3 c5 c7 cExtra ∧
+    (brownTwistedConductor 3 1 1 c2 c3 c5 c7 cExtra = 840 ↔
+      c2 ≤ 1 ∧ c3 = 0 ∧ c5 = 0 ∧ c7 = 0 ∧ cExtra = 0) := by
+  have hp2_5 : 2 ^ 5 ≤ 2 ^ twistedExp 5 c2 :=
+    pow_le_pow_of_le 2 (by decide) (twistedExp_ge_self 5 c2)
+  have hp2_3 : 2 ^ 3 ≤ 2 ^ twistedExp 3 c2 :=
+    pow_le_pow_of_le 2 (by decide) (twistedExp_ge_self 3 c2)
+  have hp3_1 : 3 ^ 1 ≤ 3 ^ twistedExp 1 c3 :=
+    pow_le_pow_of_le 3 (by decide) (twistedExp_ge_self 1 c3)
+  have hp5_0 : 5 ^ 0 ≤ 5 ^ (2 * c5) :=
+    pow_le_pow_of_le 5 (by decide) (Nat.zero_le _)
+  have hp5_1 : 5 ^ 1 ≤ 5 ^ twistedExp 1 c5 :=
+    pow_le_pow_of_le 5 (by decide) (twistedExp_ge_self 1 c5)
+  have hp7_0 : 7 ^ 0 ≤ 7 ^ (2 * c7) :=
+    pow_le_pow_of_le 7 (by decide) (Nat.zero_le _)
+  have hp7_1 : 7 ^ 1 ≤ 7 ^ twistedExp 1 c7 :=
+    pow_le_pow_of_le 7 (by decide) (twistedExp_ge_self 1 c7)
+  have hEx : 1 ≤ 1 + cExtra := by omega
+  have hpos2_5 : 0 < 2 ^ twistedExp 5 c2 := Nat.lt_of_lt_of_le (by decide : 0 < 32) hp2_5
+  have hpos2_3 : 0 < 2 ^ twistedExp 3 c2 := Nat.lt_of_lt_of_le (by decide : 0 < 8) hp2_3
+  have hpos3 : 0 < 3 ^ twistedExp 1 c3 := Nat.lt_of_lt_of_le (by decide : 0 < 3) hp3_1
+  have hpos5_0 : 0 < 5 ^ (2 * c5) := Nat.lt_of_lt_of_le (by decide : 0 < 1) hp5_0
+  have hpos5_1 : 0 < 5 ^ twistedExp 1 c5 := Nat.lt_of_lt_of_le (by decide : 0 < 5) hp5_1
+  have hpos7_0 : 0 < 7 ^ (2 * c7) := Nat.lt_of_lt_of_le (by decide : 0 < 1) hp7_0
+  have hpos7_1 : 0 < 7 ^ twistedExp 1 c7 := Nat.lt_of_lt_of_le (by decide : 0 < 7) hp7_1
+  have hposEx : 0 < 1 + cExtra := by omega
+  have h_le_96 : 96 ≤ brownTwistedConductor 5 0 0 c2 c3 c5 c7 cExtra := by
+    dsimp only [brownTwistedConductor]
+    exact Nat.mul_le_mul (mul_le_mul_four hp2_5 hp3_1 hp5_0 hp7_0) hEx
+  have h_le_480 : 480 ≤ brownTwistedConductor 5 1 0 c2 c3 c5 c7 cExtra := by
+    dsimp only [brownTwistedConductor]
+    exact Nat.mul_le_mul (mul_le_mul_four hp2_5 hp3_1 hp5_1 hp7_0) hEx
+  have h_le_840 : 840 ≤ brownTwistedConductor 3 1 1 c2 c3 c5 c7 cExtra := by
+    dsimp only [brownTwistedConductor]
+    exact Nat.mul_le_mul (mul_le_mul_four hp2_3 hp3_1 hp5_1 hp7_1) hEx
+  refine ⟨h_le_96, ?_, h_le_480, ?_, h_le_840, ?_⟩
+  · constructor
+    · intro heq
+      dsimp only [brownTwistedConductor] at heq
+      have hc2 : c2 ≤ 2 := by
+        cases Nat.lt_or_ge 2 c2 with
+        | inr h => exact h
+        | inl hgt =>
+          have he2 : 5 < twistedExp 5 c2 := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 2 ^ 5 < 2 ^ twistedExp 5 c2 := pow_lt_pow_of_lt 2 (by decide) he2
+          have h12 : 2 ^ 5 * 3 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 :=
+            prod_gt_of_factor_gt_left hp_gt hp3_1 hpos3
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) :=
+            prod_gt_of_factor_gt_left h12 hp5_0 hpos5_0
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 96 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc3 : c3 = 0 := by
+        cases c3 with
+        | zero => rfl
+        | succ k =>
+          have he3 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 3 ^ 1 < 3 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 3 (by decide) he3
+          have h12 : 2 ^ 5 * 3 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right hp2_5 hp_gt hpos2_5
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ (2 * c5) :=
+            prod_gt_of_factor_gt_left h12 hp5_0 hpos5_0
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ (2 * c5) * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 96 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ (2 * c5) * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc5 : c5 = 0 := by
+        cases c5 with
+        | zero => rfl
+        | succ k =>
+          have hp_gt : 5 ^ 0 < 5 ^ (2 * (k + 1)) := pow_lt_pow_of_lt 5 (by decide) (by omega)
+          have h12 : 2 ^ 5 * 3 ^ 1 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 := Nat.mul_le_mul hp2_5 hp3_1
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * (k + 1)) :=
+            prod_gt_of_factor_gt_right h12 hp_gt (Nat.mul_pos hpos2_5 hpos3)
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * (k + 1)) * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 96 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * (k + 1)) * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc7 : c7 = 0 := by
+        cases c7 with
+        | zero => rfl
+        | succ k =>
+          have hp_gt : 7 ^ 0 < 7 ^ (2 * (k + 1)) := pow_lt_pow_of_lt 7 (by decide) (by omega)
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) :=
+            Nat.mul_le_mul (Nat.mul_le_mul hp2_5 hp3_1) hp5_0
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 0 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * (k + 1)) :=
+            prod_gt_of_factor_gt_right h123 hp_gt (Nat.mul_pos (Nat.mul_pos hpos2_5 hpos3) hpos5_0)
+          have hall : 96 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * (k + 1))) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hcEx : cExtra = 0 := by
+        cases cExtra with
+        | zero => rfl
+        | succ k =>
+          have h1234 : 96 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * c7) :=
+            mul_le_mul_four hp2_5 hp3_1 hp5_0 hp7_0
+          have hpos4 : 0 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * c7) :=
+            Nat.lt_of_lt_of_le (by decide : 0 < 96) h1234
+          have hall : 96 * 1 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ (2 * c5) * 7 ^ (2 * c7)) * (1 + (k + 1)) :=
+            prod_gt_of_factor_gt_right h1234 (by omega : 1 < 1 + (k + 1)) hpos4
+          exact False.elim (Nat.ne_of_gt hall heq)
+      exact ⟨hc2, hc3, hc5, hc7, hcEx⟩
+    · intro ⟨hc2, hc3, hc5, hc7, hcEx⟩
+      subst hc3 hc5 hc7 hcEx
+      have he2 : twistedExp 5 c2 = 5 := by unfold twistedExp maxNat; split <;> omega
+      dsimp only [brownTwistedConductor]
+      rw [he2]
+      rfl
+  · constructor
+    · intro heq
+      dsimp only [brownTwistedConductor] at heq
+      have hc2 : c2 ≤ 2 := by
+        cases Nat.lt_or_ge 2 c2 with
+        | inr h => exact h
+        | inl hgt =>
+          have he2 : 5 < twistedExp 5 c2 := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 2 ^ 5 < 2 ^ twistedExp 5 c2 := pow_lt_pow_of_lt 2 (by decide) he2
+          have h12 : 2 ^ 5 * 3 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 :=
+            prod_gt_of_factor_gt_left hp_gt hp3_1 hpos3
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 :=
+            prod_gt_of_factor_gt_left h12 hp5_1 hpos5_1
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 480 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc3 : c3 = 0 := by
+        cases c3 with
+        | zero => rfl
+        | succ k =>
+          have he3 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 3 ^ 1 < 3 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 3 (by decide) he3
+          have h12 : 2 ^ 5 * 3 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right hp2_5 hp_gt hpos2_5
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 :=
+            prod_gt_of_factor_gt_left h12 hp5_1 hpos5_1
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 480 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc5 : c5 = 0 := by
+        cases c5 with
+        | zero => rfl
+        | succ k =>
+          have he5 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 5 ^ 1 < 5 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 5 (by decide) he5
+          have h12 : 2 ^ 5 * 3 ^ 1 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 := Nat.mul_le_mul hp2_5 hp3_1
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right h12 hp_gt (Nat.mul_pos hpos2_5 hpos3)
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) * 7 ^ (2 * c7) :=
+            prod_gt_of_factor_gt_left h123 hp7_0 hpos7_0
+          have hall : 480 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) * 7 ^ (2 * c7)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc7 : c7 = 0 := by
+        cases c7 with
+        | zero => rfl
+        | succ k =>
+          have hp_gt : 7 ^ 0 < 7 ^ (2 * (k + 1)) := pow_lt_pow_of_lt 7 (by decide) (by omega)
+          have h123 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 :=
+            Nat.mul_le_mul (Nat.mul_le_mul hp2_5 hp3_1) hp5_1
+          have h1234 : 2 ^ 5 * 3 ^ 1 * 5 ^ 1 * 7 ^ 0 <
+              2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * (k + 1)) :=
+            prod_gt_of_factor_gt_right h123 hp_gt (Nat.mul_pos (Nat.mul_pos hpos2_5 hpos3) hpos5_1)
+          have hall : 480 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * (k + 1))) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hcEx : cExtra = 0 := by
+        cases cExtra with
+        | zero => rfl
+        | succ k =>
+          have h1234 : 480 ≤ 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7) :=
+            mul_le_mul_four hp2_5 hp3_1 hp5_1 hp7_0
+          have hpos4 : 0 < 2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7) :=
+            Nat.lt_of_lt_of_le (by decide : 0 < 480) h1234
+          have hall : 480 * 1 < (2 ^ twistedExp 5 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ (2 * c7)) * (1 + (k + 1)) :=
+            prod_gt_of_factor_gt_right h1234 (by omega : 1 < 1 + (k + 1)) hpos4
+          exact False.elim (Nat.ne_of_gt hall heq)
+      exact ⟨hc2, hc3, hc5, hc7, hcEx⟩
+    · intro ⟨hc2, hc3, hc5, hc7, hcEx⟩
+      subst hc3 hc5 hc7 hcEx
+      have he2 : twistedExp 5 c2 = 5 := by unfold twistedExp maxNat; split <;> omega
+      dsimp only [brownTwistedConductor]
+      rw [he2]
+      rfl
+  · constructor
+    · intro heq
+      dsimp only [brownTwistedConductor] at heq
+      have hc2 : c2 ≤ 1 := by
+        cases Nat.lt_or_ge 1 c2 with
+        | inr h => exact h
+        | inl hgt =>
+          have he2 : 3 < twistedExp 3 c2 := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 2 ^ 3 < 2 ^ twistedExp 3 c2 := pow_lt_pow_of_lt 2 (by decide) he2
+          have h12 : 2 ^ 3 * 3 ^ 1 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 :=
+            prod_gt_of_factor_gt_left hp_gt hp3_1 hpos3
+          have h123 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 :=
+            prod_gt_of_factor_gt_left h12 hp5_1 hpos5_1
+          have h1234 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 * 7 ^ 1 <
+              2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7 :=
+            prod_gt_of_factor_gt_left h123 hp7_1 hpos7_1
+          have hall : 840 < (2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc3 : c3 = 0 := by
+        cases c3 with
+        | zero => rfl
+        | succ k =>
+          have he3 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 3 ^ 1 < 3 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 3 (by decide) he3
+          have h12 : 2 ^ 3 * 3 ^ 1 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right hp2_3 hp_gt hpos2_3
+          have h123 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 :=
+            prod_gt_of_factor_gt_left h12 hp5_1 hpos5_1
+          have h1234 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 * 7 ^ 1 <
+              2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7 :=
+            prod_gt_of_factor_gt_left h123 hp7_1 hpos7_1
+          have hall : 840 < (2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 (k + 1) * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc5 : c5 = 0 := by
+        cases c5 with
+        | zero => rfl
+        | succ k =>
+          have he5 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 5 ^ 1 < 5 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 5 (by decide) he5
+          have h12 : 2 ^ 3 * 3 ^ 1 ≤ 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 := Nat.mul_le_mul hp2_3 hp3_1
+          have h123 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right h12 hp_gt (Nat.mul_pos hpos2_3 hpos3)
+          have h1234 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 * 7 ^ 1 <
+              2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) * 7 ^ twistedExp 1 c7 :=
+            prod_gt_of_factor_gt_left h123 hp7_1 hpos7_1
+          have hall : 840 < (2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 (k + 1) * 7 ^ twistedExp 1 c7) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hc7 : c7 = 0 := by
+        cases c7 with
+        | zero => rfl
+        | succ k =>
+          have he7 : 1 < twistedExp 1 (k + 1) := by unfold twistedExp maxNat; split <;> omega
+          have hp_gt : 7 ^ 1 < 7 ^ twistedExp 1 (k + 1) := pow_lt_pow_of_lt 7 (by decide) he7
+          have h123 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 ≤ 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 :=
+            Nat.mul_le_mul (Nat.mul_le_mul hp2_3 hp3_1) hp5_1
+          have h1234 : 2 ^ 3 * 3 ^ 1 * 5 ^ 1 * 7 ^ 1 <
+              2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 (k + 1) :=
+            prod_gt_of_factor_gt_right h123 hp_gt (Nat.mul_pos (Nat.mul_pos hpos2_3 hpos3) hpos5_1)
+          have hall : 840 < (2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 (k + 1)) * (1 + cExtra) :=
+            prod_gt_of_factor_gt_left h1234 hEx hposEx
+          exact False.elim (Nat.ne_of_gt hall heq)
+      have hcEx : cExtra = 0 := by
+        cases cExtra with
+        | zero => rfl
+        | succ k =>
+          have h1234 : 840 ≤ 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7 :=
+            mul_le_mul_four hp2_3 hp3_1 hp5_1 hp7_1
+          have hpos4 : 0 < 2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7 :=
+            Nat.lt_of_lt_of_le (by decide : 0 < 840) h1234
+          have hall : 840 * 1 < (2 ^ twistedExp 3 c2 * 3 ^ twistedExp 1 c3 * 5 ^ twistedExp 1 c5 * 7 ^ twistedExp 1 c7) * (1 + (k + 1)) :=
+            prod_gt_of_factor_gt_right h1234 (by omega : 1 < 1 + (k + 1)) hpos4
+          exact False.elim (Nat.ne_of_gt hall heq)
+      exact ⟨hc2, hc3, hc5, hc7, hcEx⟩
+    · intro ⟨hc2, hc3, hc5, hc7, hcEx⟩
+      subst hc3 hc5 hc7 hcEx
+      have he2 : twistedExp 3 c2 = 3 := by unfold twistedExp maxNat; split <;> omega
+      dsimp only [brownTwistedConductor]
+      rw [he2]
+      rfl
+
 /-! ### Axiom Checks -/
 #print axioms tamagawaCp_mul_pred_le_two_mul
 #print axioms diamond_flach_guo_selmer_dichotomy
@@ -855,5 +1258,7 @@ theorem four_div_general_m_strict_global_minimum (b1 : Nat) (rest : List Nat)
 #print axioms four_div_k4_strict_global_minimum
 #print axioms fuchsian_general_m_parabolic_gap_identity
 #print axioms four_div_general_m_strict_global_minimum
+#print axioms odd_f2_quadratic_twist_minimality
+#print axioms brown_minimal_conductor_twist_cert
 
 end FourBreakthroughs

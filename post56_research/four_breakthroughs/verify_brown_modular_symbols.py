@@ -801,12 +801,21 @@ def saturated_int_kernel(mat: list[list[int]], ncols: int) -> list[list[int]]:
                 row_l[i] = l_den
                 sub_gens.append(row_l)
             # Pairwise bezout relations among vals:
-            cur_g = vals[0]
-            bez_vec = [1] + [0] * (g - 1)
-            for i in range(1, g):
+            first_nz = next(i for i in range(g) if vals[i] != 0)
+            for z_i in range(first_nz):
+                z_rel = [0] * g
+                z_rel[z_i] = 1
+                sub_gens.append(z_rel)
+            cur_g = vals[first_nz]
+            bez_vec = [1 if t == first_nz else 0 for t in range(g)]
+            for i in range(first_nz + 1, g):
                 vi = vals[i]
+                if vi == 0:
+                    z_rel = [0] * g
+                    z_rel[i] = 1
+                    sub_gens.append(z_rel)
+                    continue
                 gg, x, y = ext_gcd(cur_g, vi)
-                # (vi // gg) * bez_vec - (cur_g // gg) * e_i has dot == 0!
                 rel = [(vi // gg) * bez_vec[t] for t in range(g)]
                 rel[i] -= cur_g // gg
                 sub_gens.append(rel)
@@ -1266,6 +1275,472 @@ def fast_match_newform_congruence_index(
     return r_plus
 
 
+class FullManinHomologySpace:
+    """
+    Full 2g-dimensional integral cuspidal homology H_1(X_0(N), Z) ~= Z^{2g} WITH the exact
+    unimodular topological intersection pairing <., .>_top (|det(J)| = 1) via horocyclic
+    cusp-disk <T>-orbit linking on P^1(Z/NZ)!
+
+    Key zero-swell invariance identity:
+      Because the horocyclic linking pairing `pair_cycles(a, b)` vanishes IDENTICALLY on all
+      2-term S-relations `e_y + e_{y S}` and all 3-term U-relations `e_y + e_{y U} + e_{y U^2}`
+      (by exact 3-vertex triangle telescoping `(b[y]-b[yU]) + (b[yU]-b[yU^2]) + (b[yU^2]-b[y]) = 0`),
+      evaluating `pair_cycles` directly on the sparse `dim_m2` free-variable representatives of
+      each homology basis vector gives the 100% EXACT integral intersection matrix J (`|det(J)| = 1`)
+      in O(g^2 * dim_m2) operations without any `hnf_with_transform`!
+    """
+
+    def __init__(self, N: int) -> None:
+        from fractions import Fraction
+
+        self.N = N
+        units = [u for u in range(1, N) if math.gcd(u, N) == 1]
+        divs = [g for g in range(1, N) if N % g == 0]
+
+        syms: list[tuple[int, int]] = [(0, 1)]
+        lift_inv: dict[int, list[int]] = {}
+        div_d_to_sym: dict[int, list[int]] = {}
+        for g in divs:
+            m_div = N // g
+            lu = [0] * m_div
+            stab = [u for u in units if u % m_div == 1]
+            for u in units:
+                _, inv_m, _ = ext_gcd(u % m_div, m_div)
+                c1 = inv_m % m_div
+                if lu[c1] == 0:
+                    lu[c1] = u
+            lift_inv[g] = lu
+            d_map = [-1] * N
+            for d in range(N):
+                if d_map[d] != -1:
+                    continue
+                if math.gcd(g, d) != 1 and math.gcd(math.gcd(g, d), N) != 1:
+                    continue
+                orb_d = [(v * d) % N for v in stab]
+                rep_d = min(orb_d)
+                sid = len(syms)
+                syms.append((g, rep_d))
+                for od in orb_d:
+                    d_map[od] = sid
+            div_d_to_sym[g] = d_map
+
+        self.syms = syms
+        self.lift_inv = lift_inv
+        self.div_d_to_sym = div_d_to_sym
+        self.num_syms = len(syms)
+        m = self.num_syms
+
+        # Precompute S, T, Star maps on P^1(Z/NZ):
+        self.s_map = [self.sym_of(d, -c) for c, d in syms]
+        self.t_map = [self.sym_of(c, c + d) for c, d in syms]
+        self.star_map = [self.sym_of(-c, d) for c, d in syms]
+
+        # Decompose P^1(Z/NZ) into cyclic <T>-orbits (one per cusp of X_0(N)):
+        vis = [False] * m
+        t_orbits: list[list[int]] = []
+        for i in range(m):
+            if not vis[i]:
+                orb: list[int] = []
+                cur = i
+                while not vis[cur]:
+                    vis[cur] = True
+                    orb.append(cur)
+                    cur = self.t_map[cur]
+                t_orbits.append(orb)
+        self.t_orbits = t_orbits
+        self.num_cusps = len(t_orbits)
+
+        cusp_ids: dict[int, int] = {}
+        bounds: list[tuple[int, int]] = []
+        for c, d in syms:
+            C, D = lift_coprime_pair(c, d, N)
+            g0, x0, y0 = ext_gcd(D, C)
+            assert g0 == 1
+            A_sl, B_sl = x0, -y0
+            k_inf = self._cusp_rep(A_sl, C)
+            k_zero = self._cusp_rep(B_sl, D)
+            c_inf = cusp_ids.setdefault(k_inf, len(cusp_ids))
+            c_zero = cusp_ids.setdefault(k_zero, len(cusp_ids))
+            bounds.append((c_inf, c_zero))
+        assert len(cusp_ids) == self.num_cusps
+
+        # Step 1: Signed Union-Find ONLY on 2-term S-relations [x S] = -[x] (NO star quotient!)
+        parent = list(range(m))
+        sign = [1] * m
+        forced_zero = [False] * m
+
+        def find(x: int) -> tuple[int, int]:
+            if parent[x] == x:
+                return x, 1
+            r_root, s_val = find(parent[x])
+            parent[x] = r_root
+            sign[x] *= s_val
+            return parent[x], sign[x]
+
+        def unite(x: int, y: int, rel_sign: int) -> None:
+            rx, sx = find(x)
+            ry, sy = find(y)
+            if rx == ry:
+                if sx != rel_sign * sy:
+                    forced_zero[rx] = True
+                return
+            parent[rx] = ry
+            sign[rx] = sx * rel_sign * sy
+            if forced_zero[rx]:
+                forced_zero[ry] = True
+
+        for i in range(m):
+            unite(i, self.s_map[i], -1)
+
+        root_to_var: dict[int, int] = {}
+        sym_var = [-1] * m
+        sym_sgn = [0] * m
+        for i in range(m):
+            r_root, s_val = find(i)
+            if not forced_zero[r_root]:
+                v = root_to_var.setdefault(r_root, len(root_to_var))
+                sym_var[i] = v
+                sym_sgn[i] = s_val
+
+        nv = len(root_to_var)
+        rel_set: set[tuple[tuple[int, int], ...]] = set()
+        for i, (c, d) in enumerate(syms):
+            i1 = self.sym_of(c + d, -c)
+            i2 = self.sym_of(d, -c - d)
+            acc: dict[int, int] = {}
+            for idx in (i, i1, i2):
+                v = sym_var[idx]
+                if v != -1:
+                    acc[v] = acc.get(v, 0) + sym_sgn[idx]
+            row_sp = tuple(sorted((k, val) for k, val in acc.items() if val != 0))
+            if row_sp:
+                g_row = 0
+                for _, val in row_sp:
+                    g_row = math.gcd(g_row, abs(val))
+                if row_sp[0][1] < 0:
+                    g_row = -g_row
+                rel_set.add(tuple((k, val // g_row) for k, val in row_sp))
+
+        A_rel = [[Fraction(0)] * nv for _ in range(len(rel_set))]
+        for r_idx, row_sp in enumerate(sorted(rel_set)):
+            for col, val in row_sp:
+                A_rel[r_idx][col] = Fraction(val)
+
+        pivots: list[int] = []
+        r = 0
+        rows = len(A_rel)
+        for col in range(nv):
+            piv = next((i for i in range(r, rows) if A_rel[i][col] != 0), None)
+            if piv is None:
+                continue
+            A_rel[r], A_rel[piv] = A_rel[piv], A_rel[r]
+            pv = A_rel[r][col]
+            if pv != 1:
+                for k in range(col, nv):
+                    if A_rel[r][k] != 0:
+                        A_rel[r][k] /= pv
+            nz_r = [(k, A_rel[r][k]) for k in range(col, nv) if A_rel[r][k] != 0]
+            for i in range(rows):
+                if i != r and A_rel[i][col] != 0:
+                    f = A_rel[i][col]
+                    row_i = A_rel[i]
+                    for k, vr in nz_r:
+                        row_i[k] -= f * vr
+            pivots.append(col)
+            r += 1
+
+        piv_map = {col: idx for idx, col in enumerate(pivots)}
+        free_vars = [c for c in range(nv) if c not in piv_map]
+        dim_m2 = len(free_vars)
+        free_pos = {fv: idx for idx, fv in enumerate(free_vars)}
+
+        var_proj: list[list[Fraction]] = []
+        for v in range(nv):
+            if v in piv_map:
+                r_idx = piv_map[v]
+                var_proj.append([-A_rel[r_idx][fv] for fv in free_vars])
+            else:
+                vec = [Fraction(0)] * dim_m2
+                vec[free_pos[v]] = Fraction(1)
+                var_proj.append(vec)
+
+        d_lcm = 1
+        for vec in var_proj:
+            for x in vec:
+                d_lcm = (d_lcm * x.denominator) // math.gcd(d_lcm, x.denominator)
+
+        int_gens = [[int(x * d_lcm) for x in vec] for vec in var_proj]
+        if d_lcm == 1:
+            lat_basis = [[1 if j == i else 0 for j in range(dim_m2)] for i in range(dim_m2)]
+        else:
+            lat_basis = hnf_row_basis(int_gens, dim_m2, mod_bound=d_lcm)
+        assert len(lat_basis) == dim_m2
+
+        sym_in_m2z: list[list[int]] = []
+        for i in range(m):
+            v = sym_var[i]
+            if v == -1:
+                sym_in_m2z.append([0] * dim_m2)
+            else:
+                target = [sym_sgn[i] * x for x in int_gens[v]]
+                sym_in_m2z.append(solve_upper_triangular_exact(lat_basis, target))
+
+        var_to_rep_sym: dict[int, tuple[int, int]] = {}
+        for i in range(m):
+            v = sym_var[i]
+            if v != -1 and v not in var_to_rep_sym:
+                var_to_rep_sym[v] = (i, sym_sgn[i])
+
+        free_bound: list[list[Fraction]] = []
+        for fv in free_vars:
+            sym_idx, sgn = var_to_rep_sym[fv]
+            c1, c0 = bounds[sym_idx]
+            bvec = [Fraction(0)] * self.num_cusps
+            bvec[c1] += sgn
+            bvec[c0] -= sgn
+            free_bound.append(bvec)
+
+        B_mat = [[0] * dim_m2 for _ in range(self.num_cusps)]
+        for k in range(dim_m2):
+            for c_idx in range(self.num_cusps):
+                val = sum(Fraction(lat_basis[k][j], d_lcm) * free_bound[j][c_idx] for j in range(dim_m2))
+                assert val.denominator == 1
+                B_mat[c_idx][k] = int(val)
+
+        self.h1_basis_in_m2 = saturated_int_kernel(B_mat, dim_m2)
+        self.rank_h1 = len(self.h1_basis_in_m2)
+        self.sym_in_m2z = sym_in_m2z
+        self.dim_m2 = dim_m2
+        self.lat_basis = lat_basis
+        self.d_lcm = d_lcm
+        self.free_var_reps = [var_to_rep_sym[fv] for fv in free_vars]
+        self._h1_solver = SaturatedSubspaceSolver(self.h1_basis_in_m2)
+
+        sp_coeffs: list[list[tuple[int, int]]] = []
+        cycle_vecs: list[list[int]] = []
+        for hk in self.h1_basis_in_m2:
+            nz_hk = [(k, hk[k]) for k in range(dim_m2) if hk[k] != 0]
+            row_sp: list[tuple[int, int]] = []
+            cvec = [0] * m
+            for j in range(dim_m2):
+                cj = sum(v * lat_basis[k][j] for k, v in nz_hk)
+                if cj != 0:
+                    row_sp.append((j, cj))
+                    sid, sgn = self.free_var_reps[j]
+                    cvec[sid] += sgn * cj
+            sp_coeffs.append(row_sp)
+            cycle_vecs.append(cvec)
+        self._h1_sp_coeffs = sp_coeffs
+        self._scaled_cycle_vecs = cycle_vecs
+
+        self.J = self._build_intersection_matrix()
+        self.star_mat = self._build_star_matrix()
+
+    def sym_of(self, c: int, d: int) -> int:
+        N = self.N
+        cm = c % N
+        if cm == 0:
+            return 0
+        g = math.gcd(cm, N)
+        u = self.lift_inv[g][cm // g]
+        return self.div_d_to_sym[g][(u * (d % N)) % N]
+
+    def _cusp_rep(self, a: int, c: int) -> int:
+        N = self.N
+        g0, x, _ = ext_gcd(a, c)
+        assert g0 == 1
+        d = x % N
+        cc = c % N
+        best = self.sym_of(cc, d)
+        cur_d = (d + cc) % N
+        while cur_d != d:
+            s = self.sym_of(cc, cur_d)
+            if s < best:
+                best = s
+            cur_d = (cur_d + cc) % N
+        return best
+
+    def _pair_scaled_cycles(self, a_scaled: list[int], b_scaled: list[int]) -> int:
+        """
+        Exact horocyclic cusp-disk <T>-orbit linking number <a, b>_top on X_0(N).
+        """
+        s_map = self.s_map
+        tot = 0
+        for orb in self.t_orbits:
+            has_nz = False
+            for x in orb:
+                if a_scaled[x] != a_scaled[s_map[x]]:
+                    has_nz = True
+                    break
+            if not has_nz:
+                continue
+            pref = 0
+            for x in orb:
+                ak = a_scaled[x] - a_scaled[s_map[x]]
+                bs = b_scaled[s_map[x]]
+                if bs and pref:
+                    tot -= bs * pref
+                pref += ak
+                bx = b_scaled[x]
+                if bx and pref:
+                    tot += bx * pref
+            assert pref == 0, f"Non-closed cycle boundary flux {pref} at N={self.N}!"
+        denom = self.d_lcm * self.d_lcm
+        assert tot % denom == 0
+        return tot // denom
+
+    def _build_intersection_matrix(self) -> list[list[int]]:
+        rk = self.rank_h1
+        J = [[0] * rk for _ in range(rk)]
+        vecs = self._scaled_cycle_vecs
+        for i in range(rk):
+            vi = vecs[i]
+            for j in range(i + 1, rk):
+                val = self._pair_scaled_cycles(vi, vecs[j])
+                J[i][j] = val
+                J[j][i] = -val
+        return J
+
+    def _build_star_matrix(self) -> list[list[int]]:
+        d = self.dim_m2
+        dlcm = self.d_lcm
+        star_free = [
+            self.sym_in_m2z[self.star_map[sid]] if sgn == 1
+            else [-x for x in self.sym_in_m2z[self.star_map[sid]]]
+            for sid, sgn in self.free_var_reps
+        ]
+        rows: list[list[int]] = []
+        for row_sp in self._h1_sp_coeffs:
+            img_scaled = [0] * d
+            for j, cj in row_sp:
+                sf = star_free[j]
+                for t in range(d):
+                    img_scaled[t] += cj * sf[t]
+            img_m2 = img_scaled if dlcm == 1 else [x // dlcm for x in img_scaled]
+            rows.append(self._h1_solver.solve_exact(img_m2))
+        return rows
+
+    def heilbronn_matrices(self, p: int) -> list[tuple[int, int, int, int]]:
+        mats: list[tuple[int, int, int, int]] = []
+        for a in range(1, p + 1):
+            for b in range(a):
+                if b == 0:
+                    if p % a == 0:
+                        d = p // a
+                        for c in range(d):
+                            mats.append((a, 0, c, d))
+                else:
+                    c_max = (p - 1) // (a - b)
+                    for c in range(c_max + 1):
+                        num = p + b * c
+                        if num % a == 0:
+                            d = num // a
+                            if d > c:
+                                mats.append((a, b, c, d))
+        return mats
+
+    def hecke_matrix_on_h1(self, p: int) -> list[list[int]]:
+        assert self.N % p != 0
+        mats = self.heilbronn_matrices(p)
+        d = self.dim_m2
+        dlcm = self.d_lcm
+        tp_free: list[list[int]] = []
+        for sym_idx, sgn in self.free_var_reps:
+            c, dv = self.syms[sym_idx]
+            acc = [0] * d
+            for a, b, mc, md in mats:
+                sid = self.sym_of(c * a + dv * mc, c * b + dv * md)
+                svec = self.sym_in_m2z[sid]
+                if sgn == 1:
+                    for t in range(d):
+                        acc[t] += svec[t]
+                else:
+                    for t in range(d):
+                        acc[t] -= svec[t]
+            tp_free.append(acc)
+
+        T_rows: list[list[int]] = []
+        for row_sp in self._h1_sp_coeffs:
+            img_scaled = [0] * d
+            for j, cj in row_sp:
+                tf = tp_free[j]
+                for t in range(d):
+                    img_scaled[t] += cj * tf[t]
+            img_m2 = img_scaled if dlcm == 1 else [x // dlcm for x in img_scaled]
+            T_rows.append(self._h1_solver.solve_exact(img_m2))
+        return T_rows
+
+
+def extract_optimal_modular_degree(
+    fsp: FullManinHomologySpace,
+    g_primes: list[int],
+    tp_cache: dict[int, list[list[int]]],
+    aps: dict[int, int],
+) -> tuple[int, int, int, int]:
+    """
+    Extracts exact optimal modular degree deg(phi : X_0(N) -> E_opt) = |<e_1, e_2>_top|,
+    real component count c_infty(E_opt) in {1, 2}, |<v^+, v^->_top|, and -1 congruence index r^-(E).
+    """
+    rk = fsp.rank_h1
+    right_rows: list[list[int]] = []
+    for p in g_primes:
+        Tp = tp_cache[p]
+        ap = aps[p]
+        for j in range(rk):
+            right_rows.append([Tp[k][j] - (ap if k == j else 0) for k in range(rk)])
+
+    null_2d, piv_rows = mod_prime_pivot_rows(right_rows, rk)
+    assert null_2d == 2, f"Expected 2D newform homology eigenspace at N={fsp.N}, got {null_2d}"
+    Lf_basis = saturated_int_kernel(piv_rows, rk)
+    if len(Lf_basis) != 2:
+        Lf_basis = saturated_int_kernel(right_rows, rk)
+    assert len(Lf_basis) == 2
+    e1, e2 = Lf_basis[0], Lf_basis[1]
+    for row in right_rows:
+        assert sum(row[c] * e1[c] for c in range(rk)) == 0
+        assert sum(row[c] * e2[c] for c in range(rk)) == 0
+
+    J = fsp.J
+    je2 = [sum(J[i][j] * e2[j] for j in range(rk)) for i in range(rk)]
+    deg_opt = abs(sum(e1[i] * je2[i] for i in range(rk)))
+    assert deg_opt > 0
+
+    S = fsp.star_mat
+    se1 = [sum(S[k][j] * e1[k] for k in range(rk)) for j in range(rk)]
+    se2 = [sum(S[k][j] * e2[k] for k in range(rk)) for j in range(rk)]
+    lf_solver = SaturatedSubspaceSolver(Lf_basis)
+    s_on_lf = [lf_solver.solve_exact(se1), lf_solver.solve_exact(se2)]
+    plus_mat = [[s_on_lf[k][j] - (1 if k == j else 0) for k in range(2)] for j in range(2)]
+    minus_mat = [[s_on_lf[k][j] + (1 if k == j else 0) for k in range(2)] for j in range(2)]
+    vp_ab = rank1_primitive_int_kernel(plus_mat, 2)
+    vm_ab = rank1_primitive_int_kernel(minus_mat, 2)
+    assert vp_ab is not None and vm_ab is not None
+
+    i_inf = abs(vp_ab[0] * vm_ab[1] - vp_ab[1] * vm_ab[0])
+    assert i_inf in (1, 2), f"Unexpected real period index i_inf={i_inf} at N={fsp.N}"
+    c_inf = 2 // i_inf
+
+    vp = [vp_ab[0] * e1[c] + vp_ab[1] * e2[c] for c in range(rk)]
+    vm = [vm_ab[0] * e1[c] + vm_ab[1] * e2[c] for c in range(rk)]
+    jvm = [sum(J[i][j] * vm[j] for j in range(rk)) for i in range(rk)]
+    pair_pm = abs(sum(vp[i] * jvm[i] for i in range(rk)))
+    assert pair_pm == i_inf * deg_opt
+
+    # Exact -1 Hecke congruence index r^-(E) on H_1^-(X_0(N), Z) = ker_Z(Star^T + I)
+    # via Poincare-dual linear functional phi(u) = (J v^+) . u:
+    star_minus_rows = [[S[k][j] + (1 if k == j else 0) for k in range(rk)] for j in range(rk)]
+    h1_minus_basis = saturated_int_kernel(star_minus_rows, rk)
+    assert len(h1_minus_basis) == rk // 2
+    jvp = [sum(J[i][j] * vp[j] for j in range(rk)) for i in range(rk)]
+    g_minus = 0
+    for bvec in h1_minus_basis:
+        val_b = abs(sum(jvp[i] * bvec[i] for i in range(rk)))
+        g_minus = math.gcd(g_minus, val_b)
+    assert g_minus > 0 and pair_pm % g_minus == 0
+    r_minus = pair_pm // g_minus
+    return deg_opt, c_inf, pair_pm, r_minus
+
+
 def main() -> int:
     print("=== Stage 1: Exact Manin Modular Symbol Homology H_1(X_0(N), Z)^+ Genus Verification ===")
     test_levels = [24, 30, 48, 60, 72, 96, 120, 144, 192, 210, 240, 288, 420, 480, 576, 840, 960]
@@ -1289,6 +1764,7 @@ def main() -> int:
     ]
     good_pool = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
     hecke_caches: dict[int, tuple[list[int], dict[int, list[list[int]]]]] = {}
+    min_level_targets: list[tuple[int, int, int, int, int, int, int]] = []
 
     for n, x, bn, cn, cand_levels, twists in brown_twist_campaigns:
         print(f"  --- Brown Solution (n = {n}, x = {x}, b_n = {bn}, c_n = {cn}) ---")
@@ -1316,13 +1792,59 @@ def main() -> int:
         assert sol_matches, f"Expected exact modular symbol newform matches for Brown solution n={n}!"
         min_N = min(m[0] for m in sol_matches)
         min_twists = [(m[1], m[2]) for m in sol_matches if m[0] == min_N]
+        for d_tw, r_plus in min_twists:
+            min_level_targets.append((n, x, bn, cn, min_N, d_tw, r_plus))
         print(
             f"    ==> Global Minimal Conductor in Twist Family: N_min = {min_N} (g = {spaces[min_N].genus}), "
             f"attained at (d, r^+) in {min_twists}"
         )
 
     print("\n  [PASS] All minimal quadratic twists & exact pure 2-power Hecke congruence indices certified!")
-    print("\nALL 3 EXACT BROWN MODULAR SYMBOL & MINIMAL TWIST STAGES PASSED.")
+
+    print("\n=== Stage 4: Full 2g-Dim Integral Homology H_1(X_0(N), Z), Unimodular Pairing & Exact Optimal Modular Degrees ===")
+    full_spaces: dict[int, tuple[FullManinHomologySpace, list[int], dict[int, list[list[int]]]]] = {}
+    for N_min in sorted({t[4] for t in min_level_targets}):
+        fsp = FullManinHomologySpace(N_min)
+        g_exp = genus_x0_formula(N_min)
+        assert fsp.rank_h1 == 2 * g_exp, f"Expected rank 2g={2*g_exp} at N={N_min}, got {fsp.rank_h1}"
+        det_j = abs_det_int(fsp.J)
+        assert det_j == 1, f"Intersection matrix J not unimodular at N={N_min}: |det(J)| = {det_j}"
+        gp = [p for p in good_pool if N_min % p != 0][:8]
+        tc_full: dict[int, list[list[int]]] = {}
+        rk = fsp.rank_h1
+        j_rows_sp = [[(c, fsp.J[r_i][c]) for c in range(rk) if fsp.J[r_i][c] != 0] for r_i in range(rk)]
+        j_cols_sp = [[(r_i, fsp.J[r_i][c]) for r_i in range(rk) if fsp.J[r_i][c] != 0] for c in range(rk)]
+        for p in gp:
+            Tp = fsp.hecke_matrix_on_h1(p)
+            tp_rows_sp = [[(c, Tp[r_i][c]) for c in range(rk) if Tp[r_i][c] != 0] for r_i in range(rk)]
+            for i in range(rk):
+                t_sp_i = tp_rows_sp[i]
+                j_sp_i = j_rows_sp[i]
+                for j in range(rk):
+                    lhs = sum(tv * fsp.J[k][j] for k, tv in t_sp_i)
+                    rhs = sum(jv * Tp[j][k] for k, jv in j_sp_i)
+                    assert lhs == rhs, f"T_{p} not self-adjoint wrt J at N={N_min} ({i},{j}): {lhs} != {rhs}"
+            tc_full[p] = Tp
+        full_spaces[N_min] = (fsp, gp, tc_full)
+        print(
+            f"  [UNIMODULAR] Level N_min = {N_min:3d}: rank H_1(X_0({N_min}), Z) = {rk:3d} (2g = {2*g_exp:3d}), "
+            f"skew-symmetric |det(J)| = {det_j}, T_p * J = J * T_p^T across all 8 good primes!"
+        )
+
+    for n, x, bn, cn, N_min, d_tw, r_plus in min_level_targets:
+        fsp, gp, tc_full = full_spaces[N_min]
+        aps = {p: ap_twisted_frey(bn, cn, d_tw, p) for p in gp}
+        deg_opt, c_inf, pair_pm, r_minus = extract_optimal_modular_degree(fsp, gp, tc_full, aps)
+        print(
+            f"  [MODULAR DEGREE] (n={n}, x={x:2d}, d={d_tw:+2d}, N_min={N_min:3d}): "
+            f"deg(phi_opt) = {deg_opt:3d} ({factor_str(deg_opt)}), c_infty(E_opt) = {c_inf}, "
+            f"|<v^+, v^->_top| = {pair_pm:3d}, r^+(E) = {r_plus:3d}, r^-(E) = {r_minus:3d}"
+        )
+        assert (deg_opt & (deg_opt - 1)) == 0, f"Unexpected odd prime dividing deg_opt={deg_opt}!"
+        assert deg_opt <= pair_pm <= 2 * deg_opt
+
+    print("  [PASS] Exact unimodular intersection pairing & optimal modular degrees certified across N_min in {96, 480, 840}!")
+    print("\nALL 4 EXACT BROWN MODULAR SYMBOL, MINIMAL TWIST & OPTIMAL MODULAR DEGREE STAGES PASSED.")
     return 0
 
 
