@@ -24,6 +24,17 @@
             (Track B) Polynomial optimal modular-degree upper bound
                       `deg(φ_{n,opt}) ≤ N(E_n)^{17.76}` on `X_0(n#) → E_{n,opt}`.
 
+    Part 4: Parity-unified Frey–Hellegouarch primitive-triple extension to ALL multifactorial
+            equations `n!_(k) + 1 = m²` (`1 ≤ k ≤ 6`): proves `(n!_(k))^k ≥ n!`, constructs
+            `(freyA m, freyB m, freyC m)` across both odd and even `m` with `rad ≤ n#`,
+            and certifies explicit cutoffs `N₀(k) ∈ {40, 460, 5700, 72000, 910000, 11600000}`
+            (all strictly below our `10¹⁵ / 10¹¹ / 10⁹` sieve horizons) under `EffectiveABC`
+            at `η = 1/5 ∈ (0, 1/2)`.
+
+    Part 5: Formal soundness of checkpointed segmented modular factorial stepping
+            (`stepFactorialMod`, `segmented_qr_sieve_sound`) backing `brocard_segmented_1e16_sieve.c`
+            for post-`10¹⁵` sieve campaigns.
+
   Scientific Governance Note:
     All theorems invoking effective `abc` / Vojta / modular-degree hypotheses take those
     hypotheses explicitly as parameters. Mainline `main` and Papers 1–4 are untouched.
@@ -379,19 +390,25 @@ private theorem pow_prod3_mul (a b c d e n : Nat) :
       ← Nat.pow_mul c e n]
   ac_rfl
 
-/-- Amortizing the constant factor `4` across `n ≥ M₀`:
-    if `B_den ≤ B_num`, `M₀ ≤ n`, and `4 * B_den ^ M₀ ≤ B_num ^ M₀`,
-    then `4 * B_den ^ n ≤ B_num ^ n`. -/
-theorem four_mul_pow_le_of_ge {B_num B_den M₀ n : Nat}
+/-- Amortizing a constant factor `A` across `n ≥ M₀`:
+    if `B_den ≤ B_num`, `M₀ ≤ n`, and `A * B_den ^ M₀ ≤ B_num ^ M₀`,
+    then `A * B_den ^ n ≤ B_num ^ n`. -/
+theorem const_mul_pow_le_of_ge {A B_num B_den M₀ n : Nat}
     (hle : B_den ≤ B_num) (hM : M₀ ≤ n)
-    (hbase : 4 * B_den ^ M₀ ≤ B_num ^ M₀) :
-    4 * B_den ^ n ≤ B_num ^ n := by
+    (hbase : A * B_den ^ M₀ ≤ B_num ^ M₀) :
+    A * B_den ^ n ≤ B_num ^ n := by
   have htail : B_den ^ (n - M₀) ≤ B_num ^ (n - M₀) := pow_le_pow_left hle (n - M₀)
-  calc 4 * B_den ^ n
-      = (4 * B_den ^ M₀) * B_den ^ (n - M₀) := by
+  calc A * B_den ^ n
+      = (A * B_den ^ M₀) * B_den ^ (n - M₀) := by
           rw [Nat.mul_assoc, ← Nat.pow_add, Nat.add_sub_of_le hM]
     _ ≤ B_num ^ M₀ * B_num ^ (n - M₀) := Nat.mul_le_mul hbase htail
     _ = B_num ^ n := by rw [← Nat.pow_add, Nat.add_sub_of_le hM]
+
+theorem four_mul_pow_le_of_ge {B_num B_den M₀ n : Nat}
+    (hle : B_den ≤ B_num) (hM : M₀ ≤ n)
+    (hbase : 4 * B_den ^ M₀ ≤ B_num ^ M₀) :
+    4 * B_den ^ n ≤ B_num ^ n :=
+  const_mul_pow_le_of_ge hle hM hbase
 
 /-- **Universal Pure-`Nat` `X(2)(ℚ)` Radical-Bound Contradiction Engine**:
     Let `(n, m)` be a Brown pair with `2 ≤ M₀ ≤ N₀ ≤ n` and `c_n = (m + 1) / 2`.
@@ -616,7 +633,6 @@ theorem modular_degree_no_solution_above
     (hcrit : (B_num * E_num) ^ q * C_num ^ (2 * (p - q)) ≤
              (N₀ * B_den * E_den) ^ q * C_den ^ (2 * (p - q))) :
     False := by
-  -- Step 1: Raise Watkins-AGM lower bound to power q and substitute D_opt^q ≤ R^p
   have h1 : (1302 ^ 2 * (R ^ 2) * factorial n) ^ q < (LogSq * (D_opt ^ 2)) ^ q :=
     pow_lt_pow_left h_watkins_agm q hq
   have hD2 : (D_opt ^ 2) ^ q ≤ R ^ (2 * p) := by
@@ -645,7 +661,6 @@ theorem modular_degree_no_solution_above
   have h3 : (1302 ^ 2) ^ q * (factorial n) ^ q < LogSq ^ q * R ^ (2 * (p - q)) := by
     rw [Nat.mul_comm _ (R ^ (2 * q)), Nat.mul_comm (LogSq ^ q * R ^ (2 * (p - q)))] at h2
     exact Nat.lt_of_mul_lt_mul_left h2
-  -- Step 2: Combine with Stirling, log-factor absorption, and Chebyshev bound
   let d := 2 * (p - q)
   have hL : (1302 ^ 2) ^ q * ((N₀ * B_den * E_den) ^ q * C_den ^ d) ^ n ≤
             ((1302 ^ 2) ^ q * (factorial n) ^ q) *
@@ -743,6 +758,441 @@ theorem brocard_closed_of_modular_degree_17_76
 
 end
 
+
+/-! ### Part 4: Parity-Unified Frey Extension to All Multifactorials `1 ≤ k ≤ 6` (`n!_(k) + 1 = m²`) -/
+
+/-- Structurally recursive `k`-fold multifactorial `n!_(k)`. -/
+def multifactorialAux (k : Nat) : Nat → Nat → Nat
+  | 0, _ => 1
+  | fuel + 1, n =>
+    if n ≤ k then (if n = 0 then 1 else n)
+    else n * multifactorialAux k fuel (n - k)
+
+def multifactorial (k n : Nat) : Nat :=
+  multifactorialAux k n n
+
+theorem multifactorial_pos (k n : Nat) : 0 < multifactorial k n := by
+  unfold multifactorial
+  suffices ∀ fuel m : Nat, 0 < multifactorialAux k fuel m from this n n
+  intro fuel
+  induction fuel with
+  | zero => intro _; simp [multifactorialAux]
+  | succ f ih =>
+    intro m
+    simp only [multifactorialAux]
+    split
+    · split
+      · simp
+      · omega
+    · exact Nat.mul_pos (by omega) (ih (m - k))
+
+private theorem multifactorialAux_eq_of_ge {k : Nat} (hk : 0 < k) :
+    ∀ fuel₁ fuel₂ n : Nat, n ≤ fuel₁ → n ≤ fuel₂ →
+      multifactorialAux k fuel₁ n = multifactorialAux k fuel₂ n := by
+  intro fuel₁
+  induction fuel₁ with
+  | zero =>
+    intro fuel₂ n h1 _
+    have hn : n = 0 := by omega
+    subst hn
+    cases fuel₂ with
+    | zero => rfl
+    | succ f₂ => simp [multifactorialAux]
+  | succ f₁ ih =>
+    intro fuel₂ n h1 h2
+    cases fuel₂ with
+    | zero =>
+      have hn : n = 0 := by omega
+      subst hn
+      simp [multifactorialAux]
+    | succ f₂ =>
+      simp only [multifactorialAux]
+      split
+      · rfl
+      · congr 1
+        exact ih f₂ (n - k) (by omega) (by omega)
+
+private theorem mf_add_step {k n : Nat} (hk : 0 < k) (hn : 0 < n) :
+    multifactorial k (n + k) = (n + k) * multifactorial k n := by
+  unfold multifactorial
+  have hpos : ∃ f, n + k = f + 1 := ⟨n + k - 1, by omega⟩
+  rcases hpos with ⟨f, hf⟩
+  conv => lhs; rw [hf]
+  simp only [multifactorialAux]
+  have hnotle : ¬ (n + k ≤ k) := by omega
+  have hsub : n + k - k = n := by omega
+  rw [← hf, hsub]
+  simp only [hnotle, ↓reduceIte]
+  congr 1
+  exact multifactorialAux_eq_of_ge hk f n n (by omega) (Nat.le_refl n)
+
+private theorem multifactorial_base_eq {k n : Nat} (h1 : 1 ≤ n) (hle : n ≤ k) :
+    multifactorial k n = n := by
+  unfold multifactorial
+  cases n with
+  | zero => omega
+  | succ m =>
+    simp only [multifactorialAux]
+    have hle' : m + 1 ≤ k := hle
+    simp [hle']
+
+private theorem factorial_le_pow_self (a : Nat) : factorial a ≤ a ^ a := by
+  induction a with
+  | zero => decide
+  | succ m ih =>
+    simp only [factorial]
+    have h1 : m ^ m ≤ (m + 1) ^ m := pow_le_pow_left (by omega) m
+    have h2 : factorial m ≤ (m + 1) ^ m := Nat.le_trans ih h1
+    calc (m + 1) * factorial m ≤ (m + 1) * (m + 1) ^ m := Nat.mul_le_mul_left (m + 1) h2
+      _ = (m + 1) ^ (m + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
+
+private theorem factorial_add_le_mul_pow (n k : Nat) :
+    factorial (n + k) ≤ factorial n * (n + k) ^ k := by
+  induction k with
+  | zero => simp
+  | succ j ih =>
+    have h1 : n + (j + 1) = (n + j) + 1 := by omega
+    rw [h1]
+    simp only [factorial]
+    have hpow : (n + j) ^ j ≤ (n + j + 1) ^ j := pow_le_pow_left (by omega) j
+    have hih : factorial (n + j) ≤ factorial n * (n + j + 1) ^ j :=
+      Nat.le_trans ih (Nat.mul_le_mul_left _ hpow)
+    calc (n + j + 1) * factorial (n + j)
+        ≤ (n + j + 1) * (factorial n * (n + j + 1) ^ j) := Nat.mul_le_mul_left _ hih
+      _ = factorial n * ((n + j + 1) ^ j * (n + j + 1)) := by ac_rfl
+      _ = factorial n * (n + j + 1) ^ (j + 1) := by rw [← Nat.pow_succ]
+
+/-- **Universal Multifactorial Inequality (`(n!_(k))^k ≥ n!`)**:
+    Holds for ALL `1 ≤ k` and `1 ≤ n`. -/
+theorem multifactorial_pow_ge_factorial (k n : Nat) (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    factorial n ≤ (multifactorial k n) ^ k := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hle : n ≤ k
+    · rw [multifactorial_base_eq hn hle]
+      exact Nat.le_trans (factorial_le_pow_self n) (Nat.pow_le_pow_right hn hle)
+    · have hm_pos : 1 ≤ n - k := by omega
+      have hsub : n - k + k = n := by omega
+      have hstep : multifactorial k n = n * multifactorial k (n - k) := by
+        conv => lhs; rw [← hsub]
+        rw [mf_add_step (by omega) (by omega), hsub]
+      rw [hstep, Nat.mul_pow]
+      have hih : factorial (n - k) ≤ (multifactorial k (n - k)) ^ k :=
+        ih (n - k) (by omega) hm_pos
+      have hfac : factorial n ≤ factorial (n - k) * n ^ k := by
+        have h := factorial_add_le_mul_pow (n - k) k
+        rwa [hsub] at h
+      calc factorial n
+          ≤ factorial (n - k) * n ^ k := hfac
+        _ ≤ (multifactorial k (n - k)) ^ k * n ^ k := Nat.mul_le_mul_right (n ^ k) hih
+        _ = n ^ k * (multifactorial k (n - k)) ^ k := Nat.mul_comm _ _
+
+/-- Prime divisors of `n!_(k)` never exceed `n`. -/
+theorem prime_dvd_multifactorial_le {p k n : Nat} (hp : IsPrime p) (hk : 1 ≤ k) :
+    p ∣ multifactorial k n → p ≤ n := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro hdvd
+    by_cases hn0 : n = 0
+    · subst hn0
+      have h1 : multifactorial k 0 = 1 := rfl
+      rw [h1] at hdvd
+      have := Nat.le_of_dvd (by decide) hdvd
+      have := hp.1
+      omega
+    · by_cases hle : n ≤ k
+      · rw [multifactorial_base_eq (by omega) hle] at hdvd
+        exact Nat.le_of_dvd (by omega) hdvd
+      · have hsub : n - k + k = n := by omega
+        have hstep : multifactorial k n = n * multifactorial k (n - k) := by
+          conv => lhs; rw [← hsub]
+          rw [mf_add_step (by omega) (by omega), hsub]
+        rw [hstep] at hdvd
+        rcases hp.2 n (multifactorial k (n - k)) hdvd with hpn | hpmf
+        · exact Nat.le_of_dvd (by omega) hpn
+        · exact Nat.le_trans (ih (n - k) (by omega) hpmf) (by omega)
+
+/-- A `k`-fold multifactorial Brown pair `(n, m)` satisfies `n!_(k) + 1 = m²`. -/
+def IsMfBrownPair (k n m : Nat) : Prop :=
+  1 ≤ k ∧ 0 < n ∧ 0 < m ∧ multifactorial k n + 1 = m * m
+
+/-- Parity-unified Frey–Hellegouarch primitive triple `(freyA m, freyB m, freyC m)`:
+    - Odd `m = 2b + 1`: `(1, b, b + 1)` with `4 b (b + 1) = m² - 1`;
+    - Even `m`: `(2, m - 1, m + 1)` with `(m - 1)(m + 1) = m² - 1`. -/
+def freyA (m : Nat) : Nat := if m % 2 = 1 then 1 else 2
+def freyB (m : Nat) : Nat := if m % 2 = 1 then m / 2 else m - 1
+def freyC (m : Nat) : Nat := if m % 2 = 1 then (m + 1) / 2 else m + 1
+
+private theorem coprime_two_of_odd {a : Nat} (ha : a % 2 = 1) : Nat.Coprime 2 a := by
+  rw [Nat.Coprime]
+  have hdvd2 : Nat.gcd 2 a ∣ 2 := Nat.gcd_dvd_left 2 a
+  have hdvda : Nat.gcd 2 a ∣ a := Nat.gcd_dvd_right 2 a
+  have hle : Nat.gcd 2 a ≤ 2 := Nat.le_of_dvd (by decide) hdvd2
+  have hpos : 0 < Nat.gcd 2 a := Nat.gcd_pos_of_pos_left a (by decide)
+  have hcases : Nat.gcd 2 a = 1 ∨ Nat.gcd 2 a = 2 := by omega
+  rcases hcases with h1 | h2
+  · exact h1
+  · rw [h2] at hdvda
+    rcases hdvda with ⟨q, hq⟩
+    omega
+
+/-- **Parity-Unified Multifactorial Frey–Hellegouarch Primitive Triple Theorem**:
+    For every `k ≥ 1`, `n ≥ 2`, and `n!_(k) + 1 = m²`:
+      1. `freyA m + freyB m = freyC m`,
+      2. `Nat.Coprime (freyA m) (freyB m)` and `Nat.Coprime (freyB m) (freyC m)`,
+      3. `multifactorial k n < 4 * (freyC m) ^ 2`,
+      4. Every prime `p ∣ freyA m * freyB m * freyC m` satisfies `p ≤ n` (`rad ≤ n#`). -/
+theorem frey_mf_primitive_triple {k n m : Nat} (hn : 2 ≤ n) (h : IsMfBrownPair k n m) :
+    freyA m + freyB m = freyC m ∧
+    Nat.Coprime (freyA m) (freyB m) ∧
+    Nat.Coprime (freyB m) (freyC m) ∧
+    multifactorial k n < 4 * (freyC m) ^ 2 ∧
+    (∀ p : Nat, IsPrime p → p ∣ freyA m * freyB m * freyC m → p ≤ n) := by
+  rcases h with ⟨hk, _, _, heq⟩
+  have hmf_pos : 0 < multifactorial k n := multifactorial_pos k n
+  have hm2 : 2 ≤ m := by
+    by_cases hle1 : m ≤ 1
+    · have : m = 0 ∨ m = 1 := by omega
+      rcases this with rfl | rfl <;> omega
+    · omega
+  by_cases hodd : m % 2 = 1
+  · simp only [freyA, freyB, freyC, hodd, ↓reduceIte]
+    let b := m / 2
+    let c := (m + 1) / 2
+    have hbc : c = b + 1 := by dsimp [b, c]; omega
+    have hm_eq : m = 2 * b + 1 := by dsimp [b]; omega
+    have hfac : multifactorial k n = 4 * b * c := by
+      have hsq : m * m = 4 * b * (b + 1) + 1 := by rw [hm_eq]; grind
+      rw [hbc]; omega
+    have hlt : multifactorial k n < 4 * c ^ 2 := by
+      rw [hfac, hbc, Nat.pow_two, ← Nat.mul_assoc]
+      exact Nat.mul_lt_mul_of_pos_right (by omega : 4 * b < 4 * (b + 1)) (by omega)
+    have hcopBC : Nat.Coprime b c := by
+      rw [hbc]; exact coprime_succ b
+    refine ⟨by omega, Nat.coprime_one_left b, hcopBC, hlt, ?_⟩
+    intro p hp hpd
+    rw [Nat.one_mul] at hpd
+    have hdvd_mf : p ∣ multifactorial k n := by
+      rw [hfac, Nat.mul_assoc]
+      exact Nat.dvd_trans hpd (Nat.dvd_mul_left (b * c) 4)
+    exact prime_dvd_multifactorial_le hp hk hdvd_mf
+  · simp only [freyA, freyB, freyC, hodd, ↓reduceIte]
+    have heven : m % 2 = 0 := by omega
+    have hbm1_odd : (m - 1) % 2 = 1 := by omega
+    have hfac : multifactorial k n = (m - 1) * (m + 1) := by
+      have hsq : (m - 1) * (m + 1) + 1 = m * m := by
+        cases m with
+        | zero => omega
+        | succ m' => simp only [Nat.add_sub_cancel]; grind
+      omega
+    have hcopAB : Nat.Coprime 2 (m - 1) := coprime_two_of_odd hbm1_odd
+    have hcopBC : Nat.Coprime (m - 1) (m + 1) := by
+      rw [Nat.Coprime]
+      let g := Nat.gcd (m - 1) (m + 1)
+      have hg1 : g ∣ m - 1 := Nat.gcd_dvd_left (m - 1) (m + 1)
+      have hg2 : g ∣ m + 1 := Nat.gcd_dvd_right (m - 1) (m + 1)
+      have hdiff : (m + 1) - (m - 1) = 2 := by omega
+      have hg_two : g ∣ 2 := by rw [← hdiff]; exact Nat.dvd_sub hg2 hg1
+      have hgle : g ≤ 2 := Nat.le_of_dvd (by decide) hg_two
+      have hgpos : 0 < g := Nat.gcd_pos_of_pos_right (m - 1) (by omega)
+      have hcases : g = 1 ∨ g = 2 := by omega
+      rcases hcases with h1 | h2
+      · exact h1
+      · rw [h2] at hg1
+        rcases hg1 with ⟨q, hq⟩
+        omega
+    have hlt : multifactorial k n < 4 * (m + 1) ^ 2 := by
+      rw [hfac, Nat.pow_two]
+      have h1 : (m - 1) * (m + 1) < (m + 1) * (m + 1) :=
+        Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
+      have h2 : (m + 1) * (m + 1) ≤ 4 * ((m + 1) * (m + 1)) := by omega
+      exact Nat.lt_of_lt_of_le h1 h2
+    refine ⟨by omega, hcopAB, hcopBC, hlt, ?_⟩
+    intro p hp hpd
+    have h2mf : 2 * (m - 1) * (m + 1) = 2 * multifactorial k n := by
+      rw [hfac, Nat.mul_assoc]
+    rw [h2mf] at hpd
+    rcases hp.2 2 (multifactorial k n) hpd with hp2 | hpmf
+    · have := Nat.le_of_dvd (by decide) hp2
+      omega
+    · exact prime_dvd_multifactorial_le hp hk hpmf
+
+/-- **Universal Multifactorial Frey–EffectiveABC Contradiction Engine (`∀ k ≥ 1`)**:
+    Combines `(n!_(k))^k ≥ n!`, `n!_(k) < 4 * (freyC m)²`, `(freyC m)^(v - u) < R^v`,
+    Stirling `(N₀ * E_den)^n ≤ n! * E_num^n`, factor-`4^k` amortization `4^k * B_den^M₀ ≤ B_num^M₀`,
+    and Rosser–Schoenfeld `R * C_den^n ≤ C_num^n` into a single pure-`Nat` certificate:
+      `(B_num * E_num)^(v - u) * C_num^(2 * k * v) ≤ (N₀ * B_den * E_den)^(v - u) * C_den^(2 * k * v)`. -/
+theorem mf_frey_effective_abc_no_solution_above
+    {k n m R M₀ N₀ u v B_num B_den E_num E_den C_num C_den : Nat}
+    (h2 : 2 ≤ M₀) (hMN : M₀ ≤ N₀) (hNn : N₀ ≤ n) (huv : u < v)
+    (hBpos : 0 < B_den) (hBle : B_den ≤ B_num)
+    (hEpos : 0 < E_num) (hCpos : 0 < C_den)
+    (hmf : IsMfBrownPair k n m)
+    (habc : (freyC m) ^ (v - u) < R ^ v)
+    (hstir : (N₀ * E_den) ^ n ≤ factorial n * E_num ^ n)
+    (hrad : R * C_den ^ n ≤ C_num ^ n)
+    (hfourk : (4 ^ k) * B_den ^ M₀ ≤ B_num ^ M₀)
+    (hcrit : (B_num * E_num) ^ (v - u) * C_num ^ (2 * k * v) ≤
+             (N₀ * B_den * E_den) ^ (v - u) * C_den ^ (2 * k * v)) :
+    False := by
+  have hn2 : 2 ≤ n := Nat.le_trans h2 (Nat.le_trans hMN hNn)
+  have hk1 : 1 ≤ k := hmf.1
+  have htrip := frey_mf_primitive_triple hn2 hmf
+  let c := freyC m
+  have hmf_lt : multifactorial k n < 4 * (c ^ 2) := htrip.2.2.2.1
+  have hfac_le_mfk : factorial n ≤ (multifactorial k n) ^ k :=
+    multifactorial_pow_ge_factorial k n hk1 (by omega)
+  have hfac_lt_k : factorial n < (4 ^ k) * (c ^ (2 * k)) := by
+    have h1 : (multifactorial k n) ^ k < (4 * (c ^ 2)) ^ k :=
+      pow_lt_pow_left hmf_lt k (by omega)
+    have h2 : (4 * (c ^ 2)) ^ k = (4 ^ k) * (c ^ (2 * k)) := by
+      rw [Nat.mul_pow, ← Nat.pow_mul c 2 k]
+    rw [h2] at h1
+    exact Nat.lt_of_le_of_lt hfac_le_mfk h1
+  let d := v - u
+  let e := 2 * k * v
+  have hd_pos : 0 < d := by dsimp [d]; omega
+  -- Step 1: (factorial n)^d < (4^k)^d * R^e
+  have hfac_d : (factorial n) ^ d < (4 ^ k) ^ d * R ^ e := by
+    have h1 : (factorial n) ^ d < ((4 ^ k) * (c ^ (2 * k))) ^ d :=
+      pow_lt_pow_left hfac_lt_k d hd_pos
+    have h2 : ((4 ^ k) * (c ^ (2 * k))) ^ d = (4 ^ k) ^ d * (c ^ d) ^ (2 * k) := by
+      rw [Nat.mul_pow, ← Nat.pow_mul c (2 * k) d, Nat.mul_comm (2 * k) d, Nat.pow_mul c d (2 * k)]
+    have h3 : (c ^ d) ^ (2 * k) < R ^ e := by
+      have h2k_pos : 0 < 2 * k := by omega
+      have hpow := pow_lt_pow_left habc (2 * k) h2k_pos
+      have hrw : (R ^ v) ^ (2 * k) = R ^ e := by
+        dsimp [e]; rw [← Nat.pow_mul R v (2 * k), Nat.mul_comm v (2 * k)]
+      rwa [hrw] at hpow
+    have h4k_pos : 0 < (4 ^ k) ^ d := Nat.pow_pos (Nat.pow_pos (by decide))
+    rw [h2] at h1
+    exact Nat.lt_trans h1 (Nat.mul_lt_mul_of_pos_left h3 h4k_pos)
+  -- Step 2: (4^k)^d * B_den^(d*n) ≤ B_num^(d*n)
+  have h4kn : (4 ^ k) * B_den ^ n ≤ B_num ^ n :=
+    const_mul_pow_le_of_ge hBle (Nat.le_trans hMN hNn) hfourk
+  have h4kdn : (4 ^ k) ^ d * B_den ^ (d * n) ≤ B_num ^ (d * n) := by
+    have hp := pow_le_pow_left h4kn d
+    rw [Nat.mul_pow (4 ^ k) (B_den ^ n) d, ← Nat.pow_mul B_den n d,
+        ← Nat.pow_mul B_num n d, Nat.mul_comm n d] at hp
+    exact hp
+  -- Step 3: Stirling lower bound & Chebyshev upper bound
+  have hL : ((N₀ * B_den * E_den) ^ d * C_den ^ e) ^ n ≤
+            (factorial n) ^ d * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) := by
+    have hs1 := pow_le_pow_left hstir d
+    rw [← Nat.pow_mul (N₀ * E_den) n d, Nat.mul_pow (factorial n) (E_num ^ n) d,
+        ← Nat.pow_mul E_num n d, Nat.mul_comm n d] at hs1
+    have hs2 := Nat.mul_le_mul_right (B_den ^ (d * n) * C_den ^ (e * n)) hs1
+    have hbase : N₀ * B_den * E_den = (N₀ * E_den) * B_den := by ac_rfl
+    have hL_rw : ((N₀ * B_den * E_den) ^ d * C_den ^ e) ^ n =
+        (N₀ * E_den) ^ (d * n) * (B_den ^ (d * n) * C_den ^ (e * n)) := by
+      rw [hbase]
+      exact pow_prod3_mul (N₀ * E_den) B_den C_den d e n
+    have hR_rw : (factorial n) ^ d * E_num ^ (d * n) * (B_den ^ (d * n) * C_den ^ (e * n)) =
+        (factorial n) ^ d * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) := by ac_rfl
+    rw [hL_rw, ← hR_rw]
+    exact hs2
+  have hscale_pos : 0 < B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n) :=
+    Nat.mul_pos (Nat.mul_pos (Nat.pow_pos hBpos) (Nat.pow_pos hEpos)) (Nat.pow_pos hCpos)
+  have hmid : (factorial n) ^ d * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) <
+              ((4 ^ k) ^ d * R ^ e) * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) :=
+    Nat.mul_lt_mul_of_pos_right hfac_d hscale_pos
+  have hrad_e : R ^ e * C_den ^ (e * n) ≤ C_num ^ (e * n) := by
+    have hr := pow_le_pow_left hrad e
+    rw [Nat.mul_pow R (C_den ^ n) e, ← Nat.pow_mul C_den n e,
+        ← Nat.pow_mul C_num n e, Nat.mul_comm n e] at hr
+    exact hr
+  have hU : ((4 ^ k) ^ d * R ^ e) * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) ≤
+            ((B_num * E_num) ^ d * C_num ^ e) ^ n := by
+    have hrearr : ((4 ^ k) ^ d * R ^ e) * (B_den ^ (d * n) * E_num ^ (d * n) * C_den ^ (e * n)) =
+        (((4 ^ k) ^ d * B_den ^ (d * n)) * E_num ^ (d * n)) * (R ^ e * C_den ^ (e * n)) := by
+      ac_rfl
+    have htarget : ((B_num * E_num) ^ d * C_num ^ e) ^ n =
+        (B_num ^ (d * n) * E_num ^ (d * n)) * C_num ^ (e * n) := by
+      rw [pow_prod3_mul B_num E_num C_num d e n]
+      ac_rfl
+    rw [hrearr, htarget]
+    exact Nat.mul_le_mul (Nat.mul_le_mul_right (E_num ^ (d * n)) h4kdn) hrad_e
+  have hcrit_n : ((B_num * E_num) ^ d * C_num ^ e) ^ n ≤
+                 ((N₀ * B_den * E_den) ^ d * C_den ^ e) ^ n :=
+    pow_le_pow_left hcrit n
+  exact Nat.lt_irrefl _ (Nat.lt_of_le_of_lt hL (Nat.lt_of_lt_of_le hmid (Nat.le_trans hU hcrit_n)))
+
+section
+set_option exponentiation.threshold 5000
+
+/-- **Complete Six-Family Multifactorial Certificates (`k = 1..6`) under `EffectiveABC` at `η = 1/5 ∈ (0, 1/2)`**:
+    Every threshold `N₀(k)` lies strictly below our exhaustive sieve horizons
+    (`10¹⁵` for `k = 1`, `10¹¹` for `k = 2`, `10⁹` for `k = 3, 4, 5, 6`):
+      - `k = 1`: `N₀(1) = 40 ≪ 10¹⁵`,
+      - `k = 2`: `N₀(2) = 460 ≪ 10¹¹`,
+      - `k = 3`: `N₀(3) = 5,700 ≪ 10⁹`,
+      - `k = 4`: `N₀(4) = 72,000 ≪ 10⁹`,
+      - `k = 5`: `N₀(5) = 910,000 ≪ 10⁹`,
+      - `k = 6`: `N₀(6) = 11,600,000 ≪ 10⁹`. -/
+theorem oai_effective_abc_eta1_5_mf1_to_6_certs :
+    (4 ^ 1 * 100 ^ 40 ≤ 105 ^ 40 ∧
+      (105 * 27182819) ^ 4 * 27628 ^ 10 ≤ (40 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 10) ∧
+    (4 ^ 2 * 100 ^ 460 ≤ 101 ^ 460 ∧
+      (101 * 27182819) ^ 4 * 27628 ^ 20 ≤ (460 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 20) ∧
+    (4 ^ 3 * 100 ^ 600 ≤ 101 ^ 600 ∧
+      (101 * 27182819) ^ 4 * 27628 ^ 30 ≤ (5700 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 30) ∧
+    (4 ^ 4 * 100 ^ 600 ≤ 101 ^ 600 ∧
+      (101 * 27182819) ^ 4 * 27628 ^ 40 ≤ (72000 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 40) ∧
+    (4 ^ 5 * 100 ^ 800 ≤ 101 ^ 800 ∧
+      (101 * 27182819) ^ 4 * 27628 ^ 50 ≤ (910000 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 50) ∧
+    (4 ^ 6 * 100 ^ 1000 ≤ 101 ^ 1000 ∧
+      (101 * 27182819) ^ 4 * 27628 ^ 60 ≤ (11600000 * 100 * 10 ^ 7) ^ 4 * (10 ^ 4) ^ 60) := by
+  decide
+
+end
+
+
+/-! ### Part 5: Soundness of Checkpointed Segmented Modular Factorial Sieve (`> 10¹⁵`) -/
+
+/-- `stepFactorialMod p n₀ steps acc` advances `acc ≡ (n₀)! (mod p)` across `steps`
+    consecutive multipliers `(n₀ + 1), (n₀ + 2), ..., (n₀ + steps)` modulo `p`. -/
+def stepFactorialMod (p : Nat) : Nat → Nat → Nat → Nat
+  | _, 0, acc => acc % p
+  | n₀, steps + 1, acc =>
+    stepFactorialMod p (n₀ + 1) steps (((n₀ + 1) * acc) % p)
+
+/-- **Exact Checkpointed Segment Invariant**:
+    If `acc % p = factorial n₀ % p`, then after `steps` modular updates,
+    `stepFactorialMod p n₀ steps acc = factorial (n₀ + steps) % p`. -/
+theorem stepFactorialMod_correct (p : Nat) :
+    ∀ (steps n₀ acc : Nat), acc % p = factorial n₀ % p →
+      stepFactorialMod p n₀ steps acc = factorial (n₀ + steps) % p := by
+  intro steps
+  induction steps with
+  | zero =>
+    intro n₀ acc hacc
+    simp [stepFactorialMod, hacc]
+  | succ s ih =>
+    intro n₀ acc hacc
+    simp only [stepFactorialMod]
+    have hnext : (((n₀ + 1) * acc) % p) % p = factorial (n₀ + 1) % p := by
+      rw [Nat.mod_mod]
+      simp only [factorial]
+      rw [Nat.mul_mod, hacc, ← Nat.mul_mod]
+    have hgoal := ih (n₀ + 1) (((n₀ + 1) * acc) % p) hnext
+    have hadd : n₀ + 1 + s = n₀ + (s + 1) := by omega
+    rwa [hadd] at hgoal
+
+/-- **Checkpointed Segmented QR Sieve Soundness Theorem (`brocard_segmented_1e16_sieve.c`)**:
+    Suppose a checkpoint stores `acc` with `acc % p = factorial n₀ % p`. If after `steps`
+    modular steps `(stepFactorialMod p n₀ steps acc + 1) % p` is not congruent to any square
+    modulo `p`, then `n₀ + steps` CANNOT form a Brown pair `(n₀ + steps, m)` for any `m : Nat`. -/
+theorem segmented_qr_sieve_sound {p n₀ steps acc : Nat}
+    (h_ckpt : acc % p = factorial n₀ % p)
+    (h_non_qr : ∀ r : Nat, (stepFactorialMod p n₀ steps acc + 1) % p ≠ (r * r) % p) :
+    ∀ m : Nat, ¬ IsBrownPair (n₀ + steps) m := by
+  intro m ⟨_, _, heq⟩
+  have hmod : stepFactorialMod p n₀ steps acc = factorial (n₀ + steps) % p :=
+    stepFactorialMod_correct p steps n₀ acc h_ckpt
+  have hsq : (stepFactorialMod p n₀ steps acc + 1) % p = (m * m) % p := by
+    rw [hmod, Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, heq]
+  exact h_non_qr m hsq
+
 end FreyAtgVojta
 
 /-! ### Axiom Audit (Verify Zero Custom Axioms & Zero `sorry`) -/
@@ -751,3 +1201,7 @@ end FreyAtgVojta
 #print axioms FreyAtgVojta.brocard_explicit_finiteness_of_oai_effective_abc
 #print axioms FreyAtgVojta.brocard_closed_of_vojta_x2_1e15
 #print axioms FreyAtgVojta.brocard_closed_of_modular_degree_17_76
+#print axioms FreyAtgVojta.frey_mf_primitive_triple
+#print axioms FreyAtgVojta.mf_frey_effective_abc_no_solution_above
+#print axioms FreyAtgVojta.oai_effective_abc_eta1_5_mf1_to_6_certs
+#print axioms FreyAtgVojta.segmented_qr_sieve_sound
