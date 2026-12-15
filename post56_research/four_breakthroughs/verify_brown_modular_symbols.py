@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 verify_brown_modular_symbols.py
 ===============================
 Exact Rational Manin Modular Symbols, Integral Cuspidal Homology H_1(X_0(N), Z)^+,
@@ -157,7 +157,7 @@ class ManinPlusSpace:
         return self.div_d_to_sym[g][(u * (d % N)) % N]
 
     def cusp_key(self, a: int, c: int) -> tuple[int, int]:
-        """
+        r"""
         Canonical Gamma_0(N)-equivalence class of cusp a/c in P^1(Q) (with gcd(a, c) = 1; 1/0 = infinity):
         Two reduced fractions a1/c1 and a2/c2 are Gamma_0(N)-equivalent iff:
           1) gcd(c1, N) == gcd(c2, N) =: g, and
@@ -528,7 +528,7 @@ class ManinPlusSpace:
         return mats
 
     def hecke_matrix_on_h1(self, p: int) -> list[list[int]]:
-        """
+        r"""
         Computes the exact g x g integer matrix of T_p (for p \nmid N) on H_1(X_0(N), Z)^+
         by evaluating T_p once on the `dim_m2` free Manin generators (O(dim_m2 * p) operations,
         zero 1152-row unimodular HNF!).
@@ -1004,8 +1004,74 @@ def ap_twisted_frey(bn: int, cn: int, d_twist: int, p: int) -> int:
 
 
 def abs_det_int(mat: list[list[int]]) -> int:
-    """Exact Bareiss integer determinant |det(mat)| in Z."""
+    """
+    Exact integer determinant |det(mat)| in Z, with fast constructive GL_n(Z)
+    integer-inverse certificate `mat * K == I_n` over Z when |det(mat)| == 1
+    (falling back to exact Bareiss elimination whenever |det(mat)| != 1).
+    """
     n = len(mat)
+    if n == 0:
+        return 1
+    mod_p = 1000000007
+    half_p = mod_p // 2
+    A_mod = [[x % mod_p for x in row] for row in mat]
+    inv_mod = [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+    det_mod = 1
+    singular_mod = False
+    for col in range(n):
+        piv = next((i for i in range(col, n) if A_mod[i][col] != 0), None)
+        if piv is None:
+            singular_mod = True
+            break
+        if piv != col:
+            A_mod[col], A_mod[piv] = A_mod[piv], A_mod[col]
+            inv_mod[col], inv_mod[piv] = inv_mod[piv], inv_mod[col]
+            det_mod = (mod_p - det_mod) % mod_p
+        pv = A_mod[col][col]
+        det_mod = (det_mod * pv) % mod_p
+        inv_pv = pow(pv, mod_p - 2, mod_p)
+        row_a = A_mod[col]
+        row_inv = inv_mod[col]
+        for k in range(col, n):
+            if row_a[k]:
+                row_a[k] = (row_a[k] * inv_pv) % mod_p
+        for k in range(n):
+            if row_inv[k]:
+                row_inv[k] = (row_inv[k] * inv_pv) % mod_p
+        nz_a = [(k, row_a[k]) for k in range(col + 1, n) if row_a[k] != 0]
+        nz_inv = [(k, row_inv[k]) for k in range(n) if row_inv[k] != 0]
+        for i in range(n):
+            if i == col:
+                continue
+            f = A_mod[i][col]
+            if f == 0:
+                continue
+            ai = A_mod[i]
+            ii = inv_mod[i]
+            ai[col] = 0
+            for k, va in nz_a:
+                ai[k] = (ai[k] - f * va) % mod_p
+            for k, vi in nz_inv:
+                ii[k] = (ii[k] - f * vi) % mod_p
+
+    if not singular_mod and det_mod in (1, mod_p - 1):
+        K_cols = [
+            [inv_mod[t][j] - mod_p if inv_mod[t][j] > half_p else inv_mod[t][j] for t in range(n)]
+            for j in range(n)
+        ]
+        exact_inv = True
+        for i in range(n):
+            sp_i = [(t, v) for t, v in enumerate(mat[i]) if v != 0]
+            for j in range(n):
+                kj = K_cols[j]
+                if sum(v * kj[t] for t, v in sp_i) != (1 if i == j else 0):
+                    exact_inv = False
+                    break
+            if not exact_inv:
+                break
+        if exact_inv:
+            return 1
+
     A = [row[:] for row in mat]
     prev = 1
     for k in range(n):
@@ -1046,7 +1112,7 @@ def factor_str(n: int) -> str:
 def extract_eigen_and_congruence_index(
     space: ManinPlusSpace, good_primes: list[int], target_aps: dict[int, int]
 ) -> tuple[bool, int, list[int]]:
-    """
+    r"""
     Given H = H_1(X_0(N), Z)^+ ~= Z^g and Hecke eigenvalues a_p (p in good_primes):
       - recall T_p acts on row coordinates via right multiplication `v -> v * T_rows[p]`
         (since row k of T_rows is T_p(h_k)!), so a right-eigenvector c in Z^g satisfies
@@ -1593,10 +1659,34 @@ class FullManinHomologySpace:
         rk = self.rank_h1
         J = [[0] * rk for _ in range(rk)]
         vecs = self._scaled_cycle_vecs
+        s_map = self.s_map
+        m_syms = self.num_syms
+        denom = self.d_lcm * self.d_lcm
         for i in range(rk):
             vi = vecs[i]
+            dual_w = [0] * m_syms
+            for orb in self.t_orbits:
+                has_nz = False
+                for x in orb:
+                    if vi[x] != vi[s_map[x]]:
+                        has_nz = True
+                        break
+                if not has_nz:
+                    continue
+                pref = 0
+                for x in orb:
+                    if pref:
+                        dual_w[s_map[x]] -= pref
+                    pref += vi[x] - vi[s_map[x]]
+                    if pref:
+                        dual_w[x] += pref
+                assert pref == 0, f"Non-closed cycle boundary flux {pref} at N={self.N}!"
+            sp_wi = [(z, wz) for z, wz in enumerate(dual_w) if wz != 0]
             for j in range(i + 1, rk):
-                val = self._pair_scaled_cycles(vi, vecs[j])
+                vj = vecs[j]
+                tot = sum(wz * vj[z] for z, wz in sp_wi)
+                assert tot % denom == 0
+                val = tot // denom
                 J[i][j] = val
                 J[j][i] = -val
         return J
