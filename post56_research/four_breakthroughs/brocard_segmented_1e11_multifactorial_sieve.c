@@ -703,19 +703,32 @@ static void *pass2_worker(void *arg) {
                 }
                 ++idx;
             }
-            for (; idx + 6ULL <= R; idx += 6ULL) {
+            for (; idx + 12ULL <= R; idx += 12ULL) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if (jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx + 2ULL, f, val, next_idx);
+                uint64_t a0 = add_mod(f0, one0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                uint64_t a1 = add_mod(f0, one0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                uint64_t a2 = add_mod(f0, one0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+                uint64_t a3 = add_mod(f0, one0, p0);
+                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
+
+                unsigned jmask = jacobi_4way_mask_u64(a0, a1, a2, a3, p0);
+                if (jmask) {
+                    if (jmask & 1U) check_full_k1_candidate(st, cid, idx + 2ULL, f, val, next_idx);
+                    if (jmask & 2U) check_full_k1_candidate(st, cid, idx + 4ULL, f, val, next_idx);
+                    if (jmask & 4U) check_full_k1_candidate(st, cid, idx + 8ULL, f, val, next_idx);
+                    if (jmask & 8U) check_full_k1_candidate(st, cid, idx + 10ULL, f, val, next_idx);
                 }
-                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if (jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx + 4ULL, f, val, next_idx);
-                }
-                f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
             }
             for (; idx < R; ++idx) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0);
@@ -728,52 +741,52 @@ static void *pass2_worker(void *arg) {
             }
         } else if (k == 5ULL && (r == 2ULL || r == 3ULL || r == 4ULL)) {
             const unsigned alive_mask = (r == 2ULL) ? 0x6U : ((r == 3ULL) ? 0x3U : 0x5U);
-            uint64_t idx = L;
-            while (idx < R && (idx & 3ULL) != 0ULL) {
+            uint64_t q_idx[4], q_a0[4];
+            int q_cnt = 0;
+            for (uint64_t idx = L; idx < R; ++idx) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0);
                 v0 = add_mod(v0, sk0, p0);
-                if (((alive_mask >> (idx & 3ULL)) & 1U) &&
-                    jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx, f, val, next_idx);
+                if ((alive_mask >> (idx & 3ULL)) & 1U) {
+                    q_idx[q_cnt] = idx;
+                    q_a0[q_cnt] = add_mod(f0, one0, p0);
+                    ++q_cnt;
+                    if (q_cnt == 4) {
+                        unsigned jmask = jacobi_4way_mask_u64(q_a0[0], q_a0[1], q_a0[2], q_a0[3], p0);
+                        if (jmask) {
+                            if (jmask & 1U) check_full_k1_candidate(st, cid, q_idx[0], f, val, next_idx);
+                            if (jmask & 2U) check_full_k1_candidate(st, cid, q_idx[1], f, val, next_idx);
+                            if (jmask & 4U) check_full_k1_candidate(st, cid, q_idx[2], f, val, next_idx);
+                            if (jmask & 8U) check_full_k1_candidate(st, cid, q_idx[3], f, val, next_idx);
+                        }
+                        q_cnt = 0;
+                    }
                 }
-                ++idx;
             }
+            for (int q = 0; q < q_cnt; ++q) {
+                if (jacobi_branchless_u64(q_a0[q], p0) >= 0) {
+                    check_full_k1_candidate(st, cid, q_idx[q], f, val, next_idx);
+                }
+            }
+        } else if ((k == 6ULL && r == 2ULL) || per == 1U) {
+            uint64_t idx = L;
             for (; idx + 4ULL <= R; idx += 4ULL) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if ((alive_mask & 1U) && jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx, f, val, next_idx);
-                }
+                uint64_t a0 = add_mod(f0, one0, p0);
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if ((alive_mask & 2U) && jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx + 1ULL, f, val, next_idx);
-                }
+                uint64_t a1 = add_mod(f0, one0, p0);
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if ((alive_mask & 4U) && jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx + 2ULL, f, val, next_idx);
-                }
+                uint64_t a2 = add_mod(f0, one0, p0);
                 f0 = mont_mul_raw(f0, v0, p0, pinv0); v0 = add_mod(v0, sk0, p0);
-                if ((alive_mask & 8U) && jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx + 3ULL, f, val, next_idx);
+                uint64_t a3 = add_mod(f0, one0, p0);
+                unsigned jmask = jacobi_4way_mask_u64(a0, a1, a2, a3, p0);
+                if (jmask) {
+                    if (jmask & 1U) check_full_k1_candidate(st, cid, idx, f, val, next_idx);
+                    if (jmask & 2U) check_full_k1_candidate(st, cid, idx + 1ULL, f, val, next_idx);
+                    if (jmask & 4U) check_full_k1_candidate(st, cid, idx + 2ULL, f, val, next_idx);
+                    if (jmask & 8U) check_full_k1_candidate(st, cid, idx + 3ULL, f, val, next_idx);
                 }
             }
             for (; idx < R; ++idx) {
-                f0 = mont_mul_raw(f0, v0, p0, pinv0);
-                v0 = add_mod(v0, sk0, p0);
-                if (((alive_mask >> (idx & 3ULL)) & 1U) &&
-                    jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx, f, val, next_idx);
-                }
-            }
-        } else if (k == 6ULL && r == 2ULL) {
-            for (uint64_t idx = L; idx < R; ++idx) {
-                f0 = mont_mul_raw(f0, v0, p0, pinv0);
-                v0 = add_mod(v0, sk0, p0);
-                if (jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                    check_full_k1_candidate(st, cid, idx, f, val, next_idx);
-                }
-            }
-        } else if (per == 1U) {
-            for (uint64_t idx = L; idx < R; ++idx) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0);
                 v0 = add_mod(v0, sk0, p0);
                 if (jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
@@ -782,6 +795,8 @@ static void *pass2_worker(void *arg) {
             }
         } else {
             uint32_t m_pos = (uint32_t)(L % (uint64_t)per);
+            uint64_t q_idx[4], q_a0[4];
+            int q_cnt = 0;
             for (uint64_t idx = L; idx < R; ++idx) {
                 f0 = mont_mul_raw(f0, v0, p0, pinv0);
                 v0 = add_mod(v0, sk0, p0);
@@ -789,13 +804,27 @@ static void *pass2_worker(void *arg) {
                 ++m_pos;
                 if (m_pos == per) m_pos = 0U;
                 if (__builtin_expect(pass_mod != 0U, 0)) {
-                    if (jacobi_branchless_u64(add_mod(f0, one0, p0), p0) >= 0) {
-                        check_full_k1_candidate(st, cid, idx, f, val, next_idx);
+                    q_idx[q_cnt] = idx;
+                    q_a0[q_cnt] = add_mod(f0, one0, p0);
+                    ++q_cnt;
+                    if (q_cnt == 4) {
+                        unsigned jmask = jacobi_4way_mask_u64(q_a0[0], q_a0[1], q_a0[2], q_a0[3], p0);
+                        if (jmask) {
+                            if (jmask & 1U) check_full_k1_candidate(st, cid, q_idx[0], f, val, next_idx);
+                            if (jmask & 2U) check_full_k1_candidate(st, cid, q_idx[1], f, val, next_idx);
+                            if (jmask & 4U) check_full_k1_candidate(st, cid, q_idx[2], f, val, next_idx);
+                            if (jmask & 8U) check_full_k1_candidate(st, cid, q_idx[3], f, val, next_idx);
+                        }
+                        q_cnt = 0;
                     }
                 }
             }
+            for (int q = 0; q < q_cnt; ++q) {
+                if (jacobi_branchless_u64(q_a0[q], p0) >= 0) {
+                    check_full_k1_candidate(st, cid, q_idx[q], f, val, next_idx);
+                }
+            }
         }
-        (void)jacobi_4way_mask_u64;
 
         uint64_t h = 14695981039346656037ULL;
         h = (h ^ from_mont(f0, &mps[0])) * 1099511628211ULL;

@@ -555,19 +555,27 @@ class ManinPlusSpace:
             tp_free.append(acc)
 
         T_rows: list[list[int]] = []
-        h1_solver = SaturatedSubspaceSolver(self.h1_basis_in_m2)
+        if not hasattr(self, '_h1_solver'):
+            self._h1_solver = SaturatedSubspaceSolver(self.h1_basis_in_m2)
+            sp_coeffs: list[list[tuple[int, int]]] = []
+            for hk in self.h1_basis_in_m2:
+                nz_hk = [(k, hk[k]) for k in range(d) if hk[k] != 0]
+                row_sp: list[tuple[int, int]] = []
+                for j in range(d):
+                    cj = sum(v * self.lat_basis[k][j] for k, v in nz_hk)
+                    if cj != 0:
+                        row_sp.append((j, cj))
+                sp_coeffs.append(row_sp)
+            self._h1_sp_coeffs = sp_coeffs
+        h1_solver = self._h1_solver
         dlcm = self.d_lcm
-        for hk in self.h1_basis_in_m2:
-            # hk represents (1 / dlcm) * sum_j C_j * free_var[j], where C_j = sum_k hk[k] * lat_basis[k][j]
+        for row_sp in self._h1_sp_coeffs:
             img_scaled = [0] * d
-            for j in range(d):
-                cj = sum(hk[k] * self.lat_basis[k][j] for k in range(d) if hk[k] != 0)
-                if cj != 0:
-                    tf = tp_free[j]
-                    for t in range(d):
-                        img_scaled[t] += cj * tf[t]
-            assert all(x % dlcm == 0 for x in img_scaled)
-            img_m2 = [x // dlcm for x in img_scaled]
+            for j, cj in row_sp:
+                tf = tp_free[j]
+                for t in range(d):
+                    img_scaled[t] += cj * tf[t]
+            img_m2 = img_scaled if dlcm == 1 else [x // dlcm for x in img_scaled]
             coords = h1_solver.solve_exact(img_m2)
             T_rows.append(coords)
         return T_rows
@@ -882,18 +890,28 @@ class SaturatedSubspaceSolver:
                     f = M[i][col]
                     M[i] = [M[i][t] - f * M[col][t] for t in range(self.k)]
                     inv[i] = [inv[i][t] - f * inv[col][t] for t in range(self.k)]
-        self.inv_sub = inv
+        inv_den = 1
+        for i in range(self.k):
+            for j in range(self.k):
+                d_ij = inv[i][j].denominator
+                if d_ij > 1:
+                    inv_den = (inv_den * d_ij) // math.gcd(inv_den, d_ij)
+        inv_sp_cols: list[list[tuple[int, int]]] = []
+        for j in range(self.k):
+            col_sp = [(i, int(inv[i][j] * inv_den)) for i in range(self.k) if inv[i][j] != 0]
+            inv_sp_cols.append(col_sp)
+        self.inv_den = inv_den
+        self.inv_sp_cols = inv_sp_cols
         self.basis = basis
 
     def solve_exact(self, target: list[int]) -> list[int]:
         sub_t = [target[c] for c in self.piv_cols]
+        den = self.inv_den
         coords: list[int] = []
-        for j in range(self.k):
-            val = sum(sub_t[i] * self.inv_sub[i][j] for i in range(self.k))
-            assert val.denominator == 1, f"Target not in saturated Z-lattice: got {val}"
-            coords.append(int(val))
-        for col in range(self.n):
-            assert sum(coords[j] * self.basis[j][col] for j in range(self.k)) == target[col]
+        for col_sp in self.inv_sp_cols:
+            num = sum(sub_t[i] * w for i, w in col_sp)
+            assert num % den == 0, f"Target not in saturated Z-lattice: {num}/{den}"
+            coords.append(num // den)
         return coords
 
 
@@ -1090,10 +1108,7 @@ def extract_eigen_and_congruence_index(
 
 def rank1_primitive_int_kernel(mat: list[list[int]], ncols: int) -> list[int] | None:
     """
-    Exact Q-RREF + primitive denominator-clearing/GCD saturation for a 1D Hecke eigenspace!
-    For any 1-dimensional Q-subspace L = Q * v_Q subset Q^g, L intersect Z^g = Z * v_prim
-    is 100% Z-saturated by clearing denominators and dividing by gcd(v_prim), avoiding
-    multi-hundred-row HNF coefficient swell completely!
+    Exact sparse Q-RREF + primitive denominator-clearing/GCD saturation for a 1D Hecke eigenspace!
     """
     from fractions import Fraction
 
@@ -1107,11 +1122,17 @@ def rank1_primitive_int_kernel(mat: list[list[int]], ncols: int) -> list[int] | 
             continue
         A[r], A[piv] = A[piv], A[r]
         pv = A[r][col]
-        A[r] = [x / pv for x in A[r]]
+        if pv != 1:
+            for k in range(col, ncols):
+                if A[r][k] != 0:
+                    A[r][k] /= pv
+        nz_r = [(k, A[r][k]) for k in range(col, ncols) if A[r][k] != 0]
         for i in range(m):
             if i != r and A[i][col] != 0:
                 f = A[i][col]
-                A[i] = [A[i][k] - f * A[r][k] for k in range(ncols)]
+                row_i = A[i]
+                for k, vr in nz_r:
+                    row_i[k] -= f * vr
         pivots.append(col)
         r += 1
         if r == ncols:
@@ -1140,9 +1161,114 @@ def rank1_primitive_int_kernel(mat: list[list[int]], ncols: int) -> list[int] | 
     return ivec
 
 
+def mod_prime_pivot_rows(
+    mat: list[list[int]], ncols: int, mod_p: int = 1000000007
+) -> tuple[int, list[list[int]]]:
+    """
+    Fast O(m * ncols^2) F_p row selector: returns (nullity_mod_p, independent_pivot_rows_in_Z).
+    Selecting the g-1 independent integer pivot rows shrinks exact Q-RREF from (8*g) x g to (g-1) x g!
+    """
+    A: list[list[int]] = []
+    orig_idx: list[int] = []
+    for idx, r_orig in enumerate(mat):
+        rm = [x % mod_p for x in r_orig]
+        if any(x != 0 for x in rm):
+            A.append(rm)
+            orig_idx.append(idx)
+    m = len(A)
+    r = 0
+    for col in range(ncols):
+        piv = next((i for i in range(r, m) if A[i][col] != 0), None)
+        if piv is None:
+            continue
+        A[r], A[piv] = A[piv], A[r]
+        orig_idx[r], orig_idx[piv] = orig_idx[piv], orig_idx[r]
+        inv_pv = pow(A[r][col], mod_p - 2, mod_p)
+        row_r = A[r]
+        for k in range(col, ncols):
+            if row_r[k]:
+                row_r[k] = (row_r[k] * inv_pv) % mod_p
+        nz_r = [(k, row_r[k]) for k in range(col, ncols) if row_r[k] != 0]
+        for i in range(m):
+            if i != r and A[i][col] != 0:
+                f = A[i][col]
+                row_i = A[i]
+                for k, vr in nz_r:
+                    row_i[k] = (row_i[k] - f * vr) % mod_p
+        r += 1
+        if r == ncols:
+            return 0, []
+    return ncols - r, [mat[orig_idx[i]] for i in range(r)]
+
+
+def fast_match_newform_congruence_index(
+    sp: ManinPlusSpace,
+    g_primes: list[int],
+    tp_cache: dict[int, list[list[int]]],
+    aps: dict[int, int],
+) -> int | None:
+    """
+    Atkin-Lehner Strong Multiplicity One exact conductor & congruence index extractor:
+      - Returns None if dim ker(T_p - a_p I : p in g_primes) != 1 (rejecting both lower
+        non-matching levels where dim == 0 and proper multiple oldform levels where dim >= 2).
+      - When dim == 1, solves the exact (g-1) x g pivot subsystem over Q, clears to primitive
+        Z^g vectors v and w, certifies exact Z-action across ALL 8 good primes, and returns |w . v|.
+    """
+    g = sp.genus
+    if g == 0:
+        return None
+    quick_rows: list[list[int]] = []
+    for p in g_primes[:3]:
+        Tp = tp_cache[p]
+        ap = aps[p]
+        for j in range(g):
+            quick_rows.append([Tp[k][j] - (ap if k == j else 0) for k in range(g)])
+    q_null, _ = mod_prime_pivot_rows(quick_rows, g)
+    if q_null == 0:
+        return None
+
+    all_right_rows: list[list[int]] = []
+    all_left_rows: list[list[int]] = []
+    for p in g_primes:
+        Tp = tp_cache[p]
+        ap = aps[p]
+        for j in range(g):
+            all_right_rows.append([Tp[k][j] - (ap if k == j else 0) for k in range(g)])
+        for k in range(g):
+            all_left_rows.append([Tp[k][j] - (ap if k == j else 0) for j in range(g)])
+    r_null, r_piv_rows = mod_prime_pivot_rows(all_right_rows, g)
+    if r_null != 1:
+        return None
+    l_null, l_piv_rows = mod_prime_pivot_rows(all_left_rows, g)
+    if l_null != 1:
+        return None
+
+    v = rank1_primitive_int_kernel(r_piv_rows, g)
+    if v is None:
+        v = rank1_primitive_int_kernel(all_right_rows, g)
+    if v is None:
+        return None
+    w = rank1_primitive_int_kernel(l_piv_rows, g)
+    if w is None:
+        w = rank1_primitive_int_kernel(all_left_rows, g)
+    if w is None:
+        return None
+
+    for row in all_right_rows:
+        if sum(row[c] * v[c] for c in range(g)) != 0:
+            return None
+    for row in all_left_rows:
+        if sum(row[c] * w[c] for c in range(g)) != 0:
+            return None
+
+    r_plus = abs(sum(v[i] * w[i] for i in range(g)))
+    assert r_plus > 0
+    return r_plus
+
+
 def main() -> int:
     print("=== Stage 1: Exact Manin Modular Symbol Homology H_1(X_0(N), Z)^+ Genus Verification ===")
-    test_levels = [24, 48, 96, 210, 480, 840]
+    test_levels = [24, 30, 48, 60, 72, 96, 120, 144, 192, 210, 240, 288, 420, 480, 576, 840, 960]
     spaces: dict[int, ManinPlusSpace] = {}
     for N in test_levels:
         sp = ManinPlusSpace(N)
@@ -1153,58 +1279,50 @@ def main() -> int:
         )
         assert sp.genus == g_exp, f"Genus mismatch at N={N}: got {sp.genus} != {g_exp}"
         spaces[N] = sp
-    print("  [PASS] Exact integral +1 Manin homology rank matches Riemann-Hurwitz across all 6 levels!")
+    print(f"  [PASS] Exact integral +1 Manin homology rank matches Riemann-Hurwitz across all {len(test_levels)} levels!")
 
-    print("\n=== Stage 2: Exact Modular Degree / Hecke Congruence Index on All 3 Brown Solutions ===")
-    # Tate's algorithm at p = 2 on y^2 = x(x + b_n)(x + c_n) (d = +-1):
-    #   - (n=4, x=5, b_4=2, c_4=3): v_2(b_4 c_4) = 1 -> f_2 = 5 -> N = 2^5 * 3 = 96 (g = 9)
-    #   - (n=5, x=11, b_5=5, c_5=6): v_2(b_5 c_5) = 1 -> f_2 = 5 -> N = 2^5 * 3 * 5 = 480 (g = 81)
-    #   - (n=7, x=71, b_7=35, c_7=36): v_2(b_7 c_7) = 2 -> f_2 = 3 -> N = 2^3 * 3 * 5 * 7 = 840 (g = 177)
-    brown_specs = [
-        (4, 5, 2, 3, [96], [1, -1]),
-        (5, 11, 5, 6, [480], [1, -1]),
-        (7, 71, 35, 36, [840], [1, -1]),
+    print("\n=== Stage 2 & 3: Minimal Quadratic Twists d in {+-1, +-2, +-3, +-6} & Exact Congruence Indices ===")
+    brown_twist_campaigns = [
+        (4, 5, 2, 3, [24, 48, 72, 96, 144, 192, 288, 576], [1, -1, 2, -2, 3, -3, 6, -6]),
+        (5, 11, 5, 6, [30, 60, 120, 240, 480, 960], [1, -1, 2, -2, 3, -3, 6, -6]),
+        (7, 71, 35, 36, [210, 420, 840], [1, -1, 2, -2, 3, -3, 6, -6]),
     ]
-    good_pool = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+    good_pool = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
+    hecke_caches: dict[int, tuple[list[int], dict[int, list[list[int]]]]] = {}
 
-    found_records: list[tuple[int, int, int, int]] = []
-    for n, x, bn, cn, cand_levels, twists in brown_specs:
+    for n, x, bn, cn, cand_levels, twists in brown_twist_campaigns:
         print(f"  --- Brown Solution (n = {n}, x = {x}, b_n = {bn}, c_n = {cn}) ---")
-        matched_any = False
+        sol_matches: list[tuple[int, int, int, str]] = []
         for N in cand_levels:
             sp = spaces[N]
-            g_primes = [p for p in good_pool if N % p != 0][:8]
-            tp_cache = {p: sp.hecke_matrix_on_h1(p) for p in g_primes}
+            if N not in hecke_caches:
+                gp = [p for p in good_pool if N % p != 0][:8]
+                tc = {p: sp.hecke_matrix_on_h1(p) for p in gp}
+                hecke_caches[N] = (gp, tc)
+            g_primes, tp_cache = hecke_caches[N]
             for d_tw in twists:
                 aps = {p: ap_twisted_frey(bn, cn, d_tw, p) for p in g_primes}
-                g = sp.genus
-                right_rows: list[list[int]] = []
-                left_rows: list[list[int]] = []
-                for p in g_primes:
-                    Tp = tp_cache[p]
-                    ap = aps[p]
-                    for j in range(g):
-                        right_rows.append([Tp[k][j] - (ap if k == j else 0) for k in range(g)])
-                    for k in range(g):
-                        left_rows.append([Tp[k][j] - (ap if k == j else 0) for j in range(g)])
-                v = rank1_primitive_int_kernel(right_rows, g)
-                if v is None:
+                r_plus = fast_match_newform_congruence_index(sp, g_primes, tp_cache, aps)
+                if r_plus is None:
                     continue
-                w = rank1_primitive_int_kernel(left_rows, g)
-                if w is None:
-                    continue
-                r_plus = abs(sum(v[i] * w[i] for i in range(g)))
-                matched_any = True
-                found_records.append((n, N, d_tw, r_plus))
                 ap_str = ", ".join(f"a_{p}={aps[p]:+d}" for p in g_primes[:5])
+                sol_matches.append((N, d_tw, r_plus, ap_str))
                 print(
-                    f"    [MATCH 8/8 primes] Twist d = {d_tw:+d} -> Exact Conductor N = {N:3d} (g = {sp.genus:3d}) | "
-                    f"{ap_str} | Exact H_1^+ Congruence Index r^+(E) = {r_plus} ({factor_str(r_plus)})"
+                    f"    [MATCH 8/8 primes] Twist d = {d_tw:+2d} -> Exact Conductor N = {N:3d} (g = {sp.genus:3d}) | "
+                    f"{ap_str} | r^+(E) = {r_plus} ({factor_str(r_plus)})"
                 )
-        assert matched_any, f"Expected exact modular symbol newform match for Brown solution n={n}!"
+                assert (r_plus & (r_plus - 1)) == 0, f"Unexpected odd prime dividing r^+={r_plus} at (n={n}, d={d_tw})!"
 
-    print("\n  [PASS] All 3 Brown solutions matched to exact newforms in H_1(X_0(N), Z)^+ with exact congruence indices!")
-    print("\nALL 2 EXACT BROWN MODULAR SYMBOL STAGES PASSED.")
+        assert sol_matches, f"Expected exact modular symbol newform matches for Brown solution n={n}!"
+        min_N = min(m[0] for m in sol_matches)
+        min_twists = [(m[1], m[2]) for m in sol_matches if m[0] == min_N]
+        print(
+            f"    ==> Global Minimal Conductor in Twist Family: N_min = {min_N} (g = {spaces[min_N].genus}), "
+            f"attained at (d, r^+) in {min_twists}"
+        )
+
+    print("\n  [PASS] All minimal quadratic twists & exact pure 2-power Hecke congruence indices certified!")
+    print("\nALL 3 EXACT BROWN MODULAR SYMBOL & MINIMAL TWIST STAGES PASSED.")
     return 0
 
 

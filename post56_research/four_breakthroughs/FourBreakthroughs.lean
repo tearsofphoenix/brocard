@@ -26,6 +26,8 @@
             (`small_conductor_n19_selmer_crossover_cert`).
     Part 8: Cubic Global-Minimum Pole Identity (`cubic_4div_min_poles_identity`) and Strict
             4-Divisible Shift Optimality (`four_div_k4_strict_global_minimum`).
+    Part 9: General-m Parabolic Gap-Weight Pole Identity (`fuchsian_general_m_parabolic_gap_identity`)
+            and General-m Strict 4-Divisible Global Optimality (`four_div_general_m_strict_global_minimum`).
 -/
 
 namespace FourBreakthroughs
@@ -559,6 +561,280 @@ theorem four_div_k4_strict_global_minimum (b1 b2 b3 b4 : Nat)
     subst hb1 hb2 hb3 hb4
     rfl
 
+/-! ## Part 9: General-m Parabolic Gap-Weight Pole Identity & Strict Global Optimality -/
+
+/-- Overlap count `c_j(bs) = #{ b in bs : j < b }` at Fuchsian branch point `w_j = 1 / (2j)`. -/
+def countGt (j : Nat) : List Nat → Nat
+  | [] => 0
+  | b :: rest => (if j < b then 1 else 0) + countGt j rest
+
+/-- Direct Fuchsian branch-point pole sum `sum_{j = jLo}^{jLo + span - 1} c_j(bs) * (M + 1 - c_j(bs))`
+    at fixed ambient shift count `M`. -/
+def directRangePoleSum (M jLo : Nat) : Nat → List Nat → Nat
+  | 0, _ => 0
+  | span + 1, bs =>
+      let c := countGt jLo bs
+      c * (M + 1 - c) + directRangePoleSum M (jLo + 1) span bs
+
+/-- Final shift `beta_m` of `bs` (defaulting to `lo` when `bs` is empty). -/
+def lastShift : Nat → List Nat → Nat
+  | lo, [] => lo
+  | _, b :: rest => lastShift b rest
+
+/-- Full direct Fuchsian pole sum `sum_{j = 1}^{beta_m - 1} c_j(bs) * (m + 1 - c_j(bs))` (`m = bs.length`). -/
+def directBranchPoleSum (bs : List Nat) : Nat :=
+  directRangePoleSum bs.length 1 (lastShift 1 bs - 1) bs
+
+/-- Parabolic gap-weight pole sum along sorted shifts `bs` from anchor `prev`. -/
+def parabolicGapSum (M prev : Nat) : List Nat → Nat
+  | [] => 0
+  | b :: rest =>
+      let c := rest.length + 1
+      (b - prev) * (c * (M + 1 - c)) + parabolicGapSum M b rest
+
+/-- Strictly increasing shift predicate with lower bound `lo`. -/
+def StrictlyIncreasingFrom : Nat → List Nat → Prop
+  | _, [] => True
+  | lo, b :: rest => lo ≤ b ∧ StrictlyIncreasingFrom (b + 1) rest
+
+theorem StrictlyIncreasingFrom.mono {lo1 lo2 : Nat} {bs : List Nat}
+    (hle : lo1 ≤ lo2) (h : StrictlyIncreasingFrom lo2 bs) :
+    StrictlyIncreasingFrom lo1 bs :=
+  match bs with
+  | [] => trivial
+  | _ :: _ => ⟨Nat.le_trans hle h.1, h.2⟩
+
+theorem le_lastShift_of_increasing : ∀ (lo : Nat) (bs : List Nat),
+    StrictlyIncreasingFrom lo bs → lo ≤ lastShift lo bs
+  | lo, [], _ => Nat.le_refl lo
+  | _lo, b :: rest, ⟨hlo, hrest⟩ =>
+      have hb_rest : StrictlyIncreasingFrom b rest :=
+        StrictlyIncreasingFrom.mono (Nat.le_succ b) hrest
+      Nat.le_trans hlo (le_lastShift_of_increasing b rest hb_rest)
+
+theorem countGt_eq_length_of_lt : ∀ (j lo : Nat) (bs : List Nat),
+    j < lo → StrictlyIncreasingFrom lo bs → countGt j bs = bs.length
+  | _, _, [], _, _ => rfl
+  | j, _lo, b :: rest, hj, ⟨hlo, hrest⟩ => by
+      have hjb : j < b := Nat.lt_of_lt_of_le hj hlo
+      have hj_succ : j < b + 1 := Nat.lt_succ_of_lt hjb
+      simp only [countGt, List.length_cons, hjb, ↓reduceIte]
+      rw [countGt_eq_length_of_lt j (b + 1) rest hj_succ hrest]
+      exact Nat.add_comm 1 rest.length
+
+theorem directRangePoleSum_add (M jLo : Nat) : ∀ (span1 span2 : Nat) (bs : List Nat),
+    directRangePoleSum M jLo (span1 + span2) bs =
+    directRangePoleSum M jLo span1 bs + directRangePoleSum M (jLo + span1) span2 bs
+  | 0, span2, bs => by
+      simp [directRangePoleSum]
+  | k + 1, span2, bs => by
+      have h_add : (k + 1) + span2 = (k + span2) + 1 := Nat.succ_add k span2
+      rw [h_add]
+      simp only [directRangePoleSum]
+      rw [directRangePoleSum_add M (jLo + 1) k span2 bs]
+      have h_shift : (jLo + 1) + k = jLo + (k + 1) := by omega
+      rw [h_shift, Nat.add_assoc]
+
+theorem directRangePoleSum_const_below (M : Nat) :
+    ∀ (span jLo : Nat) (bs : List Nat),
+    StrictlyIncreasingFrom (jLo + span) bs →
+    directRangePoleSum M jLo span bs = span * (bs.length * (M + 1 - bs.length))
+  | 0, _, _, _ => by
+      simp [directRangePoleSum]
+  | k + 1, jLo, bs, hinc => by
+      simp only [directRangePoleSum]
+      have hj : jLo < jLo + (k + 1) := by omega
+      have hc : countGt jLo bs = bs.length := countGt_eq_length_of_lt jLo (jLo + (k + 1)) bs hj hinc
+      rw [hc]
+      have hinc' : StrictlyIncreasingFrom ((jLo + 1) + k) bs := by
+        have heq : (jLo + 1) + k = jLo + (k + 1) := by omega
+        rw [heq]
+        exact hinc
+      rw [directRangePoleSum_const_below M k (jLo + 1) bs hinc']
+      rw [Nat.succ_mul, Nat.add_comm (k * _)]
+
+theorem directRangePoleSum_cons_of_ge (M b : Nat) (rest : List Nat) :
+    ∀ (span jLo : Nat), b ≤ jLo →
+    directRangePoleSum M jLo span (b :: rest) = directRangePoleSum M jLo span rest
+  | 0, _, _ => rfl
+  | k + 1, jLo, hle => by
+      have hnot : ¬ (jLo < b) := Nat.not_lt_of_ge hle
+      have hc : countGt jLo (b :: rest) = countGt jLo rest := by
+        simp [countGt, hnot]
+      simp only [directRangePoleSum, hc]
+      have hle' : b ≤ jLo + 1 := Nat.le_trans hle (Nat.le_succ jLo)
+      rw [directRangePoleSum_cons_of_ge M b rest k (jLo + 1) hle']
+
+theorem directRangePoleSum_eq_parabolicGapSum (M : Nat) :
+    ∀ (bs : List Nat) (prev : Nat),
+    StrictlyIncreasingFrom prev bs →
+    directRangePoleSum M prev (lastShift prev bs - prev) bs = parabolicGapSum M prev bs
+  | [], prev, _ => by
+      simp [lastShift, directRangePoleSum, parabolicGapSum]
+  | b :: rest, prev, ⟨hprev, hrest⟩ => by
+      have hrest_b : StrictlyIncreasingFrom b rest :=
+        StrictlyIncreasingFrom.mono (Nat.le_succ b) hrest
+      have hlast : b ≤ lastShift b rest := le_lastShift_of_increasing b rest hrest_b
+      have hsplit : lastShift prev (b :: rest) - prev =
+                    (b - prev) + (lastShift b rest - b) := by
+        simp only [lastShift]
+        omega
+      rw [hsplit, directRangePoleSum_add M prev (b - prev) (lastShift b rest - b) (b :: rest)]
+      have h_anchor : prev + (b - prev) = b := by omega
+      rw [h_anchor]
+      have hinc_cons : StrictlyIncreasingFrom b (b :: rest) := ⟨Nat.le_refl b, hrest⟩
+      have h_first : directRangePoleSum M prev (b - prev) (b :: rest) =
+          (b - prev) * ((rest.length + 1) * (M + 1 - (rest.length + 1))) := by
+        have hinc_span : StrictlyIncreasingFrom (prev + (b - prev)) (b :: rest) := by
+          rw [h_anchor]
+          exact hinc_cons
+        have htmp := directRangePoleSum_const_below M (b - prev) prev (b :: rest) hinc_span
+        simpa [List.length_cons] using htmp
+      rw [h_first]
+      rw [directRangePoleSum_cons_of_ge M b rest (lastShift b rest - b) b (Nat.le_refl b)]
+      rw [directRangePoleSum_eq_parabolicGapSum M rest b hrest_b]
+      rfl
+
+/-- General-m Parabolic Gap-Weight Pole Identity:
+    For ANY strictly increasing positive shift tuple `bs = [beta_1, ..., beta_m]` (`1 <= beta_1`),
+    the direct Fuchsian branch-point overlap sum `sum_{j=1}^{beta_m - 1} c_j * (m + 1 - c_j)`
+    equals `parabolicGapSum m 1 bs` identically. -/
+theorem fuchsian_general_m_parabolic_gap_identity (bs : List Nat)
+    (hinc : StrictlyIncreasingFrom 1 bs) :
+    directBranchPoleSum bs = parabolicGapSum bs.length 1 bs :=
+  directRangePoleSum_eq_parabolicGapSum bs.length bs 1 hinc
+
+/-- Step-4 increasing constraint `prev + 4 <= b_1`, `b_1 + 4 <= b_2`, ... for 4-divisible shift tuples. -/
+def FourDivIncreasingFrom : Nat → List Nat → Prop
+  | _, [] => True
+  | prev, b :: rest => prev + 4 ≤ b ∧ FourDivIncreasingFrom b rest
+
+theorem FourDivIncreasingFrom.toStrictlyIncreasingFrom :
+    ∀ (prev : Nat) (bs : List Nat),
+    FourDivIncreasingFrom prev bs → StrictlyIncreasingFrom (prev + 1) bs
+  | _, [], _ => trivial
+  | prev, b :: rest, ⟨hb, hrest⟩ =>
+      ⟨Nat.le_trans (Nat.add_le_add_left (by decide : 1 ≤ 4) prev) hb,
+       FourDivIncreasingFrom.toStrictlyIncreasingFrom b rest hrest⟩
+
+/-- Canonical consecutive 4-divisible shift list `[prev + 4, prev + 8, ..., prev + 4k]`. -/
+def consecutive4DivFrom (prev : Nat) : Nat → List Nat
+  | 0 => []
+  | k + 1 => (prev + 4) :: consecutive4DivFrom (prev + 4) k
+
+/-- Prefix parabolic weight sum `sum_{c = 1}^k c * (M + 1 - c)`. -/
+def prefixParabolicSum (M : Nat) : Nat → Nat
+  | 0 => 0
+  | c + 1 => (c + 1) * (M + 1 - (c + 1)) + prefixParabolicSum M c
+
+theorem parabolicGapSum_ge_four_mul_prefix (M : Nat) :
+    ∀ (bs : List Nat) (prev : Nat),
+    bs.length ≤ M → FourDivIncreasingFrom prev bs →
+    4 * prefixParabolicSum M bs.length ≤ parabolicGapSum M prev bs
+  | [], _prev, _, _ => Nat.le_refl 0
+  | b :: rest, prev, hlen, ⟨hb, hrest⟩ => by
+      dsimp only [List.length_cons] at hlen ⊢
+      have h_rest_len : rest.length ≤ M := Nat.le_of_succ_le hlen
+      have h_ih := parabolicGapSum_ge_four_mul_prefix M rest b h_rest_len hrest
+      have h_gap4 : 4 ≤ b - prev := by clear hrest h_ih; omega
+      have h_term_le :
+          4 * ((rest.length + 1) * (M + 1 - (rest.length + 1))) ≤
+          (b - prev) * ((rest.length + 1) * (M + 1 - (rest.length + 1))) :=
+        Nat.mul_le_mul_right _ h_gap4
+      dsimp only [prefixParabolicSum, parabolicGapSum]
+      rw [Nat.mul_add]
+      exact Nat.add_le_add h_term_le h_ih
+
+theorem add_eq_add_of_le_of_le {a1 b1 a2 b2 : Nat}
+    (h1 : a1 ≤ b1) (h2 : a2 ≤ b2) (heq : b1 + b2 = a1 + a2) :
+    b1 = a1 ∧ b2 = a2 :=
+  ⟨by omega, by omega⟩
+
+theorem parabolicGapSum_eq_four_mul_prefix_iff (M : Nat) :
+    ∀ (bs : List Nat) (prev : Nat),
+    bs.length ≤ M → FourDivIncreasingFrom prev bs →
+    (parabolicGapSum M prev bs = 4 * prefixParabolicSum M bs.length ↔
+      bs = consecutive4DivFrom prev bs.length)
+  | [], _prev, _, _ => ⟨fun _ => rfl, fun _ => rfl⟩
+  | b :: rest, prev, hlen, ⟨hb, hrest⟩ => by
+      dsimp only [List.length_cons] at hlen ⊢
+      have h_rest_len : rest.length ≤ M := Nat.le_of_succ_le hlen
+      have h_ih_le := parabolicGapSum_ge_four_mul_prefix M rest b h_rest_len hrest
+      have h_ih_iff := parabolicGapSum_eq_four_mul_prefix_iff M rest b h_rest_len hrest
+      have hw_pos : 0 < (rest.length + 1) * (M + 1 - (rest.length + 1)) := by
+        have h1 : 1 ≤ rest.length + 1 := Nat.succ_le_succ (Nat.zero_le _)
+        have h2 : 1 ≤ M + 1 - (rest.length + 1) := by clear hrest h_ih_le h_ih_iff; omega
+        exact Nat.mul_pos h1 h2
+      have h_gap4 : 4 ≤ b - prev := by clear hrest h_ih_le h_ih_iff; omega
+      have h_term_le :
+          4 * ((rest.length + 1) * (M + 1 - (rest.length + 1))) ≤
+          (b - prev) * ((rest.length + 1) * (M + 1 - (rest.length + 1))) :=
+        Nat.mul_le_mul_right _ h_gap4
+      dsimp only [prefixParabolicSum, parabolicGapSum, consecutive4DivFrom]
+      rw [Nat.mul_add]
+      constructor
+      · intro heq
+        have h_pair := add_eq_add_of_le_of_le h_term_le h_ih_le heq
+        have hb_diff : b - prev = 4 := Nat.eq_of_mul_eq_mul_right hw_pos h_pair.1
+        have hb_eq : b = prev + 4 := by clear hrest h_ih_le h_ih_iff h_pair; omega
+        have hrest_eq : rest = consecutive4DivFrom b rest.length := h_ih_iff.mp h_pair.2
+        subst hb_eq
+        rw [← hrest_eq]
+      · intro hcons
+        injection hcons with hb_eq hrest_eq
+        subst hb_eq
+        have h_sub4 : (prev + 4) - prev = 4 := Nat.add_sub_cancel_left prev 4
+        have h_eq2 : parabolicGapSum M (prev + 4) rest = 4 * prefixParabolicSum M rest.length :=
+          h_ih_iff.mpr hrest_eq
+        rw [h_sub4, h_eq2]
+
+/-- General-m Strict Global Optimality of Consecutive `(4, 8, ..., 4*(k+1))` Across ALL
+    Non-Uniform 4-Divisible Shift Tuples of Arbitrary Length `m = k + 1 >= 1`
+    (100% constructive, zero `Classical.choice`). -/
+theorem four_div_general_m_strict_global_minimum (b1 : Nat) (rest : List Nat)
+    (hb1 : 4 ≤ b1) (hrest : FourDivIncreasingFrom b1 rest) :
+    let m := rest.length + 1
+    3 * m + 4 * prefixParabolicSum m rest.length ≤ directBranchPoleSum (b1 :: rest) ∧
+    (directBranchPoleSum (b1 :: rest) = 3 * m + 4 * prefixParabolicSum m rest.length ↔
+      (b1 :: rest) = consecutive4DivFrom 0 m) := by
+  intro m
+  have hinc_rest : StrictlyIncreasingFrom (b1 + 1) rest :=
+    FourDivIncreasingFrom.toStrictlyIncreasingFrom b1 rest hrest
+  have hinc_all : StrictlyIncreasingFrom 1 (b1 :: rest) :=
+    ⟨Nat.le_trans (by decide : 1 ≤ 4) hb1, hinc_rest⟩
+  have h_id := fuchsian_general_m_parabolic_gap_identity (b1 :: rest) hinc_all
+  dsimp only [List.length_cons] at h_id
+  rw [h_id]
+  dsimp only [parabolicGapSum]
+  have h_w1 : m * (m + 1 - m) = m := by
+    have h1 : m + 1 - m = 1 := Nat.add_sub_cancel_left m 1
+    rw [h1, Nat.mul_one]
+  have hm_def : rest.length + 1 = m := rfl
+  rw [hm_def, h_w1]
+  have hm_pos : 0 < m := Nat.succ_pos rest.length
+  have hb1_sub : 3 ≤ b1 - 1 := Nat.sub_le_sub_right hb1 1
+  have h_first : 3 * m ≤ (b1 - 1) * m := Nat.mul_le_mul_right m hb1_sub
+  have h_rest_le : rest.length ≤ m := Nat.le_succ rest.length
+  have h_tail_le := parabolicGapSum_ge_four_mul_prefix m rest b1 h_rest_le hrest
+  have h_tail_iff := parabolicGapSum_eq_four_mul_prefix_iff m rest b1 h_rest_le hrest
+  refine ⟨Nat.add_le_add h_first h_tail_le, ?_⟩
+  constructor
+  · intro heq
+    have h_pair := add_eq_add_of_le_of_le h_first h_tail_le heq
+    have hb1_diff : b1 - 1 = 3 := Nat.eq_of_mul_eq_mul_right hm_pos h_pair.1
+    have hb1_eq : b1 = 4 := by clear hrest hinc_rest hinc_all h_id h_tail_le h_tail_iff h_pair; omega
+    have hrest_eq : rest = consecutive4DivFrom b1 rest.length := h_tail_iff.mp h_pair.2
+    subst hb1_eq
+    change (4 :: rest) = 4 :: consecutive4DivFrom 4 rest.length
+    rw [← hrest_eq]
+  · intro hcons
+    change (b1 :: rest) = 4 :: consecutive4DivFrom 4 rest.length at hcons
+    injection hcons with hb1_eq hrest_eq
+    subst hb1_eq
+    have h_eq2 : parabolicGapSum m 4 rest = 4 * prefixParabolicSum m rest.length :=
+      h_tail_iff.mpr hrest_eq
+    rw [h_eq2]
+
 /-! ### Axiom Checks -/
 #print axioms tamagawaCp_mul_pred_le_two_mul
 #print axioms diamond_flach_guo_selmer_dichotomy
@@ -577,5 +853,7 @@ theorem four_div_k4_strict_global_minimum (b1 b2 b3 b4 : Nat)
 #print axioms small_conductor_n19_selmer_crossover_cert
 #print axioms cubic_4div_min_poles_identity
 #print axioms four_div_k4_strict_global_minimum
+#print axioms fuchsian_general_m_parabolic_gap_identity
+#print axioms four_div_general_m_strict_global_minimum
 
 end FourBreakthroughs
