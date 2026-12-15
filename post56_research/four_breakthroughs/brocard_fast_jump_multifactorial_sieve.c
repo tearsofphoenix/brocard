@@ -687,6 +687,12 @@ static int run_multifactorial_sweep(uint64_t k_step, uint64_t n_max, int num_thr
         st->Tmax = (n_max - r) / k_step + 1ULL;
         st->mps = mps;
         build_branch_mod_filter(k_step, r, &st->mod_per, st->ok_mod);
+        int ok_cnt = 0;
+        for (uint32_t j = 0; j < st->mod_per; ++j) ok_cnt += st->ok_mod[j];
+        if (ok_cnt == 0) {
+            free(st);
+            continue; /* 100% of branch r (mod k) excluded by mf_k3_4_5_6_infinite_branch_exclusions! */
+        }
 
         st->nchunks = (st->Tmax < (uint64_t)NUM_CHUNKS) ? (int)st->Tmax : NUM_CHUNKS;
         if (st->nchunks < 1) st->nchunks = 1;

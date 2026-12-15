@@ -284,6 +284,75 @@ theorem montgomery_r64_qr_sieve_sound (k n p valMont : Nat)
     exact Nat.mul_mod (m * (2 ^ 32)) (m * (2 ^ 32)) p
   exact h_qnr ((m * (2 ^ 32)) % p) (Nat.mod_lt _ hp) h_mod.symm
 
+/-! ## Part 5: Infinite Arithmetic-Progression Non-Square Obstructions for Multifactorials -/
+
+/-- Whenever `d | k` (`1 <= r <= k`, `1 < d`) and `r % d = 1`, every multifactorial
+    in the infinite arithmetic progression `n = k * t + r` satisfies `n!_(k) % d = 1`. -/
+theorem multifactorial_prog_mod_eq_one (k r d : Nat)
+    (hr1 : 1 ≤ r) (hrk : r ≤ k) (hd : 1 < d) (h_dvd : k % d = 0) (hr_mod : r % d = 1) :
+    ∀ t : Nat, multifactorial k (k * t + r) % d = 1
+  | 0 => by
+      simp only [Nat.mul_zero, Nat.zero_add]
+      rw [multifactorial]
+      have h1 : ¬(k = 0 ∨ r = 0) := by omega
+      simp [h1, hrk, hr_mod]
+  | t + 1 => by
+      have hk1 : 1 ≤ k := Nat.le_trans hr1 hrk
+      have hgt : k < k * (t + 1) + r := by
+        have hkt : k ≤ k * (t + 1) := Nat.le_mul_of_pos_right k (Nat.succ_pos t)
+        omega
+      rw [multifactorial_step_gt k (k * (t + 1) + r) hk1 hgt]
+      have hsub : k * (t + 1) + r - k = k * t + r := by
+        have hexp : k * (t + 1) + r = (k * t + r) + k := by
+          rw [Nat.mul_succ, Nat.add_right_comm]
+        rw [hexp, Nat.add_sub_cancel]
+      rw [hsub]
+      have ih := multifactorial_prog_mod_eq_one k r d hr1 hrk hd h_dvd hr_mod t
+      have hn_mod : (k * (t + 1) + r) % d = 1 := by
+        have hkm : (k * (t + 1)) % d = 0 := by
+          rw [Nat.mul_mod, h_dvd, Nat.zero_mul, Nat.zero_mod]
+        rw [Nat.add_mod, hkm, Nat.zero_add, hr_mod, Nat.mod_eq_of_lt hd]
+      rw [Nat.mul_mod, hn_mod, ih, Nat.mul_one, Nat.mod_eq_of_lt hd]
+
+/-- Master Infinite-Branch Non-Square Obstruction:
+    If `d | k`, `1 <= r <= k`, `r % d = 1`, and `2 % d` is a quadratic non-residue mod `d`,
+    then `n!_(k) + 1 = m^2` has ZERO solutions across the entire infinite branch `n = k * t + r`. -/
+theorem multifactorial_unit_branch_no_square (k r d : Nat)
+    (hr1 : 1 ≤ r) (hrk : r ≤ k) (hd : 2 < d) (h_dvd : k % d = 0) (hr_mod : r % d = 1)
+    (h_qnr2 : ∀ s : Nat, s < d → (s * s) % d ≠ 2) :
+    ∀ (t m : Nat), multifactorial k (k * t + r) + 1 ≠ m * m := by
+  intro t m h_eq
+  have hd1 : 1 < d := Nat.lt_trans (by decide : 1 < 2) hd
+  have hd0 : 0 < d := Nat.lt_trans (by decide : 0 < 1) hd1
+  have h_mf := multifactorial_prog_mod_eq_one k r d hr1 hrk hd1 h_dvd hr_mod t
+  have h_lhs : (multifactorial k (k * t + r) + 1) % d = 2 := by
+    rw [Nat.add_mod, h_mf, Nat.mod_eq_of_lt hd1]
+    exact Nat.mod_eq_of_lt hd
+  have h_mod : (multifactorial k (k * t + r) + 1) % d = (m * m) % d :=
+    congrArg (· % d) h_eq
+  rw [h_lhs, Nat.mul_mod] at h_mod
+  exact h_qnr2 (m % d) (Nat.mod_lt m hd0) h_mod.symm
+
+/-- Unconditional infinite-branch exclusions for `k = 3, 4, 5, 6` (eliminating 33.3% of `k = 3, 6`,
+    25% of `k = 4`, and 20% of `k = 5` identically for all `t in Nat`). -/
+theorem mf_k3_4_5_6_infinite_branch_exclusions (t m : Nat) :
+    multifactorial 3 (3 * t + 1) + 1 ≠ m * m ∧
+    multifactorial 4 (4 * t + 1) + 1 ≠ m * m ∧
+    multifactorial 5 (5 * t + 1) + 1 ≠ m * m ∧
+    multifactorial 6 (6 * t + 1) + 1 ≠ m * m ∧
+    multifactorial 6 (6 * t + 4) + 1 ≠ m * m := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact multifactorial_unit_branch_no_square 3 1 3 (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) t m
+  · exact multifactorial_unit_branch_no_square 4 1 4 (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) t m
+  · exact multifactorial_unit_branch_no_square 5 1 5 (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) t m
+  · exact multifactorial_unit_branch_no_square 6 1 3 (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) t m
+  · exact multifactorial_unit_branch_no_square 6 4 3 (by decide) (by decide) (by decide)
+      (by decide) (by decide) (by decide) t m
+
 /-! ### Axiom Checks -/
 #print axioms tamagawaCp_mul_pred_le_two_mul
 #print axioms diamond_flach_guo_selmer_dichotomy
@@ -295,5 +364,6 @@ theorem montgomery_r64_qr_sieve_sound (k n p valMont : Nat)
 #print axioms stepMfMod_correct
 #print axioms multifactorial_qr_sieve_sound
 #print axioms montgomery_r64_qr_sieve_sound
+#print axioms mf_k3_4_5_6_infinite_branch_exclusions
 
 end FourBreakthroughs
