@@ -1,7 +1,12 @@
 # Specializing Arithmetic Tensor Geometry and Effective Truncated Vojta Inequalities Directly to Brocard's Minimal Semistable Frey Curve $E_n$
 
 **Branch**: `gemini/frey-tensor-vojta` (isolated from frozen publication mainline `main @ 636836d`)  
-**Verification Scripts**: `post56_research/frey_tensor_vojta/verify_frey_atg_vojta.py` (6/6 stages passing) and `post56_research/frey_tensor_vojta/verify_fixed_curve_modular_diff.py` (4/4 tests passing)  
+**Verification Artifacts**:
+- `post56_research/frey_tensor_vojta/verify_frey_atg_vojta.py` (6/6 stages passing)
+- `post56_research/frey_tensor_vojta/verify_fixed_curve_modular_diff.py` (4/4 tests passing)
+- `post56_research/frey_tensor_vojta/verify_arakelov_kodaira_spencer.py` (3/3 stages passing, detailed in `REPORT_arakelov_kodaira_spencer.md`)
+- `post56_research/frey_tensor_vojta/FreyAtgVojta.lean` (standalone Lean 4.36.0 formalization, zero external dependencies, zero `sorry`, zero warnings, standard axioms `[propext, Classical.choice, Quot.sound]`)
+
 **Scientific Governance Note**: All results referencing the December 11–12, 2026 OpenAI Math Release preprints (*The abc conjecture*, *Vojta's conjecture and strong Bombieri–Lang*, and accompanying Lean 4 modules `EffectiveABC.lean` / `OAI.NumberTheory.ABC.Effective.Main`, commit `2c4c41b` / `0a7d702`) are strictly labeled as **conditional on those unreviewed preprints** (whose Lean 4 formalizations compile under standard axioms `[propext, Classical.choice, Quot.sound]`, independently checked via `leanchecker` and `lean4lean` by Sutherland and Eto). Unconditional results from Papers 1–4 remain completely untouched on `main`.
 
 ## 1. Executive Verdict
@@ -82,3 +87,13 @@ Four quantitative no-go theorems (verified in `verify_fixed_curve_modular_diff.p
    - For **any** congruence-simulated helper family at primes $\ell \le \ell_{\max}$ (even eliminating the $e^{-400 X}$ buffer completely), `Lemma 4.1` entropy transfer ($u \lesssim (m_*\log m_*)^{-1}$ with $m_* = e^{100 X}$, $b_{\mathrm{sim}} \le T$) and Chebyshev's bound $\sum_{\ell \le \ell_{\max}} \log\ell < 1.01624\,\ell_{\max}$ force $\log\ell_{\max} \ge 100 X + \log H_n$, while `Lemma 4.2` norm control in $U^{\otimes(m_*-1)}$ ($m_* \mathcal{L}(U) \le \frac{\zeta}{8} T H_n$, $\mathcal{L}(U) \ge T\log\ell_{\max}$) forces $\log\ell_{\max} \le \frac{\zeta}{8} e^{-100 X} H_n$. Combining both gives
      $$H_n \;\ge\; \frac{800}{\zeta}\, X\, e^{100 X}$$
      ($H_n \ge 8.35 \times 10^{177}$ even at toy $X = 4$; $\log_{10} H_n \ge 1.74 \times 10^{77}$ at the $s = 2$ Carnot floor).
+
+## 6. Dual-Track Lean 4.36.0 Formalization & Quantitative Arakelov / Kodaira–Spencer Audit
+
+1. **Zero-`sorry` Standalone Lean 4.36.0 Formalization (`FreyAtgVojta.lean`)**:
+   - Compiles standalone under `/opt/homebrew/bin/lean` (Lean 4.36.0, zero external imports, zero `sorry`, zero warnings, standard axioms `[propext, Classical.choice, Quot.sound]`).
+   - Formalizes the exact $X(2)(\mathbb{Q})$ primitive triple dictionary (`brocard_x2_primitive_triple`: $b_n = \lfloor m/2\rfloor$, $c_n = \lfloor(m+1)/2\rfloor$, $1 + b_n = c_n$, $\gcd(b_n, c_n) = 1$, $n! = 4 b_n c_n < 4 c_n^2$) and proves prime-by-prime radical–conductor equality (`frey_disc_and_x2_triple_same_primes`: $p \mid b_n c_n \iff p \le n \iff p \mid \Delta_{\min}(E_n)$ for all $n \ge 8$, including $p = 2$).
+   - Certifies via `decide` the $520.3\times$ Witt $\log_2$-length compression (`brocard_witt_log2_compression_520x`), conditional explicit finiteness at $\eta = \frac{49}{100} < \frac{1}{2}$ above $N_0 = 160$ (`brocard_explicit_finiteness_of_oai_effective_abc`), and dual-track complete closure to $\{4, 5, 7\}$ at the $10^{15}$ sieve frontier under either specialized $X(2)/\mathbb{Q}$ Effective Vojta quality $q \le 16.76$ (`brocard_closed_of_vojta_x2_1e15`) or Paper 3's optimal modular-degree bound $\deg(\phi_{n,\mathrm{opt}}) \le N(E_n)^{17.76}$ (`brocard_closed_of_modular_degree_17_76`).
+
+2. **Quantitative Arakelov & Arithmetic Kodaira–Spencer Obstructions (`REPORT_arakelov_kodaira_spencer.md`, `verify_arakelov_kodaira_spencer.py`)**:
+   - Audits the exact direction reversal of 1D arithmetic Kodaira–Spencer $d\phi : \phi^*\bar{\omega}_E \hookrightarrow \bar{\omega}_{\mathcal{X}_0(n\#)}(\log\text{cusps})$, cuspidal collar norm collapse $y e^{-2\pi y} \approx 10^{-1.4566 \times 10^{16}}$ at $\operatorname{Im}(\tau_{\mathcal{F}}) = 5.3379 \times 10^{15}$ ($n = 10^{15}$) against Abbes–Ullmo / Michel–Ullmo self-intersection $(\bar{\omega}_{\mathcal{X}_0})^2 \sim 3 g(X_0(n\#))\log(n\#)$, and Faltings isogeny height cancelation across $0 \to \Delta_n \to E_{n,\mathrm{opt}} \times A_{f_n}^\vee \to J_0^{\mathbf{w}}(n\#) \to 0$ (requiring $25.29$ digits of exact cancelation at $n = 100$ and $4.256 \times 10^{14}$ digits at $n = 10^{15}$).
