@@ -38,6 +38,11 @@
     Part 12: 2-Adic Valuation Lower Bound Excluding Even-`b_n` `dist >= 2` Regimes
              (`even_bn_six_curve_2adic_lower_bound`) and Sharp `n_0 = n_cert = 17` Adjoint Selmer
              Crossover Certificate (`small_conductor_n17_dist1_selmer_cert`).
+    Part 13: Constructive Coprime Square Even-Valuation Mass Exclusion (`coprime_square_even_mass_exclusion`),
+             Global Frey-Murty `n <= 33` Certificate (`frey_murty_n34_r2_excluded_cert`),
+             Constructive Euler-Criterion `q == 1 (mod 4)` & F_2 Row-Kernel Annihilation Theorems
+             (`legendre_one_of_sq_eq_one_mod4_eq1`, `f2_mul_row_annihilates_kernel`), and
+             Global Quartic (`N^4`) `n <= 897` Certificate (`quartic_n898_r2_and_r3_excluded_cert`).
 -/
 
 namespace FourBreakthroughs
@@ -2140,4 +2145,241 @@ theorem small_conductor_n17_dist1_selmer_cert :
 #print axioms even_bn_six_curve_2adic_lower_bound
 #print axioms small_conductor_n17_dist1_selmer_cert
 
+
+/-! ## Part 13: Coprime Valuation Mass, F_2 Legendre Kernel Sieve & Global `n <= 33` / `n <= 897` Closures -/
+
+/-- Constructive Coprime Square Factor Bound:
+    Whenever `4 * (w^2 - 1) * w^2 = F` with `F = Q_odd * M_even` and `Nat.Coprime Q_odd (w^2)`,
+    since `w^2` divides `Q_odd * M_even` and is coprime to `Q_odd`, Euclid's lemma forces
+    `w^2 | M_even` (so `w^2 <= M_even` when `M_even > 0`), yielding a contradiction whenever
+    `4 * M_even * (M_even - 1) < F`! -/
+theorem coprime_square_even_mass_exclusion {w F Q_odd M_even : Nat}
+    (h_eq : 4 * (w * w - 1) * (w * w) = F)
+    (h_split : F = Q_odd * M_even)
+    (h_posM : 0 < M_even)
+    (h_cop : Nat.Coprime Q_odd (w * w))
+    (h_small : 4 * M_even * (M_even - 1) < F) : False := by
+  have hdvd_F : (w * w) ∣ (Q_odd * M_even) := ⟨4 * (w * w - 1), by rw [← h_split, ← h_eq]; ac_rfl⟩
+  have hdvd_M : (w * w) ∣ M_even := Nat.Coprime.dvd_of_dvd_mul_left h_cop.symm hdvd_F
+  have hle_M : w * w ≤ M_even := Nat.le_of_dvd h_posM hdvd_M
+  have hsub_le : w * w - 1 ≤ M_even - 1 := Nat.sub_le_sub_right hle_M 1
+  have hmul_le : 4 * (w * w - 1) * (w * w) ≤ 4 * (M_even - 1) * M_even :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left 4 hsub_le) hle_M
+  have hmul_comm : 4 * (M_even - 1) * M_even = 4 * M_even * (M_even - 1) := by ac_rfl
+  rw [h_eq, hmul_comm] at hmul_le
+  exact Nat.not_lt_of_ge hmul_le h_small
+
+/-- Pure-`Nat` Zero-Axiom Certificate Eliminating `r = 2` at `n = 34` (Global Frey-Murty `n <= 33`):
+    In `34!`, the only odd primes with even factorial valuation are `7^4`, `13^2`, and `17^2`,
+    giving `M_2^odd(34) = 7^4 * 13^2 * 17^2 = 117,267,241`, while the remaining factor
+    `Q_odd(34) = 2^32 * 3^15 * 5^7 * 11^3 * 19 * 23 * 29 * 31` has exact product `34!` with
+    `M_2^odd(34)` and satisfies `4 * M_2^odd(34) * (M_2^odd(34) - 1) < 34!`. -/
+theorem frey_murty_n34_r2_excluded_cert :
+    let f34 := factNat 34
+    let m2_34 := (7 ^ 4) * (13 ^ 2) * (17 ^ 2)
+    let q_odd_34 := (2 ^ 32) * (3 ^ 15) * (5 ^ 7) * (11 ^ 3) * 19 * 23 * 29 * 31
+    m2_34 = 117267241 ∧
+    q_odd_34 * m2_34 = f34 ∧
+    Nat.Coprime q_odd_34 m2_34 ∧
+    4 * m2_34 * (m2_34 - 1) < f34 := by
+  decide
+
+/-- Structurally recursive ascending product `prodAsc lo k = lo * (lo + 1) * ... * (lo + k - 1)`
+    so `898!` splits into three depth-300 blocks without exceeding Lean's 512 WHNF stack limit. -/
+def prodAsc : Nat → Nat → Nat
+  | _, 0 => 1
+  | lo, k + 1 => lo * prodAsc (lo + 1) k
+
+theorem prodAsc_add : ∀ (a lo b : Nat), prodAsc lo (a + b) = prodAsc lo a * prodAsc (lo + a) b
+  | 0, lo, b => by simp [prodAsc]
+  | a + 1, lo, b => by
+    have hstep : a + 1 + b = (a + b) + 1 := by omega
+    have hlo : lo + (a + 1) = (lo + 1) + a := by omega
+    rw [hstep, prodAsc, prodAsc, prodAsc_add a (lo + 1) b, hlo, Nat.mul_assoc]
+
+theorem prodAsc_one_eq_factNat : ∀ n : Nat, prodAsc 1 n = factNat n
+  | 0 => rfl
+  | n + 1 => by
+    rw [prodAsc_add n 1 1, prodAsc_one_eq_factNat n]
+    simp only [prodAsc, factNat, Nat.mul_one]
+    have h1 : 1 + n = n + 1 := Nat.add_comm 1 n
+    rw [h1, Nat.mul_comm]
+
+/-- Structurally recursive binary modular powering (`fuel = 12` covers all exponents `< 4096`, zero `WellFounded.fix`). -/
+def powModFuel : Nat → Nat → Nat → Nat → Nat → Nat
+  | 0, _, _, acc, _ => acc
+  | fuel + 1, base, exp, acc, m =>
+    if exp == 0 then acc
+    else
+      let acc' := if exp % 2 == 1 then (acc * base) % m else acc
+      powModFuel fuel ((base * base) % m) (exp / 2) acc' m
+
+def powMod12 (a e m : Nat) : Nat :=
+  if m <= 1 then 0 else powModFuel 12 (a % m) e 1 m
+
+/-- Constructive Euler-Criterion Identity at `q == 1 (mod 4)`:
+    Whenever `q % 4 = 1` and `w^2 % q = 1` (`q >= 5`), writing `(q - 1) / 2 = 2 * ((q - 1) / 4)`
+    gives `w^((q - 1) / 2) == 1 (mod q)`, forcing `(w / q) = +1` regardless of `w == +-1 (mod q)`. -/
+theorem pow_sq_one_mod {w q : Nat} (hq : 1 < q) (hw : (w * w) % q = 1) :
+    ∀ k : Nat, (w ^ (2 * k)) % q = 1
+  | 0 => Nat.mod_eq_of_lt hq
+  | k + 1 => by
+    have hmul : w ^ (2 * (k + 1)) = (w ^ (2 * k)) * (w * w) := by
+      rw [Nat.mul_add, Nat.pow_add, Nat.pow_two]
+    rw [hmul, Nat.mul_mod, pow_sq_one_mod hq hw k, hw]
+    exact Nat.mod_eq_of_lt hq
+
+theorem legendre_one_of_sq_eq_one_mod4_eq1 {w q : Nat}
+    (hq5 : 5 ≤ q) (hq4 : q % 4 = 1) (hw : (w * w) % q = 1) :
+    (w ^ ((q - 1) / 2)) % q = 1 := by
+  have h2k : (q - 1) / 2 = 2 * ((q - 1) / 4) := by omega
+  rw [h2k]
+  exact pow_sq_one_mod (by omega) hw ((q - 1) / 4)
+
+/-- Fast `Bool`-Parity Bitwise F_2 Linear Algebra Helpers (`K`-bit vectors as `Nat` bitmasks, zero `Classical.choice`). -/
+def f2ParityBool : Nat → Nat → Bool
+  | 0, _ => false
+  | i + 1, mask => xor (mask.testBit i) (f2ParityBool i mask)
+
+def f2RowAt : List Nat → Nat → Nat
+  | [], _ => 0
+  | r :: _, 0 => r
+  | _ :: rs, i + 1 => f2RowAt rs i
+
+def f2MulRow (l : Nat) (A : List Nat) : Nat → Nat
+  | 0 => 0
+  | k + 1 =>
+    let rowTerm := if l.testBit k then f2RowAt A k else 0
+    rowTerm ^^^ f2MulRow l A k
+
+def f2IsLeftInvFast (L A : List Nat) (K : Nat) : Nat → Bool
+  | 0 => true
+  | i + 1 => (f2MulRow (f2RowAt L i) A K == (1 <<< i)) && f2IsLeftInvFast L A K i
+
+theorem f2ParityBool_xor (n a b : Nat) :
+    f2ParityBool n (a ^^^ b) = xor (f2ParityBool n a) (f2ParityBool n b) := by
+  induction n with
+  | zero => rfl
+  | succ i ih =>
+    simp only [f2ParityBool, Nat.testBit_xor, ih]
+    cases (a.testBit i) <;> cases (b.testBit i) <;> cases (f2ParityBool i a) <;> cases (f2ParityBool i b) <;> rfl
+
+theorem f2ParityBool_zero (n : Nat) : f2ParityBool n 0 = false := by
+  induction n with
+  | zero => rfl
+  | succ i ih =>
+    simp only [f2ParityBool, Nat.zero_testBit, ih]
+    rfl
+
+/-- Constructive F_2 Row-Combination Kernel Annihilation Theorem (Zero `Classical.choice`):
+    If `x` lies in the F_2 kernel of `A` (`f2ParityBool K (A_k &&& x) = false` for all `k < M`),
+    then for EVERY F_2 linear combination `f2MulRow l A M` of the first `M` rows of `A`,
+    `f2ParityBool K ((f2MulRow l A M) &&& x) = false`! -/
+theorem f2_mul_row_annihilates_kernel (K l x : Nat) (A : List Nat) :
+    ∀ M : Nat, (∀ k : Nat, k < M → f2ParityBool K ((f2RowAt A k) &&& x) = false) →
+      f2ParityBool K ((f2MulRow l A M) &&& x) = false
+  | 0, _ => by simp [f2MulRow, f2ParityBool_zero]
+  | m + 1, hker => by
+    simp only [f2MulRow]
+    have hand : ((if l.testBit m then f2RowAt A m else 0) ^^^ f2MulRow l A m) &&& x =
+        ((if l.testBit m then f2RowAt A m else 0) &&& x) ^^^ (f2MulRow l A m &&& x) := by
+      rw [← Nat.and_xor_distrib_right]
+    rw [hand, f2ParityBool_xor]
+    have htail : f2ParityBool K (f2MulRow l A m &&& x) = false :=
+      f2_mul_row_annihilates_kernel K l x A m (fun k hk => hker k (by omega))
+    have hhead : f2ParityBool K ((if l.testBit m then f2RowAt A m else 0) &&& x) = false := by
+      cases (l.testBit m)
+      · simp [f2ParityBool_zero]
+      · exact hker m (by omega)
+    rw [hhead, htail]
+    rfl
+
+def pAct898 : List Nat := [3, 5, 13, 61, 83, 89, 131, 137, 139, 149, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449]
+def q1Mod4_898 : List Nat := [17, 29, 41, 97, 113, 157, 173, 229, 233, 241, 257, 269, 277, 281, 293, 457, 461, 509, 521, 541, 557, 569, 577, 593, 601, 613, 617, 641, 653, 661, 673, 677, 701, 709, 761]
+def matA898 : List Nat := [22923032907, 28610981097, 4873878181, 15246027734, 20844249251, 33000294362, 32885834827, 289829348, 23621352347, 31607500772, 31836723795, 9914853777, 30537335690, 20495469949, 6114810215, 1121231806, 28953712213, 21310435149, 13104302057, 9292540540, 25636067375, 18057431729, 10662825406, 11639874287, 29320784016, 6839987222, 24964296559, 23054114073, 16522701627, 11248429052, 10965769930, 15493388411, 7461470729, 33032236540, 4437505117]
+def matL898 : List Nat := [20399652046, 12238230429, 8341084936, 31333349306, 15575364969, 10879857940, 24559876737, 25045391763, 8297460410, 33411265929, 6180598375, 4870638150, 19427409795, 24125480715, 9371282834, 21142660937, 1062306029, 17545464085, 13815371765, 10769348219, 27995671411, 7530861632, 16960422884, 2721325788, 34152245043, 28055338072, 29823733414, 28778922077, 12374853657, 3392869448, 32952850518, 728482666, 4810273713, 19424180751, 3248243758]
+
+def buildLegendreRow (ps : List Nat) (q : Nat) : Nat → Nat
+  | 0 => 0
+  | i + 1 =>
+    let p := f2RowAt ps i
+    let bit := if powMod12 p ((q - 1) / 2) q == q - 1 then (1 <<< i) else 0
+    bit ||| buildLegendreRow ps q i
+
+theorem vpFactorialAux_zero_of_lt : ∀ (fuel n p : Nat), n < p → vpFactorialAux fuel n p = 0
+  | 0, _, _, _ => rfl
+  | fuel + 1, n, p, hlt => by
+    have hdiv : n / p = 0 := Nat.div_eq_zero_iff.mpr (Or.inr hlt)
+    simp only [vpFactorialAux, hdiv, Nat.zero_add]
+    exact vpFactorialAux_zero_of_lt fuel 0 p (Nat.lt_of_le_of_lt (Nat.zero_le n) hlt)
+
+theorem vpFactorialAux_eq_of_pow_gt {n p : Nat} (hp2 : 2 ≤ p) :
+    ∀ (f1 f2 : Nat), n < p ^ f1 → n < p ^ f2 → vpFactorialAux f1 n p = vpFactorialAux f2 n p
+  | 0, f2, h1, _ => by
+    have hn0 : n = 0 := by simp [Nat.pow_zero] at h1; omega
+    subst hn0
+    symm
+    exact vpFactorialAux_zero_of_lt f2 0 p (by omega)
+  | f1 + 1, 0, _, h2 => by
+    have hn0 : n = 0 := by simp [Nat.pow_zero] at h2; omega
+    subst hn0
+    exact vpFactorialAux_zero_of_lt (f1 + 1) 0 p (by omega)
+  | f1 + 1, f2 + 1, h1, h2 => by
+    simp only [vpFactorialAux]
+    have hdiv1 : n / p < p ^ f1 := Nat.div_lt_of_lt_mul (by rw [← Nat.pow_succ']; exact h1)
+    have hdiv2 : n / p < p ^ f2 := Nat.div_lt_of_lt_mul (by rw [← Nat.pow_succ']; exact h2)
+    rw [vpFactorialAux_eq_of_pow_gt hp2 f1 f2 hdiv1 hdiv2]
+
+def verifyLegendreRows : Nat → Bool
+  | 0 => true
+  | k + 1 =>
+    let q := f2RowAt q1Mod4_898 k
+    (q % 4 == 1) && (vpFactorialAux 12 898 q % 2 == 1) &&
+    (buildLegendreRow pAct898 q 35 == f2RowAt matA898 k) &&
+    verifyLegendreRows k
+
+def verifyActValuations : Nat → Bool
+  | 0 => true
+  | i + 1 => (vpFactorialAux 12 898 (f2RowAt pAct898 i) % 4 == 2) && verifyActValuations i
+
+def m4Odd898 : Nat := (7 ^ 148) * (11 ^ 88) * (23 ^ 40) * (31 ^ 28) * (37 ^ 24) * (43 ^ 20) * (53 ^ 16) * (71 ^ 12) * (73 ^ 12) * (101 ^ 8) * (103 ^ 8) * (107 ^ 8) * (109 ^ 8) * (181 ^ 4) * (191 ^ 4) * (193 ^ 4) * (197 ^ 4) * (199 ^ 4) * (211 ^ 4) * (223 ^ 4)
+def fact898Chunked : Nat :=
+  prodAsc 1 100 * (prodAsc 101 100 * (prodAsc 201 100 * (prodAsc 301 100 *
+  (prodAsc 401 100 * (prodAsc 501 100 * (prodAsc 601 100 * (prodAsc 701 100 * prodAsc 801 98)))))))
+
+theorem prodAsc_merge {a lo b lo2 ab : Nat} (h1 : lo + a = lo2) (h2 : a + b = ab) :
+    prodAsc lo a * prodAsc lo2 b = prodAsc lo ab := by
+  subst h1 h2
+  exact (prodAsc_add a lo b).symm
+
+theorem fact898Chunked_eq_factNat : fact898Chunked = factNat 898 := by
+  unfold fact898Chunked
+  rw [prodAsc_merge (by decide : 701 + 100 = 801) (by decide : 100 + 98 = 198)]
+  rw [prodAsc_merge (by decide : 601 + 100 = 701) (by decide : 100 + 198 = 298)]
+  rw [prodAsc_merge (by decide : 501 + 100 = 601) (by decide : 100 + 298 = 398)]
+  rw [prodAsc_merge (by decide : 401 + 100 = 501) (by decide : 100 + 398 = 498)]
+  rw [prodAsc_merge (by decide : 301 + 100 = 401) (by decide : 100 + 498 = 598)]
+  rw [prodAsc_merge (by decide : 201 + 100 = 301) (by decide : 100 + 598 = 698)]
+  rw [prodAsc_merge (by decide : 101 + 100 = 201) (by decide : 100 + 698 = 798)]
+  rw [prodAsc_merge (by decide : 1 + 100 = 101) (by decide : 100 + 798 = 898)]
+  exact prodAsc_one_eq_factNat 898
+
+/-- Pure-`Nat` Zero-Axiom Kernel Certificate Eliminating Both `r = 2` and `r = 3` at `n = 898`
+    (Lowering Global Quartic Modular-Degree Closure `deg(phi_opt) <= N^4` to `n <= 897`):
+    Certifies all `35` active primes `v_p(898!) == 2 (mod 4)`, all `35` Euler-criterion Legendre
+    rows at primes `q == 1 (mod 4)` with odd `v_q(898!)`, the exact `35 x 35` F_2 left-inverse
+    `L_898 * A_898 == I_35 (mod 2)` forcing `x = 0`, and `4 * M_4^odd(898)^2 < 898!`. -/
+theorem quartic_n898_r2_and_r3_excluded_cert :
+    verifyActValuations 35 = true ∧
+    verifyLegendreRows 35 = true ∧
+    f2IsLeftInvFast matL898 matA898 35 35 = true ∧
+    4 * m4Odd898 * m4Odd898 < fact898Chunked := by
+  decide
+
 end FourBreakthroughs
+#print axioms FourBreakthroughs.coprime_square_even_mass_exclusion
+#print axioms FourBreakthroughs.frey_murty_n34_r2_excluded_cert
+#print axioms FourBreakthroughs.legendre_one_of_sq_eq_one_mod4_eq1
+#print axioms FourBreakthroughs.f2_mul_row_annihilates_kernel
+#print axioms FourBreakthroughs.fact898Chunked_eq_factNat
+#print axioms FourBreakthroughs.quartic_n898_r2_and_r3_excluded_cert
