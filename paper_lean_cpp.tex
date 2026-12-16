@@ -1,0 +1,438 @@
+%% ============================================================================
+%% Two-Column ACM SIGPLAN CPP Conference Edition (8.5in x 11in, 10pt, 2-col)
+%% Compiles standalone on stock TeXLive Basic (zero external .cls/.bib needed).
+%% For official ACM TAPS / Overleaf submission with acmart.cls, replace header:
+%%   \documentclass[sigplan,10pt]{acmart}  % add ,review,anonymous for double-blind
+%%   \author{Isaac Liu} \email{i@pandacat.ai} \affiliation{\institution{...}\country{...}}
+%%   \begin{CCSXML}<ccs2012><concept><concept_id>10003752.10003790.10002990</concept_id>
+%%   <concept_desc>Theory of computation~Logic and verification</concept_desc>
+%%   <concept_significance>500</concept_significance></concept></ccs2012></CCSXML>
+%%   \ccsdesc[500]{Theory of computation~Logic and verification}
+%%   \ccsdesc[300]{Mathematics of computing~Discrete mathematics}
+%% ============================================================================
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[
+  letterpaper,
+  top=0.85in,
+  bottom=0.95in,
+  left=0.75in,
+  right=0.75in,
+  columnsep=0.33in
+]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Formalizing Unconditional Polynomial-Factorial Power Savings and Multivariate Jet-Pade Repulsion in Lean 4}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ord}{\operatorname{ord}}
+
+\allowdisplaybreaks
+\emergencystretch=2.2em
+\setlength{\parskip}{0pt}
+
+\title{\textbf{\Large Formalizing Unconditional Polynomial-Factorial Power Savings\\
+and Multivariate Jet-Pad\'e Repulsion in Lean~4}}
+
+\author{\textbf{Isaac Liu}\\
+\small \texttt{i@pandacat.ai}\\
+\small \url{https://github.com/tearsofphoenix/brocard}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Bui, Pratt, and Zaharescu (\emph{Adv.\ Math.}, 2023) proved the first unconditional power-saving upper bound $\#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{33/34}$ for polynomial-factorial equations of degree $r = \deg P \ge 2$, including Brocard's open problem $n! + 1 = x^2$. Subsequent multivariate Jet-Pad\'e and partial-tier Kummer constructions sharpen these unconditional bounds across six Diophantine regimes: $O_{P,s}(N^{5/6})$ for all $r \ge 2$ (in particular $O(N^{5/6})$ for $n! + 1 = x^2$), $O_{P,s}(N^{401/500})$ for all $r \ge 3$, $O_{P,s}(N^{4/5})$ for all $r \ge 4$, and $O_{P,s}(N^{3/4})$, $O_{P,s}(N^{92/125})$, and $O_{P,s}(N^{2/3})$ for sparse depressed polynomials with sub-leading gap $d \ge 3$, $d \ge 6$, and $d \ge 7$.
+
+We report the complete end-to-end formalization of all six unconditional Diophantine counting theorems---alongside formal methodological lower barriers, conditional $abc$ finiteness, and standalone local/modular arithmetic certificates---in Lean~4 (\texttt{v4.36.0}) atop \texttt{Mathlib} (\texttt{v4.36.0}). Spanning $33$ Lean files ($43{,}198$ lines of code, $6{,}754$ Lake build jobs), the repository contains $651$ public \texttt{theorem}/\texttt{lemma} declarations and $396$ private helper lemmas ($1{,}047$ proved statements in total) with zero \texttt{sorry} and zero custom axioms. To make transcendence-style Pad\'e approximation tractable in dependent type theory, we introduce three reusable techniques: (1)~a pure formal power-series differential-algebraic engine in \texttt{Power\allowbreak Series}~$\Q$---culminating in an exact Leibniz Jet--Nagata divided-derivative commutation theorem---eliminating complex contour integration and analytic branch cuts; (2)~an $r^{2u}$-graded multi-stage and sub-unit \emph{partial-tier} ($0 < w_t < 1$) weighted-box Siegel pigeonhole combinator avoiding Gaussian-elimination height squaring and achieving zero height loss ($\alpha = 0$); and (3)~an $o(1)$-free finite-$N$ rational-slope repulsion architecture paired with deterministic Python \texttt{fractions.\allowbreak Fraction} shadow audits and a four-tier continuous-integration axiom audit ($N_{\mathrm{OK}} = 30$).
+
+\smallskip\noindent
+\textbf{CCS Concepts:} $\bullet$~\textbf{Theory of computation} $\to$ \textbf{Logic and verification}; $\bullet$~\textbf{Mathematics of computing} $\to$ \emph{Discrete mathematics}.
+
+\smallskip\noindent
+\textbf{Keywords:} Interactive theorem proving, Lean~4, Mathlib, Diophantine equations, Brocard's problem, Pad\'e approximation, Siegel's lemma, formal power series.
+
+\smallskip\noindent
+\textbf{Artifact Availability:} \url{https://github.com/tearsofphoenix/brocard} (MIT License; Zenodo DOI: \texttt{10.5281/\allowbreak zenodo.\allowbreak 25089816}).
+\end{abstract}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Diophantine Regime / Scope & Formalized Bound / Conclusion & Governance Tier & Primary Entry Point (\texttt{PadeLean} / \texttt{Brocard}) & LoC \\
+\midrule
+General $\deg P \ge 2$ ($s\cdot n! = P(x)$) & $\mathcal{S}_{P,s}(N) \le C N^{5/6}$ & Tier~1 (E2E) & \texttt{theorem\_1\_1\_main} & $4{,}404$ \\
+Classical Brocard ($n! + 1 = x^2$) & $\#\{n \le N\} \le C N^{5/6}$ & Tier~1 (E2E) & \texttt{corollary\_1\_2\_brocard} & (incl.) \\
+General $\deg P \ge 3$ (incl.\ $x^3+c=n!$) & $\mathcal{S}_{P,s}(N) \le C N^{401/500}$ & Tier~1 (E2E) & \texttt{poly\_factorial\_r\_ge\_3\_bound\_401\_500} & $3{,}011$ \\
+General $\deg P \ge 4$ (zero sparsity) & $\mathcal{S}_{P,s}(N) \le C N^{4/5}$ & Tier~1 (E2E) & \texttt{poly\_factorial\_r\_ge\_4\_bound\_4\_5} & $3{,}558$ \\
+Sparse depressed ($3 \le d \le \deg P$) & $\mathcal{S}_{P,s}(N) \le C N^{3/4}$ & Tier~1 (E2E) & \texttt{sparse\_poly\_factorial\_d\_ge\_3\_bound\_3\_4} & $2{,}975$ \\
+Sparse depressed ($6 \le d \le \deg P$) & $\mathcal{S}_{P,s}(N) \le C N^{92/125}$ & Tier~1 (E2E) & \texttt{sparse\_poly\_factorial\_d\_ge\_6\_bound\_92\_125} & $3{,}284$ \\
+Sparse depressed ($7 \le d \le \deg P$) & $\mathcal{S}_{P,s}(N) \le C N^{2/3}$ & Tier~1 (E2E) & \texttt{sparse\_poly\_factorial\_d\_ge\_7\_bound\_2\_3} & $3{,}838$ \\
+Shift-window Sidon \& $r=2$ collapse & $\Omega(N^{1/2})$, $\Omega(N^{2/3})$, $\mathrm{rk} \le 2^k$ & Tier~2 (Barrier) & \texttt{shift\_repulsion\_sqrt\_lower\_barrier} & $646$ \\
+Growing-gap Pell \& $s$-cube Max-Cut & Wilson-QR, $> 1/4$ floor & Tier~2 (Barrier) & \texttt{brocard\_s\_tuple\_cut\_log\_and\_prime\_minimax} & $2{,}614$ \\
+Weak $abc \implies$ Brocard finite & $\texttt{ABC} \to \texttt{Set.Finite}$ & Tier~3 (Cond.) & \texttt{overholt\_abc\_brocard\_finite} & $497$ \\
+$p$-adic Haar, Frey--Baker \& $n!!+1$ & $43/48$ $2$-adic, $n \le 47$ cert & Tier~4 (Cert.) & \texttt{frey\_baker\_closure\_certs\_k1\_to\_6} & $8{,}333$ \\
+\bottomrule
+\end{tabular}
+\caption{Spectrum of formalized results across the $33$-file ($43{,}198$-line) Lean~4 repository (shared formal power-series, Wronskian, and orchestration infrastructure accounts for the remaining $10{,}038$ lines).}
+\label{tab:spectrum}
+\end{table*}
+
+%% ============================================================================
+\section{Introduction}\label{sec:intro}
+%% ============================================================================
+
+\subsection{Mathematical Context}
+
+In 1876 and independently in 1913, Brocard~\cite{Brocard1876} and Ramanujan~\cite{Ramanujan1913} asked whether
+\begin{equation}\label{eq:brocard}
+  n! + 1 = x^2
+\end{equation}
+admits integer solutions beyond Brown's triples $(n, x) \in \{(4, 5), (5, 11), (7, 71)\}$. More generally, for any polynomial $P \in \Z[x]$ of degree $r = \deg P \ge 2$ and any nonzero multiplier $s \in \Z \setminus \{0\}$, one seeks upper bounds on the dyadic solution count
+\[
+  \mathcal{S}_{P,s}(N) := \#\bigl\{N \le n < 2N : \exists x \in \Z,\; s\cdot n! = P(x)\bigr\}.
+\]
+Under the $abc$ conjecture, Overholt~\cite{Overholt1993} proved finiteness of~\eqref{eq:brocard} in 1993, extended to arbitrary $P$ by Luca~\cite{Luca2002}; computationally, Epstein and Glickman~\cite{EpsteinGlickman2020} verified~\eqref{eq:brocard} up to $n \le 10^{15}$. Unconditionally, finiteness ($O(1)$) of~\eqref{eq:brocard} remains completely open. Even establishing a sub-linear bound $\mathcal{S}_{P,s}(N) \ll_{P,s} N^{1 - c}$ ($c > 0$) resisted attack after Erd\H{o}s--Obl\'ath~\cite{ErdosOblath1937} and Berend--Harmse~\cite{BerendHarmse2006} until Bui, Pratt, and Zaharescu~\cite{BPZ2023} established $\mathcal{S}_{P,s}(N) \ll_{P,s} N^{33/34}$ in 2023 via Pad\'e approximation to $(1 - z)^{1/r}$.
+
+Companion mathematical manuscripts~\cite{Liu2026Theory,Liu2026JetKummer,Liu2026PadicBaker,Liu2026Comp} sharpen Bui--Pratt--Zaharescu's exponent across general and sparse depressed regimes via asymmetric weighted-box Pad\'e approximation, multivariate Jet-Pad\'e polynomials over Kummer power monomials, and sub-unit partial-tier Siegel elimination. Because these proofs hinge on multi-stage integer height recurrences, exact denominator cancellations in high-order divided derivatives, and tight rational slopes across up to seven Taylor tiers, even one off-by-one power in a binomial prefactor or Nagata denominator could silently invalidate a claimed exponent---making foundational formalization indispensable.
+
+\subsection{Three Formalization Bottlenecks}
+
+Direct translation of analytic Pad\'e--Siegel proofs~\cite{Siegel1929,Rickert1993,BPZ2023} into Lean~4 faces three obstacles:
+\begin{enumerate}
+  \item \textbf{Complex contour integrals and branch cuts.} Classical proofs build Pad\'e approximants to $(1 - \beta_i z)^{1/r}$ via Pochhammer or Cauchy contour integrals over $\C$ and prove Wronskian nonvanishing via Riemann-surface monodromy---requiring extensive complex-analytic infrastructure orthogonal to the arithmetic theorem.
+  \item \textbf{Height squaring in rational elimination.} In multivariate Jet-Pad\'e constructions, lower jet tiers must vanish to order $D$ before Siegel's pigeonhole lemma is applied to orders $D < v \le \mathcal{O}_j$. Naive Cramer or Gaussian elimination over $\Q$ squares coefficient heights at each stage ($B \mapsto B^2 \mapsto B^4$), ruining the exponent $\alpha$.
+  \item \textbf{Hidden quantifiers in asymptotic $o(1)$ prose.} Paper bounds of the form $\log|m| \le (-c + o(1))D\log N$ obscure how the threshold $N_0(P, s)$ depends on $r$, $C_{\mathrm{eff}}$, subinterval calibration $K_0$, Wronskian multiplicity $a_{\mathrm{mult}}$, and the sign flip of $D\log N$ between low jet tiers (requiring $D_{\mathrm{low}}$) and upper Taylor tiers (requiring $D_{\mathrm{up}}$).
+\end{enumerate}
+
+\subsection{Contributions}
+
+We present a zero-\texttt{sorry} Lean~4 (\texttt{v4.36.0}) formalization overcoming all three bottlenecks and establishing every result in Table~\ref{tab:spectrum}:
+\begin{itemize}
+  \item \textbf{Pure formal power-series differential algebra (\S\ref{sec:powerseries}).} Working in \texttt{Power\allowbreak Series}~$\Q$, we replace contour integrals with formal binomial Kummer series, algebraic residue-parity Wronskian extraction, and an exact \emph{Leibniz Jet--Nagata divided-derivative commutation theorem} (\texttt{kummer\_\allowbreak leibniz\_\allowbreak divided\_\allowbreak commutation}) saving $\Theta(\mathcal{M}\log N)$ of denominator growth.
+  \item \textbf{$r^{2u}$-graded and partial-tier weighted-box Siegel combinators (\S\ref{sec:siegel}).} We pair a polymorphic dependent-box pigeonhole combinator (\texttt{siegel\_\allowbreak weighted\_\allowbreak box}) with $r^{2u}$-graded $\Z$-linear downward stages and sub-unit \emph{partial-tier elimination} ($0 < w_t < 1$) over disjoint-union \texttt{Finset} domains, achieving exact zero height loss ($\alpha = 0$) for $d = 6$ and $d \ge 7$.
+  \item \textbf{$o(1)$-free finite-$N$ rational-slope repulsion and specification safeguards (\S\ref{sec:repulsion}).} All six repulsion engines replace $o(1)$ with closed-form $N_0$ thresholds and exact rational slopes co-designed with pure-stdlib Python \texttt{fractions.\allowbreak Fraction} shadow audits and audited under \texttt{set\_\allowbreak option pp.\allowbreak numeric\allowbreak Types true}.
+  \item \textbf{Dual-track architecture, formalized barriers, and four-tier governance (\S\ref{sec:arch}, \S\ref{sec:barriers}).} Alongside positive counting theorems, we formalize Sidon $\Omega(N^{1/2})$ lower barriers, $r = 2$ Kummer power collapse, and hypercube Max-Cut $> 1/4$ obstructions, enforced by a $30$-declaration CI axiom audit ($N_{\mathrm{OK}} = 30$).
+\end{itemize}
+
+%% ============================================================================
+\section{Architecture and Epistemic Governance}\label{sec:arch}
+%% ============================================================================
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Subsystem & Files & Lines & Public Thm/Lem & Private Lem & Defs \\
+\midrule
+1.\ Root \& End-to-End Orchestration (\texttt{PadeLean}) & $6$ & $5{,}649$ & $159$ & $0$ & $34$ \\
+2.\ Power-Series, Wronskian \& Leibniz Jet--Nagata Core & $11$ & $6{,}918$ & $179$ & $40$ & $32$ \\
+3.\ Weighted-Box \& Partial-Tier Siegel Constructors & $6$ & $7{,}851$ & $43$ & $93$ & $8$ \\
+4.\ Finite-$N$ Rational-Slope Repulsion Engines & $6$ & $10{,}690$ & $40$ & $96$ & $2$ \\
+5.\ Methodological Barriers \& Conditional \texttt{ABC} & $3$ & $3{,}757$ & $99$ & $0$ & $15$ \\
+6.\ Zero-Dependency Local, Modular \& Baker Certificates (\texttt{Brocard.lean}) & $1$ & $8{,}333$ & $131$ & $167$ & $61$ \\
+\midrule
+\textbf{Repository Total} & $\mathbf{33}$ & $\mathbf{43{,}198}$ & $\mathbf{651}$ & $\mathbf{396}$ & $\mathbf{152}$ \\
+\bottomrule
+\end{tabular}
+\caption{Quantitative inventory of the Lean~4 (\texttt{v4.36.0}) codebase ($651$ public + $396$ private $= 1{,}047$ zero-\texttt{sorry} proofs).}
+\label{tab:inventory}
+\end{table*}
+
+\subsection{Dual-Track Separation}
+
+The $43{,}198$-line repository (Table~\ref{tab:inventory}) is partitioned into two complementary tracks:
+\begin{enumerate}
+  \item \textbf{Mathlib-backed} \texttt{pade-lean/} \textbf{($32$ files, $34{,}865$ lines, $520$ public + $229$ private theorems/lemmas, $6{,}754$ Lake jobs).} Asymptotic Diophantine counting requires $\Q[\![z]\!]$, univariate/multivariate polynomials, matrix determinants, column-rank extraction, real functions ($\log$, $\exp$, \texttt{Real.\allowbreak rpow}), convergent infinite series (\texttt{tsum}), and \texttt{Fintype} pigeonhole combinatorics. Building on \texttt{Mathlib v4.36.0} ensures top-level statements use canonical definitions (\texttt{Polynomial}~$\Z$, \texttt{Nat.\allowbreak factorial}, \texttt{Set.\allowbreak Finite}).
+  \item \textbf{Zero-dependency} \texttt{Brocard.\allowbreak lean} \textbf{($1$ file, $8{,}333$ lines, $131$ public + $167$ private theorems/lemmas).} Finite arithmetic certificates~\cite{Liu2026PadicBaker,Liu2026Comp}---$2$-adic Gauss--Wilson survival recurrences mod~$2^r$, odd-prime Teichm\"uller--Fermat lifting mod~$p^2$, Richaud--Degert exclusions, and pure-$\N$ explicit Baker~\cite{Baker2004} $abc$ cutoffs ($n \le 47$)---are kept independent of \texttt{Mathlib}, verifying in $< 12$ seconds on a bare \texttt{lean4:\allowbreak v4.36.0} kernel via \texttt{lean Brocard.lean}.
+\end{enumerate}
+
+\subsection{Four-Tier Epistemic Governance (\texorpdfstring{$N_{\mathrm{OK}} = 30$}{N\_OK = 30})}
+
+To prevent claim inflation---such as mistaking finite sanity checks or conditional implications for unconditional asymptotic bounds, or conflating kernel verification with peer review---our CI pipeline (\texttt{.github/\allowbreak workflows/\allowbreak verify.yml} and \texttt{verify\_\allowbreak all.sh}) enforces four disjoint tiers:
+\begin{itemize}
+  \item \textbf{Tier~1 (Unconditional End-to-End Counting):} $15$ CI-audited top-level counting and repulsion theorems in \texttt{pade-lean/} with zero unproved hypotheses.
+  \item \textbf{Tier~2 (Structural \& Barrier Lemmas):} $14$ CI-audited algebraic, Sidon, and hypercube Max-Cut obstruction theorems explaining methodological limits.
+  \item \textbf{Tier~3 (Explicitly Conditional):} \texttt{overholt\_\allowbreak abc\_\allowbreak brocard\_\allowbreak finite}, carrying an explicit \texttt{PadeLean.ABC : Prop} premise---never a global \texttt{axiom}.
+  \item \textbf{Tier~4 (Standalone Finite Certificates):} $131$ public pure-$\N$/$\Z$ theorems in \texttt{Brocard.lean} scanned for zero \texttt{sorryAx} and zero custom axioms.
+\end{itemize}
+Stage~9 of \texttt{verify\_\allowbreak all.sh} runs \texttt{\#print axioms} on all $30$ Tier~1--3 flagship declarations (listed in Table~\ref{tab:axiom-audit}) and verifies that every declaration depends solely on \texttt{[propext, Classical.choice, Quot.sound]} ($N_{\mathrm{OK}} = 30$).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+Tier & \# & Audited Declarations (\texttt{\#print axioms}) \\
+\midrule
+1 & $15$ & \texttt{theorem\_\allowbreak 1\_\allowbreak 1\_\allowbreak main}, \texttt{corollary\_\allowbreak 1\_\allowbreak 2\_\allowbreak brocard}, \texttt{proposition\_\allowbreak 2\_\allowbreak 1\_\allowbreak kappa2\_\allowbreak end\_\allowbreak to\_\allowbreak end}, \texttt{quadratic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 3}, \texttt{poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 3\_\allowbreak bound\_\allowbreak 401\_\allowbreak 500}, \texttt{cubic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 4}, \texttt{poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 4\_\allowbreak bound\_\allowbreak 4\_\allowbreak 5}, \texttt{k2\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 3}, \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 3\_\allowbreak bound\_\allowbreak 3\_\allowbreak 4}, \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 6}, \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 6\_\allowbreak bound\_\allowbreak 92\_\allowbreak 125}, \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7}, \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 8}, \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}, \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 8\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3} \\
+\addlinespace[2pt]
+2 & $14$ & \texttt{wide\_\allowbreak narrow\_\allowbreak sum\_\allowbreak ge\_\allowbreak sqrt}, \texttt{shift\_\allowbreak repulsion\_\allowbreak sqrt\_\allowbreak lower\_\allowbreak barrier}, \texttt{r2\_\allowbreak quadratic\_\allowbreak jet\_\allowbreak 10\_\allowbreak monomials\_\allowbreak lin\_\allowbreak dep}, \texttt{brocard\_\allowbreak pair\_\allowbreak pell\_\allowbreak eq}, \texttt{principal\_\allowbreak orbit\_\allowbreak iff\_\allowbreak delta\_\allowbreak min\_\allowbreak eq\_\allowbreak one\_\allowbreak of\_\allowbreak even}, \texttt{wide\_\allowbreak gap\_\allowbreak brocard\_\allowbreak pair\_\allowbreak prime\_\allowbreak pim1\_\allowbreak impossible}, \texttt{brocard\_\allowbreak triple\_\allowbreak eight\_\allowbreak way\_\allowbreak splitting}, \texttt{equatorial\_\allowbreak six\_\allowbreak cycle\_\allowbreak third\_\allowbreak bound}, \texttt{hypercube\_\allowbreak max\_\allowbreak cut\_\allowbreak gt\_\allowbreak quarter}, \texttt{exists\_\allowbreak hypercube\_\allowbreak ordered\_\allowbreak cut\_\allowbreak le\_\allowbreak minimax}, \texttt{sign\allowbreak Hypercube\_\allowbreak hyperplane\_\allowbreak nonzero\_\allowbreak card\_\allowbreak ge}, \texttt{brocard\_\allowbreak s\_\allowbreak tuple\_\allowbreak cut\_\allowbreak log\_\allowbreak and\_\allowbreak prime\_\allowbreak minimax}, \texttt{brocard\_\allowbreak window\_\allowbreak prime\_\allowbreak wilson\_\allowbreak qr\_\allowbreak decoupling}, \texttt{brocard\_\allowbreak beta6\_\allowbreak internal\_\allowbreak five\_\allowbreak point\_\allowbreak qr} \\
+\addlinespace[2pt]
+3 & $1$ & \texttt{overholt\_\allowbreak abc\_\allowbreak brocard\_\allowbreak finite} \\
+\bottomrule
+\end{tabular}
+\caption{The $N_{\mathrm{OK}} = 30$ CI axiom-audit manifest.}
+\label{tab:axiom-audit}
+\end{table}
+
+%% ============================================================================
+\section{Formal Power-Series Engine}\label{sec:powerseries}
+%% ============================================================================
+
+\subsection{Algebraic Kummer Binomial Series}
+
+When $n$ and $n - \beta_i$ ($r \mid \beta_i$, $1 \le \beta_i \le \mathcal{M}$) both solve $|s_{\mathrm{eff}} n! - x^r| \le C_{\mathrm{eff}} x^{r - d}$, the ratio $n!/(n - \beta_i)! = n^{\beta_i}\prod_{j=0}^{\beta_i-1}(1 - j/n)$ makes $p_i/x_0$ approximate $\omega_i(z) := \prod_{j=0}^{\beta_i-1}(1 - j z)^{1/r}$ at $z = 1/n_0$. Rather than defining $(1 - j z)^{1/r}$ on a cut complex plane, \texttt{Power\allowbreak Series\allowbreak Bridge.\allowbreak lean} ($1{,}348$ lines) and \texttt{Kummer\allowbreak Taylor.\allowbreak lean} ($292$ lines) define $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$ directly in \texttt{Power\allowbreak Series}~$\Q$:
+\begin{align*}
+  (1 - j z)^{e/r} &:= \sum_{m=0}^\infty (-1)^m \binom{e/r}{m} j^m z^m \in \Q[\![z]\!], \\
+  \binom{e/r}{m} &:= \frac{\prod_{t=0}^{m-1}(e - t r)}{m!\,r^m}.
+\end{align*}
+By Legendre's factorial valuation bound, $r^{2\ell}$ clears all denominators of $\phi_{\mathbf{e}, \ell} := [z^\ell]\Phi_{\mathbf{e}}(z)$, yielding exact integers $\phi_{\mathrm{int}}(\mathbf{e}, \ell) := r^{2\ell}\phi_{\mathbf{e}, \ell} \in \Z$ bounded by $2^{|\mathbf{e}|\mathcal{M}} r^{2\ell}(2\mathcal{M})^\ell$, while the formal ODE
+\[
+  r\,(1 - j z)\,\frac{d}{dz}\bigl[(1 - j z)^{e/r}\bigr] = -e j\,(1 - j z)^{e/r}
+\]
+holds in \texttt{Power\allowbreak Series}~$\Q$ by a three-line index shift. Only at $z = 1/n_0$ ($n_0 \ge 8\mathcal{M}$) do we map homomorphically to convergent real \texttt{tsum} series dominated by ratio $4\mathcal{M}/\mathcal{N} \le 1/2$.
+
+\subsection{Support-Restricted Formal Wronskians}
+
+In \texttt{Linear\allowbreak Independence.\allowbreak lean}, \texttt{Transition\allowbreak Matrix.\allowbreak lean}, \texttt{Rank\allowbreak Square.\allowbreak lean}, \texttt{Support\allowbreak Restricted.\allowbreak lean}, \texttt{Det\allowbreak Nonzero.\allowbreak lean}, and \texttt{Kummer\allowbreak Det\allowbreak Nonzero.\allowbreak lean} ($2{,}286$ lines combined), we replace complex monodromy with formal local valuation shifts around $b = \max_i(\beta_i - 1)$, reducing $\Q(z)$-linear independence of all $\binom{k+L}{k}$ Kummer monomials ($0 \le L \le r - 1$) to exponent injectivity mod~$r$. Restricting over \texttt{RatFunc}~$\Q$ to a maximal linearly independent column basis $S \subseteq \mathcal{E}$ ($1 \le q = |S| \le |\mathcal{E}|$) of the nonzero polynomials $P_{\mathbf{e}}$ yields a nonzero polynomial Wronskian $\widetilde{\Delta}_S \in \Q[z] \setminus \{0\}$ of degree $\le q D + \binom{q}{2}\mathcal{M}$, furnishing a low-multiplicity point $n_0 \in A_{\mathrm{fib}}$ and nonvanishing derivative order $u \le a_{\mathrm{mult}} + q - 1$.
+
+\subsection{Leibniz Jet--Nagata Commutation}
+
+Let $T(z) := \prod_{i=1}^k \prod_{j=0}^{\beta_i - 1}(1 - j z)$ ($\deg T \le k\mathcal{M}$). For $F(z, \mathbf{Y}) = \sum_{\mathbf{e} \in \mathcal{E}} P_{\mathbf{e}}(z)\mathbf{Y}^{\mathbf{e}}$, Nagata's twisted operator
+\[
+  P_{\mathbf{e}, u}(z) := \frac{T(z)^u}{u!}\,\boldsymbol{\omega}(z)^{-\mathbf{e}}\frac{d^u}{dz^u}\Bigl(P_{\mathbf{e}}(z)\boldsymbol{\omega}(z)^{\mathbf{e}}\Bigr)
+\]
+satisfies $r^u P_{\mathbf{e}, u}(z) \in \Z[z]$. To preserve jet vanishing orders $\ord_0 R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}} \ge \mathcal{O}_{|\boldsymbol{\nu}|} + 1$ at $u > 0$ without differentiating $\boldsymbol{\omega}(z)^{-\boldsymbol{\nu}}$, \texttt{Kummer\allowbreak Nagata.\allowbreak lean} ($1{,}232$ lines) proves in \texttt{Power\allowbreak Series}~$\Q$:
+
+{\footnotesize\begin{verbatim}
+theorem kummer_leibniz_divided_commutation
+  {r M k q : Nat} (hr : 1 <= r)
+  (B : Fin k -> Nat) (hBM : forall i, B i <= M)
+  (E : Fin q -> (Fin k -> Nat))
+  (P : Fin q -> Polynomial Int)
+  (nu : Fin k -> Nat) (u : Nat) :
+  kummerSeries r B nu *
+    kummerNagataJetSeries r M B E P u nu =
+  SMul.smul ((1 : Rat) / (Nat.factorial u : Rat))
+    (polyToPS ((polyT r M).map
+       (Int.castRingHom Rat)) ^ u *
+     iterDerivPS u (kummerSeries r B nu *
+       kummerJetRemainderSeries r B E P nu))
+\end{verbatim}}
+
+Factoring $\binom{\mathbf{e}}{\boldsymbol{\nu}}\Phi_{\mathbf{e}}(z) = \boldsymbol{\omega}(z)^{\boldsymbol{\nu}}\binom{\mathbf{e}}{\boldsymbol{\nu}}\Phi_{\mathbf{e} - \boldsymbol{\nu}}(z)$ before applying \texttt{iter\allowbreak Deriv\allowbreak PS u} yields the $(4\mathcal{M}/\mathcal{N}_{\mathrm{cal}})^{w D}$ bound across every jet tier, saving $\Theta(\mathcal{M}\log N)$ in denominator height.
+
+%% ============================================================================
+\section{Weighted-Box and Partial-Tier Siegel Construction}\label{sec:siegel}
+%% ============================================================================
+
+\subsection{Dependent-Box Pigeonhole Combinator}
+
+Because $\phi_{\mathbf{e}, \ell}$ grows like $(2\mathcal{M})^\ell$, \texttt{Weighted\allowbreak Siegel.\allowbreak lean} ($97$ lines) weights unknowns by $|x_{\mathbf{e}, m}| \le X_0(2\mathcal{M})^m$ via dependent \texttt{Fin}-product boxes:
+
+{\footnotesize\begin{verbatim}
+theorem siegel_weighted_box {iota kappa : Type*}
+  [Fintype iota] [Fintype kappa] [DecidableEq iota]
+  (A : kappa -> iota -> Nat)
+  (b : iota -> Nat) (C : kappa -> Nat)
+  (hC : forall v, sum i, A v i * b i <= C v)
+  (hcnt : prod v, (C v + 1) < prod i, (b i + 1)) :
+  exists x : iota -> Int, x != 0 /\
+    (forall i, |x i| <= (b i : Int)) /\
+    forall v, sum i, (A v i : Int) * x i = 0
+\end{verbatim}}
+
+Mapping \texttt{forall i, Fin (b i + 1)} into \texttt{forall v, Fin (C v + 1)} (shifted to \texttt{Fin (2 * C v + 1)} for signed multi-stage forms) reduces the proof in $32$ lines to \texttt{Fintype.\allowbreak exists\_\allowbreak ne\_\allowbreak map\_\allowbreak eq\_\allowbreak of\_\allowbreak card\_\allowbreak lt}.
+
+\subsection{\texorpdfstring{$r^{2u}$}{r\^{}(2u)}-Graded Elimination and Sub-Unit Partial Tiers (\texorpdfstring{$\alpha = 0$}{alpha = 0})}
+
+Across our five multi-stage Siegel modules (\texttt{Quadratic\allowbreak Jet\allowbreak Siegel}, \texttt{Cubic\allowbreak Jet\allowbreak Siegel}, \texttt{K2\allowbreak Jet\allowbreak Siegel}, \texttt{K1\allowbreak D6\allowbreak Siegel}, and \texttt{K1\allowbreak Partial\allowbreak Tier\allowbreak Siegel}; $7{,}754$ lines), defining free coordinates $q_{\mathbf{e}}(m; \mathbf{x}) := r^{2m} x_{\mathbf{e}, m} \in \Z$ makes every downward convolution $\phi_{\mathrm{int}}(\mathbf{e}-\boldsymbol{\nu}, u-m)\,q_{\mathbf{e}}(m; \mathbf{x})$ homogeneously $r^{2u}$-graded. Thus denominators never accumulate across stages: prefactors grow linearly ($4 \to 18$ for $r \ge 3$; $19 \to 50 \to 72$ for $d \ge 6$; $34 \to 133 \to 383 \to 560$ for $d \ge 7$), and $P_{\mathbf{e}}(z) := \sum_{v=0}^D r^{2D-2v} q_{\mathbf{e}}(v; \mathbf{x}) z^v \in \Z[z]$ requires only a single $r^{2D}$ clearing.
+
+For $d = 6$ ($L = 5, w_2 = 3/5 < 1$) and $d \ge 7$ ($L = 6, w_2 = 17/20, w_3 = 3/10 < 1$), we formalize \emph{partial-tier elimination}: only coefficients $0 \le u \le \mathcal{O}_t < D$ are eliminated, while the upper tail $\mathcal{O}_t < m \le D$ remains free in a filtered \texttt{Finset (Fin q $\times$ Fin (D + 1))}. Using $\sum_{m=0}^{\mathcal{O}_t} m + \sum_{m=\mathcal{O}_t+1}^D m = \frac{1}{2}D(D+1)$ and multiplying by $400$ in $\N$ reduces zero height loss $S_{\mathrm{img}} \le S_{\mathrm{box}}$ ($\alpha = 0$) to
+\[
+  2341 D^2 + 1540 D \le 2400 D(D + 1) \quad (d = 6)
+\]
+and $2694 D^2 + 2040 D \le 2800 D(D + 1)$ ($d \ge 7$), discharged for all $D \ge 1$ by \texttt{nlinarith} with zero rounding slack.
+
+%% ============================================================================
+\section{Finite-\texorpdfstring{$N$}{N} Repulsion and Anti-Trap Design}\label{sec:repulsion}
+%% ============================================================================
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llccccccr@{}}
+\toprule
+Repulsion Module (\texttt{PadeLean}) & Regime & $(k, L, \mu_0, q)$ & $\theta$ & $\alpha$ & $(K_0, A_0)$ & Worst-Tier Exact Finite-$N$ Slope & Ceiling & LoC \\
+\midrule
+\texttt{Prop21EndToEnd} & $r \ge 2$ & $(4, 1, 1, 5)$ & $1/6$ & $1/20$ & $(60, 600)$ & $2$-tier linear simultaneous Pad\'e & $-1/60$ & $1{,}778$ \\
+\texttt{QuadraticJetRepulsion} & $r \ge 3$ & $(3, 2, 2, 10)$ & $99/500$ & $53253/96250$ & $(10000, 110000)$ & $-43275769 / 105000000000$ & $-1/2500$ & $1{,}722$ \\
+\texttt{CubicJetRepulsion} & $r \ge 4$ & $(3, 3, 3, 20)$ & $1/5$ & $467/1100$ & $(1000, 21000)$ & $-1979 / 5500000$ & $-1/3000$ & $1{,}843$ \\
+\texttt{K2JetRepulsion} & $d \ge 3$ & $(2, 2, 2, 6)$ & $1/4$ & $101/1600$ & $(200, 1400)$ & $-4987 / 1920000$ & $-1/400$ & $1{,}703$ \\
+\texttt{K1D6Repulsion} & $d \ge 6$ & $(1, 5, 3, 6)$ & $33/125$ & $0$ & $(500, 3500)$ & $-324191 / 2400000$ & $-1/10$ & $1{,}745$ \\
+\texttt{K1KummerRepulsion} & $d \ge 7$ & $(1, 6, 4, 7)$ & $1/3$ & $0$ & $(500, 4000)$ & $-47359 / 1200000$ & $-1/30$ & $1{,}899$ \\
+\bottomrule
+\end{tabular}
+\caption{The six $o(1)$-free finite-$N$ repulsion engines in \texttt{pade-lean/PadeLean/} ($10{,}690$ lines combined).}
+\label{tab:engines}
+\end{table*}
+
+\subsection{Rational Slope Budgets and Shadow Co-Design}
+
+Across all six repulsion modules ($10{,}690$ lines; Table~\ref{tab:engines}), assuming a fiber of size $> A_0 N / \mathcal{M}^{k+1}$ inside $[\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + \lceil N/K_0 \rceil)$ produces $m \in \Z \setminus \{0\}$ ($1 \le |m|$) bounded by $\sum_{t=0}^L T_t < 1$ for all $N \ge N_0$. Because the coefficient of $D\log N$ in $\log T_t$ flips sign between vanished jet tiers (negative, requiring $D_{\mathrm{low}}$) and unvanished upper Taylor tiers (positive, requiring $D_{\mathrm{up}}$), Lean's order tactics enforce sign-checked floor substitution at every tier. Co-designing each module against pure-stdlib Python \texttt{fractions.\allowbreak Fraction} shadow audits (\texttt{verify\_\allowbreak r3\_\allowbreak n401\_\allowbreak 500.py}, \texttt{verify\_\allowbreak d6\_\allowbreak n92\_\allowbreak 125.py}, \texttt{verify\_\allowbreak k1\_\allowbreak n23.py}, etc.) ensured every rational constant verified in Lean on the first pass.
+
+\subsection{Integer Tschirnhaus Depression and Anti-Trap Guards}
+
+In \texttt{Theorem11\allowbreak Main.\allowbreak lean} ($756$ lines), the integer multiplier $M_P := r^r a_r^{r-1} \in \Z \setminus \{0\}$ depresses arbitrary $P \in \Z[X]$ ($r \ge 2$) over $\Z$ via $y = r a_r x + a_{r-1}$ without algebraic extensions, automatically providing $d \ge 2$. Chaining depression with wide/narrow tuple double-counting and dyadic summation in \texttt{Jet\allowbreak End\allowbreak To\allowbreak End.\allowbreak lean} ($1{,}579$ lines) yields clean top-level specifications:
+
+{\footnotesize\begin{verbatim}
+theorem poly_factorial_r_ge_3_bound_401_500
+  (P : Polynomial Int) (h3 : 3 <= P.natDegree)
+  (s : Int) (hs : s != 0) :
+  (exists C1 : Real, 0 < C1 /\ forall N : Nat,
+    1 <= N -> ((polyFactorialSolutions P s N).card
+      : Real) <= C1 * (N : Real)^((401:Real)/500))
+  /\ (exists C2 : Real, 0 < C2 /\ forall N : Nat,
+    1 <= N -> (((Finset.Icc 1 N).filter (fun n =>
+      exists x : Int, s * (n.factorial : Int) =
+        P.eval x)).card : Real) <=
+      C2 * (N : Real)^((401:Real)/500))
+\end{verbatim}}
+
+To prevent specification bugs~\cite{Pollack1998}, CI audits three anti-trap invariants: (1)~explicit real numerator casts \texttt{((401 : Real) / 500)} checked under \texttt{set\_\allowbreak option pp.\allowbreak numeric\allowbreak Types true} (preventing $\N$-division $401/500 = 0$); (2)~paired hypotheses $d_0 \le d \le \texttt{P.natDegree}$ guarding truncating $\N$-subtraction $\texttt{P.natDegree} - d$; and (3)~$2 \le \texttt{P.natDegree}$ and $s \neq 0$ ruling out degenerate equations.
+
+%% ============================================================================
+\section{Barriers, Conditional \texorpdfstring{$abc$}{abc}, and Local Certificates}\label{sec:barriers}
+%% ============================================================================
+
+Formalization also served to certify exact methodological obstructions:
+\begin{itemize}
+  \item \textbf{$r = 2$ Kummer collapse \& Sidon $\Omega(N^{1/2})$ barrier (\texttt{Repulsion\allowbreak Barriers.\allowbreak lean}, $646$ lines):} At $r = 2$, $\omega_i(z)^2 \in \Q[z]$ collapses all triple-shift Kummer powers into dimension $2^3 = 8 < 10$, making the $10$ quadratic monomials $\Q[z]$-linearly dependent (\texttt{r2\_\allowbreak quadratic\_\allowbreak jet\_\allowbreak 10\_\allowbreak monomials\_\allowbreak lin\_\allowbreak dep}) and proving sharpness of $r \ge 3$. Formalizing Erd\H{o}s--Tur\'an's modular-parabola Sidon set~\cite{ErdosTuran1941} (\texttt{shift\_\allowbreak repulsion\_\allowbreak sqrt\_\allowbreak lower\_\allowbreak barrier}) exhibits $|S| \ge \frac{1}{4\sqrt{2r}}N^{1/2}$ elements in $[N, 2N)$ mod~$r$ with fiber size $\le 1$ across all shift tuples ($\ge N^{2/3}$ under Nagata coupling).
+  \item \textbf{Growing-gap Pell \& $s$-cube Max-Cut $> 1/4$ (\texttt{Pell\allowbreak Beta\allowbreak Barriers.\allowbreak lean}, $2{,}614$ lines):} Proves that primes $p \in (n-\beta, n]$ constrain only $y$ via Wilson's theorem and decouple from $x$, while double-counting over $\{\pm 1\}^s$ sign hyperplanes proves $\frac{\lfloor s/2\rfloor\lceil s/2\rceil}{s(s-1)} > \frac{1}{4}$ (\texttt{hypercube\_\allowbreak max\_\allowbreak cut\_\allowbreak gt\_\allowbreak quarter}).
+  \item \textbf{Conditional weak-$abc$ finiteness (\texttt{Overholt\allowbreak Abc.\allowbreak lean}, $497$ lines) \& \texttt{Brocard.\allowbreak lean} ($8{,}333$ lines):} Formalizes Overholt's theorem~\cite{Overholt1993} as $\texttt{ABC} \to \texttt{Set.Finite}\;\{n \mid \exists x,\; n! + 1 = x^2\}$ via elementary primorial bounds $\mathrm{rad}(n!) \le 4^n$, alongside $131$ zero-dependency local $2$-adic ($43/48$ odd obstruction for $n!! + 1 = m^2$), Teichm\"uller--Fermat, and Frey--Baker ($n \le 47$) certificates.
+\end{itemize}
+
+%% ============================================================================
+\section{Related Work and Conclusion}\label{sec:related}
+%% ============================================================================
+
+Prior ITP milestones in number theory include analytic prime-counting in Isabelle/HOL~\cite{Eberl2019}, Lean~4 formalizations of Polynomial Freiman--Ruzsa~\cite{TaoPFR2023}, Prime Number Theorem+~\cite{KontorovichTaoPNT2024}, and Fermat's Last Theorem for regular primes~\cite{BrascaFLTReg2023,BuzzardFLT2024}, as well as Coq and Isabelle/HOL proofs of Lindemann--Weierstrass and Ap\'ery's $\zeta(3)$ irrationality~\cite{BernardRideau2016,MahboubiSibutPinote2014,EberlApery2019}. Whereas prior Pad\'e formalizations target qualitative irrationality or transcendence of classical constants, our $43{,}198$-line Lean~4 development is the first formalization of quantitative Pad\'e--Siegel repulsion for Diophantine solution counting, establishing six unconditional polynomial-factorial exponents ($N^{5/6}$, $N^{401/500}$, $N^{4/5}$, $N^{3/4}$, $N^{92/125}$, $N^{2/3}$) together with machine-checked barriers that chart the remaining open frontiers at $r = 2$ and $3 \le d \le 5$.
+
+{\small
+\begin{thebibliography}{99}
+
+\bibitem{Baker2004}
+A.~Baker, \emph{Experiments on the $abc$-conjecture}, Publ.\ Math.\ Debrecen \textbf{65} (2004), 253--260.
+
+\bibitem{BerendHarmse2006}
+D.~Berend and J.~E.~Harmse, \emph{On polynomial-factorial Diophantine equations}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{358} (2006), 1741--1779.
+
+\bibitem{BernardRideau2016}
+S.~Bernard, L.~Rideau, and P.-Y.~Strub, \emph{Formal proofs of transcendence for $e$ and $\pi$}, in \emph{Proc.\ CPP 2016}, ACM, pp.~76--87.
+
+\bibitem{BrascaFLTReg2023}
+R.~Brasca, A.~J.~Best, C.~Birkbeck, and E.~Rodriguez~Boidi, \emph{Fermat's Last Theorem for regular primes in Lean} (2023--2025).
+
+\bibitem{Brocard1876}
+H.~Brocard, \emph{Question 166}, Nouv.\ Corresp.\ Math.\ \textbf{2} (1876), 287; \emph{Question 1532}, Nouv.\ Ann.\ Math.\ (3) \textbf{4} (1885), 391.
+
+\bibitem{BPZ2023}
+H.~M.~Bui, K.~Pratt, and A.~Zaharescu, \emph{Power savings for counting solutions to polynomial-factorial equations}, Adv.\ Math.\ \textbf{422} (2023), 109021.
+
+\bibitem{BuzzardFLT2024}
+K.~Buzzard, \emph{Formalising Fermat's Last Theorem in Lean~4} (2024--2026).
+
+\bibitem{Eberl2019}
+M.~Eberl, \emph{Nine chapters of analytic number theory in Isabelle/HOL}, in \emph{Proc.\ ITP 2019}, LIPIcs, vol.~141, Art.~16.
+
+\bibitem{EberlApery2019}
+M.~Eberl, \emph{Irrationality and transcendence criteria for infinite series in Isabelle/HOL}, AFP (2019--2020).
+
+\bibitem{EpsteinGlickman2020}
+A.~Epstein and J.~Glickman, \emph{Brocard--Ramanujan verification up to $10^{15}$} (2020).
+
+\bibitem{ErdosOblath1937}
+P.~Erd\H{o}s and R.~Obl\'ath, \emph{\"Uber diophantische Gleichungen der Form $n! = x^p \pm y^p$}, Acta Litt.\ Sci.\ Szeged \textbf{8} (1937), 241--255.
+
+\bibitem{ErdosTuran1941}
+P.~Erd\H{o}s and P.~Tur\'an, \emph{On a problem of Sidon in additive number theory}, J.\ London Math.\ Soc.\ \textbf{16} (1941), 212--215.
+
+\bibitem{KontorovichTaoPNT2024}
+A.~Kontorovich and T.~Tao, \emph{PrimeNumberTheoremAnd in Lean~4} (2024--2026).
+
+\bibitem{Liu2026Theory}
+I.~Liu, \emph{Improved power savings for polynomial-factorial equations and multifactorials}, manuscript (not peer-reviewed), \texttt{paper\_\allowbreak draft.tex} (2026).
+
+\bibitem{Liu2026JetKummer}
+I.~Liu, \emph{Multivariate Jet-Pad\'e and Kummer power approximants for polynomial-factorial equations}, manuscript (not peer-reviewed), \texttt{paper\_\allowbreak jet\_\allowbreak kummer.tex} (2026).
+
+\bibitem{Liu2026PadicBaker}
+I.~Liu, \emph{Unified $p$-adic Haar obstruction theory and minimal semistable Frey modular geometry for Brocard equations}, manuscript (not peer-reviewed), \texttt{paper\_\allowbreak padic\_\allowbreak baker.tex} (2026).
+
+\bibitem{Liu2026Comp}
+I.~Liu, \emph{Brocard's problem for double and multifactorials: Verification to $10^{11}$ and formalization in Lean~4}, manuscript (not peer-reviewed), \texttt{paper\_\allowbreak comp.tex} (2026).
+
+\bibitem{Luca2002}
+F.~Luca, \emph{The Diophantine equation $P(x) = n!$ and a result of M.~Overholt}, Glas.\ Mat.\ \textbf{37(57)} (2002), 269--273.
+
+\bibitem{MahboubiSibutPinote2014}
+A.~Mahboubi, T.~Sibut-Pinote, and E.~Tassi, \emph{A formal proof of the irrationality of $\zeta(3)$}, LMCS \textbf{15} (2019), no.~1.
+
+\bibitem{MouraUllrich2021}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in \emph{Proc.\ CADE-28}, LNAI 12699, 2021, pp.~625--635.
+
+\bibitem{Overholt1993}
+M.~Overholt, \emph{The Diophantine equation $n! + 1 = m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
+
+\bibitem{Pollack1998}
+R.~Pollack, \emph{How to believe a machine-checked proof}, in \emph{Twenty-Five Years of Constructive Type Theory}, OUP, 1998, pp.~205--220.
+
+\bibitem{Ramanujan1913}
+S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 59.
+
+\bibitem{Rickert1993}
+J.~H.~Rickert, \emph{Simultaneous rational approximations and related Diophantine equations}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{113} (1993), 461--472.
+
+\bibitem{Siegel1929}
+C.~L.~Siegel, \emph{\"Uber einige Anwendungen diophantischer Approximationen}, Abh.\ Preu\ss.\ Akad.\ Wiss.\ (1929), no.~1, 1--70.
+
+\bibitem{TaoPFR2023}
+T.~Tao, Y.~Dillies, and B.~Mehta, \emph{Formalizing the Polynomial Freiman--Ruzsa conjecture in Lean~4} (2023).
+
+\end{thebibliography}
+}
+
+\end{document}
