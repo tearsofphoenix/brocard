@@ -3,6 +3,8 @@ import PadeLean.JetKummerBreakthrough
 import PadeLean.CubicJetRepulsion
 import PadeLean.K1KummerRepulsion
 import PadeLean.K2JetRepulsion
+import PadeLean.QuadraticJetRepulsion
+import PadeLean.K1D6Repulsion
 
 namespace PadeLean
 
@@ -1456,5 +1458,122 @@ theorem sparse_poly_factorial_d_ge_3_bound_3_4
         C_cum * (N : ℝ) ^ ((3 : ℝ) / 4)) :=
   sparse_poly_factorial_d_ge_3_bound_3_4_end_to_end P hd3 hdr hgap s hs
     (k2_jet_repulsion_d_ge_3 P.natDegree d hd3 hdr)
+
+/-- **Unconditional Log-Free Dyadic `O(N^{401/500})` Bound on `depressedSolutions` for `r ≥ 3`**:
+Eliminates the `hrep3` triple-shift repulsion hypothesis for `r ≥ 3` via
+`quadratic_jet_repulsion_r_ge_3` and `quadratic_jet_dyadic_401_500_of_repulsion` at
+`θ = 99 / 500`. -/
+theorem quadratic_jet_dyadic_401_500
+    (r s_eff : ℕ) (hr : 3 ≤ r) (hs_eff : 1 ≤ s_eff)
+    (C_eff : ℝ) (hC_eff : 0 < C_eff) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((depressedSolutions r s_eff 1 C_eff N).card : ℝ) ≤
+        C_bound * (N : ℝ) ^ ((401 : ℝ) / 500) := by
+  obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ :=
+    quadratic_jet_repulsion_r_ge_3 r hr s_eff hs_eff C_eff hC_eff
+  exact (quadratic_jet_dyadic_401_500_of_repulsion r K₀ A₀ N₀ hr hK₀ hA₀
+    (fun N => depressedGapSolutions r s_eff 1 2 C_eff N)
+    (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep).1
+
+/-- **End-to-End Quadratic Multivariate Jet-Padé `O(N^{401/500})` Polynomial-Factorial Pipeline
+(`poly_factorial_r_ge_3_bound_401_500_end_to_end`)**:
+Chains `monic_tschirnhaus_depression` (at `d = 2`, automatic for every `P ∈ ℤ[X]` with
+`deg P ≥ 3`), `quadratic_jet_dyadic_401_500_of_repulsion` (at `θ = 99 / 500`), and
+`dyadic_to_cumulative_rpow` (at `γ = 401 / 500`) to deduce both the dyadic `[N, 2N)` and
+cumulative `[1, N]` **`O(N^{401/500})`** counting bounds for `s * n! = P(x)`. -/
+theorem poly_factorial_r_ge_3_bound_401_500_end_to_end
+    (P : Polynomial ℤ) (hdeg3 : 3 ≤ P.natDegree) (s : ℤ) (hs : s ≠ 0)
+    (hrep_quad : ∀ (s_eff : ℕ), 1 ≤ s_eff → ∀ (C_eff : ℝ), 0 < C_eff →
+      ∃ (K₀ A₀ N₀ : ℕ), 1 ≤ K₀ ∧ 1 ≤ A₀ ∧
+        ∀ (N : ℕ), N₀ ≤ N →
+          let M : ℕ := Nat.floor ((N : ℝ) ^ ((99 : ℝ) / 500))
+          2 * P.natDegree ≤ M →
+          ∀ (b : Fin K₀) (β : Fin 3 → ℕ),
+            StrictMono β →
+            (∀ i : Fin 3, P.natDegree ∣ β i ∧ P.natDegree ≤ β i ∧ β i ≤ M) →
+            let H : ℕ := (N + K₀ - 1) / K₀
+            let N_cal : ℕ := N + (b : ℕ) * H
+            ∀ A_fib : Finset ℕ,
+              (∀ n ∈ A_fib, N_cal ≤ n ∧ n < N_cal + H ∧
+                n ∈ depressedSolutions P.natDegree s_eff 1 C_eff N ∧
+                ∀ i : Fin 3, n - β i ∈ depressedSolutions P.natDegree s_eff 1 C_eff N) →
+              (A_fib.card : ℝ) ≤ ((A₀ : ℝ) * (N : ℝ)) / ((M : ℝ) ^ 4)) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((401 : ℝ) / 500)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((401 : ℝ) / 500)) := by
+  have hdeg2 : 2 ≤ P.natDegree := by omega
+  have hgap2 : (tschirnhausRemainder P).natDegree ≤ P.natDegree - 2 :=
+    tschirnhausRemainder_natDegree_le P hdeg2
+  have hdyad :
+      ∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+        ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((401 : ℝ) / 500) := by
+    refine monic_tschirnhaus_depression P (le_refl 2) hdeg2 hgap2 s hs
+      (by norm_num : (0 : ℝ) ≤ (401 : ℝ) / 500) ?_
+    intro s_eff hs_eff C_eff hC_eff
+    obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ := hrep_quad s_eff hs_eff C_eff hC_eff
+    exact (quadratic_jet_dyadic_401_500_of_repulsion P.natDegree K₀ A₀ N₀ hdeg3 hK₀ hA₀
+      (fun N => depressedGapSolutions P.natDegree s_eff 1 2 C_eff N)
+      (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep).1
+  obtain ⟨C_dyad, hC_pos, hC_dyad⟩ := hdyad
+  have hcum := dyadic_to_cumulative_rpow
+    (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)
+    (by norm_num : (0 : ℝ) < (401 : ℝ) / 500) hC_pos
+    (fun M hM => by simpa [polyFactorialSolutions] using hC_dyad M hM)
+  exact ⟨⟨C_dyad, hC_pos, hC_dyad⟩, ⟨_, hcum.1, hcum.2⟩⟩
+
+/-- **Unconditional Log-Free `O(N^{401/500})` Polynomial-Factorial Bound for `deg P ≥ 3`
+(`thm:general-r3`(i), `paper_jet_kummer.tex`)**:
+Wires `quadratic_jet_repulsion_r_ge_3` directly into
+`poly_factorial_r_ge_3_bound_401_500_end_to_end` with zero extra hypotheses (eliminating `hrep3`),
+establishing both the dyadic `[N, 2N)` and cumulative `[1, N]` **`O(N^{401/500})`** counting bounds
+for `s * n! = P(x)` for every `P ∈ ℤ[X]` with `3 ≤ P.natDegree` and `s ≠ 0`. -/
+theorem poly_factorial_r_ge_3_bound_401_500
+    (P : Polynomial ℤ) (hdeg3 : 3 ≤ P.natDegree) (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((401 : ℝ) / 500)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((401 : ℝ) / 500)) :=
+  poly_factorial_r_ge_3_bound_401_500_end_to_end P hdeg3 s hs
+    (quadratic_jet_repulsion_r_ge_3 P.natDegree hdeg3)
+
+/-- **Unconditional Log-Free Dyadic `O(N^{92/125})` Bound on `depressedGapSolutions` for `6 ≤ d ≤ r`**:
+Eliminates the single-shift repulsion hypothesis for `d ≥ 6` via `k1_kummer_repulsion_d_ge_6` and
+`hybrid_kummer_d6_dyadic_92_125_of_repulsion` at `θ = 33 / 125` (`92 / 125 < 3 / 4`). -/
+theorem hybrid_kummer_d6_dyadic_92_125
+    (r d s_eff : ℕ) (hd6 : 6 ≤ d) (hdr : d ≤ r) (hs_eff : 1 ≤ s_eff)
+    (C_eff : ℝ) (hC_eff : 0 < C_eff) :
+    ∃ C_bound : ℝ, 0 < C_bound ∧ ∀ N : ℕ, 1 ≤ N →
+      ((depressedGapSolutions r s_eff 1 d C_eff N).card : ℝ) ≤
+        C_bound * (N : ℝ) ^ ((92 : ℝ) / 125) := by
+  obtain ⟨K₀, A₀, N₀, hK₀, hA₀, hrep⟩ :=
+    k1_kummer_repulsion_d_ge_6 r d hd6 hdr s_eff hs_eff C_eff hC_eff
+  exact (hybrid_kummer_d6_dyadic_92_125_of_repulsion r K₀ A₀ N₀ (by omega) hK₀ hA₀
+    (fun N => depressedGapSolutions r s_eff 1 d C_eff N)
+    (fun N => depressedGapSolutions_subset_Ico _ _ _ _ _ N) hrep).1
+
+/-- **Unconditional Log-Free `O(N^{92/125})` Sparse Polynomial-Factorial Bound for `6 ≤ d ≤ deg P`
+(`thm:kummer-sparse`(ii), `paper_jet_kummer.tex`)**:
+Establishes both the dyadic `[N, 2N)` and cumulative `[1, N]` `O(N^{92/125})` counting bounds
+(`< N^{3/4}`) for `s * n! = P(x)` whenever `(tschirnhausRemainder P).natDegree ≤ P.natDegree - d`
+(`6 ≤ d ≤ P.natDegree`), instantiating `sparse_poly_factorial_k1_end_to_end` with
+`θ = 33 / 125` and `k1_kummer_repulsion_d_ge_6`. -/
+theorem sparse_poly_factorial_d_ge_6_bound_92_125
+    (P : Polynomial ℤ) {d : ℕ} (hd6 : 6 ≤ d) (hdr : d ≤ P.natDegree)
+    (hgap : (tschirnhausRemainder P).natDegree ≤ P.natDegree - d)
+    (s : ℤ) (hs : s ≠ 0) :
+    (∃ C_dyad : ℝ, 0 < C_dyad ∧ ∀ N : ℕ, 1 ≤ N →
+      ((polyFactorialSolutions P s N).card : ℝ) ≤ C_dyad * (N : ℝ) ^ ((92 : ℝ) / 125)) ∧
+    (∃ C_cum : ℝ, 0 < C_cum ∧ ∀ N : ℕ, 1 ≤ N →
+      (((Finset.Icc 1 N).filter (fun n => ∃ x : ℤ, s * (n.factorial : ℤ) = P.eval x)).card : ℝ) ≤
+        C_cum * (N : ℝ) ^ ((92 : ℝ) / 125)) := by
+  have h := sparse_poly_factorial_k1_end_to_end P hd6 hdr hgap s hs
+    (θ := (33 : ℝ) / 125) (by norm_num) (by norm_num)
+    (k1_kummer_repulsion_d_ge_6 P.natDegree d hd6 hdr)
+  have hexp : (1 : ℝ) - (33 : ℝ) / 125 = (92 : ℝ) / 125 := by norm_num
+  rwa [hexp] at h
+
 
 end PadeLean

@@ -79,8 +79,10 @@ echo "[4/10] Unified p-adic Haar, Frey-Baker & Modular Closure Audit (verify_pad
 python3 verify_padic_baker.py | tail -n 15
 
 echo ""
-echo "[5/10] k=2 Jet-Pade O(N^{3/4}) & k=1 Partial-Tier Kummer O(N^{2/3}) Audits (verify_k2_n34.py & verify_k1_n23.py)..."
+echo "[5/10] r>=3 O(N^{401/500}), k=2 O(N^{3/4}), d>=6 O(N^{92/125}) & k=1 O(N^{2/3}) Audits..."
+python3 verify_r3_n401_500.py | tail -n 12
 python3 verify_k2_n34.py | tail -n 15
+python3 verify_d6_n92_125.py | tail -n 12
 python3 verify_k1_n23.py | tail -n 15
 
 echo ""
@@ -248,7 +250,7 @@ rm -f df_brocard_sieve_v2 mf_atlas_sieve brocard_v2
 echo "[PASS] All C sieves compiled and passed self-tests."
 
 echo ""
-echo "[9/10] Mathlib pade-lean Build & 26-Theorem Axiom Audit (N_OK = 26)..."
+echo "[9/10] Mathlib pade-lean Build & 30-Theorem Axiom Audit (N_OK = 30)..."
 (
   cd pade-lean
   lake build
@@ -257,8 +259,12 @@ import PadeLean
 #print axioms PadeLean.theorem_1_1_main
 #print axioms PadeLean.corollary_1_2_brocard
 #print axioms PadeLean.proposition_2_1_kappa2_end_to_end
+#print axioms PadeLean.quadratic_jet_repulsion_r_ge_3
+#print axioms PadeLean.poly_factorial_r_ge_3_bound_401_500
 #print axioms PadeLean.cubic_jet_repulsion_r_ge_4
 #print axioms PadeLean.poly_factorial_r_ge_4_bound_4_5
+#print axioms PadeLean.k1_kummer_repulsion_d_ge_6
+#print axioms PadeLean.sparse_poly_factorial_d_ge_6_bound_92_125
 #print axioms PadeLean.k1_kummer_repulsion_d_ge_7
 #print axioms PadeLean.k1_kummer_repulsion_d_ge_8
 #print axioms PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3
@@ -285,12 +291,12 @@ LEAN
   rm -f AxiomAudit.lean
   echo "$OUT"
   N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
-  if [ "$N_OK" -ne 26 ]; then
-    echo "ERROR: expected N_OK=26, got ${N_OK}!" >&2
+  if [ "$N_OK" -ne 30 ]; then
+    echo "ERROR: expected N_OK=30, got ${N_OK}!" >&2
     exit 1
   fi
 )
-echo "[PASS] pade-lean built cleanly and passed N_OK = 26 axiom audit."
+echo "[PASS] pade-lean built cleanly and passed N_OK = 30 axiom audit."
 
 echo ""
 echo "[10/10] LaTeX Clean Build Audit (paper_jet_kummer.tex, paper_padic_baker.tex)..."

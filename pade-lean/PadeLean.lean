@@ -21,6 +21,10 @@ import PadeLean.K1PartialTierSiegel
 import PadeLean.K1KummerRepulsion
 import PadeLean.K2JetSiegel
 import PadeLean.K2JetRepulsion
+import PadeLean.QuadraticJetSiegel
+import PadeLean.QuadraticJetRepulsion
+import PadeLean.K1D6Siegel
+import PadeLean.K1D6Repulsion
 import PadeLean.JetEndToEnd
 import PadeLean.RepulsionBarriers
 import PadeLean.OverholtAbc
