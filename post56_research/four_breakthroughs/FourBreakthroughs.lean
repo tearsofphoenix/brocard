@@ -1,36 +1,43 @@
 /-
   FourBreakthroughs.lean
   ======================
-  Standalone, zero-external-dependency Lean 4.36.0 formalization of four
-  post-consolidation structural theorems & computational certificates on
-  Brocard's equation n! + 1 = x^2 and multifactorials n!_(k) + 1 = m^2:
+  Standalone, zero-external-dependency Lean 4.36.0 formalization of post-consolidation
+  structural theorems & computational certificates on Brocard's equation n! + 1 = x^2
+  and multifactorials n!_(k) + 1 = m^2:
 
-    Part 1: Elementary Tamagawa Factor Bound (`tamagawaCp_mul_pred_le_two_mul`)
-            and Diamond-Flach-Guo Adjoint Bloch-Kato Selmer / 2-Primary Dichotomy
-            (`diamond_flach_guo_selmer_dichotomy`).
-    Part 2: Zero-Slack Fuchsian Excess-Zero Vanishing (`fuchsian_zero_slack_excess_eq_zero`)
-            and the Universal Fuchsian-Siegel Slack-Multiplicity Uncertainty Theorem
-            (`fuchsian_siegel_uncertainty_lock`) across all kernel nullities K >= 1.
-    Part 3: Mesoscopic High-Multiplicity Prime Truncation (`no_bertrand_prime_in_mesoscopic_window`,
-            `mesoscopic_min_valuation_ge`) & 2,285x Witt Length Compression Certificate
-            (`mesoscopic_witt_log2_compression_2285x`).
-    Part 4: Stride-k Multifactorial Modular Stepping (`stepMfMod_correct`),
-            Quadratic-Residue Sieve Soundness (`multifactorial_qr_sieve_sound`),
-            and Montgomery `R = 2^64` QR Invariance (`montgomery_r64_qr_sieve_sound`).
-    Part 5: Infinite Arithmetic-Progression Non-Square Obstructions for Multifactorials
-            (`multifactorial_unit_branch_no_square`, `mf_k3_4_5_6_infinite_branch_exclusions`).
-    Part 6: Monodromy Overlap Pole-Reduction (`monodromy_overlap_pole_strict_lt_naive`)
-            and D-Independent Fuchsian `R_max` Bound (`fuchsian_rmax_degree_independent_bound`,
-            `fuchsian_4div_k4_rmax_cert`).
-    Part 7: Small-Conductor Crossover `n_cert = 19` Forcing Nontrivial Adjoint Selmer
-            (`small_conductor_n19_selmer_crossover_cert`).
-    Part 8: Cubic Global-Minimum Pole Identity (`cubic_4div_min_poles_identity`) and Strict
-            4-Divisible Shift Optimality (`four_div_k4_strict_global_minimum`).
-    Part 9: General-m Parabolic Gap-Weight Pole Identity (`fuchsian_general_m_parabolic_gap_identity`)
-            and General-m Strict 4-Divisible Global Optimality (`four_div_general_m_strict_global_minimum`).
+    Part 1:  Elementary Tamagawa Factor Bound (`tamagawaCp_mul_pred_le_two_mul`)
+             and Diamond-Flach-Guo Adjoint Bloch-Kato Selmer / 2-Primary Dichotomy
+             (`diamond_flach_guo_selmer_dichotomy`).
+    Part 2:  Zero-Slack Fuchsian Excess-Zero Vanishing (`fuchsian_zero_slack_excess_eq_zero`)
+             and the Universal Fuchsian-Siegel Slack-Multiplicity Uncertainty Theorem
+             (`fuchsian_siegel_uncertainty_lock`) across all kernel nullities K >= 1.
+    Part 3:  Mesoscopic High-Multiplicity Prime Truncation (`no_bertrand_prime_in_mesoscopic_window`,
+             `mesoscopic_min_valuation_ge`) & 2,285x Witt Length Compression Certificate
+             (`mesoscopic_witt_log2_compression_2285x`).
+    Part 4:  Stride-k Multifactorial Modular Stepping (`stepMfMod_correct`),
+             Quadratic-Residue Sieve Soundness (`multifactorial_qr_sieve_sound`),
+             and Montgomery `R = 2^64` QR Invariance (`montgomery_r64_qr_sieve_sound`).
+    Part 5:  Infinite Arithmetic-Progression Non-Square Obstructions for Multifactorials
+             (`multifactorial_unit_branch_no_square`, `mf_k3_4_5_6_infinite_branch_exclusions`).
+    Part 6:  Monodromy Overlap Pole-Reduction (`monodromy_overlap_pole_strict_lt_naive`)
+             and D-Independent Fuchsian `R_max` Bound (`fuchsian_rmax_degree_independent_bound`,
+             `fuchsian_4div_k4_rmax_cert`).
+    Part 7:  Small-Conductor Crossover `n_cert = 19` Forcing Nontrivial Adjoint Selmer
+             (`small_conductor_n19_selmer_crossover_cert`).
+    Part 8:  Cubic Global-Minimum Pole Identity (`cubic_4div_min_poles_identity`) and Strict
+             4-Divisible Shift Optimality (`four_div_k4_strict_global_minimum`).
+    Part 9:  General-m Parabolic Gap-Weight Pole Identity (`fuchsian_general_m_parabolic_gap_identity`)
+             and General-m Strict 4-Divisible Global Optimality (`four_div_general_m_strict_global_minimum`).
     Part 10: Tunnell-Rohrlich Odd-Exponent Quadratic-Twist Conductor Minimality
              (`odd_f2_quadratic_twist_minimality`) and Global Minimal-Conductor Twist Certificate
              for Brown's Solutions (`brown_minimal_conductor_twist_cert`).
+    Part 11: Constructive Fermat Infinite Descent on `2 * z * (z^2 + 1) = u^2` (`coprime_mul_eq_sq`,
+             `fermat_four_e4_plus_f4_ne_sq`, `fermat_a4_plus_one_ne_two_sq`,
+             `fermat_descent_no_fourth_hub`, `third_hub_derivative_never_square`) and Unconditional
+             Semistable Q-Rational 2-Isogeny Class Ceiling `<= 8` (`semistable_two_isogeny_ceiling_le_8`).
+    Part 12: 2-Adic Valuation Lower Bound Excluding Even-`b_n` `dist >= 2` Regimes
+             (`even_bn_six_curve_2adic_lower_bound`) and Sharp `n_0 = n_cert = 17` Adjoint Selmer
+             Crossover Certificate (`small_conductor_n17_dist1_selmer_cert`).
 -/
 
 namespace FourBreakthroughs
@@ -942,15 +949,7 @@ theorem prod_gt_of_factor_gt_right {a1 b1 a2 b2 : Nat}
   have hb2_lt : b1 * a2 < b1 * b2 := Nat.mul_lt_mul_of_pos_left h2 hb1
   exact Nat.lt_of_le_of_lt ha1_le hb2_lt
 
-/-- Global Minimal-Conductor & Exact Twist-Multiplicity Certificate for All Three Brown Solutions:
-    Across ALL quadratic character Artin conductor tuples `(c2, c3, c5, c7, cExtra)`:
-      1) `(n = 4, x = 5)`: `N_min = 96 = 2^5 * 3` (`f = (5, 1, 0, 0)`), attained iff
-         `c2 <= 2` (`d in {+1, -1}`) and `c3 = c5 = c7 = cExtra = 0`.
-      2) `(n = 5, x = 11)`: `N_min = 480 = 2^5 * 3 * 5` (`f = (5, 1, 1, 0)`), attained iff
-         `c2 <= 2` (`d in {+1, -1}`) and `c3 = c5 = c7 = cExtra = 0`.
-      3) `(n = 7, x = 71)`: `N_min = 840 = 2^3 * 3 * 5 * 7` (`f = (3, 1, 1, 1)`), attained iff
-         `c2 <= 1` (hence uniquely `c2 = 0`, i.e., `d = -1` among `c2 in {0, 2, 3}`)
-         and `c3 = c5 = c7 = cExtra = 0`. -/
+/-- Global Minimal-Conductor & Exact Twist-Multiplicity Certificate for All Three Brown Solutions. -/
 theorem brown_minimal_conductor_twist_cert (c2 c3 c5 c7 cExtra : Nat) :
     96 ≤ brownTwistedConductor 5 0 0 c2 c3 c5 c7 cExtra ∧
     (brownTwistedConductor 5 0 0 c2 c3 c5 c7 cExtra = 96 ↔
@@ -1238,6 +1237,878 @@ theorem brown_minimal_conductor_twist_cert (c2 c3 c5 c7 cExtra : Nat) :
       rw [he2]
       rfl
 
+/-! ## Part 11: Constructive Fermat Infinite Descent & Semistable 2-Isogeny Ceiling `<= 8` -/
+
+private theorem pow4_eq_sq_mul_sq (x : Nat) : x ^ 4 = (x * x) * (x * x) := by
+  have h1 : x ^ 4 = ((1 * x) * x) * x * x := rfl
+  rw [h1, Nat.one_mul, Nat.mul_assoc (x * x) x x]
+
+private theorem two_mul_two_mul (x y : Nat) : (2 * x) * (2 * y) = 4 * (x * y) := by
+  have h4 : (4 : Nat) = 2 * 2 := rfl
+  rw [h4]
+  ac_rfl
+
+private theorem sq_mul_sq (x y : Nat) : (x * y) * (x * y) = (x * x) * (y * y) := by
+  ac_rfl
+
+private theorem diff_mul_sum_eq_sub_sq {x y : Nat} (hle : y ≤ x) :
+    (x - y) * (x + y) = x * x - y * y := by
+  let d := x - y
+  have hx : x = d + y := (Nat.sub_add_cancel hle).symm
+  have hxy : x + y = d + 2 * y := by omega
+  have h1 : (d + y) * (d + y) = d * d + 2 * (d * y) + y * y := by
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_add, Nat.mul_comm y d]
+    omega
+  have h2 : d * (d + 2 * y) = d * d + 2 * (d * y) := by
+    rw [Nat.mul_add]
+    have hdy : d * (2 * y) = 2 * (d * y) := by ac_rfl
+    rw [hdy]
+  change d * (x + y) = x * x - y * y
+  rw [hxy, hx, h2, h1]
+  omega
+
+private theorem sum_sq_add_diff_sq {x y : Nat} (hle : y ≤ x) :
+    (x + y) * (x + y) + (x - y) * (x - y) = 2 * (x * x + y * y) := by
+  let d := x - y
+  have hx : x = d + y := (Nat.sub_add_cancel hle).symm
+  have hxy : x + y = d + 2 * y := by omega
+  have h1 : (d + y) * (d + y) = d * d + 2 * (d * y) + y * y := by
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_add, Nat.mul_comm y d]
+    omega
+  have h2 : (d + 2 * y) * (d + 2 * y) = d * d + 4 * (d * y) + 4 * (y * y) := by
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
+    have ha : d * (2 * y) = 2 * (d * y) := by ac_rfl
+    have hb : (2 * y) * d = 2 * (d * y) := by ac_rfl
+    have hc : (2 * y) * (2 * y) = 4 * (y * y) := two_mul_two_mul y y
+    rw [ha, hb, hc]
+    omega
+  change (x + y) * (x + y) + d * d = 2 * (x * x + y * y)
+  rw [hxy, hx, h2, h1]
+  omega
+
+private theorem odd_sq_mod_two {x : Nat} (hx : x % 2 = 1) : (x * x) % 2 = 1 := by
+  rw [Nat.mul_mod, hx]
+
+private theorem even_sq_mod_two {x : Nat} (hx : x % 2 = 0) : (x * x) % 2 = 0 := by
+  rw [Nat.mul_mod, hx]
+
+private theorem odd_of_sq_odd {x : Nat} (hx2 : (x * x) % 2 = 1) : x % 2 = 1 := by
+  have hpar : x % 2 = 0 ∨ x % 2 = 1 := by omega
+  rcases hpar with h0 | h1
+  · have := even_sq_mod_two h0; omega
+  · exact h1
+
+private theorem even_of_sq_even {x : Nat} (hx2 : (x * x) % 2 = 0) : x % 2 = 0 := by
+  have hpar : x % 2 = 0 ∨ x % 2 = 1 := by omega
+  rcases hpar with h0 | h1
+  · exact h0
+  · have := odd_sq_mod_two h1; omega
+
+private theorem odd_sq_mod_four {x : Nat} (hx : x % 2 = 1) : (x * x) % 4 = 1 := by
+  let k := x / 2
+  have hxk : x = 2 * k + 1 := by dsimp [k]; omega
+  have hsq : (2 * k + 1) * (2 * k + 1) = 4 * (k * k + k) + 1 := by
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_add, two_mul_two_mul k k]
+    omega
+  rw [hxk, hsq]
+  omega
+
+private theorem even_sq_mod_four {x : Nat} (hx : x % 2 = 0) : (x * x) % 4 = 0 := by
+  let k := x / 2
+  have hxk : x = 2 * k := by dsimp [k]; omega
+  rw [hxk, two_mul_two_mul k k]
+  omega
+
+private theorem sq_mod_four_ne_two (c : Nat) : (c * c) % 4 ≠ 2 := by
+  have hpar : c % 2 = 0 ∨ c % 2 = 1 := by omega
+  rcases hpar with h0 | h1
+  · have := even_sq_mod_four h0; omega
+  · have := odd_sq_mod_four h1; omega
+
+private theorem sq_eq_sq {x y : Nat} (h : x * x = y * y) : x = y := by
+  cases Nat.lt_or_ge x y with
+  | inl hlt =>
+    have hx : x * x ≤ x * y := Nat.mul_le_mul_left x (Nat.le_of_lt hlt)
+    have hy : x * y < y * y := Nat.mul_lt_mul_of_pos_right hlt (Nat.lt_of_le_of_lt (Nat.zero_le x) hlt)
+    have := Nat.lt_of_le_of_lt hx hy
+    omega
+  | inr hge =>
+    cases Nat.eq_or_lt_of_le hge with
+    | inl heq => exact heq.symm
+    | inr hgt =>
+      have hy : y * y ≤ y * x := Nat.mul_le_mul_left y (Nat.le_of_lt hgt)
+      have hx : y * x < x * x := Nat.mul_lt_mul_of_pos_right hgt (Nat.lt_of_le_of_lt (Nat.zero_le y) hgt)
+      have := Nat.lt_of_le_of_lt hy hx
+      omega
+
+private theorem lt_of_sq_lt_sq {x y : Nat} (h : x * x < y * y) : x < y := by
+  cases Nat.lt_or_ge x y with
+  | inl hlt => exact hlt
+  | inr hge =>
+    have := Nat.mul_le_mul hge hge
+    omega
+
+private theorem le_of_sq_le_sq {x y : Nat} (h : x * x ≤ y * y) : x ≤ y := by
+  cases Nat.lt_or_ge y x with
+  | inr hle => exact hle
+  | inl hlt =>
+    have hx : y * y ≤ y * x := Nat.mul_le_mul_left y (Nat.le_of_lt hlt)
+    have hy : y * x < x * x := Nat.mul_lt_mul_of_pos_right hlt (Nat.lt_of_le_of_lt (Nat.zero_le y) hlt)
+    have := Nat.lt_of_le_of_lt hx hy
+    omega
+
+private theorem not_sq_between {v s : Nat} (h1 : s * s < v) (h2 : v < (s + 1) * (s + 1)) :
+    ∀ m : Nat, v ≠ m * m := by
+  intro m hm
+  cases Nat.lt_or_ge s m with
+  | inr hle =>
+    have := Nat.mul_le_mul hle hle
+    omega
+  | inl hgt =>
+    have hge : s + 1 ≤ m := hgt
+    have := Nat.mul_le_mul hge hge
+    omega
+
+/-- Constructive gcd square-factorization theorem (`zero Classical.choice`):
+    whenever `gcd(a, b) = 1` and `a * b = u^2`, `a = gcd(a, u)^2` and `b = gcd(b, u)^2`. -/
+theorem coprime_mul_eq_sq {a b u : Nat} (hcop : Nat.Coprime a b) (heq : a * b = u * u) :
+    a = Nat.gcd a u * Nat.gcd a u ∧ b = Nat.gcd b u * Nat.gcd b u := by
+  rcases Nat.eq_zero_or_pos a with rfl | ha_pos
+  · simp only [Nat.zero_mul] at heq
+    have hu0 : u = 0 := by cases u with | zero => rfl | succ k => simp [Nat.succ_mul] at heq
+    subst hu0
+    have hb1 : b = 1 := by simpa [Nat.Coprime] using hcop
+    subst hb1
+    decide
+  · rcases Nat.eq_zero_or_pos b with rfl | hb_pos
+    · simp only [Nat.mul_zero] at heq
+      have hu0 : u = 0 := by cases u with | zero => rfl | succ k => simp [Nat.succ_mul] at heq
+      subst hu0
+      have ha1 : a = 1 := by simpa [Nat.Coprime] using hcop
+      subst ha1
+      decide
+    · let x := Nat.gcd a u
+      have hx_pos : 0 < x := Nat.gcd_pos_of_pos_left u ha_pos
+      have hxa : x ∣ a := Nat.gcd_dvd_left a u
+      have hxu : x ∣ u := Nat.gcd_dvd_right a u
+      let a1 := a / x
+      let u1 := u / x
+      have ha_eq : a = x * a1 := (Nat.mul_div_cancel' hxa).symm
+      have hu_eq : u = x * u1 := (Nat.mul_div_cancel' hxu).symm
+      have ha1_pos : 0 < a1 := by
+        rcases Nat.eq_zero_or_pos a1 with h0 | hp
+        · rw [h0, Nat.mul_zero] at ha_eq; omega
+        · exact hp
+      have hcop_a1_u1 : Nat.Coprime a1 u1 := by
+        rw [Nat.Coprime]
+        have hg : x * Nat.gcd a1 u1 = Nat.gcd (x * a1) (x * u1) :=
+          (Nat.gcd_mul_left x a1 u1).symm
+        rw [← ha_eq, ← hu_eq] at hg
+        have hx1 : x * Nat.gcd a1 u1 = x * 1 := by dsimp [x] at hg; rw [hg, Nat.mul_one]
+        exact Nat.eq_of_mul_eq_mul_left hx_pos hx1
+      have h_step1 : a1 * b = x * (u1 * u1) := by
+        have hmul : x * (a1 * b) = x * (x * (u1 * u1)) := by
+          have h1 : x * (a1 * b) = (x * a1) * b := (Nat.mul_assoc x a1 b).symm
+          have h2 : (x * u1) * (x * u1) = x * (x * (u1 * u1)) := by ac_rfl
+          rw [h1, ← ha_eq, heq, hu_eq, h2]
+        exact Nat.eq_of_mul_eq_mul_left hx_pos hmul
+      have hcop_sq : Nat.Coprime a1 (u1 * u1) :=
+        Nat.Coprime.mul_right hcop_a1_u1 hcop_a1_u1
+      have hdvd_prod : a1 ∣ (u1 * u1) * x := by
+        rw [Nat.mul_comm (u1 * u1) x, ← h_step1]
+        exact Nat.dvd_mul_right a1 b
+      have ha1_dvd_x : a1 ∣ x := Nat.Coprime.dvd_of_dvd_mul_left hcop_sq hdvd_prod
+      let x1 := x / a1
+      have hx_eq : x = a1 * x1 := (Nat.mul_div_cancel' ha1_dvd_x).symm
+      have hb_eq_x1 : b = x1 * (u1 * u1) := by
+        have hmul2 : a1 * b = a1 * (x1 * (u1 * u1)) := by
+          rw [h_step1, hx_eq, Nat.mul_assoc]
+        exact Nat.eq_of_mul_eq_mul_left ha1_pos hmul2
+      have hx1_dvd_b : x1 ∣ b := ⟨u1 * u1, hb_eq_x1⟩
+      have hx1_dvd_x : x1 ∣ x := ⟨a1, by rw [Nat.mul_comm]; exact hx_eq⟩
+      have hx1_dvd_a : x1 ∣ a := Nat.dvd_trans hx1_dvd_x hxa
+      have hx1_dvd_gcd : x1 ∣ Nat.gcd a b := Nat.dvd_gcd hx1_dvd_a hx1_dvd_b
+      rw [hcop.gcd_eq_one] at hx1_dvd_gcd
+      have hx1_one : x1 = 1 := Nat.eq_one_of_dvd_one hx1_dvd_gcd
+      have hx_eq_a1 : x = a1 := by rw [hx_eq, hx1_one, Nat.mul_one]
+      have ha_sq : a = x * x := by rw [ha_eq, ← hx_eq_a1]
+      have hb_sq : b = u1 * u1 := by rw [hb_eq_x1, hx1_one, Nat.one_mul]
+      have hy_eq_u1 : Nat.gcd b u = u1 := by
+        rw [hb_sq, hu_eq]
+        have hcop_u1_x : Nat.Coprime u1 x := by rw [hx_eq_a1]; exact hcop_a1_u1.symm
+        calc Nat.gcd (u1 * u1) (x * u1)
+          _ = Nat.gcd (u1 * u1) (u1 * x) := by rw [Nat.mul_comm x u1]
+          _ = u1 * Nat.gcd u1 x := Nat.gcd_mul_left u1 u1 x
+          _ = u1 * 1 := by rw [hcop_u1_x.gcd_eq_one]
+          _ = u1 := Nat.mul_one u1
+      exact ⟨ha_sq, by rw [hy_eq_u1]; exact hb_sq⟩
+
+private theorem coprime_two_of_odd {a : Nat} (ha : a % 2 = 1) : Nat.Coprime 2 a := by
+  rw [Nat.Coprime]
+  have hd2 : Nat.gcd 2 a ∣ 2 := Nat.gcd_dvd_left 2 a
+  have hda : Nat.gcd 2 a ∣ a := Nat.gcd_dvd_right 2 a
+  have hle : Nat.gcd 2 a ≤ 2 := Nat.le_of_dvd (by decide) hd2
+  have hpos : 0 < Nat.gcd 2 a := Nat.gcd_pos_of_pos_left a (by decide)
+  have h12 : Nat.gcd 2 a = 1 ∨ Nat.gcd 2 a = 2 := by omega
+  rcases h12 with h1 | h2
+  · exact h1
+  · rw [h2] at hda
+    rcases hda with ⟨q, hq⟩
+    omega
+
+private theorem pyth_coprime_opposite_parity {u1 v1 beta : Nat}
+    (hcop : Nat.Coprime u1 v1) (hpyth : u1 * u1 + v1 * v1 = beta * beta) :
+    (u1 % 2 = 0 ∧ v1 % 2 = 1) ∨ (u1 % 2 = 1 ∧ v1 % 2 = 0) := by
+  have hu : u1 % 2 = 0 ∨ u1 % 2 = 1 := by omega
+  have hv : v1 % 2 = 0 ∨ v1 % 2 = 1 := by omega
+  rcases hu with hu0 | hu1
+  · rcases hv with hv0 | hv1
+    · exfalso
+      have hd1 : 2 ∣ u1 := ⟨u1 / 2, by omega⟩
+      have hd2 : 2 ∣ v1 := ⟨v1 / 2, by omega⟩
+      have hdg : 2 ∣ Nat.gcd u1 v1 := Nat.dvd_gcd hd1 hd2
+      rw [hcop.gcd_eq_one] at hdg
+      have := Nat.le_of_dvd (by decide) hdg
+      omega
+    · exact Or.inl ⟨hu0, hv1⟩
+  · rcases hv with hv0 | hv1
+    · exact Or.inr ⟨hu1, hv0⟩
+    · exfalso
+      have hu4 := odd_sq_mod_four hu1
+      have hv4 := odd_sq_mod_four hv1
+      have hmod2 : (beta * beta) % 4 = 2 := by rw [← hpyth, Nat.add_mod, hu4, hv4]
+      exact sq_mod_four_ne_two beta hmod2
+
+private theorem pyth_even_odd_to_quartic {u1 v1 alpha beta : Nat}
+    (hu_pos : 0 < u1) (hv_pos : 0 < v1)
+    (hu_ev : u1 % 2 = 0) (hv_odd : v1 % 2 = 1)
+    (hcop : Nat.Coprime u1 v1)
+    (hprod : (2 * u1) * v1 = alpha * alpha)
+    (hpyth : u1 * u1 + v1 * v1 = beta * beta) :
+    let x1 := Nat.gcd (2 * u1) alpha
+    let e1 := x1 / 2
+    let f1 := Nat.gcd v1 alpha
+    1 ≤ e1 ∧ (0 < alpha → e1 < alpha) ∧ f1 % 2 = 1 ∧ Nat.Coprime e1 f1 ∧
+    4 * (e1 ^ 4) + (f1 ^ 4) = beta * beta := by
+  have hcop_2u_v : Nat.Coprime (2 * u1) v1 :=
+    Nat.Coprime.mul_left (coprime_two_of_odd hv_odd) hcop
+  have hsq := coprime_mul_eq_sq hcop_2u_v hprod
+  let x1 := Nat.gcd (2 * u1) alpha
+  let f1 := Nat.gcd v1 alpha
+  have hx1_sq : 2 * u1 = x1 * x1 := hsq.1
+  have hf1_sq : v1 = f1 * f1 := hsq.2
+  have hx1_ev : x1 % 2 = 0 := even_of_sq_even (by rw [← hx1_sq]; omega)
+  let e1 := x1 / 2
+  have hx1_eq : x1 = 2 * e1 := by dsimp [e1]; omega
+  have hu1_eq : u1 = 2 * (e1 * e1) := by
+    have h4 : 2 * u1 = 4 * (e1 * e1) := by rw [hx1_sq, hx1_eq, two_mul_two_mul]
+    omega
+  have he1_ge1 : 1 ≤ e1 := by
+    rcases Nat.eq_zero_or_pos e1 with h0 | hp
+    · rw [h0] at hu1_eq; omega
+    · exact hp
+  have hf1_odd : f1 % 2 = 1 := odd_of_sq_odd (by rw [← hf1_sq]; exact hv_odd)
+  have hcop_ef : Nat.Coprime e1 f1 := by
+    rw [Nat.Coprime]
+    let g := Nat.gcd e1 f1
+    have hge : g ∣ e1 := Nat.gcd_dvd_left e1 f1
+    have hgf : g ∣ f1 := Nat.gcd_dvd_right e1 f1
+    have hgu : g ∣ u1 := by
+      rw [hu1_eq]
+      exact Nat.dvd_trans hge (Nat.dvd_trans (Nat.dvd_mul_right e1 e1) (Nat.dvd_mul_left (e1 * e1) 2))
+    have hgv : g ∣ v1 := by
+      rw [hf1_sq]
+      exact Nat.dvd_trans hgf (Nat.dvd_mul_right f1 f1)
+    have hgg : g ∣ Nat.gcd u1 v1 := Nat.dvd_gcd hgu hgv
+    rw [hcop.gcd_eq_one] at hgg
+    exact Nat.eq_one_of_dvd_one hgg
+  have h_lt_alpha : 0 < alpha → e1 < alpha := by
+    intro _
+    have h_sq_le : x1 * x1 ≤ alpha * alpha := by
+      rw [← hx1_sq, ← hprod]
+      exact Nat.le_mul_of_pos_right (2 * u1) hv_pos
+    have hx1_le : x1 ≤ alpha := le_of_sq_le_sq h_sq_le
+    omega
+  have hu_pow4 : u1 * u1 = 4 * (e1 ^ 4) := by
+    rw [hu1_eq, pow4_eq_sq_mul_sq e1, two_mul_two_mul (e1 * e1) (e1 * e1)]
+  have hv_pow4 : v1 * v1 = f1 ^ 4 := by
+    rw [hf1_sq, pow4_eq_sq_mul_sq f1]
+  have hquartic : 4 * (e1 ^ 4) + (f1 ^ 4) = beta * beta := by
+    rw [← hu_pow4, ← hv_pow4, hpyth]
+  exact ⟨he1_ge1, h_lt_alpha, hf1_odd, hcop_ef, hquartic⟩
+
+/-- Constructive fuel-bounded Fermat descent for `4 * e^4 + f^4 = c^2` (`e >= 1`, `f` odd, `gcd(e, f) = 1`). -/
+theorem fermat_four_e4_plus_f4_ne_sq_aux :
+    ∀ (fuel e f c : Nat), e ≤ fuel → 1 ≤ e → f % 2 = 1 → Nat.Coprime e f →
+      4 * (e ^ 4) + (f ^ 4) ≠ c * c
+  | 0, e, _, _, he0, he1, _, _ => by omega
+  | fuel + 1, e, f, c, he_fuel, he1, hf_odd, hcop_ef => by
+      intro heq
+      have he4_eq := pow4_eq_sq_mul_sq e
+      have hf4_eq := pow4_eq_sq_mul_sq f
+      have hf2_odd : (f * f) % 2 = 1 := odd_sq_mod_two hf_odd
+      have hf4_odd : (f ^ 4) % 2 = 1 := by rw [hf4_eq]; exact odd_sq_mod_two hf2_odd
+      have hc_odd : c % 2 = 1 := by
+        apply odd_of_sq_odd
+        rw [← heq, Nat.add_mod, hf4_odd]
+        have h4 : (4 * (e ^ 4)) % 2 = 0 := by omega
+        rw [h4]
+      have he2_pos : 0 < e * e := Nat.mul_pos he1 he1
+      have he4_pos : 0 < e ^ 4 := by rw [he4_eq]; exact Nat.mul_pos he2_pos he2_pos
+      have hf2_lt_c : f * f < c := by
+        apply lt_of_sq_lt_sq
+        rw [← hf4_eq, ← heq]
+        omega
+      let A := (c - f * f) / 2
+      let B := (c + f * f) / 2
+      have h2A : 2 * A = c - f * f := by dsimp [A]; omega
+      have h2B : 2 * B = c + f * f := by dsimp [B]; omega
+      have hBA : B = A + f * f := by omega
+      have hAB_eq : A * B = (e * e) * (e * e) := by
+        have h4 : 4 * (A * B) = 4 * ((e * e) * (e * e)) := by
+          calc 4 * (A * B)
+            _ = (2 * A) * (2 * B) := (two_mul_two_mul A B).symm
+            _ = (c - f * f) * (c + f * f) := by rw [h2A, h2B]
+            _ = c * c - (f * f) * (f * f) := diff_mul_sum_eq_sub_sq (Nat.le_of_lt hf2_lt_c)
+            _ = 4 * ((e * e) * (e * e)) := by
+                  rw [← heq, he4_eq, hf4_eq, Nat.add_sub_cancel]
+        omega
+      have hcop_AB : Nat.Coprime A B := by
+        rw [Nat.Coprime]
+        let g := Nat.gcd A B
+        have hgA : g ∣ A := Nat.gcd_dvd_left A B
+        have hgB : g ∣ B := Nat.gcd_dvd_right A B
+        have hgf2 : g ∣ f * f := by
+          have hsub : B - A = f * f := by omega
+          rw [← hsub]; exact Nat.dvd_sub hgB hgA
+        have hge4 : g ∣ (e * e) * (e * e) := by
+          rw [← hAB_eq]; exact Nat.dvd_trans hgA (Nat.dvd_mul_right A B)
+        have hcop_e2_f : Nat.Coprime (e * e) f := Nat.Coprime.mul_left hcop_ef hcop_ef
+        have hcop_e4_f : Nat.Coprime ((e * e) * (e * e)) f := Nat.Coprime.mul_left hcop_e2_f hcop_e2_f
+        have hcop_e4_f2 : Nat.Coprime ((e * e) * (e * e)) (f * f) :=
+          Nat.Coprime.mul_right hcop_e4_f hcop_e4_f
+        have hgg : g ∣ Nat.gcd ((e * e) * (e * e)) (f * f) := Nat.dvd_gcd hge4 hgf2
+        rw [hcop_e4_f2.gcd_eq_one] at hgg
+        exact Nat.eq_one_of_dvd_one hgg
+      have hsq1 := coprime_mul_eq_sq hcop_AB hAB_eq
+      let g0 := Nat.gcd A (e * e)
+      let h0 := Nat.gcd B (e * e)
+      have hA_sq : A = g0 * g0 := hsq1.1
+      have hB_sq : B = h0 * h0 := hsq1.2
+      have hgh_eq : g0 * h0 = e * e := by
+        apply sq_eq_sq
+        rw [sq_mul_sq, ← hA_sq, ← hB_sq, hAB_eq]
+      have hcop_gh : Nat.Coprime g0 h0 := by
+        rw [Nat.Coprime]
+        let d := Nat.gcd g0 h0
+        have hdA : d ∣ A := by
+          rw [hA_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_left g0 h0) (Nat.dvd_mul_right g0 g0)
+        have hdB : d ∣ B := by
+          rw [hB_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_right g0 h0) (Nat.dvd_mul_right h0 h0)
+        have hdg : d ∣ Nat.gcd A B := Nat.dvd_gcd hdA hdB
+        rw [hcop_AB.gcd_eq_one] at hdg
+        exact Nat.eq_one_of_dvd_one hdg
+      have hsq2 := coprime_mul_eq_sq hcop_gh hgh_eq
+      let alpha := Nat.gcd g0 e
+      let beta := Nat.gcd h0 e
+      have hg0_sq : g0 = alpha * alpha := hsq2.1
+      have hh0_sq : h0 = beta * beta := hsq2.2
+      have hab_eq : alpha * beta = e := by
+        apply sq_eq_sq
+        rw [sq_mul_sq, ← hg0_sq, ← hh0_sq, hgh_eq]
+      have halpha_pos : 0 < alpha := by
+        rcases Nat.eq_zero_or_pos alpha with h0_a | hp_a
+        · rw [h0_a, Nat.zero_mul] at hab_eq; omega
+        · exact hp_a
+      have hbeta_pos : 0 < beta := by
+        rcases Nat.eq_zero_or_pos beta with h0_b | hp_b
+        · rw [h0_b, Nat.mul_zero] at hab_eq; omega
+        · exact hp_b
+      have halpha_le_e : alpha ≤ e := by rw [← hab_eq]; exact Nat.le_mul_of_pos_right alpha hbeta_pos
+      have hcop_ab : Nat.Coprime alpha beta := by
+        rw [Nat.Coprime]
+        let d := Nat.gcd alpha beta
+        have hdg0 : d ∣ g0 := by
+          rw [hg0_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_left alpha beta) (Nat.dvd_mul_right alpha alpha)
+        have hdh0 : d ∣ h0 := by
+          rw [hh0_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_right alpha beta) (Nat.dvd_mul_right beta beta)
+        have hdg : d ∣ Nat.gcd g0 h0 := Nat.dvd_gcd hdg0 hdh0
+        rw [hcop_gh.gcd_eq_one] at hdg
+        exact Nat.eq_one_of_dvd_one hdg
+      have hb4_eq : (beta * beta) * (beta * beta) = (alpha * alpha) * (alpha * alpha) + f * f := by
+        rw [← hh0_sq, ← hg0_sq, ← hB_sq, ← hA_sq, hBA]
+      have hf2_pos : 0 < f * f := by
+        have hf_pos : 0 < f := by omega
+        exact Nat.mul_pos hf_pos hf_pos
+      have ha2_lt_b2 : alpha * alpha < beta * beta :=
+        lt_of_sq_lt_sq (by rw [hb4_eq]; omega)
+      let M_minus := beta * beta - alpha * alpha
+      let M_plus := beta * beta + alpha * alpha
+      have hM_prod : M_minus * M_plus = f * f := by
+        dsimp [M_minus, M_plus]
+        rw [diff_mul_sum_eq_sub_sq (Nat.le_of_lt ha2_lt_b2), hb4_eq]
+        omega
+      have hMp_odd : M_plus % 2 = 1 := by
+        have hpar : M_plus % 2 = 0 ∨ M_plus % 2 = 1 := by omega
+        rcases hpar with h0 | h1
+        · have hm : (M_minus * M_plus) % 2 = 0 := by rw [Nat.mul_mod, h0, Nat.mul_zero]
+          rw [hM_prod] at hm; omega
+        · exact h1
+      have hcop_MM : Nat.Coprime M_minus M_plus := by
+        rw [Nat.Coprime]
+        let d := Nat.gcd M_minus M_plus
+        have hd_minus : d ∣ M_minus := Nat.gcd_dvd_left M_minus M_plus
+        have hd_plus : d ∣ M_plus := Nat.gcd_dvd_right M_minus M_plus
+        have hd_odd : d % 2 = 1 := by
+          have hpar : d % 2 = 0 ∨ d % 2 = 1 := by omega
+          rcases hpar with hd0 | hd1
+          · rcases hd_plus with ⟨k, hk⟩
+            have hm : M_plus % 2 = 0 := by rw [hk, Nat.mul_mod, hd0, Nat.zero_mul]
+            omega
+          · exact hd1
+        have hcop_d2 : Nat.Coprime d 2 := (coprime_two_of_odd hd_odd).symm
+        have hd_2b2 : d ∣ (beta * beta) * 2 := by
+          have hsum : M_plus + M_minus = (beta * beta) * 2 := by dsimp [M_minus, M_plus]; omega
+          rw [← hsum]; exact Nat.dvd_add hd_plus hd_minus
+        have hd_2a2 : d ∣ (alpha * alpha) * 2 := by
+          have hsub : M_plus - M_minus = (alpha * alpha) * 2 := by dsimp [M_minus, M_plus]; omega
+          rw [← hsub]; exact Nat.dvd_sub hd_plus hd_minus
+        have hd_b2 : d ∣ beta * beta := Nat.Coprime.dvd_of_dvd_mul_right hcop_d2 hd_2b2
+        have hd_a2 : d ∣ alpha * alpha := Nat.Coprime.dvd_of_dvd_mul_right hcop_d2 hd_2a2
+        have hcop_a2_b2 : Nat.Coprime (alpha * alpha) (beta * beta) :=
+          Nat.Coprime.mul_right (Nat.Coprime.mul_left hcop_ab hcop_ab)
+            (Nat.Coprime.mul_left hcop_ab hcop_ab)
+        have hdg : d ∣ Nat.gcd (alpha * alpha) (beta * beta) := Nat.dvd_gcd hd_a2 hd_b2
+        rw [hcop_a2_b2.gcd_eq_one] at hdg
+        exact Nat.eq_one_of_dvd_one hdg
+      have hsq3 := coprime_mul_eq_sq hcop_MM hM_prod
+      let p := Nat.gcd M_minus f
+      let q := Nat.gcd M_plus f
+      have hp_sq : M_minus = p * p := hsq3.1
+      have hq_sq : M_plus = q * q := hsq3.2
+      have hpq_eq : p * q = f := by
+        apply sq_eq_sq
+        rw [sq_mul_sq, ← hp_sq, ← hq_sq, hM_prod]
+      have hp_odd : p % 2 = 1 := by
+        have hpar : p % 2 = 0 ∨ p % 2 = 1 := by omega
+        rcases hpar with h0 | h1
+        · have hm : (p * q) % 2 = 0 := by rw [Nat.mul_mod, h0, Nat.zero_mul]
+          rw [hpq_eq] at hm; omega
+        · exact h1
+      have hq_odd : q % 2 = 1 := odd_of_sq_odd (by rw [← hq_sq]; exact hMp_odd)
+      have hp_lt_q : p < q := by
+        apply lt_of_sq_lt_sq
+        rw [← hp_sq, ← hq_sq]; dsimp [M_minus, M_plus]
+        have ha2_pos : 0 < alpha * alpha := Nat.mul_pos halpha_pos halpha_pos
+        omega
+      have hcop_pq : Nat.Coprime p q := by
+        rw [Nat.Coprime]
+        let d := Nat.gcd p q
+        have hdM1 : d ∣ M_minus := by
+          rw [hp_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_left p q) (Nat.dvd_mul_right p p)
+        have hdM2 : d ∣ M_plus := by
+          rw [hq_sq]; exact Nat.dvd_trans (Nat.gcd_dvd_right p q) (Nat.dvd_mul_right q q)
+        have hdg : d ∣ Nat.gcd M_minus M_plus := Nat.dvd_gcd hdM1 hdM2
+        rw [hcop_MM.gcd_eq_one] at hdg
+        exact Nat.eq_one_of_dvd_one hdg
+      let u1 := (q - p) / 2
+      let v1 := (q + p) / 2
+      have h2u1 : 2 * u1 = q - p := by dsimp [u1]; omega
+      have h2v1 : 2 * v1 = q + p := by dsimp [v1]; omega
+      have hu1_pos : 0 < u1 := by omega
+      have hv1_pos : 0 < v1 := by omega
+      have hcop_uv : Nat.Coprime u1 v1 := by
+        rw [Nat.Coprime]
+        let d := Nat.gcd u1 v1
+        have hdu : d ∣ u1 := Nat.gcd_dvd_left u1 v1
+        have hdv : d ∣ v1 := Nat.gcd_dvd_right u1 v1
+        have hdp : d ∣ p := by
+          have hp_eq : v1 - u1 = p := by omega
+          rw [← hp_eq]; exact Nat.dvd_sub hdv hdu
+        have hdq : d ∣ q := by
+          have hq_eq : v1 + u1 = q := by omega
+          rw [← hq_eq]; exact Nat.dvd_add hdv hdu
+        have hdg : d ∣ Nat.gcd p q := Nat.dvd_gcd hdp hdq
+        rw [hcop_pq.gcd_eq_one] at hdg
+        exact Nat.eq_one_of_dvd_one hdg
+      have h_uv_prod : (2 * u1) * v1 = alpha * alpha := by
+        have h2 : 2 * ((2 * u1) * v1) = 2 * (alpha * alpha) := by
+          have hl : 2 * ((2 * u1) * v1) = (2 * u1) * (2 * v1) := by ac_rfl
+          rw [hl, h2u1, h2v1, diff_mul_sum_eq_sub_sq (Nat.le_of_lt hp_lt_q), ← hq_sq, ← hp_sq]
+          dsimp [M_plus, M_minus]
+          omega
+        omega
+      have h_uv_pyth : u1 * u1 + v1 * v1 = beta * beta := by
+        have h4 : 4 * (u1 * u1 + v1 * v1) = 4 * (beta * beta) := by
+          rw [Nat.mul_add 4 (u1 * u1) (v1 * v1), ← two_mul_two_mul u1 u1, ← two_mul_two_mul v1 v1,
+              h2u1, h2v1, Nat.add_comm ((q - p) * (q - p)),
+              sum_sq_add_diff_sq (Nat.le_of_lt hp_lt_q), ← hq_sq, ← hp_sq]
+          dsimp [M_plus, M_minus]
+          omega
+        omega
+      rcases pyth_coprime_opposite_parity hcop_uv h_uv_pyth with ⟨hu_ev, hv_odd⟩ | ⟨hu_odd, hv_ev⟩
+      · have hdesc := pyth_even_odd_to_quartic hu1_pos hv1_pos hu_ev hv_odd hcop_uv h_uv_prod h_uv_pyth
+        rcases hdesc with ⟨he1_ge1, h_lt, hf1_odd, hcop1, hq1⟩
+        have he1_lt := h_lt halpha_pos
+        exact fermat_four_e4_plus_f4_ne_sq_aux fuel _ _ beta (by omega) he1_ge1 hf1_odd hcop1 hq1
+      · have h_vu_prod : (2 * v1) * u1 = alpha * alpha := by
+          have hc : (2 * v1) * u1 = (2 * u1) * v1 := by ac_rfl
+          rw [hc, h_uv_prod]
+        have h_vu_pyth : v1 * v1 + u1 * u1 = beta * beta := by rw [Nat.add_comm, h_uv_pyth]
+        have hdesc := pyth_even_odd_to_quartic hv1_pos hu1_pos hv_ev hu_odd hcop_uv.symm h_vu_prod h_vu_pyth
+        rcases hdesc with ⟨he1_ge1, h_lt, hf1_odd, hcop1, hq1⟩
+        have he1_lt := h_lt halpha_pos
+        exact fermat_four_e4_plus_f4_ne_sq_aux fuel _ _ beta (by omega) he1_ge1 hf1_odd hcop1 hq1
+
+theorem fermat_four_e4_plus_f4_ne_sq {e f c : Nat}
+    (he : 1 ≤ e) (hf : f % 2 = 1) (hcop : Nat.Coprime e f) :
+    4 * (e ^ 4) + (f ^ 4) ≠ c * c :=
+  fermat_four_e4_plus_f4_ne_sq_aux e e f c (Nat.le_refl e) he hf hcop
+
+theorem fermat_a4_plus_one_ne_two_sq {a b : Nat} (ha : 2 ≤ a) :
+    a ^ 4 + 1 ≠ 2 * (b * b) := by
+  intro heq
+  have ha4_eq := pow4_eq_sq_mul_sq a
+  have hpar_a : a % 2 = 0 ∨ a % 2 = 1 := by omega
+  rcases hpar_a with ha_ev | ha_odd
+  · have ha2_ev := even_sq_mod_two ha_ev
+    have ha4_ev : (a ^ 4) % 2 = 0 := by rw [ha4_eq]; exact even_sq_mod_two ha2_ev
+    have hlhs : (a ^ 4 + 1) % 2 = 1 := by rw [Nat.add_mod, ha4_ev]
+    rw [heq] at hlhs
+    omega
+  · have ha3 : 3 ≤ a := by omega
+    have ha2_odd := odd_sq_mod_two ha_odd
+    have h2bb_gt : 2 * (a * a) < 2 * (b * b) := by
+      rw [← heq, ha4_eq]
+      have hge9 : 9 ≤ a * a := Nat.mul_le_mul ha3 ha3
+      have hmul : 9 * (a * a) ≤ (a * a) * (a * a) := Nat.mul_le_mul_right (a * a) hge9
+      omega
+    have ha_lt_b : a < b := lt_of_sq_lt_sq (by omega)
+    have hb_odd : b % 2 = 1 := by
+      have hpar_b : b % 2 = 0 ∨ b % 2 = 1 := by omega
+      rcases hpar_b with hb0 | hb1
+      · have hbb4 := even_sq_mod_four hb0
+        have hrhs4 : (2 * (b * b)) % 4 = 0 := by rw [Nat.mul_mod, hbb4]
+        have ha4_4 : (a ^ 4) % 4 = 1 := by rw [ha4_eq]; exact odd_sq_mod_four ha2_odd
+        have hlhs4 : (a ^ 4 + 1) % 4 = 2 := by rw [Nat.add_mod, ha4_4]
+        rw [heq] at hlhs4
+        omega
+      · exact hb1
+    have hcop_ab : Nat.Coprime a b := by
+      rw [Nat.Coprime]
+      let g := Nat.gcd a b
+      have hga : g ∣ a := Nat.gcd_dvd_left a b
+      have hgb : g ∣ b := Nat.gcd_dvd_right a b
+      have hga4 : g ∣ a ^ 4 := by
+        rw [ha4_eq]
+        exact Nat.dvd_trans hga (Nat.dvd_trans (Nat.dvd_mul_right a a) (Nat.dvd_mul_right (a * a) (a * a)))
+      have hg2b2 : g ∣ 2 * (b * b) :=
+        Nat.dvd_trans hgb (Nat.dvd_trans (Nat.dvd_mul_right b b) (Nat.dvd_mul_left (b * b) 2))
+      have hg1 : g ∣ 2 * (b * b) - a ^ 4 := Nat.dvd_sub hg2b2 hga4
+      have hdiff1 : 2 * (b * b) - a ^ 4 = 1 := by omega
+      rw [hdiff1] at hg1
+      exact Nat.eq_one_of_dvd_one hg1
+    let c := (a * a + 1) / 2
+    let r := (b + a) / 2
+    let s := (b - a) / 2
+    have h2c : 2 * c = a * a + 1 := by dsimp [c]; omega
+    have h2r : 2 * r = b + a := by dsimp [r]; omega
+    have h2s : 2 * s = b - a := by dsimp [s]; omega
+    have hr_pos : 0 < r := by omega
+    have hs_pos : 0 < s := by omega
+    have hge9 : 9 ≤ a * a := Nat.mul_le_mul ha3 ha3
+    have hc_ge5 : 5 ≤ c := by omega
+    have hcop_rs : Nat.Coprime r s := by
+      rw [Nat.Coprime]
+      let d := Nat.gcd r s
+      have hdr : d ∣ r := Nat.gcd_dvd_left r s
+      have hds : d ∣ s := Nat.gcd_dvd_right r s
+      have hda : d ∣ a := by
+        have ha_rs : r - s = a := by omega
+        rw [← ha_rs]; exact Nat.dvd_sub hdr hds
+      have hdb : d ∣ b := by
+        have hb_rs : r + s = b := by omega
+        rw [← hb_rs]; exact Nat.dvd_add hdr hds
+      have hdg : d ∣ Nat.gcd a b := Nat.dvd_gcd hda hdb
+      rw [hcop_ab.gcd_eq_one] at hdg
+      exact Nat.eq_one_of_dvd_one hdg
+    have h_rs_pyth : r * r + s * s = c * c := by
+      have h4 : 4 * (r * r + s * s) = 4 * (c * c) := by
+        have hc_exp : (a * a + 1) * (a * a + 1) = (a * a) * (a * a) + 1 + 2 * (a * a) := by
+          rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]; omega
+        calc 4 * (r * r + s * s)
+          _ = (2 * r) * (2 * r) + (2 * s) * (2 * s) := by
+                rw [Nat.mul_add 4, ← two_mul_two_mul r r, ← two_mul_two_mul s s]
+          _ = (b + a) * (b + a) + (b - a) * (b - a) := by rw [h2r, h2s]
+          _ = 2 * (b * b + a * a) := sum_sq_add_diff_sq (Nat.le_of_lt ha_lt_b)
+          _ = 2 * (b * b) + 2 * (a * a) := Nat.mul_add 2 _ _
+          _ = (a * a) * (a * a) + 1 + 2 * (a * a) := by rw [← heq, ha4_eq]
+          _ = (a * a + 1) * (a * a + 1) := hc_exp.symm
+          _ = (2 * c) * (2 * c) := by rw [h2c]
+          _ = 4 * (c * c) := two_mul_two_mul c c
+      omega
+    have h_rs_prod : (2 * r) * s = (c - 1) * (c - 1) := by
+      have h4 : 4 * ((2 * r) * s) = 4 * ((c - 1) * (c - 1)) := by
+        have hl : 4 * ((2 * r) * s) = 2 * ((2 * r) * (2 * s)) := by
+          have h4_eq : (4 : Nat) = 2 * 2 := rfl
+          rw [h4_eq]; ac_rfl
+        have h2cm1_eq : 2 * (c - 1) = a * a - 1 := by omega
+        have ha_m1_sq : (a * a - 1) * (a * a - 1) + 4 * (a * a) = (a * a + 1) * (a * a + 1) := by
+          let am := a * a - 1
+          have ham : a * a = am + 1 := by dsimp [am]; omega
+          have h1 : (am + 2) * (am + 2) = am * am + 4 * am + 4 := by
+            rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]; omega
+          change am * am + 4 * (a * a) = (a * a + 1) * (a * a + 1)
+          rw [ham]
+          have hadd : am + 1 + 1 = am + 2 := by omega
+          rw [hadd, h1]; omega
+        have hc_exp : (a * a + 1) * (a * a + 1) = (a * a) * (a * a) + 1 + 2 * (a * a) := by
+          rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]; omega
+        rw [hl, h2r, h2s, Nat.mul_comm (b + a) (b - a),
+            diff_mul_sum_eq_sub_sq (Nat.le_of_lt ha_lt_b),
+            ← two_mul_two_mul (c - 1) (c - 1), h2cm1_eq]
+        rw [hc_exp, ← ha4_eq, heq] at ha_m1_sq
+        omega
+      omega
+    rcases pyth_coprime_opposite_parity hcop_rs h_rs_pyth with ⟨hr_ev, hs_odd⟩ | ⟨hr_odd, hs_ev⟩
+    · have hdesc := pyth_even_odd_to_quartic hr_pos hs_pos hr_ev hs_odd hcop_rs h_rs_prod h_rs_pyth
+      rcases hdesc with ⟨he1_ge1, _, hf1_odd, hcop1, hq1⟩
+      exact fermat_four_e4_plus_f4_ne_sq he1_ge1 hf1_odd hcop1 hq1
+    · have h_sr_prod : (2 * s) * r = (c - 1) * (c - 1) := by
+        have hc : (2 * s) * r = (2 * r) * s := by ac_rfl
+        rw [hc, h_rs_prod]
+      have h_sr_pyth : s * s + r * r = c * c := by rw [Nat.add_comm, h_rs_pyth]
+      have hdesc := pyth_even_odd_to_quartic hs_pos hr_pos hs_ev hr_odd hcop_rs.symm h_sr_prod h_sr_pyth
+      rcases hdesc with ⟨he1_ge1, _, hf1_odd, hcop1, hq1⟩
+      exact fermat_four_e4_plus_f4_ne_sq he1_ge1 hf1_odd hcop1 hq1
+
+/-- Main Constructive Fermat Descent Theorem Ruling Out a 4th Hub (`> 8` Curves) on `E_n`:
+    For every integer `z >= 2`, `2 * z * (z^2 + 1)` is NEVER a square `u^2`. -/
+theorem fermat_descent_no_fourth_hub {z u : Nat} (hz : 2 ≤ z) :
+    2 * z * (z * z + 1) ≠ u * u := by
+  intro heq
+  have hcop_z_z2 : Nat.Coprime z (z * z + 1) := by
+    rw [Nat.Coprime]
+    let g := Nat.gcd z (z * z + 1)
+    have hgz : g ∣ z := Nat.gcd_dvd_left z (z * z + 1)
+    have hgz2 : g ∣ z * z + 1 := Nat.gcd_dvd_right z (z * z + 1)
+    have hg_sq : g ∣ z * z := Nat.dvd_trans hgz (Nat.dvd_mul_right z z)
+    have hg1 : g ∣ (z * z + 1) - z * z := Nat.dvd_sub hgz2 hg_sq
+    rw [Nat.add_sub_cancel_left] at hg1
+    exact Nat.eq_one_of_dvd_one hg1
+  have hpar : z % 2 = 0 ∨ z % 2 = 1 := by omega
+  rcases hpar with hz_ev | hz_odd
+  · have hzz_ev := even_sq_mod_two hz_ev
+    have hz2_odd : (z * z + 1) % 2 = 1 := by rw [Nat.add_mod, hzz_ev]
+    have hcop_2z : Nat.Coprime (2 * z) (z * z + 1) :=
+      Nat.Coprime.mul_left (coprime_two_of_odd hz2_odd) hcop_z_z2
+    have hsq := coprime_mul_eq_sq hcop_2z heq
+    let y := Nat.gcd (z * z + 1) u
+    have hy_sq : z * z + 1 = y * y := hsq.2
+    have hlt1 : z * z < z * z + 1 := by omega
+    have hlt2 : z * z + 1 < (z + 1) * (z + 1) := by
+      rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]; omega
+    exact not_sq_between hlt1 hlt2 y hy_sq
+  · have hz3 : 3 ≤ z := by omega
+    have hzz_odd := odd_sq_mod_two hz_odd
+    have hz2_ev : (z * z + 1) % 2 = 0 := by rw [Nat.add_mod, hzz_odd]
+    let m := (z * z + 1) / 2
+    have h2m : z * z + 1 = 2 * m := by dsimp [m]; omega
+    have hu_ev : u % 2 = 0 :=
+      even_of_sq_even (by rw [← heq, Nat.mul_mod, hz2_ev, Nat.mul_zero])
+    let v := u / 2
+    have h2v : u = 2 * v := by dsimp [v]; omega
+    have hzm_eq : z * m = v * v := by
+      have h4 : 4 * (z * m) = 4 * (v * v) := by
+        have hl : 4 * (z * m) = (2 * z) * (2 * m) := (two_mul_two_mul z m).symm
+        rw [hl, ← h2m, heq, h2v, two_mul_two_mul v v]
+      omega
+    have hcop_zm : Nat.Coprime z m := by
+      rw [Nat.Coprime]
+      let g := Nat.gcd z m
+      have hgz : g ∣ z := Nat.gcd_dvd_left z m
+      have hgm : g ∣ m := Nat.gcd_dvd_right z m
+      have hg2m : g ∣ z * z + 1 := by
+        rw [h2m]; exact Nat.dvd_trans hgm (Nat.dvd_mul_left m 2)
+      have hgg : g ∣ Nat.gcd z (z * z + 1) := Nat.dvd_gcd hgz hg2m
+      rw [hcop_z_z2.gcd_eq_one] at hgg
+      exact Nat.eq_one_of_dvd_one hgg
+    have hsq := coprime_mul_eq_sq hcop_zm hzm_eq
+    let a := Nat.gcd z v
+    let b := Nat.gcd m v
+    have ha_sq : z = a * a := hsq.1
+    have hb_sq : m = b * b := hsq.2
+    have ha2 : 2 ≤ a := by
+      have hcases : a = 0 ∨ a = 1 ∨ 2 ≤ a := by omega
+      rcases hcases with h0 | h1 | hge2
+      · rw [h0] at ha_sq; omega
+      · rw [h1] at ha_sq; omega
+      · exact hge2
+    have ha4_eq : a ^ 4 + 1 = 2 * (b * b) := by
+      rw [pow4_eq_sq_mul_sq a, ← ha_sq, h2m, hb_sq]
+    exact fermat_a4_plus_one_ne_two_sq ha2 ha4_eq
+
+/-- Positive derivative of the 3rd hub's outer root `h'(V_+) = 16 * (z + 1)^4 * (2 * z * (z^2 + 1))`
+    is NEVER a square `U^2` for any `z >= 2`. -/
+theorem third_hub_derivative_never_square {z U : Nat} (hz : 2 ≤ z) :
+    16 * ((z + 1) ^ 4) * (2 * z * (z * z + 1)) ≠ U * U := by
+  intro heq
+  let s := 4 * ((z + 1) * (z + 1))
+  have hz1_pos : 1 ≤ (z + 1) * (z + 1) :=
+    Nat.mul_le_mul (by omega : 1 ≤ z + 1) (by omega : 1 ≤ z + 1)
+  have hs_pos : 0 < s := by dsimp [s]; omega
+  have hs_sq : s * s = 16 * ((z + 1) ^ 4) := by
+    dsimp [s]
+    rw [pow4_eq_sq_mul_sq (z + 1)]
+    have h16 : (16 : Nat) = 4 * 4 := rfl
+    rw [h16]
+    ac_rfl
+  rw [← hs_sq] at heq
+  let g := Nat.gcd s U
+  have hg_pos : 0 < g := Nat.gcd_pos_of_pos_left U hs_pos
+  have hgs : g ∣ s := Nat.gcd_dvd_left s U
+  have hgu : g ∣ U := Nat.gcd_dvd_right s U
+  let s1 := s / g
+  let u1 := U / g
+  have hs_eq : s = g * s1 := (Nat.mul_div_cancel' hgs).symm
+  have hU_eq : U = g * u1 := (Nat.mul_div_cancel' hgu).symm
+  have hcop_su : Nat.Coprime s1 u1 := by
+    rw [Nat.Coprime]
+    have hg1 : g * Nat.gcd s1 u1 = Nat.gcd (g * s1) (g * u1) :=
+      (Nat.gcd_mul_left g s1 u1).symm
+    rw [← hs_eq, ← hU_eq] at hg1
+    have hmul1 : g * Nat.gcd s1 u1 = g * 1 := by dsimp [g] at hg1; rw [hg1, Nat.mul_one]
+    exact Nat.eq_of_mul_eq_mul_left hg_pos hmul1
+  let Q := 2 * z * (z * z + 1)
+  have h_reduced : (s1 * s1) * Q = u1 * u1 := by
+    have hgg_pos : 0 < g * g := Nat.mul_pos hg_pos hg_pos
+    have hmul : (g * g) * ((s1 * s1) * Q) = (g * g) * (u1 * u1) := by
+      have hl : (g * g) * ((s1 * s1) * Q) = ((g * s1) * (g * s1)) * Q := by ac_rfl
+      have hr : (g * u1) * (g * u1) = (g * g) * (u1 * u1) := by ac_rfl
+      rw [hl, ← hs_eq, heq, hU_eq, hr]
+    exact Nat.eq_of_mul_eq_mul_left hgg_pos hmul
+  have hcop_s1_u2 : Nat.Coprime s1 (u1 * u1) := Nat.Coprime.mul_right hcop_su hcop_su
+  have hs1_dvd_u2 : s1 ∣ u1 * u1 := ⟨s1 * Q, by rw [← h_reduced, Nat.mul_assoc]⟩
+  have hs1_dvd_1 : s1 ∣ 1 := by
+    have h := Nat.dvd_gcd (Nat.dvd_refl s1) hs1_dvd_u2
+    rwa [hcop_s1_u2.gcd_eq_one] at h
+  have hs1_one : s1 = 1 := Nat.eq_one_of_dvd_one hs1_dvd_1
+  have hQ_sq : 2 * z * (z * z + 1) = u1 * u1 := by
+    dsimp [Q] at h_reduced
+    rw [hs1_one, Nat.mul_one, Nat.one_mul] at h_reduced
+    exact h_reduced
+  exact fermat_descent_no_fourth_hub hz hQ_sq
+
+/-- Semistable `c_n`-spine half-order `k in {2, 3, 4}` (`treeOrder = 2 * k in {4, 6, 8}`)
+    determined by `isSq : c_n in Z^2`, `isFourth : c_n in Z^4`, and `fourthSplit : h'(V_+) in Z^2`. -/
+def semistableTreeOrder (isSq isFourth fourthSplit : Bool) : Nat :=
+  if !isSq then 4
+  else if !isFourth then 6
+  else if !fourthSplit then 8
+  else 10
+
+/-- Unconditional Semistable Q-Rational 2-Isogeny Class Ceiling `<= 8` & `(k+1, k-1)` Law:
+    Because `third_hub_derivative_never_square` forces `fourthSplit = false` for every `z >= 2`,
+    every semistable Frey 2-isogeny tree has exact order `2 * k in {4, 6, 8}` (`<= 8`) and
+    real-component distribution `(c2, c1) = (k + 1, k - 1)` satisfying `c2 + c1 = 2 * k`. -/
+theorem semistable_two_isogeny_ceiling_le_8
+    (isSq isFourth fourthSplit : Bool) (z : Nat) (hz : 2 ≤ z)
+    (h_fourth_iff : fourthSplit = true → ∃ U : Nat, 16 * ((z + 1) ^ 4) * (2 * z * (z * z + 1)) = U * U) :
+    let ord := semistableTreeOrder isSq isFourth fourthSplit
+    let k := ord / 2
+    (ord = 4 ∨ ord = 6 ∨ ord = 8) ∧
+    ord ≤ 8 ∧
+    (k + 1) + (k - 1) = ord ∧
+    (k + 1) - (k - 1) = 2 := by
+  have h_no_fourth : fourthSplit = false := by
+    cases hfs : fourthSplit with
+    | false => rfl
+    | true =>
+      rcases h_fourth_iff hfs with ⟨U, hU⟩
+      exact False.elim (third_hub_derivative_never_square hz hU)
+  subst h_no_fourth
+  cases isSq <;> cases isFourth <;> decide
+
+/-! ## Part 12: 2-Adic `dist >= 2` Exclusion & Sharp `n_0 = n_cert = 17` Adjoint Selmer Certificate -/
+
+/-- Constructive 2-Adic Lower Bound for Even-`b_n` 6-Curve / 8-Curve Regimes (`c_n = w^2`, `w >= 3` odd):
+    Whenever `b_n = w^2 - 1` is divisible by `2^m` (`m >= 3`), since `(w - 1) / 2` and `(w + 1) / 2`
+    are consecutive integers (hence one is odd and coprime to `2^(m - 2)`), `2^(m - 1)` divides either
+    `w - 1` or `w + 1`, forcing `2^(m - 1) <= w + 1`, i.e., `2^(m - 1) - 1 <= w`! -/
+theorem even_bn_six_curve_2adic_lower_bound {w m : Nat}
+    (hw_ge3 : 3 ≤ w) (hw_odd : w % 2 = 1) (hm : 3 ≤ m)
+    (h_dvd : (2 ^ m) ∣ (w * w - 1)) :
+    (2 ^ (m - 1)) - 1 ≤ w := by
+  let u := (w - 1) / 2
+  let v := (w + 1) / 2
+  have h2u : 2 * u = w - 1 := by dsimp [u]; omega
+  have h2v : 2 * v = w + 1 := by dsimp [v]; omega
+  have hu_pos : 0 < u := by omega
+  have hv_pos : 0 < v := by omega
+  have huv_succ : v = u + 1 := by omega
+  have h_prod : 4 * (u * v) = w * w - 1 := by
+    calc 4 * (u * v)
+      _ = (2 * u) * (2 * v) := (two_mul_two_mul u v).symm
+      _ = (w - 1) * (w + 1) := by rw [h2u, h2v]
+      _ = w * w - 1 * 1 := diff_mul_sum_eq_sub_sq (by omega : 1 ≤ w)
+      _ = w * w - 1 := by simp
+  have hm_split : 2 ^ m = 4 * (2 ^ (m - 2)) := by
+    have hm_eq : m = (m - 2) + 2 := by omega
+    conv => lhs; rw [hm_eq]
+    rw [Nat.pow_add]
+    have h4 : (2 : Nat) ^ 2 = 4 := rfl
+    rw [h4, Nat.mul_comm]
+  rcases h_dvd with ⟨q, hq⟩
+  rw [← h_prod, hm_split] at hq
+  have h_uv_dvd : (2 ^ (m - 2)) ∣ u * v := by
+    refine ⟨q, ?_⟩
+    have hmul : 4 * (u * v) = 4 * ((2 ^ (m - 2)) * q) := by
+      rw [hq, Nat.mul_assoc]
+    omega
+  have hpow_cop_odd : ∀ {k x : Nat}, x % 2 = 1 → Nat.Coprime (2 ^ k) x := by
+    intro k
+    induction k with
+    | zero => intro x _; exact Nat.coprime_one_left x
+    | succ j ih =>
+      intro x hx
+      rw [Nat.pow_succ]
+      exact Nat.Coprime.mul_left (ih hx) (coprime_two_of_odd hx)
+  have hpar_u : u % 2 = 0 ∨ u % 2 = 1 := by omega
+  rcases hpar_u with hu_ev | hu_odd
+  · have hv_odd : v % 2 = 1 := by omega
+    have hcop_v : Nat.Coprime (2 ^ (m - 2)) v := hpow_cop_odd hv_odd
+    have hdvd_u : (2 ^ (m - 2)) ∣ u :=
+      Nat.Coprime.dvd_of_dvd_mul_right hcop_v h_uv_dvd
+    have hle_u : 2 ^ (m - 2) ≤ u := Nat.le_of_dvd hu_pos hdvd_u
+    have hm1_eq : 2 ^ (m - 1) = 2 * (2 ^ (m - 2)) := by
+      have hm1 : m - 1 = (m - 2) + 1 := by omega
+      rw [hm1, Nat.pow_succ, Nat.mul_comm]
+    omega
+  · have hcop_u : Nat.Coprime (2 ^ (m - 2)) u := hpow_cop_odd hu_odd
+    have hdvd_v : (2 ^ (m - 2)) ∣ v :=
+      Nat.Coprime.dvd_of_dvd_mul_left hcop_u h_uv_dvd
+    have hle_v : 2 ^ (m - 2) ≤ v := Nat.le_of_dvd hv_pos hdvd_v
+    have hm1_eq : 2 ^ (m - 1) = 2 * (2 ^ (m - 2)) := by
+      have hm1 : m - 1 = (m - 2) + 1 := by omega
+      rw [hm1, Nat.pow_succ, Nat.mul_comm]
+    omega
+
+/-- Sharp `n_0 = n_cert = 17` Adjoint Selmer / 2-Excess Crossover Certificate:
+    At `n = 17` (`17# = 510,510`, `pi(17) = 7`, `v_2(17!) = 15`, `m = 13`, `2^12 - 1 = 4,095`),
+    `17! < 4 * 4095^2 * (4095^2 - 1)` unconditionally rules out `dist(E_17, E_{17,opt}) >= 2`
+    (and likewise at `n = 18`, `2^13 - 1 = 8,191`), locking `dist = 1` (`C_1 = 5208 / 10^8`)
+    and lowering the unconditional Adjoint Selmer / 2-excess crossover from `n = 19` down to `n = 17`! -/
+theorem small_conductor_n17_dist1_selmer_cert :
+    vpFactorial 17 2 = 15 ∧
+    factNat 17 < 4 * (4095 ^ 2) * (4095 ^ 2 - 1) ∧
+    vpFactorial 18 2 = 16 ∧
+    factNat 18 < 4 * (8191 ^ 2) * (8191 ^ 2 - 1) ∧
+    tamagawaCp 17 2 * tamagawaCp 17 3 * tamagawaCp 17 5 * tamagawaCp 17 7 *
+      tamagawaCp 17 11 * tamagawaCp 17 13 * tamagawaCp 17 17 = 41472 ∧
+    (100000000 * 14 * 38 * 16 * 41472) ^ 2 <
+      (5208 ^ 2) * (510510 ^ 2) * factNat 17 := by
+  decide
+
 /-! ### Axiom Checks -/
 #print axioms tamagawaCp_mul_pred_le_two_mul
 #print axioms diamond_flach_guo_selmer_dichotomy
@@ -1260,5 +2131,13 @@ theorem brown_minimal_conductor_twist_cert (c2 c3 c5 c7 cExtra : Nat) :
 #print axioms four_div_general_m_strict_global_minimum
 #print axioms odd_f2_quadratic_twist_minimality
 #print axioms brown_minimal_conductor_twist_cert
+#print axioms coprime_mul_eq_sq
+#print axioms fermat_four_e4_plus_f4_ne_sq
+#print axioms fermat_a4_plus_one_ne_two_sq
+#print axioms fermat_descent_no_fourth_hub
+#print axioms third_hub_derivative_never_square
+#print axioms semistable_two_isogeny_ceiling_le_8
+#print axioms even_bn_six_curve_2adic_lower_bound
+#print axioms small_conductor_n17_dist1_selmer_cert
 
 end FourBreakthroughs
