@@ -6,14 +6,14 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
 
 | Paper | Source File | Archive Bundle | Archive Size | Archive SHA-256 | Compiled PDF (`0` warn / `0` overfull) |
 | :-: | :--- | :--- | :-: | :--- | :--- |
-| **1** | `paper_draft.tex` | `arxiv_theory.tar.gz` | `26,384` B | `0930c137608544096f4c861eb1c95f2383445b99394e1416a25f70ec04f3b6c0` | `paper_draft.pdf` (`21` pp., `514,485` B, `c8361d3ce07b7760adc261eed2810d1acaffb48c96a808d494c3261e46e815cb`) |
+| **1** | `paper_draft.tex` | `arxiv_theory.tar.gz` | `26,763` B | `6980134eb890552334fca6b9192af012859c2aeb51b2c0e8cdf94f1a4da6aeb8` | `paper_draft.pdf` (`22` pp., `516,081` B, `9cf90a31202063e8dcdc1ff14f8e1677dc23ce24e7c3c98a95fdb089faa0c875`) |
 | **2** | `paper_jet_kummer.tex` | `arxiv_jet_kummer.tar.gz` | `25,307` B | `dc3666b1cf7bccdd5d4e03042faf3c1f5d628846c666fb51ad865ced77024504` | `paper_jet_kummer.pdf` (`16` pp., `542,206` B, `f64bc6fab7225599af4905942f43ef60aeae1bf6eb6934a2e8e2ef8a8f0d8490`) |
 | **3** | `paper_padic_baker.tex` | `arxiv_padic_baker.tar.gz` | `43,256` B | `9e9693a4b84e397b7491260f248a4d24b143d32a55dfff0e80453154df5e2ff1` | `paper_padic_baker.pdf` (`26` pp., `663,395` B, `b9e384ea0ae406f3b403d8f20c09697e28d9fb87ef1585d6d7742cc14243f8b8`) |
-| **4** | `paper_comp.tex` | `arxiv_comp.tar.gz` | `14,183` B | `7364c00c68e6e659f8777cd4cb7e02f779f800018647a062285dc48186148bf9` | `paper_comp.pdf` (`9` pp., `396,702` B, `7c81e5c80f66eee90f79c5760ae73cf07bd186e9980aed54c2c9c405e64e82d1`) |
+| **4** | `paper_comp.tex` | `arxiv_comp.tar.gz` | `14,182` B | `aff8bdf8061c109458ffe814bcd172272dcd6acc03bdaf5dc5aae15e4a547906` | `paper_comp.pdf` (`9` pp., `396,703` B, `f14b102a4c58a9b71f19477e8b9a755df60215a33052879feff3ebf0568cdb55`) |
 
-## Paper 1 — `arxiv_theory.tar.gz` (`paper_draft.tex`, 21 pages)
+## Paper 1 — `arxiv_theory.tar.gz` (`paper_draft.tex`, 22 pages)
 
-- **Upload Archive**: `arxiv_theory.tar.gz` (`26,384` bytes, SHA-256: `0930c137608544096f4c861eb1c95f2383445b99394e1416a25f70ec04f3b6c0`)
+- **Upload Archive**: `arxiv_theory.tar.gz` (`26,763` bytes, SHA-256: `6980134eb890552334fca6b9192af012859c2aeb51b2c0e8cdf94f1a4da6aeb8`)
 - **Title**:
   ```text
   Improved Power Savings for Polynomial-Factorial Equations and Multifactorials
@@ -30,7 +30,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
   ```
 - **Comments**:
   ```text
-  21 pages, 2 tables. Pure formal power-series differential-algebraic proof; Theorem 1.1 and Corollary 1.2 are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only); Theorems 1.3-1.6 are not formalized end-to-end. Python audit available at https://github.com/tearsofphoenix/brocard
+  22 pages, 2 tables. Pure formal power-series differential-algebraic proof; Theorem 1.1 and Corollary 1.2 are formalized end-to-end in Lean 4.36.0 + Mathlib (zero sorry, standard axioms only); Theorems 1.3-1.6 are not formalized end-to-end. Python audit available at https://github.com/tearsofphoenix/brocard
   ```
 - **Abstract (arXiv MathJax plain text)**:
   ```text
@@ -97,7 +97,7 @@ All four standalone source bundles (`arxiv_theory.tar.gz`, `arxiv_jet_kummer.tar
 
 ## Paper 4 — `arxiv_comp.tar.gz` (`paper_comp.tex`, 9 pages)
 
-- **Upload Archive**: `arxiv_comp.tar.gz` (`14,183` bytes, SHA-256: `7364c00c68e6e659f8777cd4cb7e02f779f800018647a062285dc48186148bf9`)
+- **Upload Archive**: `arxiv_comp.tar.gz` (`14,182` bytes, SHA-256: `aff8bdf8061c109458ffe814bcd172272dcd6acc03bdaf5dc5aae15e4a547906`)
 - **Title**:
   ```text
   Brocard's Problem for Double and Multifactorials: Verification to 10^11, Exact 2-adic Obstructions, Effective-abc Closure, and Formalization in Lean 4
