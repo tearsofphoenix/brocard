@@ -48,11 +48,11 @@
 \begin{abstract}
 Let $P \in \Z[x]$ be a polynomial of degree $r \ge 2$ and let $s \in \Z \setminus \{0\}$ be fixed. Five-tuple linear simultaneous Pad\'e approximation yields the unconditional counting bound $\#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{5/6}$, where $5/6$ arises as the intersection of the weighted-box Pad\'e threshold $\theta_{\mathrm{Mink}}(m) = (\sqrt{m}-1)^2/(m+1)$ and the derivative-denominator ceiling $\theta \le 1/(m+2)$ at $m = 4$.
 
-In this paper we establish three unconditional log-free power-saving improvements by passing from linear Pad\'e forms to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k)$ over Kummer power monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$, combined with an exact Leibniz Jet--Nagata commutation identity. First, for \emph{every} polynomial $P \in \Z[x]$ of degree $r \ge 4$---with zero sparsity assumption beyond Tschirnhaus depression---triple-shift cubic multivariate Jet-Pad\'e ($k = 3$, $L = \mu_0 = 3$, $20$ Kummer monomials) breaks the $N^{5/6}$ barrier and attains the exact $4$-tuple ceiling
+In this paper we establish five unconditional log-free power-saving improvements by passing from linear Pad\'e forms to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k)$ over Kummer power monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$, combined with an exact Leibniz Jet--Nagata commutation identity. First, for \emph{every} polynomial $P \in \Z[x]$ of degree $r \ge 3$---with zero sparsity assumption beyond Tschirnhaus depression---triple-shift quadratic multivariate Jet-Pad\'e ($k = 3$, $L = \mu_0 = 2$, $10$ Kummer monomials) breaks the $N^{5/6}$ barrier unconditionally to $O_{P,s}(N^{401/500})$, and for every polynomial of degree $r \ge 4$, triple-shift cubic multivariate Jet-Pad\'e ($k = 3$, $L = \mu_0 = 3$, $20$ Kummer monomials) attains the exact $4$-tuple ceiling
 \[
-  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C(P,s)\,N^{4/5}.
+  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C_4(P,s)\,N^{4/5}.
 \]
-Second, for sparse depressed polynomials whose depressed translate vanishes on the next $d - 1$ sub-leading terms ($3 \le d \le r$), double-shift quadratic Jet-Pad\'e ($k = 2$, $L = \mu_0 = 2$, $6$ Kummer monomials) advances all $d \ge 3$ from $O_{P,s}(N^{4/5})$ to exact log-free $O_{P,s}(N^{3/4})$. Third, for all $d \ge 7$ ($r \ge d$), single-shift Kummer Jet-Pad\'e ($k = 1$, $L = 6$, $\mu_0 = 4$) with \emph{partial-tier elimination} and sub-unit jet weights ($w_2 = 17/20$, $w_3 = 3/10 < 1$, achieving zero height loss $\alpha = 0$) attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$. All main counting theorems in this paper have been formally verified end-to-end in the Lean~4 theorem prover using only Lean's standard foundational axioms.
+Second, for sparse depressed polynomials whose depressed translate vanishes on the next $d - 1$ sub-leading terms ($3 \le d \le r$), double-shift quadratic Jet-Pad\'e ($k = 2$, $L = \mu_0 = 2$, $6$ Kummer monomials) advances all $d \ge 3$ from $O_{P,s}(N^{4/5})$ to exact log-free $O_{P,s}(N^{3/4})$. Third, using single-shift ($k = 1$) Kummer Jet-Pad\'e with \emph{partial-tier elimination} and sub-unit jet weights achieving zero height loss ($\alpha = 0$), we break $N^{3/4}$ unconditionally to $O_{P,s}(N^{92/125})$ for all $d \ge 6$ ($L = 5$, $\mu_0 = 3$, $w_2 = 3/5 < 1$), and attain the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ for all $d \ge 7$ ($L = 6$, $\mu_0 = 4$, $w_2 = 17/20$, $w_3 = 3/10 < 1$). All five main counting bounds in this paper have been formally verified end-to-end in the Lean~4 theorem prover using only Lean's standard foundational axioms.
 \end{abstract}
 
 \maketitle
@@ -73,54 +73,67 @@ Bui, Pratt, and Zaharescu~\cite{BPZ2023} obtained the first unconditional power-
 \end{equation}
 Within linear simultaneous Pad\'e approximation $R(z) = \sum_{i=0}^m P_i(z)\omega_i(z)$ on $m$ shifts $r \le \beta_1 < \dots < \beta_m \le \mathcal{M} = \lfloor N^\theta \rfloor$, the weighted-box threshold $\theta_{\mathrm{Mink}}(m) = \frac{(\sqrt{m}-1)^2}{m+1}$ meets the Nagata denominator ceiling $\theta \le \frac{1}{m+2}$ uniquely at $m = 4$, where $\min\bigl(\theta_{\mathrm{Mink}}(4), \frac{1}{6}\bigr) = \min\bigl(\frac{1}{5}, \frac{1}{6}\bigr) = \frac{1}{6}$. Consequently, $N^{5/6}$ appeared to be a structural limit for general polynomials of depressed gap $d = 2$.
 
-In this paper we break $N^{5/6}$ unconditionally for every polynomial $P \in \Z[x]$ of degree $r \ge 4$---reaching the exact $4$-tuple ceiling $O_{P,s}(N^{4/5})$ log-free---and establish exact log-free $O_{P,s}(N^{3/4})$ and $O_{P,s}(N^{2/3})$ bounds for sparse depressed polynomials with $d \ge 3$ and $d \ge 7$, by passing from linear forms in $\omega_i(z) := \prod_{j=1}^{\beta_i - 1}(1 - jz)^{-1/r}$ to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k) \in \Z[z][Y_1, \dots, Y_k]$ over Kummer monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$. Imposing simultaneous Taylor vanishing at $z = 0$ on the divided-power jet series $R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}}(z) := \frac{1}{\boldsymbol{\nu}!}(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F)(z, \boldsymbol{\omega}(z))$ for $0 \le |\boldsymbol{\nu}| < \mu_0$ to descending orders $\mathcal{O}_{|\boldsymbol{\nu}|} = \lfloor w_{|\boldsymbol{\nu}|} D \rfloor$ creates two reinforcing mechanisms when $F^{\langle u \rangle}(1/n_0, \mathbf{Y})$ is expanded in its exact degree-$L$ multivariate Taylor polynomial around $\boldsymbol{\omega}(1/n_0)$ at $\mathbf{Y}_0 = (p_1/x_0, \dots, p_k/x_0) = \boldsymbol{\omega}(1/n_0) - \boldsymbol{\delta}$ and cleared by $Z x_0^L$:
+In this paper we break $N^{5/6}$ unconditionally for every polynomial $P \in \Z[x]$ of degree $r \ge 3$---obtaining $O_{P,s}(N^{401/500})$ for $r \ge 3$ and reaching the exact $4$-tuple ceiling $O_{P,s}(N^{4/5})$ log-free for $r \ge 4$---and establish exact log-free $O_{P,s}(N^{3/4})$, $O_{P,s}(N^{92/125})$, and $O_{P,s}(N^{2/3})$ bounds for sparse depressed polynomials with $d \ge 3$, $d \ge 6$, and $d \ge 7$, by passing from linear forms in $\omega_i(z) := \prod_{j=1}^{\beta_i - 1}(1 - jz)^{-1/r}$ to \emph{multivariate Jet-Pad\'e polynomials} $F(z, Y_1, \dots, Y_k) \in \Z[z][Y_1, \dots, Y_k]$ over Kummer monomials $\Phi_{\mathbf{e}}(z) = \prod_{i=1}^k \omega_i(z)^{e_i}$. Imposing simultaneous Taylor vanishing at $z = 0$ on the divided-power jet series $R_{|\boldsymbol{\nu}|,\boldsymbol{\nu}}(z) := \frac{1}{\boldsymbol{\nu}!}(\partial_{\mathbf{Y}}^{\boldsymbol{\nu}} F)(z, \boldsymbol{\omega}(z))$ for $0 \le |\boldsymbol{\nu}| < \mu_0$ to descending orders $\mathcal{O}_{|\boldsymbol{\nu}|} = \lfloor w_{|\boldsymbol{\nu}|} D \rfloor$ creates two reinforcing mechanisms when $F^{\langle u \rangle}(1/n_0, \mathbf{Y})$ is expanded in its exact degree-$L$ multivariate Taylor polynomial around $\boldsymbol{\omega}(1/n_0)$ at $\mathbf{Y}_0 = (p_1/x_0, \dots, p_k/x_0) = \boldsymbol{\omega}(1/n_0) - \boldsymbol{\delta}$ and cleared by $Z x_0^L$:
 \begin{enumerate}
   \item \emph{Jet remainder balancing on intermediate Taylor tiers:} On tier $j = |\boldsymbol{\nu}| \in \{1, \dots, \mu_0 - 1\}$, $x_0^L |\boldsymbol{\delta}^{\boldsymbol{\nu}}| \ll (2N)^{j\mathcal{M}} x_0^{L - jd}$ trades powers of $x_0$ directly against the differentiated jet factor $(C/W_j)^D$ furnished by our Exact Leibniz Jet--Nagata Commutation Lemma (Lemma~\ref{lem:jet-nagata}(b)), driving every intermediate tier to $o(1)$.
   \item \emph{Gap multiplication with low-shift denominator retention:} On the uneliminated tiers $|\mathbf{e}| \ge \mu_0$, $x_0^L \rho^{\mu_0} \ll (2N)^{\mu_0\mathcal{M}} x_0^{L - \mu_0 d}$ multiplies the irrationality gap while recruiting $\binom{k+L}{L}$ $\C(z)$-independent Kummer monomials from only $k \in \{1, 2, 3\}$ shifts, raising the Nagata denominator ceiling $\theta \le \frac{1}{k+2}$ to $\frac{1}{5}$ ($k = 3$), $\frac{1}{4}$ ($k = 2$), and $\frac{1}{3}$ ($k = 1$).
 \end{enumerate}
 
-Table~\ref{tab:overview} summarizes the three main unconditional bounds proved in this paper alongside their machine-checked Lean~4 counterparts.
+Table~\ref{tab:overview} summarizes the five unconditional bounds proved in this paper alongside their machine-checked Lean~4 counterparts.
 
 \begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Diophantine Regime & Prior Bound & This Paper & Lean~4 End-to-End Theorem (\texttt{PadeLean}) \\
 \midrule
-General $\deg P \ge 4$ ($d \ge 2$) & $N^{5/6}$~\cite{Liu2026Theory} & $N^{4/5}$ (Thm.~\ref{thm:general-r4}) & \texttt{poly\_factorial\_r\_ge\_4\_bound\_4\_5} \\
+General $\deg P \ge 3$ ($d \ge 2$) & $N^{5/6}$~\cite{Liu2026Theory} & $N^{401/500}$ (Thm.~\ref{thm:general-r4}(i)) & \texttt{poly\_factorial\_r\_ge\_3\_bound\_401\_500} \\
+General $\deg P \ge 4$ ($d \ge 2$) & $N^{5/6}$~\cite{Liu2026Theory} & $N^{4/5}$ (Thm.~\ref{thm:general-r4}(ii)) & \texttt{poly\_factorial\_r\_ge\_4\_bound\_4\_5} \\
 Sparse depressed ($d \ge 3$, $r \ge 3$) & $N^{4/5}$~\cite{Liu2026Theory} & $N^{3/4}$ (Thm.~\ref{thm:kummer-sparse}(i)) & \texttt{sparse\_poly\_factorial\_d\_ge\_3\_bound\_3\_4} \\
-Sparse depressed ($d \ge 7$, $r \ge d$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{2/3}$ (Thm.~\ref{thm:kummer-sparse}(ii)) & \texttt{sparse\_poly\_factorial\_d\_ge\_7\_bound\_2\_3} \\
+Sparse depressed ($d \ge 6$, $r \ge d$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{92/125}$ (Thm.~\ref{thm:kummer-sparse}(ii)) & \texttt{sparse\_poly\_factorial\_d\_ge\_6\_bound\_92\_125} \\
+Sparse depressed ($d \ge 7$, $r \ge d$) & $N^{3/4}$~\cite{Liu2026Theory} & $N^{2/3}$ (Thm.~\ref{thm:kummer-sparse}(iii)) & \texttt{sparse\_poly\_factorial\_d\_ge\_7\_bound\_2\_3} \\
 \bottomrule
 \end{tabular}
 \caption{Summary of unconditional log-free counting bounds and end-to-end Lean~4 formalizations.}
 \label{tab:overview}
 \end{table}
 
-\begin{theorem}[Cubic Multivariate Jet-Pad\'e attaining exact log-free $O_{P,s}(N^{4/5})$ for all $\deg P \ge 4$]\label{thm:general-r4}
-Let $P \in \Z[x]$ be any polynomial of degree $r = \deg P \ge 4$ (with zero sparsity assumption), and let $s \in \Z \setminus \{0\}$ be fixed. There exists a constant $C_4(P,s) > 0$ such that for all positive integers $N$,
-\begin{equation}\label{eq:thm11-4-5}
-  \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C_4(P,s)\,N^{4/5}.
-\end{equation}
-By dyadic summation, $\#\{1 \le n \le N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{4/5}$ also holds for all $N \ge 1$.
+\begin{theorem}[Quadratic and Cubic Multivariate Jet-Pad\'e for general polynomials of degree $r \ge 3$]\label{thm:general-r4}
+Let $P \in \Z[x]$ be any polynomial of degree $r = \deg P \ge 3$ (with zero sparsity assumption), and let $s \in \Z \setminus \{0\}$ be fixed.
+\begin{enumerate}
+  \item[\textup{(i)}] If $r \ge 3$ (including every cubic polynomial $P$, such as $x^3 + c = n!$), there exists a constant $C_3(P,s) > 0$ such that for all positive integers $N$,
+  \begin{equation}\label{eq:thm11-401-500}
+    \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C_3(P,s)\,N^{401/500}.
+  \end{equation}
+  \item[\textup{(ii)}] If $r \ge 4$, there exists a constant $C_4(P,s) > 0$ such that for all positive integers $N$,
+  \begin{equation}\label{eq:thm11-4-5}
+    \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \le C_4(P,s)\,N^{4/5}.
+  \end{equation}
+\end{enumerate}
+By dyadic summation, $\#\{1 \le n \le N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{401/500}$ ($r \ge 3$) and $\ll_{P,s} N^{4/5}$ ($r \ge 4$) also hold for all $N \ge 1$.
 \end{theorem}
 
-For sparse depressed polynomials whose depressed translate $Q(u) = P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$, linear multi-tuple Pad\'e in~\cite[Theorems~1.2--1.3]{Liu2026Theory} gave $O_{P,s}(N^{4/5})$ at $d = 3$, $O_{P,s}(N^{3/4})$ for $4 \le d \le 16$, and exponents approaching $N^{1/\sqrt{2}} \approx N^{0.70711}$ for $d \ge 17$. Passing to double-shift ($k = 2, L = \mu_0 = 2$) quadratic Jet-Pad\'e advances all $d \ge 3$ ($r \ge 3$) to exact log-free $O_{P,s}(N^{3/4})$, while single-shift ($k = 1, L = 6, \mu_0 = 4$) Kummer Jet-Pad\'e with \emph{partial-tier elimination} and sub-unit jet weights $w_2 = \frac{17}{20}, w_3 = \frac{3}{10} < 1$ attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ across all $d \ge 7$ ($r \ge d$).
+For sparse depressed polynomials whose depressed translate $Q(u) = P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$, linear multi-tuple Pad\'e in~\cite[Theorems~1.2--1.3]{Liu2026Theory} gave $O_{P,s}(N^{4/5})$ at $d = 3$, $O_{P,s}(N^{3/4})$ for $4 \le d \le 16$, and exponents approaching $N^{1/\sqrt{2}} \approx N^{0.70711}$ for $d \ge 17$. Passing to double-shift ($k = 2, L = \mu_0 = 2$) quadratic Jet-Pad\'e advances all $d \ge 3$ ($r \ge 3$) to exact log-free $O_{P,s}(N^{3/4})$. Passing further to single-shift ($k = 1$) Kummer Jet-Pad\'e with \emph{partial-tier elimination} and sub-unit jet weights ($0 < w_t < 1$, achieving zero height loss $\alpha = 0$) breaks $N^{3/4}$ to $O_{P,s}(N^{92/125})$ across all $d \ge 6$ ($L = 5, \mu_0 = 3, w_2 = \frac{3}{5} < 1$) and attains the exact log-free pair ceiling $O_{P,s}(N^{2/3})$ across all $d \ge 7$ ($L = 6, \mu_0 = 4, w_2 = \frac{17}{20}, w_3 = \frac{3}{10} < 1$).
 
 \begin{theorem}[Double-shift and single-shift Kummer Jet-Pad\'e for sparse depressed polynomials]\label{thm:kummer-sparse}
-Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge d \ge 3$ ($a_r \neq 0$), and suppose $Q(u) := P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$. Fix $s \in \Z \setminus \{0\}$. With $(k, L, \mu_0, \mathbf{w}, \varepsilon_0, \alpha, \theta, \delta_C)$ from Table~\ref{tab:kummer-hybrid}:
+Let $P(x) = \sum_{j=0}^r a_j x^j \in \Z[x]$ have degree $r \ge d \ge 3$ ($a_r \neq 0$), and suppose $Q(u) := P\bigl(u - \frac{a_{r-1}}{ra_r}\bigr)$ satisfies $[u^{r-1}]Q = \dots = [u^{r-d+1}]Q = 0$. Fix $s \in \Z \setminus \{0\}$. With $(k, L, \mu_0, \mathbf{w}, \varepsilon_0, \alpha, \theta)$ from Table~\ref{tab:kummer-hybrid}:
 \begin{enumerate}
   \item[\textup{(i)}] If $d \ge 3$ ($r \ge 3$), double-shift ($k = 2, L = \mu_0 = 2$) quadratic Jet-Pad\'e yields the exact log-free triple ceiling
   \begin{equation}\label{eq:thm12-3-4}
     \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{3/4}.
   \end{equation}
-  \item[\textup{(ii)}] If $d \ge 7$ ($r \ge d$), single-shift ($k = 1, L = 6, \mu_0 = 4$) partial-tier Kummer Jet-Pad\'e yields the exact log-free pair ceiling
+  \item[\textup{(ii)}] If $d \ge 6$ ($r \ge d$), single-shift ($k = 1, L = 5, \mu_0 = 3$) three-stage partial-tier Kummer Jet-Pad\'e yields
+  \begin{equation}\label{eq:thm12-92-125}
+    \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{92/125}.
+  \end{equation}
+  \item[\textup{(iii)}] If $d \ge 7$ ($r \ge d$), single-shift ($k = 1, L = 6, \mu_0 = 4$) four-stage partial-tier Kummer Jet-Pad\'e yields the exact log-free pair ceiling
   \begin{equation}\label{eq:thm12-2-3}
     \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{2/3}.
   \end{equation}
 \end{enumerate}
-By dyadic summation, the same upper bounds $O_{P,s}(N^{3/4})$ and $O_{P,s}(N^{2/3})$ hold on $[1, N]$.
+By dyadic summation, the same upper bounds $O_{P,s}(N^{3/4})$, $O_{P,s}(N^{92/125})$, and $O_{P,s}(N^{2/3})$ hold on $[1, N]$.
 \end{theorem}
 
 \begin{table}[htbp]
@@ -129,34 +142,38 @@ By dyadic summation, the same upper bounds $O_{P,s}(N^{3/4})$ and $O_{P,s}(N^{2/
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}cccccccccl@{}}
 \toprule
-Regime & $k$ & $L$ & $\mu_0$ & $\mathbf{w} = (w_0, \dots, w_{\mu_0-1})$ & $\varepsilon_0$ & $\alpha$ & $\theta$ & $\delta_C$ & Log-Free Bound \\
+Regime & $k$ & $L$ & $\mu_0$ & $\mathbf{w} = (w_0, \dots, w_{\mu_0-1})$ & $\varepsilon_0$ & $\alpha$ & $\theta$ & $K_0$ & Log-Free Bound \\
 \midrule
-$r \ge 4, d \ge 2$ & $3$ & $3$ & $3$ & $\bigl(\tfrac{14}{5},\, \tfrac{19}{10},\, 1\bigr)$ & $11/2$ & $467/1100$ & $1/5$ & $1/500$ & $O_{P,s}(N^{4/5})$ \\
-$d \ge 3, r \ge 3$ & $2$ & $2$ & $2$ & $\bigl(\tfrac{51}{25},\, \tfrac{51}{50}\bigr)$ & $48/25$ & $101/1600$ & $1/4$ & $1/500$ & $O_{P,s}(N^{3/4})$ \\
-$d \ge 7, r \ge d$ & $1$ & $6$ & $4$ & $\bigl(2,\, \tfrac{29}{20},\, \tfrac{17}{20},\, \tfrac{3}{10}\bigr)$ & $12/5$ & $0$ & $1/3$ & $1/500$ & $O_{P,s}(N^{2/3})$ \\
+$r \ge 3, d \ge 2$ & $3$ & $2$ & $2$ & $\bigl(\tfrac{346}{125},\, \tfrac{173}{125}\bigr)$ & $77/25$ & $53253/96250$ & $99/500$ & $10000$ & $O_{P,s}(N^{401/500})$ \\
+$r \ge 4, d \ge 2$ & $3$ & $3$ & $3$ & $\bigl(\tfrac{14}{5},\, \tfrac{19}{10},\, 1\bigr)$ & $11/2$ & $467/1100$ & $1/5$ & $500$ & $O_{P,s}(N^{4/5})$ \\
+$d \ge 3, r \ge 3$ & $2$ & $2$ & $2$ & $\bigl(\tfrac{51}{25},\, \tfrac{51}{50}\bigr)$ & $48/25$ & $101/1600$ & $1/4$ & $500$ & $O_{P,s}(N^{3/4})$ \\
+$d \ge 6, r \ge d$ & $1$ & $5$ & $3$ & $\bigl(\tfrac{39}{20},\, \tfrac{13}{10},\, \tfrac{3}{5}\bigr)$ & $43/20$ & $0$ & $33/125$ & $500$ & $O_{P,s}(N^{92/125})$ \\
+$d \ge 7, r \ge d$ & $1$ & $6$ & $4$ & $\bigl(2,\, \tfrac{29}{20},\, \tfrac{17}{20},\, \tfrac{3}{10}\bigr)$ & $12/5$ & $0$ & $1/3$ & $500$ & $O_{P,s}(N^{2/3})$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact rational Kummer Jet-Pad\'e parameters ($\delta_I = \delta_C$) for Theorem~\ref{thm:general-r4} and Theorem~\ref{thm:kummer-sparse}; row~3 uses partial-tier elimination ($w_2, w_3 < 1$; see Section~\ref{subsec:d7-partial-tier}).}
+\caption{Exact rational Kummer Jet-Pad\'e parameters for Theorem~\ref{thm:general-r4} and Theorem~\ref{thm:kummer-sparse}; rows~4 and~5 use partial-tier elimination ($0 < w_t < 1$, $\alpha = 0$; see Sections~\ref{subsec:d6-partial-tier} and~\ref{subsec:d7-partial-tier}).}
 \label{tab:kummer-hybrid}
 \end{table}
 
 \begin{remark}[Methodological shift-window lower barriers and $r = 2$ Kummer power collapse]\label{rem:barriers}
-Two structural limitations of the shift-window Kummer Jet-Pad\'e framework have also been machine-checked in our companion Lean~4 module \texttt{RepulsionBarriers.lean}. First, in any $k$-shift wide/narrow decomposition $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max}$ ($k \ge 1$, $\mathcal{M} > 0$), one has $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max} \ge N^{1/2}$ whenever $R_{\max} \ge 1$ (\texttt{wide\_\allowbreak narrow\_\allowbreak sum\_\allowbreak ge\_\allowbreak sqrt}, witnessed on $[N, 2N)$ in a single residue class modulo~$r$ by an explicit Erd\H{o}s--Tur\'an~\cite{ET1941} modular-parabola Sidon subset of cardinality $\ge \frac{1}{4\sqrt{2r}} N^{1/2}$ with per-shift fiber size $\le 1$ in \texttt{shift\_\allowbreak repulsion\_\allowbreak sqrt\_\allowbreak lower\_\allowbreak barrier}), and $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max} \ge N^{2/3}$ whenever Nagata $T(z)^a$ denominator control enforces $R_{\max} \ge \mathcal{M}$ (\texttt{nagata\_\allowbreak coupled\_\allowbreak wide\_\allowbreak narrow\_\allowbreak ge\_\allowbreak two\_\allowbreak thirds}), showing that $O_{P,s}(N^{2/3})$ in Theorem~\ref{thm:kummer-sparse}(ii) is the exact ceiling of single-shift Nagata-coupled repulsion. Second, at degree $r = 2$ (including Brocard's equation $n! + 1 = x^2$), $\omega_i(z)^2 = \prod_{j=1}^{\beta_i-1}(1 - jz)^{-1} \in \Q(z)$ collapses non-squarefree Kummer powers; in particular, the $10$ triple-shift quadratic Kummer monomials ($k = 3, L = 2$) are $\Q[z]$-linearly dependent for every positive shift triple (\texttt{r2\_\allowbreak quadratic\_\allowbreak jet\_\allowbreak 10\_\allowbreak monomials\_\allowbreak lin\_\allowbreak dep}), explaining why Proposition~\ref{prop:kummer-indep}(i) requires $L \le r - 1$.
+Two structural limitations of the shift-window Kummer Jet-Pad\'e framework have also been machine-checked in our companion Lean~4 module \texttt{RepulsionBarriers.lean}. First, in any $k$-shift wide/narrow decomposition $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max}$ ($k \ge 1$, $\mathcal{M} > 0$), one has $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max} \ge N^{1/2}$ whenever $R_{\max} \ge 1$ (\texttt{wide\_\allowbreak narrow\_\allowbreak sum\_\allowbreak ge\_\allowbreak sqrt}, witnessed on $[N, 2N)$ in a single residue class modulo~$r$ by an explicit Erd\H{o}s--Tur\'an~\cite{ET1941} modular-parabola Sidon subset of cardinality $\ge \frac{1}{4\sqrt{2r}} N^{1/2}$ with per-shift fiber size $\le 1$ in \texttt{shift\_\allowbreak repulsion\_\allowbreak sqrt\_\allowbreak lower\_\allowbreak barrier}), and $\frac{N}{\mathcal{M}} + \mathcal{M}^k R_{\max} \ge N^{2/3}$ whenever Nagata $T(z)^a$ denominator control enforces $R_{\max} \ge \mathcal{M}$ (\texttt{nagata\_\allowbreak coupled\_\allowbreak wide\_\allowbreak narrow\_\allowbreak ge\_\allowbreak two\_\allowbreak thirds}), showing that $O_{P,s}(N^{2/3})$ in Theorem~\ref{thm:kummer-sparse}(iii) is the exact ceiling of single-shift Nagata-coupled repulsion. Second, at degree $r = 2$ (including Brocard's equation $n! + 1 = x^2$), $\omega_i(z)^2 = \prod_{j=1}^{\beta_i-1}(1 - jz)^{-1} \in \Q(z)$ collapses non-squarefree Kummer powers; in particular, the exact $10$ triple-shift quadratic Kummer monomials ($k = 3, L = 2$) used in Theorem~\ref{thm:general-r4}(i) for all $r \ge 3$ become $\Q[z]$-linearly dependent at $r = 2$ for every positive shift triple (\texttt{r2\_\allowbreak quadratic\_\allowbreak jet\_\allowbreak 10\_\allowbreak monomials\_\allowbreak lin\_\allowbreak dep}), showing that the threshold $r \ge 3$ in Theorem~\ref{thm:general-r4}(i) and $L \le r - 1$ in Proposition~\ref{prop:kummer-indep}(i) are sharp.
 \end{remark}
 
 \subsection*{Formal verification in Lean~4}
 {\sloppy
-All main results of this paper are formalized end-to-end without \texttt{sorry} or custom axioms in Lean~4 (\texttt{v4.36.0} with \texttt{Mathlib})~\cite{MU2021} in the \texttt{pade-lean} package at \url{https://github.com/tearsofphoenix/brocard}:
+All five main counting results of this paper are formalized end-to-end without \texttt{sorry} or custom axioms in Lean~4 (\texttt{v4.36.0} with \texttt{Mathlib})~\cite{MU2021} in the \texttt{pade-lean} package at \url{https://github.com/tearsofphoenix/brocard}:
 \begin{itemize}
-  \item Theorem~\ref{thm:general-r4}: proved in \texttt{PadeLean.\allowbreak poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 4\_\allowbreak bound\_\allowbreak 4\_\allowbreak 5} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak cubic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 4} (modules \texttt{Cubic\allowbreak Jet\allowbreak Siegel.lean} and \texttt{Cubic\allowbreak Jet\allowbreak Repulsion.lean}).
+  \item Theorem~\ref{thm:general-r4}(i): proved in \texttt{PadeLean.\allowbreak poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 3\_\allowbreak bound\_\allowbreak 401\_\allowbreak 500} and \texttt{PadeLean.\allowbreak quadratic\_\allowbreak jet\_\allowbreak dyadic\_\allowbreak 401\_\allowbreak 500} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak quadratic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 3} (modules \texttt{Quadratic\allowbreak Jet\allowbreak Siegel.lean} and \texttt{Quadratic\allowbreak Jet\allowbreak Repulsion.lean}).
+  \item Theorem~\ref{thm:general-r4}(ii): proved in \texttt{PadeLean.\allowbreak poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 4\_\allowbreak bound\_\allowbreak 4\_\allowbreak 5} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak cubic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 4} (modules \texttt{Cubic\allowbreak Jet\allowbreak Siegel.lean} and \texttt{Cubic\allowbreak Jet\allowbreak Repulsion.lean}).
   \item Theorem~\ref{thm:kummer-sparse}(i): proved in \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 3\_\allowbreak bound\_\allowbreak 3\_\allowbreak 4} and \texttt{PadeLean.\allowbreak hybrid\_\allowbreak k2\_\allowbreak d\_\allowbreak ge\_\allowbreak 3\_\allowbreak dyadic\_\allowbreak 3\_\allowbreak 4} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak k2\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 3} (modules \texttt{K2Jet\allowbreak Siegel.lean} and \texttt{K2Jet\allowbreak Repulsion.lean}).
-  \item Theorem~\ref{thm:kummer-sparse}(ii): proved in \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3} and \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 8\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7} (modules \texttt{K1Partial\allowbreak Tier\allowbreak Siegel.lean} and \texttt{K1Kummer\allowbreak Repulsion.lean}).
+  \item Theorem~\ref{thm:kummer-sparse}(ii): proved in \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 6\_\allowbreak bound\_\allowbreak 92\_\allowbreak 125} and \texttt{PadeLean.\allowbreak hybrid\_\allowbreak kummer\_\allowbreak d6\_\allowbreak dyadic\_\allowbreak 92\_\allowbreak 125} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 6} (modules \texttt{K1D6\allowbreak Siegel.lean} and \texttt{K1D6\allowbreak Repulsion.lean}).
+  \item Theorem~\ref{thm:kummer-sparse}(iii): proved in \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3} and \texttt{PadeLean.\allowbreak sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 8\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3} (module \texttt{Jet\allowbreak End\allowbreak ToEnd.lean}), via \texttt{PadeLean.\allowbreak k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7} (modules \texttt{K1Partial\allowbreak Tier\allowbreak Siegel.lean} and \texttt{K1Kummer\allowbreak Repulsion.lean}).
 \end{itemize}
 \par}
 Kernel axiom inspection (\texttt{\#print axioms}) confirms that each theorem depends exclusively on the three standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 \subsection*{Organization of the paper}
-Section~\ref{sec:kummer-diff} develops monic Tschirnhaus depression, Bertrand finiteness, gap-$d$ simultaneous approximation, Kummer Taylor coefficient integrality, formal power-series Kummer linear independence, support-restricted Wronskians, and the Exact Leibniz Jet--Nagata Commutation Lemma. Section~\ref{sec:thm11} proves Theorem~\ref{thm:general-r4}, and Section~\ref{sec:thm12} proves Theorem~\ref{thm:kummer-sparse}(i)--(ii).
+Section~\ref{sec:kummer-diff} develops monic Tschirnhaus depression, Bertrand finiteness, gap-$d$ simultaneous approximation, Kummer Taylor coefficient integrality, formal power-series Kummer linear independence, support-restricted Wronskians, and the Exact Leibniz Jet--Nagata Commutation Lemma. Section~\ref{sec:thm11} proves Theorem~\ref{thm:general-r4}(i)--(ii), and Section~\ref{sec:thm12} proves Theorem~\ref{thm:kummer-sparse}(i)--(iii).
 
 %% ============================================================================
 \section{Tschirnhaus Depression, Kummer Independence, and Jet--Nagata Algebra}\label{sec:kummer-diff}
@@ -223,7 +240,7 @@ and $\phi_{\mathbf{e}, \ell} \le \mathcal{M}^\ell \binom{\ell + F_{\mathbf{e}} -
 \begin{proposition}[Pure formal power-series Kummer linear independence]\label{prop:kummer-indep}
 Let $r \ge 2$, $k \ge 1$, and $2 \le \beta_1 < \beta_2 < \dots < \beta_k$. The $r^k$ formal power series $\{\Phi_{\mathbf{e}}(z) : \mathbf{e} \in \{0, 1, \dots, r - 1\}^k\}$ in $\Q[\![z]\!]$ are linearly independent over $\C(z)$. In particular:
 \begin{enumerate}
-  \item[\textup{(i)}] For $k \ge 1$ and $1 \le L \le r - 1$, the $\binom{k+L}{L}$ monomials $\mathcal{E}_{k,L} := \{\Phi_{\mathbf{e}} : \mathbf{e} \in \Z_{\ge 0}^k,\, |\mathbf{e}| \le L\}$ are $\C(z)$-linearly independent; in particular, the $6$ double-shift quadratic monomials $\mathcal{E}_{2,2}$ are $\C(z)$-linearly independent for every $r \ge 3$, and the $20$ triple-shift cubic monomials $\mathcal{E}_{3,3}$ are $\C(z)$-linearly independent for every $r \ge 4$.
+  \item[\textup{(i)}] For $k \ge 1$ and $1 \le L \le r - 1$, the $\binom{k+L}{L}$ monomials $\mathcal{E}_{k,L} := \{\Phi_{\mathbf{e}} : \mathbf{e} \in \Z_{\ge 0}^k,\, |\mathbf{e}| \le L\}$ are $\C(z)$-linearly independent; in particular, the $6$ double-shift quadratic monomials $\mathcal{E}_{2,2}$ and the $10$ triple-shift quadratic monomials $\mathcal{E}_{3,2}$ are $\C(z)$-linearly independent for every $r \ge 3$, and the $20$ triple-shift cubic monomials $\mathcal{E}_{3,3}$ are $\C(z)$-linearly independent for every $r \ge 4$.
   \item[\textup{(ii)}] For $k = 1$ and $1 \le L \le r - 1$, $\{1, \omega_1, \dots, \omega_1^L\}$ are $\C(z)$-linearly independent.
 \end{enumerate}
 \end{proposition}
@@ -326,8 +343,87 @@ and dividing by the unit $\boldsymbol{\omega}(z)^{\boldsymbol{\nu}} \in \Q[\![z]
 \end{proof}
 
 %% ============================================================================
-\section{Cubic Multivariate Jet-Pad\'e for \texorpdfstring{$r \ge 4$}{r >= 4}: Proof of Theorem~\texorpdfstring{\ref{thm:general-r4}}{1.1}}\label{sec:thm11}
+\section{Quadratic and Cubic Multivariate Jet-Pad\'e for \texorpdfstring{$r \ge 3$}{r >= 3}: Proof of Theorem~\texorpdfstring{\ref{thm:general-r4}}{1.1}}\label{sec:thm11}
 %% ============================================================================
+
+We first prove Theorem~\ref{thm:general-r4}(i) for all degrees $r \ge 3$ via the $10$-monomial triple-shift quadratic multivariate Jet-Pad\'e construction ($k = 3, L = \mu_0 = 2$), and then establish the exact $4$-tuple ceiling $O_{P,s}(N^{4/5})$ of Theorem~\ref{thm:general-r4}(ii) for all degrees $r \ge 4$ via the $20$-monomial cubic construction ($k = 3, L = \mu_0 = 3$).
+
+\subsection{Two-stage quadratic Jet-Pad\'e and the general \texorpdfstring{$r \ge 3$}{r >= 3} case}\label{subsec:r3-quadratic-jet}
+
+This subsection presents the proof formalized in the machine-verified Lean~4 modules \texttt{Quadratic\allowbreak Jet\allowbreak Siegel.lean} and \texttt{Quadratic\allowbreak Jet\allowbreak Repulsion.lean}, establishing the end-to-end \texttt{PadeLean} theorems \texttt{quadratic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 3} and \texttt{poly\_\allowbreak factorial\_\allowbreak r\_\allowbreak ge\_\allowbreak 3\_\allowbreak bound\_\allowbreak 401\_\allowbreak 500}.
+
+Fix $r \ge 3$ and $k = 3$ shifts $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M} = \lfloor N^{99/500} \rfloor$ ($r \mid \beta_i$). By Proposition~\ref{prop:kummer-indep}(i) ($L = 2 \le r - 1$), all $10$ quadratic Kummer monomials $\mathcal{E}_{3,2} = \{\mathbf{e} \in \Z_{\ge 0}^3 : |\mathbf{e}| \le 2\} = \{\mathbf{0}\} \sqcup \mathcal{E}_{3,2}^{(1)} \sqcup \mathcal{E}_{3,2}^{(2)}$ (tier sizes $1, 3, 6$) are $\C(z)$-linearly independent.
+
+\begin{lemma}[Two-stage $r^{2u}$-graded Quadratic Jet-Pad\'e construction]\label{lem:quadratic-jet-init}
+Let $r \ge 3$, $\mathcal{M} \ge 1$, $D \ge 13$, and $2 \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M} + 1$. Fix the tier weights and vanishing orders
+\begin{equation}\label{eq:quad-weights}
+  w_1 := \frac{173}{125}, \qquad w_0 := \frac{346}{125}, \qquad \mathcal{O}_1 := \left\lfloor \frac{173 D}{125} \right\rfloor, \qquad \mathcal{O}_0 := \left\lfloor \frac{346 D}{125} \right\rfloor,
+\end{equation}
+so that $\varepsilon_0 := 10 - (w_0 + 3 w_1) = \frac{77}{25} > 0$ and $\alpha := \frac{w_0^2 + 3 w_1^2 - 10}{2\varepsilon_0} = \frac{53253}{96250}$. There exist $\{P_{\mathbf{e}} \in \Z[z] : \mathbf{e} \in \mathcal{E}_{3,2}\}$ of degree $\le D$ such that, with $F(z, \mathbf{Y}) := \sum_{\mathbf{e} \in \mathcal{E}_{3,2}} P_{\mathbf{e}}(z)\mathbf{Y}^{\mathbf{e}}$ and
+\begin{equation}\label{eq:quad-B0}
+  B_0 := 32^{\mathcal{M}}\Bigl(4 r^6 (2\mathcal{M})^{53253/96250}\Bigr)^D:
+\end{equation}
+\begin{enumerate}
+  \item[\textup{(a)}] At least one quadratic polynomial $P_{\mathbf{e}}$ ($\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}$) is nonzero.
+  \item[\textup{(b)}] Every coefficient satisfies $|[z^v]P_{\mathbf{e}}| \le B_0(2\mathcal{M})^v$ ($\mathbf{e} \in \mathcal{E}_{3,2}$, $0 \le v \le D$).
+  \item[\textup{(c)}] $\ord_0 R_{1,\mathbf{u}_i}(z) \ge \mathcal{O}_1 + 1$ ($1 \le i \le 3$) and $\ord_0 R_{0,\mathbf{0}}(z) \ge \mathcal{O}_0 + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\phi_{\mathrm{int}}(\mathbf{e}, \ell) := r^{2\ell}\phi_{\mathbf{e}, \ell} \in \Z_{\ge 0}$. Over the $V := 6(D + 1)$ free quadratic unknowns $\mathbf{x} = (x_{\mathbf{e}, m}) \in \Z^{\mathcal{E}_{3,2}^{(2)} \times \{0,\dots,D\}}$, define $q_{\mathbf{e}}(m; \mathbf{x}) := r^{2m} x_{\mathbf{e}, m}$ ($|\mathbf{e}| = 2$) and eliminate downward in two $r^{2v}$-graded integer stages:
+\begin{itemize}
+  \item \emph{Stage~1 ($|\boldsymbol{\nu}| = 1$, $1 \le i \le 3$):} For $v \ge 0$, define
+  \[
+    L_{1,i}(v; \mathbf{x}) := \sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} e_i \sum_{m=0}^{\min(D, v)} \phi_{\mathrm{int}}(\mathbf{e} - \mathbf{u}_i, v - m)\,q_{\mathbf{e}}(m; \mathbf{x}),
+  \]
+  and set $q_{\mathbf{u}_i}(u_1; \mathbf{x}) := -L_{1,i}(u_1; \mathbf{x})$ for $0 \le u_1 \le D$. Since $\sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} e_i = 4$, $|x_{\mathbf{e}, m}| \le X_0(2\mathcal{M})^m$ implies $|L_{1,i}(v; \mathbf{x})| \le 4(D + 1)2^{\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$.
+  \item \emph{Stage~2 ($\boldsymbol{\nu} = \mathbf{0}$):} For $v \ge 0$, define
+  \[
+    L_0(v; \mathbf{x}) := \sum_{i=1}^3 \sum_{u_1=0}^{\min(D,v)} \phi_{\mathrm{int}}(\mathbf{u}_i, v - u_1)\,q_{\mathbf{u}_i}(u_1; \mathbf{x}) + \sum_{\mathbf{e} \in \mathcal{E}_{3,2}^{(2)}} \sum_{m=0}^{\min(D,v)} \phi_{\mathrm{int}}(\mathbf{e}, v - m)\,q_{\mathbf{e}}(m; \mathbf{x}),
+  \]
+  and set $q_{\mathbf{0}}(u_0; \mathbf{x}) := -L_0(u_0; \mathbf{x})$ for $0 \le u_0 \le D$. Since $3\cdot 4(D + 1)^2 + 6(D + 1) \le 18(D + 1)^2$, both $|L_{1,i}(v; \mathbf{x})|$ and $|L_0(v; \mathbf{x})|$ are bounded by $C_{\mathrm{img}}(v) := 18(D + 1)^2 2^{2\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0$.
+\end{itemize}
+Across the $K := 3(\mathcal{O}_1 - D) + (\mathcal{O}_0 - D)$ residual equations ($D < v \le \mathcal{O}_1$ and $D < v \le \mathcal{O}_0$), $125\mathcal{O}_1 \le 173 D$ and $125\mathcal{O}_0 \le 346 D$ give $25(V - K) \ge 77 D + 150$, $K < V - K$, $S_{\mathrm{dom}} := 6\sum_{m=0}^D m = 3D(D + 1)$, and
+\[
+  31250 S_{\mathrm{img}} := 31250\Bigl(3\sum_{v=D+1}^{\mathcal{O}_1} v + \sum_{v=D+1}^{\mathcal{O}_0} v\Bigr) \le 147003 D^2 + 45625 D.
+\]
+Hence $2 S_{\mathrm{img}} \le 4 D(V - K)$, while setting $e_W := \lfloor 53253 D / 96250 \rfloor + 1$ ($96250 e_W \ge 53253 D$) and using $96250 \cdot 25 = 77 \cdot 31250 = 2406250$ gives $31250(S_{\mathrm{img}} - S_{\mathrm{dom}}) \le 53253 D^2 - 48125 D < 31250\,e_W(V - K)$, so $S_{\mathrm{img}} \le e_W(V - K) + S_{\mathrm{dom}}$ for all $D \ge 1$. Taking $A_{\mathrm{coef}} := 54(D + 1)^2 2^{2\mathcal{M}}$ and $X_0 := A_{\mathrm{coef}} r^{4D}(2\mathcal{M})^{e_W}$, weighted-box pigeonhole furnishes $\mathbf{x} \in \Z^{\mathcal{E}_{3,2}^{(2)} \times \{0,\dots,D\}} \setminus \{\mathbf{0}\}$ with $|x_{\mathbf{e}, m}| \le X_0(2\mathcal{M})^m$ annihilating all $K$ equations. Setting $P_{\mathbf{e}}(z) := \sum_{v=0}^D r^{2D - 2v} q_{\mathbf{e}}(v; \mathbf{x}) z^v \in \Z[z]$ gives~(a) and~(c), with $|[z^v]P_{\mathbf{e}}| \le 972(D + 1)^4 16^{\mathcal{M}}(r^6)^D(2\mathcal{M})^{e_W}(2\mathcal{M})^v$. Since $972(D + 1)^4 \le 4^D$ for all $D \ge 13$ and $(2\mathcal{M})^{e_W} \le 2^{\mathcal{M}}(2\mathcal{M})^{\frac{53253}{96250} D}$ (as $2\mathcal{M} \le 2^{\mathcal{M}}$),~\eqref{eq:quad-B0} follows.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}clcccr@{}}
+\toprule
+Tier $j$ & Quantity Bounded & $D\log N$ Sign & Exact Finite-$N$ Slope ($\times \frac{\mathcal{N}_{\mathrm{cal}}\log N}{r}$) & Decimal & $< -\frac{1}{2500}$? \\
+\midrule
+$0$ & $Z x_0^2 E_0$ & $-$ (uses $D_{\mathrm{low}}$) & $-56366329 / 105000000000$ & $-0.000537$ & Yes \\
+$1$ & $3 Z x_0^2 E_1 \rho$ & $-$ (uses $D_{\mathrm{low}}$) & $-60321049 / 105000000000$ & $-0.000574$ & Yes \\
+$2$ & $6 Z x_0^2 B_{\mathrm{mat}} \rho^2$ & $+$ (uses $D_{\mathrm{up}}$) & $-43275769 / 105000000000$ & $-0.000412$ & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Exact finite-$N$ logarithmic slopes across all three Taylor tiers for $r \ge 3$ at $\theta = \frac{99}{500}$, $D = \lfloor 901\mathcal{N}_{\mathrm{cal}}/(500r) \rfloor$, $K_0 = 10000$, and $A_0 = 110000$.}
+\label{tab:r3-slopes}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general-r4}\textup{(i)}]
+By Lemma~\ref{lem:tschirnhaus}(c), it suffices to bound solutions $n \in [N, 2N)$ to $|s_{\mathrm{eff}} n! - x^r| \le C_{\mathrm{eff}} x^{r - 2}$ ($r \ge 3$, $s_{\mathrm{eff}} \in \N$, $C_{\mathrm{eff}} > 0$). Set $\mathcal{M} := \lfloor N^{99/500} \rfloor$ (so $\mathcal{M}^5 \le N^{495/500} \le N$), $K_0 := 10000$, $A_0 := 110000$, $X_{\min} := \lceil 2C_{\mathrm{eff}} \rceil + 3$, and
+\begin{equation}\label{eq:r3-N0}
+\begin{aligned}
+  L_{\mathrm{req}} &:= 2500 r\Bigl(163 + 21\log(8r) + \log(2s_{\mathrm{eff}}) + 2\bigl|\log(2C_{\mathrm{eff}})\bigr|\Bigr), \\
+  N_0 &:= \max\!\Bigl((200r)^6,\; \bigl\lceil(1 + C_{\mathrm{eff}})X_{\min}^r\bigr\rceil + 1,\; \lceil e^{L_{\mathrm{req}}}\rceil + 1\Bigr).
+\end{aligned}
+\end{equation}
+For $N \ge N_0$, we have $\mathcal{M} \ge 200r \ge 600$ and $\log N \ge L_{\mathrm{req}}$. Partition $[N, 2N)$ into $K_0 = 10000$ subintervals $[\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + H)$ ($H := \lceil N/10000 \rceil$). If a shift triple $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M}$ ($r \mid \beta_i$) admitted a fiber $A_{\mathrm{fib}} \subseteq [\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + H) \cap [N, 2N)$ of size $|A_{\mathrm{fib}}| > 110000 N / \mathcal{M}^4$, set $D := \lfloor 901\mathcal{N}_{\mathrm{cal}}/(500 r) \rfloor$ ($45\mathcal{M} \le D \le 3N$, $D \ge 13$) and construct $\{P_{\mathbf{e}} : \mathbf{e} \in \mathcal{E}_{3,2}\}$ via Lemma~\ref{lem:quadratic-jet-init}.
+
+By Proposition~\ref{prop:kummer-indep}(i) and Lemma~\ref{lem:kummer-wronskian}, $\widetilde{\Delta}_S \not\equiv 0$ ($1 \le q \le 10$) satisfies $\deg\widetilde{\Delta}_S \le 10D + 45\mathcal{M} \le 11D$. Pigeonhole over $|A_{\mathrm{fib}}| > 11 K_0 N / \mathcal{M}^4$ selects $n_0 \in A_{\mathrm{fib}}$ ($n_0 \le \mathcal{N}_{\mathrm{cal}} + \lfloor N/10000 \rfloor$) with $10000(a_{\mathrm{mult}}\mathcal{M}) \le D$, so $a_{\mathrm{mult}} \le D / 6000000$, and furnishes $u \le a_{\mathrm{mult}} + 9$ and $Z := r^{a_{\mathrm{mult}}+9} n_0^{D + (a_{\mathrm{mult}}+9)\mathcal{M}}$ such that $m := Z x_0^2 F^{\langle u \rangle}(1/n_0, \mathbf{p}/x_0) \in \Z \setminus \{0\}$. Expanding around $\boldsymbol{\omega}(1/n_0)$ with $\max_i|\delta_i| \le \rho := 2C_{\mathrm{eff}}(4N)^{\mathcal{M}}/x_0^2$, Lemma~\ref{lem:jet-nagata} bounds $|m| \le Z x_0^2 E_0 + 3 Z x_0^2 E_1 \rho + 6 Z x_0^2 B_{\mathrm{mat}} \rho^2$ with $E_j := 80(D + 1)(2r\mathcal{N}_{\mathrm{cal}})^u 4^{\mathcal{M}} B_0(4\mathcal{M}/\mathcal{N}_{\mathrm{cal}})^{w_j D}$ ($j \in \{0, 1\}$) and $B_{\mathrm{mat}} := (4r\mathcal{N}_{\mathrm{cal}})^{u+1} 4^{\mathcal{M}} B_0$.
+
+With $K_r := \log(8r)$, taking logarithms gives $\log B_0 \le \frac{479277}{4375000} D\log N + (8 + 18 K_r)N$, $\log Z \le \frac{10001}{10000} D\log N + (61 + K_r)N$, $\log B_{\mathrm{mat}} \le (\frac{479277}{4375000} + \frac{1}{6000000})D\log N + (50 + 20 K_r)N$, and $\log E_j \le (\frac{479277}{4375000} + \frac{1}{6000000} - \frac{401}{500} w_j)D\log N + (77 + 20 K_r)N$. Substituting $\frac{901\mathcal{N}_{\mathrm{cal}}}{500r} - 1 \le D \le \frac{901\mathcal{N}_{\mathrm{cal}}}{500r}$ and $\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N - N \le \log x_0 \le \frac{10001}{10000}\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N + (2 + \frac{1}{3}\log(2s_{\mathrm{eff}}))N$ yields the three exact finite-$N$ slopes in Table~\ref{tab:r3-slopes}, all strictly $< -\frac{1}{2500}$, with $O(N)$ error bounded by $C_{\mathrm{master}} N$ ($C_{\mathrm{master}} := 160 + 21 K_r + \log(2s_{\mathrm{eff}}) + 2|\log(2C_{\mathrm{eff}})|$). Since $\log N \ge L_{\mathrm{req}} = 2500 r(C_{\mathrm{master}} + 3)$, each tier is $\le e^{-3} < \frac{1}{3}$, contradicting $1 \le |m|$. Grouping solutions mod~$r$ into $(3r + 1)$-tuples and summing over $10000$ subintervals and $\le \mathcal{M}^3$ shift triples proves~\eqref{eq:thm11-401-500}.
+\end{proof}
+
+\subsection{Three-stage cubic Jet-Pad\'e and the general \texorpdfstring{$r \ge 4$}{r >= 4} case}\label{subsec:r4-cubic-jet}
 
 Fix $r \ge 4$ and $k = 3$ shifts $r \le \beta_1 < \beta_2 < \beta_3 \le \mathcal{M} = \lfloor N^{1/5} \rfloor$ ($r \mid \beta_i$). By Proposition~\ref{prop:kummer-indep}(i), all $20$ cubic Kummer monomials $\mathcal{E}_{3,3} = \{\mathbf{e} \in \Z_{\ge 0}^3 : |\mathbf{e}| \le 3\}$ are $\C(z)$-linearly independent. Partition $\mathcal{E}_{3,3} = \{\mathbf{0}\} \sqcup \mathcal{E}_{3,3}^{(1)} \sqcup \mathcal{E}_{3,3}^{(2)} \sqcup \mathcal{E}_{3,3}^{(3)}$ with $|\mathcal{E}_{3,3}^{(j)}| = \binom{j+2}{2} \in \{1, 3, 6, 10\}$. The construction and $4$-tuple repulsion argument below correspond to the machine-verified Lean~4 modules \texttt{CubicJetSiegel.lean} and \texttt{CubicJetRepulsion.lean} (\texttt{PadeLean.cubic\_\allowbreak jet\_\allowbreak repulsion\_\allowbreak r\_\allowbreak ge\_\allowbreak 4}).
 
@@ -394,7 +490,7 @@ where $\frac{w_0^2 + 3w_1^2 + 6w_2^2 - 20}{2\varepsilon_0} = \frac{\frac{196}{25
 ensures $|\mathcal{B}| > \prod_{v=D+1}^{\mathcal{O}_1}(3 C_{1,v})^3 \prod_{v=D+1}^{\mathcal{O}_0}(3 C_{0,v})$, yielding $\tilde{\mathbf{p}} = \mathbf{p}' - \mathbf{p}'' \in \Z^V \setminus \{\mathbf{0}\}$ in the joint kernel with $|\tilde{p}_{\mathbf{e},m}| \le X_0(2\mathcal{M})^m$. Clearing denominators across all three stages by $r^{6D}$ ($r^{2D}$ per stage, so $P_{\mathbf{e}}(z) := r^{6D}\widehat{P}_{\mathbf{e}}(z) \in \Z[z]$ for every $\mathbf{e} \in \mathcal{E}_{3,3}$) yields~(a)--(c).
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:general-r4}]
+\begin{proof}[Proof of Theorem~\ref{thm:general-r4}\textup{(ii)}]
 By Lemma~\ref{lem:tschirnhaus}, assume $\widetilde{Q} \not\equiv 0$ has depressed gap $d = 2$ (any $d \ge 2$ satisfies~\eqref{eq:monic-ineq} with $d = 2$). Fix the exact rational parameters
 \[
   \theta := \frac{1}{5}, \qquad \delta_C = \delta_I := \frac{1}{500}, \qquad K_0 := 500, \qquad A_0 := \left\lceil \frac{21}{\delta_C} \right\rceil = 10500,
@@ -464,7 +560,7 @@ Thus $c u_0 (2N)^{3\mathcal{M}} (C U)^D x_0^{-3} \ll (\mathcal{N}!)^{-\frac{3}{r
 \section{Double-Shift and Single-Shift Kummer Jet-Pad\'e: Proof of Theorem~\texorpdfstring{\ref{thm:kummer-sparse}}{1.2}}\label{sec:thm12}
 %% ============================================================================
 
-We first establish full-tier order-$\mu_0$ elimination ($w_{\mu_0 - 1} \ge 1$) to prove the double-shift $O_{P,s}(N^{3/4})$ bound of Theorem~\ref{thm:kummer-sparse}(i) across all $r \ge d \ge 3$, and then introduce \emph{partial-tier elimination} with sub-unit jet weights ($0 < w_t < 1$) in Section~\ref{subsec:d7-partial-tier} to prove the single-shift $O_{P,s}(N^{2/3})$ bound of Theorem~\ref{thm:kummer-sparse}(ii) across all $r \ge d \ge 7$.
+We first establish full-tier order-$\mu_0$ elimination ($w_{\mu_0 - 1} \ge 1$) to prove the double-shift $O_{P,s}(N^{3/4})$ bound of Theorem~\ref{thm:kummer-sparse}(i) across all $r \ge d \ge 3$, and then apply \emph{partial-tier elimination} with sub-unit jet weights ($0 < w_t < 1$, achieving exact $\alpha = 0$) in Sections~\ref{subsec:d6-partial-tier} and~\ref{subsec:d7-partial-tier} to prove the single-shift $O_{P,s}(N^{92/125})$ bound for all $r \ge d \ge 6$ and the $O_{P,s}(N^{2/3})$ bound for all $r \ge d \ge 7$.
 
 \subsection{Full-tier elimination and the double-shift \texorpdfstring{$d \ge 3$}{d >= 3} case}\label{subsec:full-tier-hybrid}
 
@@ -518,13 +614,92 @@ so Tier~$1$ decays to $o(1)$ and is $< \frac{1}{3}$ for large $N$. Finally, on T
 Thus $(C U)^D x_0^{2 - 2d} \ll (\mathcal{N}!)^{-\frac{2}{r}\cdot\frac{73931}{8195500} + o(1)} \to 0$ as $N \to \infty$, a contradiction. Summing over $\le \mathcal{M}^2$ shift pairs and $\le K_0 + 2$ subintervals proves~\eqref{eq:thm12-3-4}.
 \end{proof}
 
-\begin{remark}[Full-tier $w_{\mu_0 - 1} \ge 1$ ceiling at $d = 7$ vs.\ $d \ge 8$]
-Order-$\mu_0$ full-tier elimination ($w_{\mu_0 - 1} \ge 1$, Lemma~\ref{lem:kummer-hybrid-init}) already yields an alternative full-tier proof of $O_{P,s}(N^{2/3})$ for all $d \ge 8$ ($r \ge d$) using $k = 1, L = 4, \mu_0 = 2, \mathbf{w} = (\frac{201}{100}, \frac{201}{200}), \theta = \frac{1}{3}, \delta_C = \frac{1}{2000}$ (formalized in \texttt{PadeLean.sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 8\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}). At $d = 7$ and $L = 6$ ($7 \le r \le 9$), however, enforcing $w_{\mu_0 - 1} \ge 1$ restricts full-tier elimination to $\mu_0 = 3$ and $\theta = \frac{8}{25}$ ($O_{P,s}(N^{17/25})$), because forcing $w_3 \ge 1$ at $\mu_0 = 4$ inflates $\alpha > 0$. Removing the restriction $w_t \ge 1$ in Section~\ref{subsec:d7-partial-tier} eliminates this height loss ($\alpha = 0$) and closes all $r \ge d \ge 7$ at $O_{P,s}(N^{2/3})$ with $L = 6$.
+\begin{remark}[Full-tier $w_{\mu_0 - 1} \ge 1$ ceiling at $d \in \{6, 7\}$ vs.\ $d \ge 8$]
+Order-$\mu_0$ full-tier elimination ($w_{\mu_0 - 1} \ge 1$, Lemma~\ref{lem:kummer-hybrid-init}) already yields an alternative full-tier proof of $O_{P,s}(N^{2/3})$ for all $d \ge 8$ ($r \ge d$) using $k = 1, L = 4, \mu_0 = 2, \mathbf{w} = (\frac{201}{100}, \frac{201}{200}), \theta = \frac{1}{3}, \delta_C = \frac{1}{2000}$ (formalized in \texttt{PadeLean.sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 8\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}). At $d = 6$ ($L = 5$) and $d = 7$ ($L = 6$, $7 \le r \le 9$), however, enforcing $w_{\mu_0 - 1} \ge 1$ inflates $\alpha > 0$ (restricting full-tier elimination at $d = 7, L = 6$ to $\mu_0 = 3$ and $O_{P,s}(N^{17/25})$). Allowing sub-unit weights $0 < w_t < 1$ in Sections~\ref{subsec:d6-partial-tier} and~\ref{subsec:d7-partial-tier} eliminates this height loss ($\alpha = 0$), breaking $N^{3/4}$ to $O_{P,s}(N^{92/125})$ for all $r \ge d \ge 6$ with $L = 5$ and attaining $O_{P,s}(N^{2/3})$ for all $r \ge d \ge 7$ with $L = 6$.
 \end{remark}
 
-\subsection{Partial-tier elimination and the \texorpdfstring{$d \ge 7$}{d >= 7} case}\label{subsec:d7-partial-tier}
+\subsection{Three-stage partial-tier elimination and the \texorpdfstring{$d \ge 6$}{d >= 6} case}\label{subsec:d6-partial-tier}
 
-This subsection presents a human-readable account of the machine-verified single-shift partial-tier elimination argument formalized in the Lean~4 theorems \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7} and \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}, establishing Theorem~\ref{thm:kummer-sparse}(ii) unconditionally for all $r \ge d \ge 7$.
+This subsection presents the machine-verified single-shift three-stage partial-tier elimination argument formalized in the Lean~4 theorems \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 6} and \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 6\_\allowbreak bound\_\allowbreak 92\_\allowbreak 125}, proving Theorem~\ref{thm:kummer-sparse}(ii) unconditionally for all $r \ge d \ge 6$.
+
+Fix $r \ge d \ge 6$, single shift $k = 1$ with $r \le \beta_1 \le \mathcal{M} = \lfloor N^{33/125} \rfloor$ ($r \mid \beta_1$), and Kummer degree $L = 5$ ($q = 6$ monomials $\Phi_s(z) = \omega_1(z)^s$, $0 \le s \le 5 < r$). For $D \ge 1$, impose three jet vanishing orders ($t \in \{0, 1, 2\}$)
+\begin{equation}\label{eq:d6-orders}
+  \mathcal{O}_0 := \left\lfloor \frac{39 D}{20} \right\rfloor, \qquad \mathcal{O}_1 := \left\lfloor \frac{13 D}{10} \right\rfloor, \qquad \mathcal{O}_2 := \left\lfloor \frac{3 D}{5} \right\rfloor,
+\end{equation}
+corresponding to $\mathbf{w} = \bigl(\frac{39}{20}, \frac{13}{10}, \frac{3}{5}\bigr)$ with sub-unit weight $w_2 = \frac{3}{5} < 1$, so $\mathcal{O}_2 < D \le \mathcal{O}_1 \le \mathcal{O}_0$. Retain the top coefficients of tier $s = 2$ alongside the full tiers $s \in \{3, 4, 5\}$ in the free domain
+\[
+  \mathcal{I}_D^{(6)} := \bigl(\{3, 4, 5\} \times \{0, \dots, D\}\bigr) \;\sqcup\; \bigl(\{2\} \times \{\mathcal{O}_2 + 1, \dots, D\}\bigr),
+\]
+of dimension $V := |\mathcal{I}_D^{(6)}| = 3(D + 1) + (D - \mathcal{O}_2) = 4D + 3 - \mathcal{O}_2$, with box half-widths $b_{\mathrm{dom}}(s, m) := X_0(2\mathcal{M})^m$.
+
+\begin{lemma}[Three-stage $\alpha = 0$ partial-tier construction for $L = 5$]\label{lem:d6-alpha-zero}
+Let $D \ge 1$, let $\mathcal{O}_0, \mathcal{O}_1, \mathcal{O}_2$ be given by~\eqref{eq:d6-orders}, and set $K := (\mathcal{O}_1 - D) + (\mathcal{O}_0 - D)$, $S_{\mathrm{img}} := \sum_{v=D+1}^{\mathcal{O}_1} v + \sum_{v=D+1}^{\mathcal{O}_0} v$, and $S_{\mathrm{box}} := 3\sum_{m=0}^D m + \sum_{m=\mathcal{O}_2 + 1}^D m$.
+\begin{enumerate}
+  \item[\textup{(a)}] Defining $q_s(m; \mathbf{x}) := r^{2m} x_{s,m}$ on $(s, m) \in \mathcal{I}_D^{(6)}$ and solving downward via
+  \begin{align*}
+    q_2(u; \mathbf{x}) &:= -\sum_{s=3}^5 \binom{s}{2}\sum_{m=0}^u \phi_{\mathrm{int}}(s - 2, u - m)\,q_s(m; \mathbf{x}) \quad (0 \le u \le \mathcal{O}_2), \\
+    L_1(v; \mathbf{x}) &:= \sum_{s=2}^5 \binom{s}{1}\sum_{m=0}^{\min(D,v)} \phi_{\mathrm{int}}(s - 1, v - m)\,q_s(m; \mathbf{x}), \quad q_1(u; \mathbf{x}) := -L_1(u; \mathbf{x}) \; (0 \le u \le D), \\
+    L_0(v; \mathbf{x}) &:= \sum_{s=1}^5 \sum_{m=0}^{\min(D,v)} \phi_{\mathrm{int}}(s, v - m)\,q_s(m; \mathbf{x}), \quad q_0(u; \mathbf{x}) := -L_0(u; \mathbf{x}) \; (0 \le u \le D),
+  \end{align*}
+  yields $\Z$-linear forms satisfying, whenever $|x_{s,m}| \le X_0(2\mathcal{M})^m$,
+  \begin{align*}
+    \bigl|q_2(u; \mathbf{x})\bigr| &\le 19(D + 1)2^{3\mathcal{M}} r^{2u}(2\mathcal{M})^u X_0, \qquad
+    \bigl|L_1(v; \mathbf{x})\bigr| \le 50(D + 1)^2 2^{4\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0, \\
+    \bigl|L_0(v; \mathbf{x})\bigr| &\le C_{\mathrm{img}}(v) := 72(D + 1)^3 2^{5\mathcal{M}} r^{2v}(2\mathcal{M})^v X_0.
+  \end{align*}
+  \item[\textup{(b)}] For every $D \ge 1$, one has $43 D + 60 \le 20(V - K)$, $K \le V - K$, $S_{\mathrm{img}} \le S_{\mathrm{box}}$ \textup{(}so $\alpha = 0$\textup{)}, and $2 S_{\mathrm{img}} \le 2 D(V - K)$. Consequently, if $r \ge 6$, $\mathcal{M} \ge 1$, and $D \ge 13$, there exist $P_0, \dots, P_5 \in \Z[z]$ of degree $\le D$, with $P_s \neq 0$ for some $s \in \{2, 3, 4, 5\}$, satisfying $\ord_0 R_{t,(t)}(z) \ge \mathcal{O}_t + 1$ ($t \in \{0, 1, 2\}$) and
+  \begin{equation}\label{eq:d6-B0}
+    \bigl|[z^v]P_s\bigr| \le B_0(2\mathcal{M})^v \quad (0 \le s \le 5,\; 0 \le v \le D), \qquad B_0 := 1024^{\mathcal{M}}\bigl(8 r^4\bigr)^D.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), $r^{2u}$-graded homogeneity holds exactly as in Lemma~\ref{lem:d7-stage-bounds} below, with binomial prefactors $\binom{3}{2} + \binom{4}{2} + \binom{5}{2} = 3 + 6 + 10 = 19$ in Stage~1, $2\cdot 19 + (3 + 4 + 5) = 50$ in Stage~2, and $50 + 19 + 3 = 72$ in Stage~3.
+
+For~(b), $V - K = 6D + 3 - (\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2)$ and $20(\mathcal{O}_0 + \mathcal{O}_1 + \mathcal{O}_2) \le (39 + 26 + 12)D = 77D$ give $20(V - K) \ge 43D + 60$ and $20K \le (26 + 39 - 40)D = 25D < 43D + 60 \le 20(V - K)$. Since $S_{\mathrm{img}} \le S_{\mathrm{box}}$ is equivalent to $\sum_{j=0}^2 \mathcal{O}_j(\mathcal{O}_j + 1) \le 6D(D + 1)$, multiplying by $400$ yields
+\[
+  400\sum_{j=0}^2 \mathcal{O}_j(\mathcal{O}_j + 1) \le (39^2 + 26^2 + 12^2)D^2 + 20(39 + 26 + 12)D = 2341 D^2 + 1540 D \le 400\cdot 6D(D + 1),
+\]
+proving $S_{\mathrm{img}} \le S_{\mathrm{box}}$, while $400(2 S_{\mathrm{img}}) \le (39^2 + 26^2 - 800)D^2 + (780 + 520 - 800)D = 1397 D^2 + 500 D \le 40D(43D + 60) \le 400\cdot 2D(V - K)$. Setting $X_0 := 216(D + 1)^3 2^{5\mathcal{M}} r^{2D}$ ($216 = 3\cdot 72$), pigeonhole yields $\mathbf{x} \in \Z^{\mathcal{I}_D^{(6)}} \setminus \{\mathbf{0}\}$ annihilating all $K$ equations, and $P_s(z) := \sum_{v=0}^D r^{2D-2v} q_s(v; \mathbf{x}) z^v$ satisfies $|[z^v]P_s| \le 15552(D + 1)^6 1024^{\mathcal{M}}(r^4)^D(2\mathcal{M})^v$. At $D = 13$, $15552 \cdot 14^6 \le 8^{13}$, and for $d \ge 13$, $3(d + 2) \le 4(d + 1)$ and $4^6 \le 8\cdot 3^6$ give $15552(D + 1)^6 \le 8^D$ by induction, proving~\eqref{eq:d6-B0}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}clcccr@{}}
+\toprule
+Tier $t$ & Quantity Bounded & $D\log N$ Sign & Exact Finite-$N$ Slope ($\times \frac{\mathcal{N}_{\mathrm{cal}}\log N}{r}$) & Decimal & $< -\frac{1}{10}$? \\
+\midrule
+$0$ & $Z x_0^5 E_0$ & $-$ (uses $D_{\mathrm{low}}$) & $-712031 / 2400000$ & $-0.296680$ & Yes \\
+$1$ & $Z x_0^5 E_1 \rho_6$ & $+$ (uses $D_{\mathrm{up}}$) & $-1071071 / 2400000$ & $-0.446280$ & Yes \\
+$2$ & $Z x_0^5 E_2 \rho_6^2$ & $+$ (uses $D_{\mathrm{up}}$) & $-324191 / 2400000$ & $-0.135080$ & Yes \\
+$3$ & $15 \cdot 4^{\mathcal{M}} Z x_0^5 B_{\mathrm{mat}} \rho_6^3$ & $+$ (uses $D_{\mathrm{up}}$) & $-1741151 / 2400000$ & $-0.725480$ & Yes \\
+$4$ & $15 \cdot 4^{\mathcal{M}} Z x_0^5 B_{\mathrm{mat}} \rho_6^4$ & $+$ (uses $D_{\mathrm{up}}$) & $-16141151 / 2400000$ & $-6.725480$ & Yes \\
+$5$ & $15 \cdot 4^{\mathcal{M}} Z x_0^5 B_{\mathrm{mat}} \rho_6^5$ & $+$ (uses $D_{\mathrm{up}}$) & $-30541151 / 2400000$ & $-12.725480$ & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Exact finite-$N$ logarithmic slopes across all six Taylor tiers for $d \ge 6$ at $\theta = \frac{33}{125}$, $D = \lfloor 49\mathcal{N}_{\mathrm{cal}}/(4r) \rfloor$, $K_0 = 500$, and $A_0 = 3500$.}
+\label{tab:d6-slopes}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}\textup{(ii)}]
+By Lemma~\ref{lem:tschirnhaus}(c), consider $|s_{\mathrm{eff}} n! - x^r| \le C_{\mathrm{eff}} x^{r - d}$ on $n \in [N, 2N)$ ($6 \le d \le r$). Set $\mathcal{M} := \lfloor N^{33/125} \rfloor$ ($\mathcal{M}^3 \le N^{99/125} \le N$), $K_0 := 500$, $A_0 := 3500$, $X_{\min} := \lceil 2C_{\mathrm{eff}} \rceil + 3$, and
+\begin{equation}\label{eq:d6-N0}
+\begin{aligned}
+  L_{\mathrm{req}} &:= 10 r\Bigl(133 + 24\log(8r) + \log(2s_{\mathrm{eff}}) + 3\bigl|\log(2C_{\mathrm{eff}})\bigr|\Bigr), \\
+  N_0 &:= \max\!\Bigl((200r)^4,\; \bigl\lceil(1 + C_{\mathrm{eff}})X_{\min}^r\bigr\rceil + 1,\; \lceil e^{L_{\mathrm{req}}}\rceil + 1\Bigr).
+\end{aligned}
+\end{equation}
+For $N \ge N_0$, $(200r)^{4\cdot 33/125} \ge 200r$ gives $\mathcal{M} \ge 200r \ge 1200$ and $\log N \ge L_{\mathrm{req}}$. If a subinterval $[\mathcal{N}_{\mathrm{cal}}, \mathcal{N}_{\mathrm{cal}} + \lceil N/500 \rceil) \cap [N, 2N)$ and shift $r \le \beta_1 \le \mathcal{M}$ ($r \mid \beta_1$) admitted $|A_{\mathrm{fib}}| > 3500 N / \mathcal{M}^2$, set $D := \lfloor 49\mathcal{N}_{\mathrm{cal}}/(4r) \rfloor$ ($15\mathcal{M} \le D \le 5N$, $D \ge 13$) and construct $P_0, \dots, P_5 \in \Z[z]$ via Lemma~\ref{lem:d6-alpha-zero}(b). Since $L = 5 < r$, $\widetilde{\Delta}_S \not\equiv 0$ ($1 \le q \le 6$) has $\deg\widetilde{\Delta}_S \le 6D + 15\mathcal{M} \le 7D$, so some $n_0 \in A_{\mathrm{fib}}$ has $500(a_{\mathrm{mult}}\mathcal{M}) \le D$ ($a_{\mathrm{mult}} \le D / 600000$) and furnishes $u \le a_{\mathrm{mult}} + 5$ and $Z := r^{a_{\mathrm{mult}}+5} n_0^{D + (a_{\mathrm{mult}}+5)\mathcal{M}}$ with $m := Z x_0^5 F^{\langle u \rangle}(1/n_0, p_1/x_0) \in \Z \setminus \{0\}$.
+
+Put $\omega_0 := \omega_1(1/n_0) \in [1, 2^{\mathcal{M}}]$ and $|\omega_0 - p_1/x_0| \le \rho_6 := 2C_{\mathrm{eff}}(4N)^{\mathcal{M}}/x_0^6$. For $t \in \{0, 1, 2\}$, Lemma~\ref{lem:jet-nagata}(b) bounds $|\mathcal{D}^{(t)}F^{\langle u \rangle}(1/n_0, \omega_0)| \le E_t := 384(D + 1)(2r\mathcal{N}_{\mathrm{cal}})^u 32^{\mathcal{M}} B_0(4\mathcal{M}/\mathcal{N}_{\mathrm{cal}})^{w_t D}$, while on $t \in \{3, 4, 5\}$ expanding $c_5$, $c_4 + 5c_5\omega_0$, and $c_3 + 4c_4\omega_0 + 10c_5\omega_0^2$ yields $|\mathcal{D}^{(t)}F^{\langle u \rangle}(1/n_0, \omega_0)| \le 15\cdot 4^{\mathcal{M}} B_{\mathrm{mat}}$ ($B_{\mathrm{mat}} := (4r\mathcal{N}_{\mathrm{cal}})^{u+1} 32^{\mathcal{M}} B_0$). With $K_r := \log(8r)$, $\log B_0 \le (10 + 20K_r)N$ (zero $D\log N$ term), $\log Z \le \frac{501}{500} D\log N + (41 + K_r)N$, $\log(15\cdot 4^{\mathcal{M}} B_{\mathrm{mat}}) \le \frac{1}{600000} D\log N + (39 + 22K_r)N$, and $\log E_t \le (\frac{1}{600000} - \frac{92}{125} w_t)D\log N + (65 + 22K_r)N$. Substituting $\frac{49\mathcal{N}_{\mathrm{cal}}}{4r} - 1 \le D \le \frac{49\mathcal{N}_{\mathrm{cal}}}{4r}$ across $x_0^{5 - 6t}$ gives the six slopes in Table~\ref{tab:d6-slopes}, all strictly $< -\frac{1}{10}$, with $O(N)$ error bounded by $C_{\mathrm{master}} N$ ($C_{\mathrm{master}} := 130 + 24K_r + \log(2s_{\mathrm{eff}}) + 3|\log(2C_{\mathrm{eff}})|$). Since $\log N \ge L_{\mathrm{req}} = 10r(C_{\mathrm{master}} + 3)$, each tier is $\le e^{-3} < \frac{1}{6}$, contradicting $1 \le |m|$. Summing over $500$ subintervals and $\le \mathcal{M}/r$ shifts gives $O_{P,s}(N/\mathcal{M}) = O_{P,s}(N^{92/125})$.
+\end{proof}
+
+\subsection{Four-stage partial-tier elimination and the \texorpdfstring{$d \ge 7$}{d >= 7} case}\label{subsec:d7-partial-tier}
+
+This subsection presents a human-readable account of the machine-verified single-shift partial-tier elimination argument formalized in the Lean~4 theorems \texttt{k1\_\allowbreak kummer\_\allowbreak repulsion\_\allowbreak d\_\allowbreak ge\_\allowbreak 7} and \texttt{sparse\_\allowbreak poly\_\allowbreak factorial\_\allowbreak d\_\allowbreak ge\_\allowbreak 7\_\allowbreak bound\_\allowbreak 2\_\allowbreak 3}, establishing Theorem~\ref{thm:kummer-sparse}(iii) unconditionally for all $r \ge d \ge 7$.
 
 Fix $r \ge d \ge 7$, single shift $k = 1$ with $r \le \beta_1 \le \mathcal{M} = \lfloor N^{1/3} \rfloor$ ($r \mid \beta_1$, $B_1 := \beta_1 - 1 \in [1, \mathcal{M}]$), and Kummer degree $L = 6$, using the $q = 7$ monomials $\Phi_s(z) := \omega_1(z)^s = \sum_{\ell \ge 0} \phi_{s, \ell} z^\ell$ ($0 \le s \le 6 < r$). For $D \ge 1$, impose four jet vanishing orders ($t \in \{0, 1, 2, 3\}$)
 \begin{equation}\label{eq:d7-orders}
@@ -628,7 +803,7 @@ $6$ & $21 \cdot 4^{\mathcal{M}} Z x_0^6 B_{\mathrm{mat}} \rho_7^6$ & $+$ (uses $
 \label{tab:d7-slopes}
 \end{table}
 
-\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}\textup{(ii)}]
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-sparse}\textup{(iii)}]
 By Lemma~\ref{lem:tschirnhaus}(c), it suffices to bound solutions $n \in [N, 2N)$ to $|s_{\mathrm{eff}} n! - x^r| \le C_{\mathrm{eff}} x^{r - d}$ ($s_{\mathrm{eff}} \in \N$, $C_{\mathrm{eff}} > 0$, $7 \le d \le r$). Set $K_0 := 500$, $A_0 := 4000$, $\mathcal{M} := \lfloor N^{1/3} \rfloor$, $X_{\min} := \lceil 2C_{\mathrm{eff}} \rceil + 3$, and
 \begin{equation}\label{eq:d7-N0}
 \begin{aligned}
@@ -653,8 +828,8 @@ On the remaining Taylor tiers $t \in \{4, 5, 6\}$, no vanishing condition is nee
 Writing $K_r := \log(8r)$, we have $\log B_0 \le (12 + 24K_r)N$ (with \emph{zero} $D\log N$ term), $\log Z \le \frac{501}{500} D\log N + (48 + K_r)N$, $\log(21\cdot 4^{\mathcal{M}} B_{\mathrm{mat}}) \le \frac{1}{700000} D\log N + (46 + 26K_r)N$, $\log E_t \le (\frac{1}{700000} - \frac{2}{3}w_t)D\log N + (76 + 26K_r)N$ ($0 \le t \le 3$), and $\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N - N \le \log x_0 \le \frac{501}{500}\frac{\mathcal{N}_{\mathrm{cal}}}{r}\log N + (1 + \frac{1}{7}\log(2s_{\mathrm{eff}}))N$. Substituting $\frac{73\mathcal{N}_{\mathrm{cal}}}{4r} - 1 \le D \le \frac{73\mathcal{N}_{\mathrm{cal}}}{4r}$ across $x_0^{6 - 7t}$ gives the seven exact finite-$N$ slopes in Table~\ref{tab:d7-slopes}, every one of which is strictly $< -\frac{1}{30}$ (and $\rho_7 \le 1$ immediately implies $\mathrm{Tier}_6 \le \mathrm{Tier}_5 \le \mathrm{Tier}_4$). Since every tier's $O(N)$ error term is bounded by $C_{\mathrm{master}} N$ with $C_{\mathrm{master}} := 200 + 28K_r + \log(2s_{\mathrm{eff}}) + 6|\log(2C_{\mathrm{eff}})|$, the condition $\log N \ge L_{\mathrm{req}} = 30r(C_{\mathrm{master}} + 3)$ implies $\log(\mathrm{Tier}_t) \le -\frac{N\log N}{30r} + C_{\mathrm{master}} N \le -3N \le -3$, so $\mathrm{Tier}_t \le e^{-3} < \frac{1}{7}$ for $0 \le t \le 6$. Hence $1 \le |m| < 7 \cdot \frac{1}{7} = 1$, a contradiction. Grouping admissible solutions in $[N, 2N)$ mod~$r$ into $(r + 1)$-tuples and summing over $500$ subintervals and $\le \mathcal{M}/r$ shifts proves~\eqref{eq:thm12-2-3}.
 \end{proof}
 
-\begin{remark}[Role of sub-unit jet weights $w_t < 1$ and the $3 \le d \le 6$ gap]
-Allowing $w_2 = \frac{17}{20} < 1$ and $w_3 = \frac{3}{10} < 1$ breaks the $w_{\mu_0 - 1} \ge 1$ barrier of Lemma~\ref{lem:kummer-hybrid-init}: instead of eliminating all $D + 1$ coefficients of tiers $s = 2, 3$ (which at $L = 6, \mu_0 = 4$ forces $\alpha > 0$ and an extra $\mathcal{M}^{\alpha D}$ height factor), partial-tier elimination leaves the top $D - \mathcal{O}_t$ coefficients in the Siegel box, achieving four-tier jet vanishing with $\alpha = 0$ already at $L = 6$ ($r \ge 7$). While the divided-power evaluation bound~\eqref{eq:leibniz-eval-bound} holds for all real $w_t \ge 0$ (verified in \texttt{KummerNagata.lean}) and gap-$d$ simultaneous approximation holds for all $2 \le d \le r$, the present $L = 6$ ($q = 7$) construction requires $r \ge 7$ for Kummer linear independence (Proposition~\ref{prop:kummer-indep}(ii)) and $d \ge 7$ for the $\rho_7 \asymp (4N)^{\mathcal{M}} x_0^{-7}$ decay; closing the gap between $O_{P,s}(N^{3/4})$ and $O_{P,s}(N^{2/3})$ unconditionally in Lean~4 for $3 \le d \le 6$ remains an open problem.
+\begin{remark}[Role of sub-unit jet weights $w_t < 1$ and the remaining $3 \le d \le 5$ gap]
+Allowing sub-unit jet weights ($w_2 = \frac{3}{5} < 1$ at $L = 5$, and $w_2 = \frac{17}{20}, w_3 = \frac{3}{10} < 1$ at $L = 6$) breaks the $w_{\mu_0 - 1} \ge 1$ barrier of Lemma~\ref{lem:kummer-hybrid-init}: instead of eliminating all $D + 1$ coefficients of the borderline jet tiers (which forces $\alpha > 0$ and an extra $\mathcal{M}^{\alpha D}$ height factor), partial-tier elimination leaves the top $D - \mathcal{O}_t$ coefficients in the Siegel box, achieving zero height loss ($\alpha = 0$) at both $L = 5$ ($r \ge d \ge 6$, attaining $O_{P,s}(N^{92/125})$) and $L = 6$ ($r \ge d \ge 7$, attaining $O_{P,s}(N^{2/3})$). While the divided-power evaluation bound~\eqref{eq:leibniz-eval-bound} holds for all real $w_t \ge 0$ (verified in \texttt{KummerNagata.lean}) and gap-$d$ simultaneous approximation holds for all $2 \le d \le r$, Kummer linear independence (Proposition~\ref{prop:kummer-indep}(ii)) restricts single-shift degree to $L \le r - 1$; breaking $O_{P,s}(N^{3/4})$ unconditionally across $3 \le d \le 5$ ($r = d$) and closing $d = 6$ from $O_{P,s}(N^{92/125})$ down to $O_{P,s}(N^{2/3})$ for all $r \ge 6$ remain open problems.
 \end{remark}
 
 \begin{thebibliography}{99}
