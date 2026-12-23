@@ -54,6 +54,10 @@ jobs:
           forbidden = re.compile(r'\b(sorry|sorryAx|axiom|opaque|implemented_by|native_decide|unsafe)\b')
           lean_files = sorted(Path('.').glob('*.lean')) + sorted(
               p for p in Path('pade-lean').rglob('*.lean') if '.lake' not in p.parts
+          ) + sorted(
+              # The bridge's own files; OpenAI's fetched closure (vendor/) is audited by #print axioms.
+              p for p in Path('abc-bridge').rglob('*.lean')
+              if '.lake' not in p.parts and 'vendor' not in p.parts
           )
           assert len(lean_files) >= 28, f"Expected >= 28 Lean files, found {len(lean_files)}"
           bad = []
@@ -308,5 +312,54 @@ jobs:
           N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
           if [ "$N_OK" -ne 30 ]; then
             echo "ERROR: expected N_OK=30 clean 3-axiom declarations, got N_OK=${N_OK}"
+            exit 1
+          fi
+
+  abc-bridge:
+    name: "abc-bridge: OpenAI Lean abc (openai/math@25d68c0) + Overholt => unconditional Brocard finiteness"
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch the pinned 586-file import closure of OpenAI's abc proofs
+        working-directory: abc-bridge
+        run: ./scripts/fetch-oai.sh
+
+      - name: Restore OpenAI closure build
+        uses: actions/cache@v4
+        with:
+          path: abc-bridge/.lake/build
+          key: abc-bridge-${{ hashFiles('abc-bridge/oai-files.txt', 'abc-bridge/lakefile.toml', 'abc-bridge/lake-manifest.json', 'abc-bridge/lean-toolchain') }}-${{ hashFiles('abc-bridge/BrocardABC/**', 'abc-bridge/BrocardABC.lean', 'pade-lean/PadeLean/OverholtAbc.lean') }}
+          restore-keys: |
+            abc-bridge-${{ hashFiles('abc-bridge/oai-files.txt', 'abc-bridge/lakefile.toml', 'abc-bridge/lake-manifest.json', 'abc-bridge/lean-toolchain') }}-
+
+      - name: Fetch Mathlib cache (d13f23b)
+        working-directory: abc-bridge
+        run: lake exe cache get
+
+      - name: Build OpenAI abc closure and bridge (fails on any error or sorry)
+        working-directory: abc-bridge
+        run: |
+          lake build 2>&1 | tee build.log
+          if grep -q "declaration uses 'sorry'" build.log; then
+            echo "ERROR: sorry found in abc-bridge"
+            exit 1
+          fi
+
+      - name: Axiom audit (3 OpenAI abc theorems and 5 bridge theorems)
+        working-directory: abc-bridge
+        run: |
+          OUT="$(lake env lean BrocardABC/Axioms.lean)"
+          echo "$OUT"
+          N_OK="$(echo "$OUT" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$")"
+          if [ "$N_OK" -ne 8 ]; then
+            echo "ERROR: expected N_OK=8 clean 3-axiom declarations, got N_OK=${N_OK}"
             exit 1
           fi

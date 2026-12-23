@@ -168,8 +168,10 @@ theorem choose_two_mul_add_one_le_four_pow (m : ℕ) :
 /-- Erdős's elementary primorial bound: the product of all primes `p ≤ n` is at most `4 ^ n`. -/
 theorem primorial_le_four_pow (n : ℕ) :
     (∏ p ∈ (Finset.range (n + 1)).filter Nat.Prime, p) ≤ 4 ^ n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  -- `refine` rather than `induction … with | ind …`: the alternative's name differs between
+  -- Mathlib revisions, and this file is also compiled by `abc-bridge/` (Mathlib `d13f23b`).
+  refine Nat.strong_induction_on n ?_
+  · intro n ih
     match n with
     | 0 => decide
     | 1 => decide

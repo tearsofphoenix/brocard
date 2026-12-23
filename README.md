@@ -6,11 +6,12 @@
 
 Research manuscripts, Lean 4 (`v4.36.0`) formalizations (`pade-lean/` with Mathlib `v4.36.0`, plus zero-dependency `Brocard.lean`), deterministic Python standard-library audit scripts, C modular/Meet-in-the-Middle sieves, and technical barrier notes on polynomial-factorial Diophantine equations $s \cdot n! = P(x)$, multifactorials $s \cdot n!_{(k)} = P(x)$, and Brocard's equation $n! + 1 = x^2$.
 
-> **Governance & Peer-Review Note**: None of the manuscripts in this repository has been peer-reviewed. "Verified" or "audited" refers strictly to Lean 4 kernel type-checking or deterministic Python/C script execution, not refereeing. Finiteness (`O(1)`) of Brocard's equation $n! + 1 = x^2$ remains an **open problem** unconditionally. Every result in this repository is strictly separated into:
+> **Governance & Peer-Review Note**: None of the manuscripts in this repository has been peer-reviewed. "Verified" or "audited" refers strictly to Lean 4 kernel type-checking or deterministic Python/C script execution, not refereeing. Finiteness of Brocard's equation $n! + 1 = x^2$ is proved in Lean in `abc-bridge/` (`BrocardABC.brocard_finite`, no hypotheses) by applying Overholt's implication to OpenAI's December 2026 Lean proof of the $abc$ conjecture; the OpenAI manuscripts behind that proof are not peer-reviewed. Determining the solution set (only $n \in \{4, 5, 7\}$ up to $10^{15}$) remains open. Every result in this repository is strictly separated into:
 > 1. **`Lean 端到端` (`Lean 4 End-to-End Counting Theorems`)** — unconditional Diophantine solution-counting upper bounds proved end-to-end in `pade-lean/`;
 > 2. **`結構／障礙引理` (`Structural & Barrier Lemmas — Lean 4`)** — machine-checked algebraic identities, shift-window lower barriers, rare special-case exclusions, and combinatorial hypercube lemmas explaining methodological limits (not counting upper bounds);
 > 3. **`Lean 有條件` (`Lean 4 Conditional`, explicit hypothesis listed)**; and
-> 4. **`僅紙面` (`Paper Only`)** — unformalized proofs and exploratory negative-result technical notes.
+> 4. **`僅紙面` (`Paper Only`)** — unformalized proofs and exploratory negative-result technical notes; and
+> 5. **`Lean 外部 abc` (`Lean 4 via External abc Proof`)** — hypothesis-free Lean theorems in `abc-bridge/` that import OpenAI's formalization of $abc$ (`openai/math` at a pinned commit, Lean `v4.34.1`).
 
 ## 1. Unconditional Lean 4 End-to-End Counting Theorems (`Lean 端到端`)
 
@@ -29,6 +30,15 @@ Every Diophantine counting theorem below is proved end-to-end in `pade-lean/` (`
   - `PadeLean.sparse_poly_factorial_d_ge_6_bound_92_125` & `PadeLean.hybrid_kummer_d6_dyadic_92_125` (`pade-lean/PadeLean/JetEndToEnd.lean`): for every $P \in \mathbb{Z}[X]$ whose Tschirnhaus depressed remainder has degree $\le \deg P - d$ with $6 \le d \le \deg P$ (including $P(x) = x^6 + c$) and every $s \in \mathbb{Z} \setminus \{0\}$, both dyadic $[N, 2N)$ and cumulative $[1, N]$ solution counts are $\le C \cdot N^{92/125}$ ($\frac{92}{125} = 0.736 < \frac{3}{4}$), proved unconditionally via single-shift ($k = 1, L = 5, q = 6$) 3-stage zero-loss ($\alpha = 0$, $w_2 = 3/5 < 1$) Partial-Tier Elimination Kummer repulsion `PadeLean.k1_kummer_repulsion_d_ge_6` (`pade-lean/PadeLean/K1D6Siegel.lean`, `pade-lean/PadeLean/K1D6Repulsion.lean`).
 - **Sparse Depressed / Pure-Power $O_{P,s}(N^{2/3})$ for $d \ge 7$ (and $d \ge 8$, $\deg P \ge d$, `paper_jet_kummer.tex` Thm 1.2(iii))**:
   - `PadeLean.sparse_poly_factorial_d_ge_7_bound_2_3` & `PadeLean.sparse_poly_factorial_d_ge_8_bound_2_3` (`pade-lean/PadeLean/JetEndToEnd.lean`): for every $P \in \mathbb{Z}[X]$ whose Tschirnhaus depressed remainder has degree $\le \deg P - d$ with $7 \le d \le \deg P$ (respectively $8 \le d \le \deg P$, including $P(x) = x^d + c$) and every $s \in \mathbb{Z} \setminus \{0\}$, both dyadic $[N, 2N)$ and cumulative $[1, N]$ solution counts are $\le C \cdot N^{2/3}$, proved unconditionally via single-shift ($k = 1, L = 6$) Partial-Tier Elimination Kummer repulsion `PadeLean.k1_kummer_repulsion_d_ge_7` and `PadeLean.k1_kummer_repulsion_d_ge_8` (`pade-lean/PadeLean/K1PartialTierSiegel.lean`, `pade-lean/PadeLean/K1KummerRepulsion.lean`).
+
+## 1a. Brocard Finiteness via OpenAI's Lean $abc$ Proof (`Lean 外部 abc`, `abc-bridge/`)
+
+`abc-bridge/` is a separate Lake project (Lean `v4.34.1`, Mathlib `d13f23b`, the revisions pinned by OpenAI) that compiles `pade-lean/PadeLean/OverholtAbc.lean` together with the 586-file import closure of OpenAI's proofs in [`openai/math@25d68c0`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean), fetched by `abc-bridge/scripts/fetch-oai.sh`. It proves (`abc-bridge/BrocardABC/Unconditional.lean`):
+
+- `BrocardABC.brocard_finite : Set.Finite {n | ∃ x, n ! + 1 = x ^ 2}` and the integer form `BrocardABC.brocard_finite_int`, from `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul` through `PadeLean.overholt_abc_brocard_finite`.
+- `BrocardABC.brocard_le_explicit : n ! + 1 = x ^ 2 → n ≤ 4 * 2 ^ 2 ^ (2 ^ 9600000 * 3) + 4610`, from OpenAI's effective `OAI.NumberTheory.ABC.Effective.explicit_abc_bound` with $\delta = 1$. This explicit bound is far beyond the $10^{15}$ search range, so it does not determine the solutions.
+
+`#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for these theorems and for OpenAI's three $abc$ theorems they use (enforced in CI). OpenAI's `radical` agrees with `PadeLean.rad` by `rfl`. What is trusted beyond the Lean kernel is listed in `abc-bridge/README.md`: in particular, the OpenAI manuscripts have not been peer-reviewed. The $N^{\theta}$ counting theorems of Section 1 do not use $abc$.
 
 ## 2. Structural & Barrier Lemmas in Lean 4 (`結構／障礙引理`)
 
@@ -57,6 +67,7 @@ To keep Diophantine counting theorems clearly separated from methodological obst
 | Shift-window wide/narrow lower barriers & $r = 2$ Kummer collapse | $\ge N^{1/2}$ (Sidon), $\ge N^{2/3}$ (Nagata), $r=2$ rank $\le 2^k$ | **Structural / Barrier Lemma (`結構／障礙引理`, Lean 4)** | `PadeLean.wide_narrow_sum_ge_sqrt`, `PadeLean.shift_repulsion_sqrt_lower_barrier`, `PadeLean.nagata_coupled_wide_narrow_ge_two_thirds`, `PadeLean.r2_quadratic_jet_10_monomials_lin_dep` (`RepulsionBarriers.lean`, `paper_jet_kummer.tex` Rem 1.3) |
 | Generalized Pell identities, Wilson-QR decoupling, rare $\beta \ge n/2$ prime-$\Pi-1$ exclusion & $s$-cube Max-Cut $> 1/4$ | Algebraic, local & combinatorial obstruction lemmas (no new counting bound) | **Structural / Barrier Lemma (`結構／障礙引理`, Lean 4)** | `PadeLean.brocard_pair_pell_eq`, `PadeLean.brocard_window_prime_wilson_qr_decoupling`, `PadeLean.brocard_beta6_internal_five_point_qr`, `PadeLean.wide_gap_brocard_pair_prime_pim1_impossible`, `PadeLean.hypercube_max_cut_gt_quarter`, `PadeLean.brocard_s_tuple_cut_log_and_prime_minimax` (`PellBetaBarriers.lean`) |
 | Brocard $n! + 1 = x^2$ finiteness under weak $abc$ (Overholt 1993) | `Set.Finite {n \| ∃ x, n! + 1 = x^2}` | **Lean 4 Conditional (`Lean 有條件：顯式命題假設 PadeLean.ABC`)** | `PadeLean.overholt_abc_brocard_finite` (`pade-lean/PadeLean/OverholtAbc.lean`) |
+| Brocard $n! + 1 = x^2$ finiteness, hypothesis-free | `Set.Finite {n \| ∃ x, n! + 1 = x^2}`; explicit `n ≤ 4 * 2 ^ 2 ^ (2 ^ 9600000 * 3) + 4610` | **Lean 4 via External abc Proof (`Lean 外部 abc`: OpenAI `openai/math@25d68c0`, manuscripts not peer-reviewed)** | `BrocardABC.brocard_finite`, `BrocardABC.brocard_finite_int`, `BrocardABC.brocard_le_explicit` (`abc-bridge/BrocardABC/Unconditional.lean`) |
 | Baker (2004) explicit $abc$ threshold on $n! + 1 = x^2$ (and $k = 1..6$) | **`n ≤ 47` (optimal factored Frey primitive triple `(x-1)/2 + 1 = (x+1)/2`, pure-`ℕ` Lean cert `N_0 = 48`)** (cf. `n ≤ 663`, `N_0 = 800` direct unfactored bound) | **Lean 4 Conditional / Algebraic Certificates (`Lean 有條件：顯式 Baker 2004 abc 假設 + 純 ℕ 憑證 N_0 = 48`)** | `Brocard.frey_baker_closure_certs_k1_to_6` (`Brocard.lean`), combined with Epstein–Glickman (2020) $n \le 10^{15}$ verification |
 | Frey–Murty ($n \le 34$) & Lang–Waldschmidt ($n \le 19$ / $25$) thresholds | Conditional thresholds on $n! + 1 = x^2$ | **Lean 4 Conditional / Algebraic Certificates (`Lean 有條件：顯式模次數 / 線性形式猜想假設 + 純 ℕ 憑證`)** | `Brocard.frey_murty_mod_degree_closure_cert_35`, `Brocard.waldschmidt_conj14_25_closure_cert_26` (`paper_padic_baker.tex` Thms 1.7, 1.9) |
 | Multifactorials & near-power factorials in Paper 1; $p$-adic Haar, Frey modular geometry & gap-2/gap-4 exclusions in Papers 3–4 | Analytic & local density bounds | **Paper Only (`僅紙面`)** (with finite algebraic identities in `Brocard.lean` / `Theorems12To15.lean`) | `paper_draft.tex` Thms 1.3–1.6, `paper_padic_baker.tex` Thms 1.1–1.5 & 1.8, `paper_comp.tex` Thms 1.1–1.4 |
@@ -92,6 +103,7 @@ External results used or referenced in this repository are due to their respecti
 - **$O(N^{33/34})$ unconditional polynomial-factorial upper bound**: **Bui–Pratt–Zaharescu (2023)**.
 - **Conditional $abc \implies$ finiteness of $n! + 1 = x^2$**: **Overholt (1993)** (generalized to arbitrary $P(x) = n!$ under $abc$ by **Luca (2002)**).
 - **Explicit $abc$ conjecture formulation**: **Baker (2004)**.
+- **Lean proofs of the $abc$ conjecture and of an effective $abc$ inequality** used by `abc-bridge/`: **OpenAI (2026)**, *The abc conjecture* and *Effective abc and exceptional hypersurfaces for higher sums* (preprints, not peer-reviewed), Lean code in `openai/math` (Apache 2.0).
 - **$n < 10^5$ computational verification of $n!! + 1 = m^2$**: **Terzić (2026)**.
 - **Classical modular-parabola Sidon lower-barrier construction**: **Erdős–Turán (1941)**.
 
@@ -119,4 +131,14 @@ Build and axiom-audit the Mathlib-backed `pade-lean/` formalization:
 cd pade-lean
 lake exe cache get   # optional: fetch precompiled Mathlib v4.36.0 .oleans
 lake build
+```
+
+Build and axiom-audit the `abc-bridge/` composition with OpenAI's Lean $abc$ proof (Lean `v4.34.1`):
+
+```bash
+cd abc-bridge
+./scripts/fetch-oai.sh
+lake exe cache get
+lake build
+lake env lean BrocardABC/Axioms.lean
 ```
