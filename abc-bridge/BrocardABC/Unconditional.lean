@@ -16,9 +16,9 @@ OpenAI's `openai/math` repository (commit `25d68c0`, Lean `v4.34.1`, Mathlib `d1
 * `OAI.NumberTheory.ABC.Effective.explicit_abc_bound` (effective `abc` with the explicit
   multiplier `cutoff δ`).
 
-The mathematics of those two theorems belongs to the OpenAI manuscripts *The abc
-conjecture* and *Effective abc and exceptional hypersurfaces for higher sums* (December 2026),
-which had not been peer reviewed when this file was written. This file is only glue: what
+The mathematics of both theorems is in OpenAI's preprint *The abc conjecture*
+(11 December 2026; see `lean/docs/383.md` in `openai/math`), which had not been peer reviewed
+when this file was written. This file is only glue: what
 it adds is checked here, and the trust it places in the OpenAI proofs is the trust in
 their Lean code, recorded by `#print axioms` in `BrocardABC/Axioms.lean`.
 

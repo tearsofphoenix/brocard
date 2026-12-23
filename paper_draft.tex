@@ -60,6 +60,8 @@ s \cdot n! = P(x).
 \end{equation}
 Assuming the $abc$ conjecture, Overholt~\cite{Over1993} proved finiteness for~\eqref{eq:brocard} and Luca~\cite{Luca2002} proved finiteness for~\eqref{eq:polyfac}. Unconditionally, finiteness is known for irreducible polynomials and certain special families~\cite{EO1937,PS1973,BH2006,Tak2021}, while for general $P$ (including $P(x)=x^2-1$) Berend and Osgood~\cite{BO1992} proved that the number of solutions $n \le N$ is $o(N)$, answering a question of Erd\H{o}s.
 
+In December 2026, OpenAI released a preprint~\cite{OAI2026} with a proof of the $abc$ conjecture, together with a Lean~4 formalization~\cite{OAImath} of the classical statement and of an effective form with an explicit constant of tower type. The preprint has not been refereed. We rebuilt the formalization from its published sources and checked that the Lean kernel accepts both statements using only the standard axioms. Combined with a Lean formalization of Overholt's argument, it gives a hypothesis-free Lean proof that~\eqref{eq:brocard} has only finitely many solutions, and the effective form gives $n \le 4\cdot 2^{2^{3\cdot 2^{9600000}}} + 4610$ for every solution (directory \texttt{abc-bridge/} of the companion repository \texttt{https://github.com/tearsofphoenix/brocard}). This bound lies far beyond the range $n \le 10^{15}$ covered by computation, so the solution set of~\eqref{eq:brocard} is still not determined. Through Luca's theorem the same input also gives finiteness for~\eqref{eq:polyfac}; that implication has not been formalized. The results of the present paper use neither $abc$ nor~\cite{OAI2026,OAImath}: they are unconditional counting bounds proved by a different method, and Theorem~\ref{thm:main} is verified separately in Lean (Section~\ref{sec:extensions}).
+
 Bui, Pratt, and Zaharescu~\cite{BPZ2023} obtained the first unconditional power-saving upper bound for~\eqref{eq:polyfac} by combining Rickert's simultaneous approximation framework~\cite{Ric1993} with Siegel--Nagata Pad\'e approximants~\cite{Sieg1949,Nag1995}:
 \[
 \#\{N \le n < 2N : s\cdot n! = P(x) \text{ for some } x \in \Z\} \ll_{P,s} N^{33/34},
@@ -781,6 +783,8 @@ Large language models (Google Gemini and Anthropic Claude) were used to assist w
 \bibitem{ES1975} P.~Erd\H{o}s and J.~L.~Selfridge, \emph{The product of consecutive integers is never a power}, Illinois J.\ Math.\ \textbf{19} (1975), 292--301.
 \bibitem{Luca2002} F.~Luca, \emph{The Diophantine equation $P(x)=n!$ and a result of M.~Overholt}, Glas.\ Mat.\ Ser.\ III \textbf{37(57)} (2002), 269--273.
 \bibitem{Nag1995} M.~Nagata, \emph{Rational approximations to linear forms in values of $G$-functions}, Acta Arith.\ \textbf{70} (1995), 313--341.
+\bibitem{OAI2026} OpenAI, \emph{The abc conjecture}, preprint (11~December 2026), \texttt{github.com/openai/math}.
+\bibitem{OAImath} OpenAI, \texttt{openai/math}, Lean~4 formalization, commit \texttt{25d68c0} (19~December 2026), modules \texttt{OAI.NumberTheory.ABC} and \texttt{OAI.NumberTheory.ABC.Effective}.
 \bibitem{Over1993} M.~Overholt, \emph{The Diophantine equation $n!+1=m^2$}, Bull.\ London Math.\ Soc.\ \textbf{25} (1993), 104.
 \bibitem{PS1973} R.~M.~Pollack and H.~N.~Shapiro, \emph{The next to last case of a factorial Diophantine equation}, Comm.\ Pure Appl.\ Math.\ \textbf{26} (1973), 313--325.
 \bibitem{Ram1913} S.~Ramanujan, \emph{Question 469}, J.\ Indian Math.\ Soc.\ \textbf{5} (1913), 159.

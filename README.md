@@ -103,7 +103,7 @@ External results used or referenced in this repository are due to their respecti
 - **$O(N^{33/34})$ unconditional polynomial-factorial upper bound**: **Bui–Pratt–Zaharescu (2023)**.
 - **Conditional $abc \implies$ finiteness of $n! + 1 = x^2$**: **Overholt (1993)** (generalized to arbitrary $P(x) = n!$ under $abc$ by **Luca (2002)**).
 - **Explicit $abc$ conjecture formulation**: **Baker (2004)**.
-- **Lean proofs of the $abc$ conjecture and of an effective $abc$ inequality** used by `abc-bridge/`: **OpenAI (2026)**, *The abc conjecture* and *Effective abc and exceptional hypersurfaces for higher sums* (preprints, not peer-reviewed), Lean code in `openai/math` (Apache 2.0).
+- **Lean proofs of the $abc$ conjecture and of an effective $abc$ inequality** used by `abc-bridge/`: **OpenAI (2026)**, *The abc conjecture* (preprint, 11 December 2026, not peer-reviewed; covers both the classical and the effective statements), Lean code in `openai/math` (Apache 2.0).
 - **$n < 10^5$ computational verification of $n!! + 1 = m^2$**: **Terzić (2026)**.
 - **Classical modular-parabola Sidon lower-barrier construction**: **Erdős–Turán (1941)**.
 

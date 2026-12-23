@@ -37,9 +37,9 @@ so it does not determine the solution set `{4, 5, 7}`.
   `propext`, `Classical.choice` and `Quot.sound` (`BrocardABC/Axioms.lean`).
 * The 586 OpenAI files in the import closure (`oai-files.txt`) contain no `sorry`, `axiom`,
   `native_decide`, `unsafe`, `implemented_by` or `extern`, and set no kernel-skipping option.
-* The mathematics behind OpenAI's proofs is in the manuscripts *The abc conjecture* and
-  *Effective abc and exceptional hypersurfaces for higher sums* (December 2026). They had not
-  been peer reviewed when this bridge was written. The Lean proofs are what is relied on here;
+* The mathematics behind OpenAI's proofs is in the preprint *The abc conjecture*
+  (11 December 2026), whose Lean scope page (`lean/docs/383.md`) covers both the classical and
+  the effective statements. It had not been peer reviewed when this bridge was written. The Lean proofs are what is relied on here;
   an independent kernel replay (for example with `lean4checker`) has not been run in this repository.
 
 ## Build
